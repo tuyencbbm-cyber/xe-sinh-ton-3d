@@ -42,17 +42,26 @@ function mkBld(t,side,q,rt){
  const th=.3,dg=k=='house'?1.8:3,hw=w/2,hd=d/2;
  const walls=[box(-hw,hw,hd-th,hd),box(-hw,-hw+th,-hd,hd),box(hw-th,hw,-hd,hd),box(-hw,-dg/2,-hd,-hd+th),box(dg/2,hw,-hd,-hd+th)];
  const yaw=dir=>{const v={f:[0,-1],b:[0,1],l:[-1,0],r:[1,0]}[dir],[x1,z1]=W(v[0],v[1]);return Math.atan2(x1-cx,z1-cz)};
- const L=a=>-hw+a,Rr=a=>hw-a,Bk=a=>hd-a,Fr=a=>-hd+a,f=[],c=[];
- const F=(m,u,n,dir,sz,o={})=>f.push(Object.assign({m,p:W(u,n),ry:yaw(dir),sz},o));
- const K=(kind,m,u,n,dir,sz,r=.7)=>{const[x,z]=W(u,n);c.push({t:'cont',ck:kind,x,z,r,max:1,hp:1,gone:0,y:0});F(m,u,n,dir,sz)};
+ const L=a=>-hw+a,Rr=a=>hw-a,Bk=a=>hd-a,Fr=a=>-hd+a,f=[],c=[],fb=[];
+ const F=(m,u,n,dir,sz,o={})=>{f.push(Object.assign({m,p:W(u,n),ry:yaw(dir),sz},o));if(o.bx){const[a,e]=o.bx,lr=dir=='l'||dir=='r';fb.push(lr?box(u-e,u+e,n-a,n+a):box(u-a,u+a,n-e,n+e))}};
+ const K=(kind,m,u,n,dir,sz,r=.7,o)=>{const[x,z]=W(u,n);c.push({t:'cont',ck:kind,x,z,r,max:1,hp:1,gone:0,y:0});F(m,u,n,dir,sz,o)};
+ const G=(kind,m,u,n,dir,L,dp,r=.3,o={})=>K(kind,'#'+m,u,n,dir,L,r,Object.assign({bx:[L/2,dp/2]},o));
  if(k=='house'){F('bed',L(1.3),Bk(1.2),'f',2.2,{col:1});K('chest','chest',L(1.3),Bk(2.9),'f',.9,.5);K('fridge','fridge',Rr(.6),Bk(.55),'f',1.9,.55);F('stove',Rr(1.6),Bk(.55),'f',1,{col:1});F('sink',Rr(2.6),Bk(.55),'f',1);
   K('shelf','shelf',Rr(.45),Fr(2.2),'l',2,.6);F('table',1,.2,'f',1.4,{col:1});F('couch',L(1.4),Fr(1.4),'b',2,{col:1});F('rug',-.2,.2,'f',2.6,{flat:1});F('lamp',L(.5),Fr(.5),'f',1.6);if(rt()<.6)F('pot',1,.2,'f',.4,{y:.78})}
- else if(k=='shop'){for(const u of[-4,0,4])for(const n of[-1,2.2]){K('shopshelf','shelf',u,n,n<0?'f':'b',2.2,.8)}for(const u of[-5,-2,1,4])K('fridge','fridge',u,Bk(.55),'f',2,.55);K('register','table',Rr(1.6),Fr(2),'l',1.5,.8);F('crate_small',Rr(.8),Bk(1.2),'f',.8);F('barrel',L(.7),Bk(.8),'f',1)}
+ else if(k=='shop'){for(const u of[-3.4,3])for(const n of[-1.8,1.6])G('shopshelf','gondola',u,n,'f',3.4,1.1);
+  for(const n of[-.6,2.2])G('goods','wallshelf',L(.55),n,'r',2.6,.5);for(const n of[1,3.4])G('pharmacy','wallshelf',Rr(.55),n,'l',2.3,.5,.3,{tint:'#dfe4ea'});
+  for(const u of[-4.6,-2.6,-.6])K('fridge','fridge',u,Bk(.55),'f',2,.55);G('shopshelf','wallshelf',3,Bk(.55),'f',3,.5);
+  G('register','counter',4.9,Fr(2.2),'l',2.4,.7,.4);F('crate_small',L(.7),Fr(.8),'f',.8,{col:.5});F('crate_small',L(1.5),Bk(.7),'f',.7)}
  else if(k=='clinic'){for(const n of[-2.5,0,2.5])F('bed',L(1.3),n,'r',2.2,{col:1});for(const u of[-1,2,5])K('medcab','shelf',u,Bk(.45),'f',2,.6);K('desk','table',Rr(2),Fr(2.5),'f',1.5,.8);F('rug',2,0,'f',3,{flat:1});F('lamp',Rr(.5),Fr(.5),'f',1.6)}
- else if(k=='police'){for(const u of[-4,0,4])K('desk','table',u,Fr(3),'f',1.5,.8);K('armory','shelf',L(.45),Bk(2),'r',2.1,.6);K('armory','shelf',L(.45),Bk(4.5),'r',2.1,.6);K('chest','chest',Rr(1),Bk(.8),'f',1,.6);F('keg',Rr(.8),Fr(.8),'f',.9,{col:1});F('lamp',L(.6),Fr(.6),'f',1.6)}
- else{F(CARM[rt()*5|0],-1.5,1,'r',4.4,{col:2.2});for(const[u,n]of[[L(1),Bk(1)],[L(2.6),Bk(1)],[Rr(1),Bk(1)],[Rr(1),Fr(1.5)]])K('crate','crate_big',u,n,'f',1.3,.8);K('tools','table',Rr(1.2),.5,'l',1.6,.9);F('barrel',L(.8),Fr(.8),'f',1,{col:1});F('keg',L(1.8),Fr(.8),'f',.9,{col:1});F('wheelbarrow',4,-2,'l',1.4)}
+ else if(k=='police'){G('desk','counter',-3.6,Fr(2.4),'f',3,.7,.4);G('desk','desk',3.2,Fr(2.6),'f',1.6,.8,.4);G('desk','desk',5.6,Fr(2.6),'f',1.6,.8,.4);G('desk','desk',3.2,.6,'f',1.6,.8,.4);
+  F('#bars',-4.6,1.4,'f',5.2,{bx:[2.3,.06]});F('#bars',-2,3.55,'r',4.3,{bx:[2.15,.06]});F('bed',L(1.1),Bk(1.1),'r',2,{col:.7});
+  G('gunrack','gunrack',4.6,Bk(.4),'f',2.6,.5);G('locker','locker',Rr(.4),3.4,'l',2,.5);G('locker','locker',Rr(.4),1.5,'l',1.4,.5);
+  G('ammobox','ammocrate',2.6,4.1,'f',1,.55,.3);G('safe','safe',.6,Bk(.55),'f',.9,.8,.35);F('lamp',L(.6),Fr(.6),'f',1.6);F('keg',Rr(.6),Fr(.6),'f',.9,{col:.45})}
+ else{F('#lift',-1.2,.6,'r',4.6,{y:.15});F(CARM[rt()*5|0],-1.2,.6,'r',4.4,{col:2.2,y:.85});G('toolwall','toolwall',L(.45),1.5,'r',3,.8,.4);G('tools','workbench',Rr(.45),-.4,'l',2.4,.8,.4);
+  G('fuel','fuelrack',Rr(.55),3.4,'l',1.9,.5,.3);G('parts','wallshelf',3.4,Bk(.55),'f',2.6,.5,.3,{tint:'#5a6470'});K('crate','crate_big',L(1),Bk(1),'f',1.3,.8);K('crate','crate_big',Rr(1),Fr(1.3),'f',1.3,.8);
+  F('#tires',5.6,Bk(1.2),'f',1,{col:.45});F('#tires',L(.8),Fr(1),'f',1,{col:.45});F('barrel',L(1.9),Fr(.8),'f',1,{col:.5});F('keg',-4.6,Bk(.7),'f',.9,{col:.45})}
  const b={k,x:cx,z:cz,hx:t.ax==0?hw:hd,hz:t.ax==0?hd:hw,w,d,H,side,ax:t.ax,town:t,walls,furn:f,conts:c,dg,lit:rt()<.5,roof:['#a84a32','#6a4a3a','#4a5a6a','#8a3a2a','#3a5a4a'][rt()*5|0],wall:k=='house'?['#e8dcc4','#d8c8a8','#c8d0c0','#e4d0b8','#cfc2b0'][rt()*5|0]:{shop:'#e6e0d4',clinic:'#f0f0ec',police:'#d4dae4',garage:'#a8a49c'}[k]};
- b.W=W;for(const wl of walls)objs.push(Object.assign({t:'box'},wl));for(const o of c){o.bld=b;objs.push(o)}
+ b.W=W;for(const wl of walls.concat(fb))objs.push(Object.assign({t:'box'},wl));for(const o of c){o.bld=b;objs.push(o)}
  for(const fu of f)if(fu.col)objs.push({t:'post',x:fu.p[0],z:fu.p[1],r:typeof fu.col=='number'&&fu.col>1?fu.col:.8});
  return b}
 /* heights */
