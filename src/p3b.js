@@ -50,7 +50,7 @@ function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b
  msg('Có tiếng động trong '+BNAME[b.k].toLowerCase()+'... cẩn thận!')}
 
 /* loot */
-const CONTN={fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
+const CONTN={fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
 const LOOT={fridge:[['can',.6,1,2],['bottle',.6,1,2],['meat',.25,1,1],['soup',.15,1,1],['berry',.3,1,3]],
  shelf:[['cloth',.55,1,2],['bandage',.3,1,1],['can',.3,1,1],['money',.5,5,20],['ammo',.15,2,5],['bottle',.25,1,1]],
  chest:[['money',.7,10,35],['ammo',.35,3,8],['cloth',.4,1,2],['shell',.12,2,3],['scrap',.3,1,2]],
@@ -61,7 +61,10 @@ const LOOT={fridge:[['can',.6,1,2],['bottle',.6,1,2],['meat',.25,1,1],['soup',.1
  locker:[['money',.6,15,45],['cloth',.4,1,2],['bandage',.4,1,1],['ammo',.45,4,10],['shell',.25,2,4],['medkit',.08,1,1]],
  ammobox:[['ammo',.95,10,24],['shell',.7,4,8]],safe:[['money',1,40,120],['ammo',.2,6,12]],
  fuel:[['jerry',.9,1,2],['scrap',.2,1,1]],toolwall:[['kit',.6,1,1],['scrap',.6,2,4],['trap',.2,1,1]],parts:[['scrap',.8,2,4],['kit',.35,1,1],['cloth',.3,1,2],['jerry',.15,1,1]],
- register:[['money',1,20,60]],medcab:[['bandage',.8,1,2],['medkit',.35,1,1],['cloth',.4,1,2]],
+ register:[['money',1,20,60]],medcab:[['bandage',.85,1,3],['medkit',.4,1,1],['cloth',.4,1,2],['bottle',.2,1,1]],
+ trolley:[['bandage',.8,1,2],['medkit',.3,1,1],['cloth',.4,1,2]],reception:[['money',.7,10,35],['bandage',.4,1,1],['bottle',.3,1,1]],
+ kitchen:[['can',.6,1,2],['soup',.3,1,1],['bottle',.5,1,2],['berry',.3,1,3]],wardrobe:[['cloth',.85,1,3],['money',.35,5,25],['bandage',.2,1,1],['hide',.1,1,1]],
+ nightstand:[['money',.6,5,30],['bandage',.35,1,1],['ammo',.2,2,6],['flare',.1,1,1],['medkit',.05,1,1]],
  desk:[['money',.5,10,30],['ammo',.6,4,10],['shell',.3,2,4]],armory:[['ammo',.85,8,16],['shell',.5,3,6],['bandage',.3,1,1],['gun',.15],['shotgun',.08]],
  crate:[['scrap',.8,1,3],['wood',.5,2,4],['jerry',.2,1,1],['kit',.15,1,1],['trap',.1,1,1]],tools:[['kit',.55,1,1],['scrap',.6,2,3],['jerry',.35,1,1],['ammo',.15,3,6]]};
 function lootCont(o){if(o.gone)return;o.gone=600+R()*300;const g=[];
@@ -84,7 +87,7 @@ const PROC={
   for(const y of[.14,.6,1.05,1.5]){P.push([bx(L,.04,D,0,y,0),'#d8dce0']);if(y<1.4)for(const z of[-.28,.28])goodsRow(P,L,y+.02,z,.4,rr)}return pmesh(P)},
  wallshelf(L,rr,o){const P=[],D=.5,c=o.tint||'#8a6a4a';P.push([bx(L,2,.05,0,1,-D/2),c]);for(const s of[-1,1])P.push([bx(.05,2,D,s*L/2,1,0),c]);
   for(const y of[.1,.55,1,1.45,1.9]){P.push([bx(L,.04,D,0,y,0),c]);if(y<1.8)goodsRow(P,L,y+.02,.02,D*.8,rr)}return pmesh(P)},
- counter(L,rr){const P=[];P.push([bx(L,1,.7,0,.5,0),'#7a5a3a']);P.push([bx(L+.1,.06,.8,0,1.03,0),'#d8d0c0']);P.push([bx(.45,.25,.35,L/2-.4,1.18,0),'#2e3136']);P.push([bx(.3,.2,.04,L/2-.4,1.4,-.1),'#1c2a36']);
+ counter(L,rr,o){const P=[];P.push([bx(L,1,.7,0,.5,0),o.tint||'#7a5a3a']);P.push([bx(L+.1,.06,.8,0,1.03,0),'#d8d0c0']);P.push([bx(.45,.25,.35,L/2-.4,1.18,0),'#2e3136']);P.push([bx(.3,.2,.04,L/2-.4,1.4,-.1),'#1c2a36']);
   for(let i=0;i<4;i++)P.push([bx(.18,.22,.14,-L/2+.4+i*.25,1.17,.1),GOODS[(rr()*8)|0]]);return pmesh(P)},
  desk(L){const P=[];P.push([bx(L,.05,.8,0,.76,0),'#8a6a4a']);for(const s of[-1,1])P.push([bx(.06,.75,.7,s*(L/2-.05),.38,0),'#5a4a3a']);P.push([bx(L*.4,.7,.7,L*.25,.38,0),'#6a5a4a']);
   P.push([bx(.55,.35,.04,0,1.05,-.15),'#1c2026']);P.push([bx(.1,.15,.1,0,.85,-.18),'#2e3136']);P.push([bx(.5,.03,.18,0,.8,.1),'#3a3e44']);
@@ -103,5 +106,27 @@ const PROC={
   P.push([bx(.25,.2,.3,-L/2+.4,1.05,0),'#3a5a8a']);P.push([cy(.12,.12,.2,1.01,0),'#8a9098']);P.push([bx(.5,.06,.08,.6,.98,.1),'#c8ccd0']);return pmesh(P)},
  fuelrack(L){const P=[];for(const y of[.05,.85])P.push([bx(L,.05,.5,0,y,0),'#5a5e66']);for(const s of[-1,1])P.push([bx(.05,1.4,.5,s*L/2,.7,0),'#5a5e66']);
   for(const y of[.08,.88])for(let x=-L/2+.25;x<L/2-.15;x+=.36){P.push([bx(.28,.42,.18,x,y+.21,0),'#c8281e']);P.push([bx(.06,.08,.06,x+.08,y+.46,0),'#2a2a2a'])}return pmesh(P)},
+ dbed(W,rr){const P=[],c=['#c84a4a','#4a7ac8','#5aa06a','#d8a040'][rr()*4|0];P.push([bx(W,.35,2.1,0,.2,0),'#6a4a32']);P.push([bx(W+.1,1.1,.1,0,.55,-1.05),'#5a3a26']);P.push([bx(W-.08,.2,2,0,.47,0),'#f0ece4']);
+  P.push([bx(W-.04,.06,1.4,0,.6,.3),c]);for(const s of[-1,1])P.push([bx(W*.4,.14,.4,s*W*.23,.65,-.75),'#ffffff']);return pmesh(P)},
+ nightstand(W){const P=[];P.push([bx(W,.55,W,0,.28,0),'#7a5a3a']);P.push([bx(W*.8,.02,.02,0,.38,W/2),'#3a2a1a']);P.push([cy(.08,.03,0,.57,0),'#c8b070']);P.push([cy(.02,.3,0,.72,0),'#c8b070']);P.push([cy(.14,.2,0,.95,0),'#f0e0b0']);return pmesh(P)},
+ wardrobe(L){const P=[];P.push([bx(L,2.1,.6,0,1.05,0),'#8a6444']);P.push([bx(.02,1.9,.02,0,1.05,.31),'#4a3424']);for(const s of[-1,1])P.push([bx(.04,.3,.04,s*.1,1.1,.32),'#d0c090']);P.push([bx(L+.04,.06,.64,0,2.12,0),'#6a4a32']);return pmesh(P)},
+ kitchen(L){const P=[];P.push([bx(L,.85,.62,0,.43,0),'#e8e2d6']);P.push([bx(L+.04,.05,.66,0,.88,0),'#5a5e66']);for(let x=-L/2+.3;x<L/2;x+=.6)P.push([bx(.55,.7,.02,x,.45,.32),'#d8d0c0']);
+  P.push([bx(.6,.05,.4,-L/4,.9,0),'#a8b0b8']);P.push([cy(.03,.3,-L/4,1.05,-.2),'#a8b0b8']);for(const dx of[-.15,.15])for(const dz of[-.12,.12])P.push([cy(.1,.03,L/4+dx,.92,dz),'#222']);
+  P.push([bx(L,.7,.35,0,1.95,-.14),'#d8cfbe']);P.push([bx(.3,.3,.25,L/4,1.2,0),'#7a7e86']);return pmesh(P)},
+ dtable(L){const P=[];P.push([bx(L,.05,.9,0,.75,0),'#9a7050']);for(const s of[-1,1])for(const z of[-.35,.35])P.push([bx(.06,.73,.06,s*(L/2-.1),.37,z),'#5a3a26']);
+  for(const x of[-L/4,L/4])for(const z of[-1,1]){P.push([bx(.4,.05,.4,x,.45,z*.65),'#7a5a3a']);P.push([bx(.4,.5,.05,x,.72,z*.85),'#7a5a3a']);for(const sx of[-1,1])P.push([bx(.04,.43,.04,x+sx*.17,.22,z*.65),'#5a3a26'])}
+  P.push([cy(.15,.05,0,.8,0),'#e8e4da']);return pmesh(P)},
+ tvstand(L){const P=[];P.push([bx(L,.5,.45,0,.25,0),'#4a3a30']);P.push([bx(L*.75,.55,.05,0,.85,-.05),'#15171a']);P.push([bx(.2,.1,.15,0,.55,-.05),'#2a2a2a']);return pmesh(P)},
+ hbed(W){const P=[];P.push([bx(W,.08,2,0,.55,0),'#c0c4c8']);for(const s of[-1,1])for(const z of[-.9,.9])P.push([cy(.025,.55,s*(W/2-.05),.28,z),'#a0a4a8']);P.push([bx(W-.05,.15,1.95,0,.66,0),'#f4f6f8']);
+  P.push([bx(W-.1,.04,1.3,0,.75,.3),'#8ac0d8']);P.push([bx(W*.6,.1,.35,0,.78,-.75),'#fff']);P.push([bx(W,.6,.05,0,.85,-1),'#d0d4d8']);for(const s of[-1,1])P.push([bx(.03,.2,1,s*W/2,.82,.2),'#a0a4a8']);
+  P.push([cy(.02,1.8,W/2+.25,.9,-.8),'#c0c4c8']);P.push([bx(.15,.22,.06,W/2+.25,1.65,-.8),'#d8f0f8']);P.push([cy(.18,.03,W/2+.25,.02,-.8),'#80848a']);return pmesh(P)},
+ curtain(L){const P=[];P.push([bx(L,.04,.04,0,2.1,0),'#a0a4a8']);for(let x=-L/2+.1;x<L/2;x+=.2)P.push([bx(.2,1.7,.03,x+.1,1.15,((x*5|0)%2)*.05),'#8ad0c8']);return pmesh(P)},
+ medcab(L){const P=[];P.push([bx(L,2,.5,0,1,0),'#f0f2f4']);for(const y of[.5,1,1.45])P.push([bx(L-.1,.03,.45,0,y,0),'#d8dce0']);
+  for(const y of[1.02,1.47])for(let x=-L/2+.15;x<L/2-.15;x+=.22)P.push([bx(.16,.2,.2,x+.08,y+.11,0),['#e05050','#f0f0f0','#5090e0','#60c080'][(x*9+y*3|0)&3]]);
+  P.push([bx(L-.05,.95,.02,0,1.45,.26),'#b8d8e8']);P.push([bx(.4,.35,.02,0,.25,.26),'#e02a2a']);return pmesh(P)},
+ trolley(W){const P=[];for(const y of[.25,.85])P.push([bx(W,.04,.5,0,y,0),'#d8dce0']);for(const s of[-1,1])for(const z of[-.22,.22])P.push([cy(.02,.85,s*(W/2-.03),.45,z),'#a0a4a8']);
+  P.push([bx(.25,.15,.18,-.15,.95,0),'#f0f0f0']);P.push([bx(.15,.1,.12,.2,.92,.05),'#e05050']);P.push([bx(.2,.08,.2,0,.3,0),'#5090e0']);return pmesh(P)},
+ chairs(L){const P=[],n=Math.floor(L/.55);P.push([bx(L,.06,.5,0,.45,0),'#5a5e66']);for(let i=0;i<n;i++){const x=-L/2+.275+i*.55;P.push([bx(.48,.08,.45,x,.5,0),'#3a7ab0']);P.push([bx(.48,.45,.06,x,.78,-.22),'#3a7ab0'])}
+  for(const s of[-1,1])P.push([bx(.06,.45,.4,s*(L/2-.1),.22,0),'#4a4e56']);return pmesh(P)},
  tires(){const P=[];for(let i=0;i<4;i++)P.push([new T.TorusGeometry(.32,.13,6,12).rotateX(Math.PI/2).translate(0,.13+i*.26,0),'#1e2024']);return pmesh(P)}};
 function procItem(f,i){const rr=rng(i*7919+13),m=PROC[f.m.slice(1)](f.sz,rr,f);return m}

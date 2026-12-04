@@ -46,13 +46,19 @@ function mkBld(t,side,q,rt){
  const F=(m,u,n,dir,sz,o={})=>{f.push(Object.assign({m,p:W(u,n),ry:yaw(dir),sz},o));if(o.bx){const[a,e]=o.bx,lr=dir=='l'||dir=='r';fb.push(lr?box(u-e,u+e,n-a,n+a):box(u-a,u+a,n-e,n+e))}};
  const K=(kind,m,u,n,dir,sz,r=.7,o)=>{const[x,z]=W(u,n);c.push({t:'cont',ck:kind,x,z,r,max:1,hp:1,gone:0,y:0});F(m,u,n,dir,sz,o)};
  const G=(kind,m,u,n,dir,L,dp,r=.3,o={})=>K(kind,'#'+m,u,n,dir,L,r,Object.assign({bx:[L/2,dp/2]},o));
- if(k=='house'){F('bed',L(1.3),Bk(1.2),'f',2.2,{col:1});K('chest','chest',L(1.3),Bk(2.9),'f',.9,.5);K('fridge','fridge',Rr(.6),Bk(.55),'f',1.9,.55);F('stove',Rr(1.6),Bk(.55),'f',1,{col:1});F('sink',Rr(2.6),Bk(.55),'f',1);
-  K('shelf','shelf',Rr(.45),Fr(2.2),'l',2,.6);F('table',1,.2,'f',1.4,{col:1});F('couch',L(1.4),Fr(1.4),'b',2,{col:1});F('rug',-.2,.2,'f',2.6,{flat:1});F('lamp',L(.5),Fr(.5),'f',1.6);if(rt()<.6)F('pot',1,.2,'f',.4,{y:.78})}
+ if(k=='house'){const M=rt()<.5?1:-1,X=u=>u*M,D=d=>M<0?{l:'r',r:'l'}[d]||d:d,Hf=(m,u,n,dir,sz,o)=>F(m,X(u),n,D(dir),sz,o),Hk=(kd,m,u,n,dir,sz,r,o)=>K(kd,m,X(u),n,D(dir),sz,r,o),Hg=(kd,m,u,n,dir,L,dp,r,o)=>Hk(kd,'#'+m,u,n,dir,L,r,Object.assign({bx:[L/2,dp/2]},o));
+  Hf('#dbed',L(1.1),Bk(1.35),'f',1.6,{bx:[.8,1.05]});Hk('nightstand','#nightstand',L(2.25),Bk(.55),'f',.45,.3,{bx:[.23,.23]});Hg('wardrobe','wardrobe',L(.6),.5,'r',1.4,.6,.3);
+  Hk('fridge','fridge',Rr(.7),Bk(.6),'f',1.9,.5);Hg('kitchen','kitchen',Rr(2.6),Bk(.63),'f',2.7,.62,.3);Hf('#dtable',Rr(2.2),.3,'f',1.4,{bx:[.7,.45]});
+  Hf('couch',L(.8),Fr(1.6),'r',2,{col:.7});Hf('#tvstand',-1.7,Fr(1.6),'l',1.2,{bx:[.6,.23]});Hf('rug',-2.6,Fr(1.6),'f',1.8,{flat:1});
+  Hg('shelf','wallshelf',Rr(.55),Fr(1.5),'l',1.5,.5,.3,{tint:'#6a4a32'});Hf('lamp',Rr(.5),Fr(.4),'f',1.5);if(rt()<.6)Hf('pot',Rr(2.2),.3,'f',.35,{y:.8})}
  else if(k=='shop'){for(const u of[-3.4,3])for(const n of[-1.8,1.6])G('shopshelf','gondola',u,n,'f',3.4,1.1);
   for(const n of[-.6,2.2])G('goods','wallshelf',L(.55),n,'r',2.6,.5);for(const n of[1,3.4])G('pharmacy','wallshelf',Rr(.55),n,'l',2.3,.5,.3,{tint:'#dfe4ea'});
   for(const u of[-4.6,-2.6,-.6])K('fridge','fridge',u,Bk(.55),'f',2,.55);G('shopshelf','wallshelf',3,Bk(.55),'f',3,.5);
   G('register','counter',4.9,Fr(2.2),'l',2.4,.7,.4);F('crate_small',L(.7),Fr(.8),'f',.8,{col:.5});F('crate_small',L(1.5),Bk(.7),'f',.7)}
- else if(k=='clinic'){for(const n of[-2.5,0,2.5])F('bed',L(1.3),n,'r',2.2,{col:1});for(const u of[-1,2,5])K('medcab','shelf',u,Bk(.45),'f',2,.6);K('desk','table',Rr(2),Fr(2.5),'f',1.5,.8);F('rug',2,0,'f',3,{flat:1});F('lamp',Rr(.5),Fr(.5),'f',1.6)}
+ else if(k=='clinic'){G('reception','counter',-4,Fr(2.4),'f',3,.7,.4,{tint:'#e8ecf0'});F('#chairs',3.6,Fr(.8),'b',3.3,{bx:[1.65,.25]});
+  for(const n of[-.9,1.3,3.5])F('#hbed',L(1.3),n,'r',.9,{bx:[1,.45]});for(const n of[.2,2.4])F('#curtain',L(1.3),n,'f',2.1);G('trolley','trolley',L(3.1),.2,'f',.7,.5,.3);G('trolley','trolley',L(3.1),3.4,'f',.7,.5,.3);
+  G('medcab','medcab',.6,Bk(.55),'f',2,.5);G('medcab','medcab',3,Bk(.55),'f',2,.5);G('pharmacy','wallshelf',Rr(.55),2.2,'l',2.4,.5,.3,{tint:'#dfe4ea'});G('locker','locker',Rr(.4),4.8,'l',1.2,.5);
+  G('reception','desk',2.4,-.9,'f',1.6,.8,.4);F('#hbed',Rr(1.3),-1.2,'l',.9,{bx:[1,.45]});F('lamp',L(.6),Fr(.6),'f',1.6)}
  else if(k=='police'){G('desk','counter',-3.6,Fr(2.4),'f',3,.7,.4);G('desk','desk',3.2,Fr(2.6),'f',1.6,.8,.4);G('desk','desk',5.6,Fr(2.6),'f',1.6,.8,.4);G('desk','desk',3.2,.6,'f',1.6,.8,.4);
   F('#bars',-4.6,1.4,'f',5.2,{bx:[2.3,.06]});F('#bars',-2,3.55,'r',4.3,{bx:[2.15,.06]});F('bed',L(1.1),Bk(1.1),'r',2,{col:.7});
   G('gunrack','gunrack',4.6,Bk(.4),'f',2.6,.5);G('locker','locker',Rr(.4),3.4,'l',2,.5);G('locker','locker',Rr(.4),1.5,'l',1.4,.5);

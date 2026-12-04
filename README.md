@@ -15,6 +15,8 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Cứ 5 ngày có một đêm trăng máu: trời đỏ, zombie kéo đến gấp đôi, có zombie khổng lồ máu trâu đánh rất đau
 - Bẫy chông đặt quanh xe để phòng thủ, áo khoác da giảm sát thương và chống lạnh khi giông bão
 - 4 khu phố rải trên bản đồ (Phố Hoa Sữa, Thị trấn Bến Đò, Xóm Cầu Tre, Phố Chợ Cũ), mỗi khu có nhà dân, cửa hàng tạp hóa, trạm y tế, đồn công an hoặc gara. Nhà nào cũng vào được: mái tự ẩn khi bước vào, lục tủ lạnh, tủ đồ, rương, kệ hàng, tủ thuốc, tủ vũ khí, thùng gỗ để nhặt đồ. Đồ hồi lại sau một thời gian. Trong nhà không có nắng nên có thể có zombie núp sẵn
+  - Nhà dân: giường đôi, tủ đầu giường (tiền, băng gạc), tủ quần áo (vải), góc bếp với tủ bếp và tủ lạnh (đồ ăn, nước), bàn ăn, sofa, TV, kệ sách. Bố trí ngẫu nhiên lật trái/phải
+  - Trạm y tế: quầy tiếp đón, ghế chờ, 3 giường bệnh có rèm và dây truyền, xe đẩy thuốc, tủ thuốc kính, quầy thuốc, tủ nhân viên, bàn bác sĩ, giường khám
   - Tạp hóa: 4 dãy kệ hàng hai mặt (đồ hộp, nước, súp), kệ gia dụng (vải, băng gạc), quầy thuốc (băng gạc, hộp cứu thương), tủ lạnh và quầy thu ngân
   - Đồn công an: quầy tiếp dân, bàn làm việc, phòng tạm giam, giá súng (súng lục, súng săn, đạn), tủ cá nhân, thùng đạn và két sắt nhiều tiền
   - Gara: cầu nâng xe, tường dụng cụ và bàn sửa xe (bộ sửa xe, sắt vụn), kệ can xăng, kệ phụ tùng
