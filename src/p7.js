@@ -58,14 +58,15 @@ function render(dt){
  // rain
  const rc=raining()?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
  if(rc){const pp=rainPos,wind=WX.type=='storm'?-4:-1.5,cx=camera.position.x,cz=camera.position.z,cy=camera.position.y;for(let i=0;i<rc;i++){const d=drops3[i];d.y-=dt*30;d.x+=wind*dt;if(d.y<-8){d.y=20+R()*4;d.x=(R()-.5)*60;d.z=(R()-.5)*60}const x=cx+d.x,z=cz+d.z,y=cy-6+d.y;pp[i*6]=x;pp[i*6+1]=y;pp[i*6+2]=z;pp[i*6+3]=x+wind*.05;pp[i*6+4]=y+.9;pp[i*6+5]=z}rainGeo.attributes.position.needsUpdate=true;rainGeo.setDrawRange(0,rc*2)}
- updGrass(fx(),fz());
+ updGrass(fx(),fz());updBoat(dt);
  // camera
  if(P.inCar&&drag.t<=0&&Math.abs(C.v)>1.5)camYaw+=angd(C.a,camYaw)*Math.min(1,dt*2.2);
+ if(P.boat&&drag.t<=0&&Math.abs(BOAT.v)>1.5)camYaw+=angd(S.bt.a,camYaw)*Math.min(1,dt*1.8);
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const gy=P.inCar?VH.root.position.y:hAt(P.x,P.z);let dd=P.inCar?12.5*Math.max(1,vt().len*.95):curB?3.2:6;const hh=P.inCar?6:curB?curB.H+6:3.1;
+ const low=P.boat||P.under,gy=P.inCar?VH.root.position.y:P.boat?BOAT.y:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?9:curB?3.2:6;const hh=P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:4.2):curB?curB.H+6:3.1;
  if(!curB){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
- const ty=Math.max(gy+hh,hAt(tx,tz)+1.5);
+ const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
  camera.lookAt(fx(),gy+(P.inCar?1.9:1.35),fz());

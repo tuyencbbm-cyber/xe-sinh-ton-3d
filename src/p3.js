@@ -65,11 +65,19 @@ function buildWorld(){
    const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.SRGBColorSpace;return t};
   const tv=rt(0),th=rt(1);tv.repeat.set(1,WS/24);th.repeat.set(WS/24,1);
   roadMat.push(new T.MeshStandardMaterial({map:tv,roughness:.85}),new T.MeshStandardMaterial({map:th,roughness:.85}));const sw=STD('#a39e92',{roughness:.9});
-  for(let k=0;k<=NXR;k++){const v=new T.Mesh(new T.PlaneGeometry(15,WS+30,1,60).rotateX(-Math.PI/2),roadMat[0]);v.position.set(k*RD,.035,WS/2);v.receiveShadow=true;scene.add(v);
-   for(const s of[-1,1]){const a=new T.Mesh(new T.BoxGeometry(2.2,.16,WS+30),sw);a.position.set(k*RD+s*8.6,.03,WS/2);a.receiveShadow=true;scene.add(a)}}
+  // a road is laid in pieces: flat stretches, and bridge stretches finely cut so they follow the arch
+  const pieces=(ax,c,u0,u1)=>{const bl=bridges.filter(b=>b.ax==ax&&b.c==c&&b.b>u0&&b.a<u1).sort((p,q)=>p.a-q.a),out=[];let u=u0;
+   for(const b of bl){if(b.a>u)out.push([u,b.a,Math.max(1,Math.ceil((b.a-u)/30))]);out.push([Math.max(u,b.a),b.b,Math.ceil((b.b-Math.max(u,b.a))/1.5)]);u=b.b}
+   if(u<u1)out.push([u,u1,Math.max(1,Math.ceil((u1-u)/30))]);return out};
+  const bend=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+bridgeH(p.getX(i),p.getZ(i)));g.computeVertexNormals();return g};
+  const lay=(ax,c,u0,u1,mat,y,uv)=>{const G=[],SW=[];for(const[a,b,n]of pieces(ax,c,u0,u1)){const L=b-a,m=(a+b)/2;
+    const g=new T.PlaneGeometry(15,L,1,n).rotateX(-Math.PI/2);if(!ax)g.rotateY(Math.PI/2);g.translate(ax?c:m,y,ax?m:c);
+    const p=g.attributes.position,t=g.attributes.uv;for(let i=0;i<p.count;i++){const[uu,vv]=uv(p.getX(i),p.getZ(i));t.setXY(i,uu,vv)}G.push(bend(g));
+    for(const s of[-1,1]){const w=new T.BoxGeometry(2.2,.16,L,1,1,n);if(!ax)w.rotateY(Math.PI/2);w.translate(ax?c+s*8.6:m,y-.005,ax?m:c+s*8.6);SW.push(bend(w))}}
+   const r=new T.Mesh(mergeGeometries(G),mat);r.receiveShadow=true;scene.add(r);const w=new T.Mesh(mergeGeometries(SW),sw);w.receiveShadow=true;scene.add(w)};
+  for(let k=0;k<=NXR;k++)lay(1,k*RD,-15,WS+15,roadMat[0],.035,(x,z)=>[(x-k*RD+7.5)/15,(z+15)/(WS+30)]);
   for(let k=0;k<=WS/RD;k++){const xe=roadEnd(k*RD),L=xe+15,t=th.clone();t.repeat.set(L/24,1);t.needsUpdate=true;const m=new T.MeshStandardMaterial({map:t,roughness:.85});roadMat.push(m);
-   const h=new T.Mesh(new T.PlaneGeometry(L,15,60,1).rotateX(-Math.PI/2),m);h.position.set(xe-L/2,.045,k*RD);h.receiveShadow=true;scene.add(h);
-   for(const s of[-1,1]){const b=new T.Mesh(new T.BoxGeometry(L,.16,2.2),sw);b.position.set(xe-L/2,.035,k*RD+s*8.6);b.receiveShadow=true;scene.add(b)}}}
+   lay(0,k*RD,xe-L,xe,m,.045,(x,z)=>[(x-xe+L)/L,(z-k*RD+7.5)/15])}}
  // water
  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=Math.sin(x/128*6.28*3+Math.sin(y/128*6.28*2)*1.5)*.5,b=Math.cos(y/128*6.28*4+Math.sin(x/128*6.28)*1.2)*.5,i=(y*128+x)*4;im.data[i]=128+a*60;im.data[i+1]=128+b*60;im.data[i+2]=255;im.data[i+3]=255}g.putImageData(im,0,0);waterNM=new T.CanvasTexture(c);waterNM.wrapS=waterNM.wrapT=T.RepeatWrapping;waterNM.repeat.set(3,3)}
  const WM=new T.MeshStandardMaterial({color:'#3a7f9e',roughness:.06,metalness:.1,transparent:true,opacity:.86,normalMap:waterNM,normalScale:new T.Vector2(.25,.25)});

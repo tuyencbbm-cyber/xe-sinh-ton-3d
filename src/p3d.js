@@ -2,12 +2,14 @@
 let LHB=null;const FBOATS=[];
 function buildCoast(){
  const P=[],add=(g,c)=>P.push([g,c]),B=(w,h,d,x,y,z,c,ry=0)=>add(new T.BoxGeometry(w,h,d).rotateY(ry).translate(x,y,z),c),CYL=(r0,r1,h,x,y,z,c,s=10)=>add(new T.CylinderGeometry(r0,r1,h,s).translate(x,y,z),c);
- // bridges: concrete deck, parapets, girders and piers standing in the water
- for(const b of bridges){const L=b.b-b.a,m=(b.a+b.b)/2,at=(u,n)=>b.ax?[b.c+n,u]:[u,b.c+n],box=(w,h,d,u,n,y,c)=>{const[x,z]=at(u,n);B(b.ax?w:d,h,b.ax?d:w,x,y,z,c)};
-  box(20.6,.9,L,m,0,-.47,'#9a968c');
-  for(const sd of[-1,1]){box(.4,1,L,m,sd*10.1,.45,'#cfcbc0');box(.55,.14,L,m,sd*10.1,1.0,'#8a8680');box(1.2,1.3,L,m,sd*5.5,-1.5,'#86827a')}
-  for(let u=b.a+9;u<b.b-6;u+=15)for(const sd of[-1,1]){const[x,z]=at(u,sd*5.5);CYL(.8,.95,4,x,-3.2,z,'#8e8a82')}
-  for(let u=b.a+3;u<=b.b;u+=24){const sd=((u-b.a)/24|0)%2?1:-1,[x,z]=at(u,sd*10.1);CYL(.07,.09,4.6,x,3.3,z,'#4a4e54',6);glow(x,5.5,z,3.2)}}
+ // bridges: an arched concrete deck in short tilted pieces, parapets, girders, piers standing in the water
+ for(const b of bridges){const at=(u,n)=>b.ax?[b.c+n,u]:[u,b.c+n];
+  const seg=(u0,u1,n,w,h,dy,c)=>{const y0=bridgeY(b,u0),y1=bridgeY(b,u1),L=Math.hypot(u1-u0,y1-y0)+.06,s=Math.atan2(y1-y0,u1-u0),[x,z]=at((u0+u1)/2,n),y=(y0+y1)/2+dy;
+   const g=b.ax?new T.BoxGeometry(w,h,L).rotateX(-s):new T.BoxGeometry(L,h,w).rotateZ(s);add(g.translate(x,y,z),c)};
+  for(let u=b.a;u<b.b-.01;u+=2){const u1=Math.min(b.b,u+2);seg(u,u1,0,20.6,.9,-.47,'#9a968c');
+   for(const sd of[-1,1]){seg(u,u1,sd*10.1,.4,1,.45,'#cfcbc0');seg(u,u1,sd*10.1,.55,.14,1.0,'#8a8680');seg(u,u1,sd*5.5,1.2,1.3,-1.5,'#86827a')}}
+  for(let u=b.a+3;u<=b.b;u+=24){const sd=((u-b.a)/24|0)%2?1:-1,[x,z]=at(u,sd*10.1),y=bridgeY(b,u);CYL(.07,.09,4.6,x,y+3.3,z,'#4a4e54',6);glow(x,y+5.5,z,3.2)}}
+ for(const p of BPIERS){const top=BH-2.15,bot=-5.5;CYL(.8,.95,top-bot,p.x,(top+bot)/2,p.z,'#8e8a82')}
  // the pier: a ramp, then a plank deck on posts with rails
  {const p=PIER,dl=p.x1-p.x0-5,dm=(p.x0+5+p.x1)/2;
   B(dl,.25,p.hw*2,dm,p.y-.13,p.z,'#8a6a46');for(let x=p.x0+5.4;x<p.x1;x+=.9)B(.08,.02,p.hw*2-.1,x,p.y,p.z,'#6e5236');

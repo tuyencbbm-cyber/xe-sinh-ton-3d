@@ -20,14 +20,16 @@ tap('bCar',()=>toggleCar());tap('bMenu',()=>toggleMenu());tap('bWC',()=>wc());ta
 /* ---------- car & stances ---------- */
 function toggleCar(){
  if(!running||paused||busy>0||deadT)return;
+ if(P.boat){leaveBoat();return}
+ if(!P.inCar&&nearBoat()&&!(dist(P.x,P.z,C.x,C.z)<dist(P.x,P.z,S.bt.x,S.bt.z))){boardBoat();return}
  if(P.inCar){if(Math.abs(C.v)>3){msg('Dừng xe lại đã!');return}P.inCar=false;P.x=C.x+Math.cos(C.a)*2.4;P.z=C.z-Math.sin(C.a)*2.4;P.a=C.a;if(comp){comp.x=C.x-Math.cos(C.a)*2.4;comp.z=C.z+Math.sin(C.a)*2.4}snd(.15,.3,500);return}
  if(dist(P.x,P.z,C.x,C.z)>5){msg('Đến gần xe để lên xe');return}
  if(C.hp<=0){msg('Xe hỏng nặng! Dùng bộ sửa xe trước');return}
  P.sit=false;P.act=null;P.jy=0;P.vy=0;pl.one=null;showItem(pl,null);P.inCar=true;snd(.15,.3,500);
 }
 function standUp(){if(!P.sit||P.act=='stand')return;P.act='stand';oneA(pl,'Sit_Floor_StandUp',{dur:.85,onEnd:()=>{P.sit=false;P.act=null}})}
-function toggleSit(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
-function jump(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
+function toggleSit(){if(!running||paused||P.inCar||P.boat||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
+function jump(){if(!running||paused||P.inCar||P.boat||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
  P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
 function swapW(){if(!running||paused)return;const L=['knife'].concat(GUNK.filter(k=>S.tools[k]));if(L.length<2){msg('Chưa có súng. Mua ở trạm xăng hoặc cửa hàng vũ khí trong Vùng Xanh');return}S.wpn=L[(L.indexOf(curW())+1)%L.length];if(!P.act&&!P.inCar)showItem(pl,handItem());msg('Cầm '+WPN_N[handItem()].toLowerCase());snd(.05,.2,3000)}
 let meleeI=0;
@@ -39,7 +41,7 @@ function toggleRun(){if(!running||paused)return;P.run=!P.run;if(P.run&&P.sit)sta
 
 /* ---------- actions ---------- */
 function target(){
- if(P.inCar)return null;let best=null,bd=1e9;
+ if(P.inCar||P.boat)return null;let best=null,bd=1e9;
  for(const n of npcs)if(n.c.g.visible){const d=dist(P.x,P.z,n.x,n.z);if(d<2.8&&d<bd){bd=d;best=n}}
  if(best)return best;
  if(AD&&AD.landed&&!AD.open&&dist(P.x,P.z,AD.x,AD.z)<2.8)return AD;
@@ -49,6 +51,7 @@ function target(){
 const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',cont:'Lục đồ'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
+ if(P.boat){boatAct();return}
  if(P.act=='fish'){stopFish('Thu cần câu');return}
  if(!o||P.act||deadT)return;
  if(P.sit){standUp();return}
@@ -99,7 +102,8 @@ function wc(){
 function useItem(k){
  const it=ITEMS[k];if(!(S.inv[k]>0))return;
  if(it.place){if(k=='trap'){if(!placeTrap())return;closeMenu()}else{if(AD&&!AD.open){msg('Đang có một thùng tiếp tế chưa mở');return}closeMenu();spawnDrop(true)}S.inv[k]--;return}
- if(it.car){if(!nearCar()){msg('Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(fuelMax(),C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
+ if(it.car&&it.car=='fuel'&&!P.inCar&&(P.boat||dist(P.x,P.z,S.bt.x,S.bt.z)<6)){if(S.bt.f>=BOATF-1){msg('Bình xăng thuyền đã đầy');return}S.bt.f=Math.min(BOATF,S.bt.f+20)}
+ else if(it.car){if(!nearCar()){msg(it.car=='fuel'?'Phải ở gần xe hoặc thuyền':'Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(fuelMax(),C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
  else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
  S.inv[k]--;msg(it.raw?'Đau bụng quá! Lần sau nên nướng chín trên lửa trại':it.v+': '+it.n);if(it.raw){hurtT=.3}
 }

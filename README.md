@@ -12,6 +12,8 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - 3 khu phố mới (Phố Cầu Mới, Thị trấn Cửa Biển, Làng Chài), 3 trạm xăng mới và 1 gara mới
   - Nước sâu: người bơi được nhưng chậm và mất sức nhanh. Xe không lội qua sông hay biển được, phải tìm cầu. Zombie và thú không sinh ra dưới nước
   - Câu cá ven sông, ven biển và ở đầu cầu tàu. Nước biển mặn, không uống được
+  - **Xuồng máy**: mỗi người có một chiếc neo cạnh cầu tàu. Đến gần bấm "Lên thuyền", lái như lái xe, chạy được trên sông và biển, chui qua gầm cầu. Sát bờ hoặc cầu tàu thì bấm "Lên bờ". Xuồng có bình xăng riêng (dùng can xăng khi ngồi trên hoặc đứng gần xuồng), có cần câu thì câu cá ngay trên xuồng. Trên xuồng chỉ bắn súng được. Bản đồ có nút "Về thuyền", chơi trực tuyến thấy xuồng của nhau
+  - Cầu xây dạng vòm, giữa cầu cao 4 m để xuồng qua được, trụ cầu chừa luồng ở giữa dòng
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới
 - Ngày và đêm, trời nắng, mưa, giông có sấm sét
 - Zombie và bộ xương xuất hiện ban đêm, cháy dưới nắng
@@ -142,6 +144,7 @@ Cấu trúc:
 - `src/p5d.js` — menu túi đồ, chế tạo, nhà xe, cửa hàng, cài đặt
 - `src/p6.js` — thời tiết, vật lý xe, zombie, vòng lặp cập nhật, HUD
 - `src/p6c.js` — động vật, câu cá, thùng tiếp tế, trăng máu, bẫy, súng săn
+- `src/p6d.js` — xuồng máy: mô hình, lái, lên bờ, xăng, câu cá trên xuồng, xuồng của người chơi khác
 - `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, tổ đội
 - `server/server.js` — máy chủ game (trang web + WebSocket)
 - `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động

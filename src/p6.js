@@ -83,6 +83,9 @@ function update(dt){
   carPhys(dt,th,st);P.x=C.x;P.z=C.z;
   if(C.hp<=0){P.inCar=false;P.x=C.x+2.6;msg('Xe hỏng nặng! Bạn phải ra ngoài')}
   if(C.fuel<=0&&th&&!update.nf){msg('Hết xăng! Mua ở trạm hoặc chế can xăng');update.nf=1;setTimeout(()=>update.nf=0,4000)}
+ }else if(P.boat){
+  let[th,st]=driveIn(kb,wdx,wdz,S.bt.a,BOAT.v);if(P.act)th=st=0;
+  boatPhys(dt,th,st);carPhys(dt,0,0);P.x=S.bt.x;P.z=S.bt.z;P.spd=0;P.swim=P.wade=false;P.under=bridgeZone(P.x,P.z);if(aimT<=0&&P.act!='fish')P.a=S.bt.a;
  }else{
   carPhys(dt,0,0);
   let m=Math.hypot(wdx,wdz);if(m>1){wdx/=m;wdz/=m;m=1}
@@ -96,8 +99,8 @@ function update(dt){
   if(P.sit){S.energy+=dt*(nearFire(P.x,P.z)?2.2:1.3);if(S.food>30&&S.water>30)S.hp+=dt*.4}
   P.spd=m>.15?sp*m:0;
   if(m>.15){P.x+=wdx*sp*dt;P.z+=wdz*sp*dt;if(aimT<=0){const ta=Math.atan2(wdx,wdz);P.a+=angd(ta,P.a)*Math.min(1,dt*12)}}
-  P.x=clamp(P.x,2,WS-2);P.z=clamp(P.z,2,WS-2);collide(P,.45);carPush(P,.45);netPush(P,.45);
-  {const dep=WL-hAt(P.x,P.z),sw=dep>1.05;P.wade=dep>.35;if(sw&&!P.swim)msg(S.tools.jacket?'Đang bơi... chậm và mệt, áo khoác da ướt sũng!':'Đang bơi... chậm và mệt, cẩn thận!');P.swim=sw;if(sw){S.energy-=dt*.3;if(P.sit)P.sit=false}}
+  P.x=clamp(P.x,2,WS-2);P.z=clamp(P.z,2,WS-2);P.under=bridgeZone(P.x,P.z)&&(P.under||P.swim);collide(P,.45,P.under);carPush(P,.45);netPush(P,.45);
+  {const dep=WL-(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z)),sw=dep>1.05;P.wade=dep>.35;if(sw&&!P.swim)msg(S.tools.jacket?'Đang bơi... chậm và mệt, áo khoác da ướt sũng!':'Đang bơi... chậm và mệt, cẩn thận!');P.swim=sw;if(sw){S.energy-=dt*.3;if(P.sit)P.sit=false}}
   if(P.jy>0||P.vy>0){P.vy-=19*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;dust(P.x,hAt(P.x,P.z)+.05,P.z,4,'#b8a888',.6);snd(.06,.2,500);if(P.spd<.3&&!P.act){oneA(pl,'Jump_Land',{dur:.3,onEnd:()=>{pl.one=null}})}else if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}}
  }
  // shoot
@@ -107,12 +110,13 @@ function update(dt){
  const gunW=curW()!='knife',mgOn=P.inCar&&hasMod('mg');
  if(mgOn&&inp.shoot&&shotCd<=0&&!deadT&&!P.safe)fireMG();
  if(inp.shoot&&shotCd<=0&&busy<=0&&!P.act&&!P.sit&&!deadT&&!gunW&&!P.safe&&!mgOn){
-  if(P.inCar){msg(GUNK.some(k=>S.tools[k])?'Đổi sang súng để bắn từ trong xe':'Cần súng hoặc súng máy trên nóc để bắn từ trong xe');shotCd=1.2}
+  if(P.boat){msg('Trên thuyền chỉ bắn súng được');shotCd=1.2}
+  else if(P.inCar){msg(GUNK.some(k=>S.tools[k])?'Đổi sang súng để bắn từ trong xe':'Cần súng hoặc súng máy trên nóc để bắn từ trong xe');shotCd=1.2}
   else if(P.jy>0)shotCd=.05;else{melee();shotCd=.56}}
  if(inp.shoot&&shotCd<=0&&busy<=0&&!P.act&&!P.sit&&!deadT&&gunW&&!P.safe&&!mgOn){
   const w=curW(),G=GUNS[w],ak=G.am;
   if(!(S.inv[ak]>0)){msg('Hết '+ITEMS[ak].n.toLowerCase()+'! Mua ở trạm xăng, Vùng Xanh, chế bằng bàn thợ, hoặc đổi vũ khí');shotCd=.8}
-  else{const y=(P.inCar?hAt(C.x,C.z)+2.2:hAt(P.x,P.z)+1.25);const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:P.a,G.rng,G.dmg,G.acc);
+  else{const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?BOAT.y+1.6:hAt(P.x,P.z)+1.25);const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:P.a,G.rng,G.dmg,G.acc);
    if(!P.inCar){P.a=a;aimT=.45;showItem(pl,w);gunT=1.6;shootAnim(pl)}S.inv[ak]--;shotCd=G.cd;flashT=G.fl;snd(...G.sv);shake=Math.max(shake,G.sh)}
  }
  if(!P.act&&!P.inCar){const w=handItem();if(pl.it[w]&&!pl.it[w].visible)showItem(pl,w)}
@@ -120,13 +124,13 @@ function update(dt){
  actCd-=dt;const tg=target();curTg=tg;
  if(inp.act&&actCd<=0&&busy<=0&&!(P.jy>0)){actCd=.3;doAct(tg);if(P.inCar||(tg&&tg.kind))inp.act=0}
  // player model
- const py=P.inCar?hAt(P.x,P.z):Math.max(hAt(P.x,P.z),WL-1.2);
- if(!P.inCar){const hideP=busy>0&&wcKind=='wc';pl.g.visible=!hideP;pl.g.position.set(P.x,py+(P.jy||0),P.z);pl.g.rotation.y=P.a;
-  if(!pl.one&&!deadT){if(P.jy>0)loopA(pl,'Jump_Idle',1,.12);else if(P.sit)loopA(pl,'Sit_Floor_Idle');else if(P.spd>5.5)loopA(pl,'Running_A',clamp(P.spd/4.6,.8,1.6));else if(P.spd>.3)loopA(pl,'Walking_A',clamp(P.spd/2.3,.6,1.7));else loopA(pl,'Idle')}
+ const py=P.inCar?hAt(P.x,P.z):Math.max(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z),WL-1.2);
+ if(!P.inCar){const hideP=busy>0&&wcKind=='wc';pl.g.visible=!hideP;if(P.boat){const[sx,sy,sz]=boatSeat();pl.g.position.set(sx,sy,sz)}else pl.g.position.set(P.x,py+(P.jy||0),P.z);pl.g.rotation.y=P.a;
+  if(!pl.one&&!deadT){if(P.boat)loopA(pl,'Sit_Floor_Idle');else if(P.jy>0)loopA(pl,'Jump_Idle',1,.12);else if(P.sit)loopA(pl,'Sit_Floor_Idle');else if(P.spd>5.5)loopA(pl,'Running_A',clamp(P.spd/4.6,.8,1.6));else if(P.spd>.3)loopA(pl,'Walking_A',clamp(P.spd/2.3,.6,1.7));else loopA(pl,'Idle')}
   updChar(pl,dt)}else pl.g.visible=false;
  // companion
- if(comp){const c=comp.c;c.g.visible=!P.inCar;
-  if(P.inCar){comp.x=C.x;comp.z=C.z;comp.hp=Math.min(100,comp.hp+dt*2)}
+ if(comp){const c=comp.c;c.g.visible=!P.inCar&&!P.boat;
+  if(P.inCar||P.boat){comp.x=P.x;comp.z=P.z;comp.hp=Math.min(100,comp.hp+dt*2)}
   else{const tx=P.x-Math.sin(P.a)*2.4,tz2=P.z-Math.cos(P.a)*2.4,d=dist(comp.x,comp.z,tx,tz2);let cs=0;if(d>1.2){cs=Math.min(P.running?7.5:4.2,d*1.6);comp.x+=(tx-comp.x)/d*cs*dt;comp.z+=(tz2-comp.z)/d*cs*dt;comp.a+=angd(Math.atan2(tx-comp.x,tz2-comp.z),comp.a)*Math.min(1,dt*10)}if(d>40){comp.x=P.x-2;comp.z=P.z-2}collide(comp,.45);
    comp.cd-=dt;if(comp.cd<=0&&!inSafe(comp.x,comp.z)&&allZ().some(q=>q.st!='dead'&&dist(comp.x,comp.z,q.x,q.z)<20)){comp.cd=1.1;comp.a=shootFrom(c,comp.x,hAt(comp.x,comp.z)+1.25,comp.z,comp.a,20,25,.75);shootAnim(c);snd(.12,.35,2200)}
    c.g.position.set(comp.x,hAt(comp.x,comp.z),comp.z);c.g.rotation.y=comp.a;if(!c.one)cs>5.5?loopA(c,'Running_A',cs/4.6):cs>.3?loopA(c,'Walking_A',cs/2.3):loopA(c,'Idle');updChar(c,dt)}
@@ -182,12 +186,12 @@ function update(dt){
 }
 function bar(id,v,mx){$(id).firstElementChild.style.width=clamp(v/mx*100,0,100)+'%'}
 function hud(tg){
- bar('bhp',S.hp,100);bar('bfood',S.food,100);bar('bwater',S.water,100);bar('ben',S.energy,100);bar('bpee',S.pee,100);bar('bfuel',C.fuel,fuelMax());bar('bcar',Math.max(0,C.hp),carMax());
+ bar('bhp',S.hp,100);bar('bfood',S.food,100);bar('bwater',S.water,100);bar('ben',S.energy,100);bar('bpee',S.pee,100);bar('bfuel',P.boat?S.bt.f:C.fuel,P.boat?BOATF:fuelMax());bar('bcar',Math.max(0,C.hp),carMax());
  $('bpee').style.setProperty('--c',S.pee>=80?'#e0483a':'#c9a227');
  $('info').innerHTML=`Ngày ${S.day} · ${fmtT(S.time)}<br>${WNAME[WX.type]}<br><b>$${S.money}</b> · ${P.inCar&&hasMod('mg')?'Súng máy '+(S.inv.mgammo||0):GUNS[curW()]?GUNS[curW()].n+' '+(S.inv[GUNS[curW()].am]||0):WPN_N[handItem()]}${bloodNight()?'<br><b style="color:#ff5a4a">Trăng máu</b>':''}${comp?`<br>${comp.name}: ${comp.hp|0} máu`:''}${NET.on?`<br><b>Online ${NET.count}</b>${NET.party?' · Tổ đội '+NET.party.members.length+'/'+NET.pmax:''}`:NET.want?'<br>Đang kết nối…':''}`;
- const ba=$('bAct');ba.textContent=P.inCar?'Nhà xe':P.act=='fish'?'Thu cần':tg?(tg.kind?'Nói chuyện':labelOf(tg)):'Hành động';ba.classList.toggle('off',!P.inCar&&!tg&&P.act!='fish');
- const bc=$('bCar');bc.textContent=P.inCar?'Xuống xe':'Lên xe';bc.classList.toggle('off',!P.inCar&&dist(P.x,P.z,C.x,C.z)>5);
- $('bRun').classList.toggle('on',!!P.run||!!P.running);$('bJump').classList.toggle('off',P.inCar);const bw=$('bWpn');bw.classList.toggle('hide',!GUNK.some(k=>S.tools[k]));bw.textContent={gun:'Lục',smg:'Tiểu liên',shotgun:'Săn',rifle:'Trường',sniper:'Tỉa'}[curW()]||(S.tools.bat?'Gậy':'Dao');$('bShoot').textContent=P.safe?'Cấm':P.inCar&&hasMod('mg')?'Súng máy':P.inCar||curW()!='knife'?'Bắn':'Chém';$('bShoot').classList.toggle('off',!!P.safe);$('bSit').classList.toggle('on',!!P.sit);$('bRun').classList.toggle('off',P.inCar);$('bSit').classList.toggle('off',P.inCar);
+ const ba=$('bAct');ba.textContent=P.inCar?'Nhà xe':P.act=='fish'?'Thu cần':P.boat?(S.tools.rod?'Câu cá':'Hành động'):tg?(tg.kind?'Nói chuyện':labelOf(tg)):'Hành động';ba.classList.toggle('off',!P.inCar&&!tg&&P.act!='fish'&&!(P.boat&&S.tools.rod));
+ const bc=$('bCar'),nb=nearBoat()&&!(dist(P.x,P.z,C.x,C.z)<dist(P.x,P.z,S.bt.x,S.bt.z));bc.textContent=P.inCar?'Xuống xe':P.boat?'Lên bờ':nb?'Lên thuyền':'Lên xe';bc.classList.toggle('off',!P.inCar&&!P.boat&&!nb&&dist(P.x,P.z,C.x,C.z)>5);
+ $('bRun').classList.toggle('on',!!P.run||!!P.running);$('bJump').classList.toggle('off',P.inCar||P.boat);const bw=$('bWpn');bw.classList.toggle('hide',!GUNK.some(k=>S.tools[k]));bw.textContent={gun:'Lục',smg:'Tiểu liên',shotgun:'Săn',rifle:'Trường',sniper:'Tỉa'}[curW()]||(S.tools.bat?'Gậy':'Dao');$('bShoot').textContent=P.safe?'Cấm':P.inCar&&hasMod('mg')?'Súng máy':P.inCar||curW()!='knife'?'Bắn':'Chém';$('bShoot').classList.toggle('off',!!P.safe);$('bSit').classList.toggle('on',!!P.sit);$('bRun').classList.toggle('off',P.inCar);$('bSit').classList.toggle('off',P.inCar);
  $('bWC').classList.toggle('hide',!(S.pee>=35&&busy<=0&&wcSpot()));
 }
 function tbar(){const b=$('tbar'),o=curTg;if(!o||P.inCar||!o.max||o.max<2||o.gone){b.classList.add('hide');return}
@@ -252,7 +256,7 @@ function minimap(){
  if(comp&&!P.inCar&&inV(comp.x,comp.z))mmDot(g,...M(comp.x,comp.z),3.5,'#6fd68a');
  if(NAV){navDraw(g,M,2.2/1);const[a,b]=M(NAV.x,NAV.z);if(inV(NAV.x,NAV.z))mmIcon(g,'flag',a,b)}
  if(AD&&inV(AD.x,AD.z))mmIcon(g,'drop',...M(AD.x,AD.z));
- if(inV(C.x,C.z))mmCar(g,...M(C.x,C.z),ang(C.a),'#f4efe4',P.inCar?7:5.5);
+ if(inV(S.bt.x,S.bt.z))mmCar(g,...M(S.bt.x,S.bt.z),ang(S.bt.a),'#ff6a4a',P.boat?6:4.5);if(inV(C.x,C.z))mmCar(g,...M(C.x,C.z),ang(C.a),'#f4efe4',P.inCar?7:5.5);
  if(!P.inCar)mmArrow(g,R,R,ang(P.a),'#5ab0ff',8);
  g.restore();
  // off-screen pointers on the rim
@@ -274,7 +278,7 @@ function bigMap(){
  for(const p of NET.peers.values())if(p.init&&inParty(p.id)){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#7ce88a',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#3ee86a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
  if(NAV){navDraw(g,M,3);mmIcon(g,'flag',...M(NAV.x,NAV.z),1.3)}
  if(AD)mmIcon(g,'drop',...M(AD.x,AD.z),1.3);
- mmCar(g,...M(C.x,C.z),-C.a+Math.PI,'#f4efe4',7);if(!P.inCar)mmArrow(g,...M(P.x,P.z),-P.a+Math.PI,'#5ab0ff',10);
+ mmCar(g,...M(S.bt.x,S.bt.z),-S.bt.a+Math.PI,'#ff6a4a',5.5);mmCar(g,...M(C.x,C.z),-C.a+Math.PI,'#f4efe4',7);if(!P.inCar)mmArrow(g,...M(P.x,P.z),-P.a+Math.PI,'#5ab0ff',10);
  else{const[a,b]=M(C.x,C.z);g.strokeStyle='#5ab0ff';g.lineWidth=3;g.beginPath();g.arc(a,b,14,0,6.283);g.stroke()}}
 function toggleBig(on){bigOpen=on;$('bigmap').classList.toggle('hide',!on);if(on){if(!MMBG)mmBuild();bigMap()}}
 $('mm').addEventListener('click',()=>{if(running)toggleBig(true)});
@@ -313,7 +317,7 @@ const nearest=(list,f=o=>o)=>{let b=null,bd=1e9;for(const o of list){const p=f(o
 const BNAMEV={shop:'Tạp hóa',clinic:'Trạm y tế',police:'Đồn công an',garage:'Gara sửa xe'};
 function bldDoor(b){const[x,z]=b.W(0,-b.d/2-2.5);return{x,z}}
 function navTo(k){let p=null,n='';
- if(k=='fuel'){p=Object.assign({ar:34},nearest(stations));n='trạm xăng'}else if(k=='car'){p={x:C.x,z:C.z};n='xe của bạn'}else if(k=='safe'){p={x:SZ.x,z:SZ.z,ar:SZ.r-6};n=SZ.name}
+ if(k=='fuel'){p=Object.assign({ar:34},nearest(stations));n='trạm xăng'}else if(k=='car'){p={x:C.x,z:C.z};n='xe của bạn'}else if(k=='boat'){p={x:S.bt.x,z:S.bt.z,ar:7};n='thuyền của bạn'}else if(k=='safe'){p={x:SZ.x,z:SZ.z,ar:SZ.r-6};n=SZ.name}
  else if(k=='town'){const t=nearest(towns,t=>({x:(t.x0+t.x1)/2,z:(t.z0+t.z1)/2,t}));if(t){p=Object.assign(t,{ar:45});n=t.t.name}}
  else if(BNAMEV[k]){const b=nearest(blds.filter(b=>b.k==k),b=>Object.assign(bldDoor(b),{b}));if(b){p=b;n=BNAMEV[k]+' '+towns.find(t=>t==b.b.town).name}}
  if(p){setNav(p.x,p.z,n,p.ar);toggleBig(false)}}
