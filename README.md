@@ -8,7 +8,9 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Lái nhà di động, đổ xăng, sửa xe, lắp nội thất: giường, sofa, tủ lạnh, bếp ga, bồn nước, bàn thợ, toilet, giáp thép, đèn LED, pin mặt trời
 - Ngày và đêm, trời nắng, mưa, giông có sấm sét
 - Zombie và bộ xương xuất hiện ban đêm, cháy dưới nắng
-- Vũ khí: dao găm (có sẵn từ đầu), gậy đinh (tự chế), súng lục và súng săn bắn tỏa (mua ở trạm xăng hoặc tìm trong thùng tiếp tế)
+- Vũ khí: dao găm (có sẵn từ đầu), gậy đinh (tự chế), súng lục, tiểu liên (bắn liên thanh), súng săn (bắn tỏa), súng trường (tự động, bắn xa) và súng bắn tỉa (một phát hạ gục, tầm 75 m). Súng lục và súng săn có ở trạm xăng, đủ loại súng và đạn ở cửa hàng vũ khí trong Vùng Xanh; thỉnh thoảng nhặt được trong đồn công an hoặc thùng tiếp tế. Đạn súng trường và đạn súng máy chế được bằng bàn thợ
+- 4 loại xe nhà di động, mua ở đại lý xe trong Vùng Xanh: Xe Nhà Cổ Điển (xe khởi đầu), Xe Bán Tải Cắm Trại (nhanh, tiết kiệm xăng), Xe Nhà Địa Hình 4x4 (bánh lớn, chạy rừng nhanh, có giá nóc), Xe Buýt Nhà Di Động (chậm nhưng cực trâu, bình xăng lớn). Xe đã mua được giữ ở đại lý, đổi lại miễn phí; nội thất và đồ độ đi theo xe mới
+- Độ xe ở đại lý: cản trước húc zombie (húc mạnh gấp 2,5 lần, chạy chậm cũng húc được, xe không trầy), súng máy trên nóc (ngồi trong xe giữ nút Bắn, nòng tự xoay nhắm zombie gần nhất), lưới thép cửa sổ (zombie cào yếu một nửa), động cơ tăng áp (+20% tốc độ), bình xăng phụ (+30 lít). Đồ độ hiện trên xe, người chơi khác cũng thấy
 - Động vật hoang dã ban ngày: hươu và thỏ bỏ chạy khi thấy người, lợn rừng hung dữ lao vào húc. Săn để lấy thịt và da thú
 - Câu cá ở ao hồ bằng cần câu tự chế; nướng thịt và cá trên lửa trại (ăn sống dễ đau bụng)
 - Thùng tiếp tế thả dù định kỳ, có khói đỏ và chấm đỏ trên bản đồ; mua pháo sáng để tự gọi thùng
@@ -23,7 +25,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Tạp hóa: 4 dãy kệ hàng hai mặt (đồ hộp, nước, súp), kệ gia dụng (vải, băng gạc), quầy thuốc (băng gạc, hộp cứu thương), tủ lạnh và quầy thu ngân
   - Đồn công an: quầy tiếp dân, bàn làm việc, phòng tạm giam, giá súng (súng lục, súng săn, đạn), tủ cá nhân, thùng đạn và két sắt nhiều tiền
   - Gara: cầu nâng xe, tường dụng cụ và bàn sửa xe (bộ sửa xe, sắt vụn), kệ can xăng, kệ phụ tùng
-- **Vùng Xanh** (khu an toàn) quanh trạm xăng ở ngã tư gần điểm xuất phát: rào bê tông viền xanh, cổng có biển "VÙNG XANH · CẤM GIAO TRANH" ở mỗi đường vào, cờ xanh và vạch sáng trên mặt đất đánh dấu ranh giới. Trong vùng không dùng được vũ khí (nút bắn chuyển thành "Cấm"), không bị tấn công, zombie không sinh ra và không vào được (đến rào là quay đi), thú dữ không vào và lợn rừng thôi húc. Máu hồi nhanh hơn khi đủ ăn uống. Có chủ trạm xăng để mua bán. Trên màn hình hiện nhãn VÙNG XANH khi đang ở trong, bản đồ tô vùng màu xanh, có nút dẫn đường "Vùng xanh"
+- **Vùng Xanh** (khu an toàn) quanh trạm xăng ở ngã tư gần điểm xuất phát: rào bê tông viền xanh, cổng có biển "VÙNG XANH · CẤM GIAO TRANH" ở mỗi đường vào, cờ xanh và vạch sáng trên mặt đất đánh dấu ranh giới. Trong vùng không dùng được vũ khí (nút bắn chuyển thành "Cấm"), không bị tấn công, zombie không sinh ra và không vào được (đến rào là quay đi), thú dữ không vào và lợn rừng thôi húc. Máu hồi nhanh hơn khi đủ ăn uống. Có chủ trạm xăng, cửa hàng vũ khí của Lão Hắc và đại lý xe nhà di động của Anh Phát (có xe trưng bày). Hai tab Vũ khí và Đại lý xe trong menu chỉ hiện khi đang ở trong vùng. Trên màn hình hiện nhãn VÙNG XANH khi đang ở trong, bản đồ tô vùng màu xanh, có nút dẫn đường "Vùng xanh"
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
@@ -122,9 +124,10 @@ Cấu trúc:
 - `src/p2.js` — bản đồ, địa hình, va chạm
 - `src/p3.js` — dựng thế giới (cây, đá, đường, nước, mây, mưa, cỏ)
 - `src/p3b.js` — khu phố: dựng nhà, nội thất, lục đồ
-- `src/p3c.js` — Vùng Xanh: hàng rào, cổng, cờ, luật cấm giao tranh
+- `src/p3c.js` — Vùng Xanh: hàng rào, cổng, cờ, luật cấm giao tranh, quầy vũ khí, bãi xe
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện
+- `src/p4c.js` — các loại xe nhà di động và đồ độ xe
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ
 - `src/p5b.js` — trạng thái game, lưu/tải, âm thanh, hiệu ứng
 - `src/p5c.js` — điều khiển, hành động, chiến đấu, hội thoại

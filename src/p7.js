@@ -47,10 +47,10 @@ function render(dt){
  // water & wet roads
  waterNM.offset.x+=dt*.02;waterNM.offset.y+=dt*.013;const wet=raining();for(const m of roadMat){m.roughness=wet?.25:.85}
  // vehicle
- {const fa=Math.sin(C.a),fc=Math.cos(C.a),hf=hAt(C.x+fa*1.6,C.z+fc*1.6),hb=hAt(C.x-fa*1.6,C.z-fc*1.6),hl=hAt(C.x+fc*1,C.z-fa*1),hr=hAt(C.x-fc*1,C.z+fa*1);
-  VH.root.position.set(C.x,(hf+hb+hl+hr)/4,C.z);_e2.set(Math.atan2(hb-hf,3.2),C.a,Math.atan2(hl-hr,2));VH.root.quaternion.setFromEuler(_e2);
-  VH.spin+=C.v*dt/.44;VH.wheels.forEach((w,i)=>{w.rotation.x=VH.spin;w.rotation.y=i<2?(P.inCar?(C.st||0)*.42:0):0});
-  VH.solar.visible=!!S.furn.solar;VH.armor.visible=!!S.furn.armor;VH.led.visible=!!S.furn.lights;VH.LED.emissiveIntensity=S.furn.lights?2+nightK*3:0;
+ {const fa=Math.sin(C.a),fc=Math.cos(C.a),VL=vt().len,hf=hAt(C.x+fa*1.6*VL,C.z+fc*1.6*VL),hb=hAt(C.x-fa*1.6*VL,C.z-fc*1.6*VL),hl=hAt(C.x+fc*1,C.z-fa*1),hr=hAt(C.x-fc*1,C.z+fa*1);
+  VH.root.position.set(C.x,(hf+hb+hl+hr)/4,C.z);_e2.set(Math.atan2(hb-hf,3.2*VL),C.a,Math.atan2(hl-hr,2));VH.root.quaternion.setFromEuler(_e2);
+  VH.spin+=C.v*dt/(.44*vt().wh);VH.wheels.forEach((w,i)=>{w.rotation.x=VH.spin;w.rotation.y=i<2?(P.inCar?(C.st||0)*.42:0):0});
+  vanMods(VH,vanBits());if(!(P.inCar&&inp.shoot&&hasMod('mg'))){mgYaw*=Math.max(0,1-dt*1.5);VH.M.yaw.rotation.y=mgYaw}VH.LED.emissiveIntensity=S.furn.lights?2+nightK*3:0;
   VH.GL.emissiveIntensity=nightK*(P.inCar||Object.keys(S.furn).length?1.4:.2);VH.head.emissiveIntensity=P.inCar?.4+nightK*3:.1;
   VH.spot.intensity=P.inCar?nightK*(S.furn.lights?90:55):0;VH.spot.distance=S.furn.lights?70:45;VH.marker.visible=!P.inCar;VH.marker.position.y=4.8+Math.sin(now/300)*.25}
  // flashlight
@@ -62,7 +62,7 @@ function render(dt){
  // camera
  if(P.inCar&&drag.t<=0&&Math.abs(C.v)>1.5)camYaw+=angd(C.a,camYaw)*Math.min(1,dt*2.2);
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const gy=P.inCar?VH.root.position.y:hAt(P.x,P.z);let dd=P.inCar?12.5:curB?3.2:6;const hh=P.inCar?6:curB?curB.H+6:3.1;
+ const gy=P.inCar?VH.root.position.y:hAt(P.x,P.z);let dd=P.inCar?12.5*Math.max(1,vt().len*.95):curB?3.2:6;const hh=P.inCar?6:curB?curB.H+6:3.1;
  if(!curB){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
  const ty=Math.max(gy+hh,hAt(tx,tz)+1.5);

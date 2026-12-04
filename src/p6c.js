@@ -2,16 +2,29 @@
 /* ---------- extra content: wildlife, fishing, airdrops, blood moon, traps, shotgun ---------- */
 const bloodNight=()=>!!S&&((S.time>=19.3&&S.day%5==0)||(S.time<5.2&&S.day>1&&(S.day-1)%5==0));
 const handItem=()=>{const w=curW();return w=='knife'&&S.tools.bat?'bat':w};
-const WPN_N={knife:'Dao găm',bat:'Gậy đinh',gun:'Súng lục',shotgun:'Súng săn'};
+// guns: am = ammo item, cd = seconds between shots, rng = auto-aim range, gift = rounds that come with the gun
+const GUNS={gun:{n:'Súng lục',am:'ammo',cd:.32,dmg:34,rng:32,acc:.8,sv:[.14,.55,2600],sh:.06,fl:.06,gift:6,d:'Gọn nhẹ, đạn rẻ'},
+ smg:{n:'Tiểu liên',am:'ammo',cd:.1,dmg:15,rng:26,acc:.72,sv:[.07,.4,2900],sh:.04,fl:.04,gift:30,d:'Giữ nút để xả đạn liên thanh, dùng đạn súng lục'},
+ shotgun:{n:'Súng săn',am:'shell',cd:.95,sg:1,sv:[.3,.9,1400],sh:.18,fl:.1,gift:6,d:'Bắn tỏa tầm gần, hạ nhiều zombie một lúc'},
+ rifle:{n:'Súng trường',am:'rammo',cd:.15,dmg:30,rng:42,acc:.86,sv:[.12,.6,2000],sh:.08,fl:.05,gift:20,d:'Tự động, sát thương cao, bắn xa'},
+ sniper:{n:'Súng bắn tỉa',am:'rammo',cd:1.3,dmg:150,rng:75,acc:.98,sv:[.35,.9,900],sh:.22,fl:.12,gift:10,d:'Một phát hạ gục, tầm bắn 75 m, nạp chậm'}};
+const GUNK=['gun','smg','shotgun','rifle','sniper'];
+const WPN_N={knife:'Dao găm',bat:'Gậy đinh'};for(const k in GUNS)WPN_N[k]=GUNS[k].n;
+function giveGun(k){if(!GUNS[k]||S.tools[k])return false;S.tools[k]=1;add(GUNS[k].am,GUNS[k].gift);return true}
 const compass=(dx,dz)=>['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'][Math.round(((Math.atan2(dx,-dz)+6.2832)%6.2832)/.7854)%8];
 
 /* extra hand items */
 function buildItems2(){
  ITEMG.rod=()=>{const g=new T.Group();const p=new T.Mesh(new T.CylinderGeometry(.018,.035,2.1,6),STD('#8a6a3a'));p.position.y=.9;g.add(p);const r=new T.Mesh(new T.CylinderGeometry(.06,.06,.08,10),STD('#3a3e44',{metalness:.4}));r.rotation.z=Math.PI/2;r.position.y=.15;g.add(r);g.rotation.x=.9;g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g};
  ITEMG.bat=()=>{const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.075,.04,.95,8),STD('#9a6a3a'));b.position.y=.4;g.add(b);for(let i=0;i<7;i++){const n=new T.Mesh(new T.ConeGeometry(.018,.12,4),STD('#b8bec4',{metalness:.6,roughness:.3}));const a=i*2.4,y=.55+i*.05;n.position.set(Math.cos(a)*.07,y,Math.sin(a)*.07);n.rotation.set(Math.sin(a)*1.57,0,-Math.cos(a)*1.57);g.add(n)}g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g};
+ const gm=(k,c,o={})=>STD(c,Object.assign({metalness:.55,roughness:.35},o)),RB=(w,h,d,x,y,z,m,g,rx=0)=>{const b=new T.Mesh(new RoundedBoxGeometry(w,h,d,2,Math.min(w,h,d)*.2),m);b.position.set(x,y,z);b.rotation.x=rx;g.add(b);return b},CY=(r,l,x,y,z,m,g)=>{const b=new T.Mesh(new T.CylinderGeometry(r,r,l,8).rotateX(Math.PI/2),m);b.position.set(x,y,z);g.add(b);return b};
+ const fin=g=>{g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.rotation.set(-.35,1.89,0,"YXZ");return g};
+ ITEMG.smg=()=>{const g=new T.Group(),m=gm(0,'#2c2f34'),w=gm(0,'#1c1e22');RB(.09,.14,.42,0,.18,.15,m,g);CY(.026,.26,0,.2,.48,w,g);RB(.06,.3,.07,0,.0,.24,w,g,.12);RB(.07,.2,.09,0,.06,.0,w,g,-.3);RB(.03,.03,.3,0,.2,-.18,w,g);RB(.03,.12,.03,0,.14,-.32,w,g);return fin(g)};
+ ITEMG.rifle=()=>{const g=new T.Group(),m=gm(0,'#2e3136'),wd=gm(0,'#7a4a2a',{metalness:.05,roughness:.7});RB(.09,.13,.5,0,.19,.2,m,g);CY(.025,.62,0,.21,.74,m,g);RB(.1,.1,.3,0,.19,.55,wd,g);RB(.06,.3,.1,0,.03,.33,m,g,.35);RB(.07,.18,.09,0,.06,.05,wd,g,-.3);RB(.08,.15,.42,0,.14,-.22,wd,g,-.12);RB(.02,.08,.02,0,.29,.92,m,g);return fin(g)};
+ ITEMG.sniper=()=>{const g=new T.Group(),m=gm(0,'#3a4a34',{metalness:.3}),k=gm(0,'#16181c');RB(.09,.12,.55,0,.19,.2,m,g);CY(.022,1,0,.21,.95,k,g);CY(.045,.42,0,.33,.2,k,g);RB(.03,.08,.03,0,.27,.08,k,g);RB(.03,.08,.03,0,.27,.32,k,g);RB(.08,.16,.46,0,.14,-.25,m,g,-.1);RB(.06,.15,.08,0,.06,.04,k,g,-.3);for(const s of[-1,1]){const b=RB(.015,.25,.015,s*.05,.08,.68,k,g);b.rotation.z=s*.35}return fin(g)};
  ITEMG.shotgun=()=>{const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.035,.035,.95,8),STD('#2e3136',{metalness:.6,roughness:.3}));b.rotation.x=Math.PI/2;b.position.set(0,.2,.45);g.add(b);const p=new T.Mesh(new RoundedBoxGeometry(.1,.12,.32,2,.03),STD('#6a4630'));p.position.set(0,.16,.25);g.add(p);const s=new T.Mesh(new RoundedBoxGeometry(.09,.16,.4,2,.03),STD('#6a4630'));s.position.set(0,.08,-.15);s.rotation.x=-.2;g.add(s);g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.rotation.set(-.35,1.89,0,"YXZ");/* hand slot: +x points forward in the aim pose */return g};
 }
-function addHandItems(c){if(!c.hand)return;for(const k of['rod','bat','shotgun']){if(c.it[k]||!ITEMG[k])continue;const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}}
+function addHandItems(c){if(!c.hand)return;for(const k of['rod','bat','shotgun','smg','rifle','sniper']){if(c.it[k]||!ITEMG[k])continue;const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}}
 
 /* ---------- wildlife ---------- */
 const ANI={deer:{n:'Hươu',hp:40,run:8.6,walk:1.4,scare:17,meat:[2,3],hide:[1,2]},rabbit:{n:'Thỏ',hp:10,run:7.2,walk:1.1,scare:9,meat:[1,1],hide:[0,1]},boar:{n:'Lợn rừng',hp:75,run:6.4,walk:1.2,scare:0,agg:1,meat:[3,4],hide:[1,2]}};
@@ -47,7 +60,7 @@ function updAnims(dt,isN){
   else{if(an.t<=0){an.t=3+R()*5;if(R()<.6){const a=R()*6.28;an.tx=an.x+Math.sin(a)*8;an.tz=an.z+Math.cos(a)*8}else{an.tx=an.x;an.tz=an.z}}dx=an.tx-an.x;dz=an.tz-an.z;if(Math.hypot(dx,dz)>.5)sp=d.walk}
   const m=Math.hypot(dx,dz);if(m>.01&&sp){dx/=m;dz/=m;an.x+=dx*sp*dt;an.z+=dz*sp*dt;an.a+=angd(Math.atan2(dx,dz),an.a)*Math.min(1,dt*8)}
   an.x=clamp(an.x,4,WS-4);an.z=clamp(an.z,4,WS-4);collide(an,.45);safePush(an,1);carPush(an,.45);netPush(an,.45);
-  if(cs>6&&an.hitCd<=0&&dist(an.x,an.z,C.x,C.z)<2.6){an.hitCd=.6;hurtA(an,cs*5,C.vx/cs,C.vz/cs)}
+  if(cs>ramMin()&&an.hitCd<=0&&carHit(an.x,an.z,2.6)){an.hitCd=.6;hurtA(an,cs*ramDmg(),C.vx/cs,C.vz/cs)}
   an.y=hAt(an.x,an.z);an.ph+=dt*(sp?sp*2.4:0);const hop=an.k=='rabbit'&&sp?Math.abs(Math.sin(an.ph*.8))*.35:0;
   g.position.set(an.x,an.y+hop,an.z);g.rotation.y=an.a;an.legs.forEach((l,i)=>{l.rotation.x=sp?Math.sin(an.ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.7:0});
   return true})}
@@ -80,7 +93,8 @@ function updDrop(dt){if(!S)return;if(!AD){S.adT=(S.adT==null?200:S.adT)-dt;if(S.
 function openDrop(){if(!AD||AD.open)return;AD.open=true;AD.life=15;const g=[],gv=(k,n,t)=>{add(k,n);g.push(n+' '+(t||ITEMS[k].n.toLowerCase()))};
  const m=40+(R()*60|0);S.money+=m;g.push('$'+m);gv('ammo',8+(R()*10|0));gv('bandage',1+(R()*2|0));gv(R()<.5?'can':'bottle',2);
  if(R()<.55)gv('shell',4+(R()*4|0));if(R()<.4)gv('medkit',1);if(R()<.3)gv('kit',1);if(R()<.25)gv('jerry',1);if(R()<.3)gv('trap',1);
- if(!S.tools.shotgun&&R()<.22){S.tools.shotgun=1;add('shell',6);g.push('SÚNG SĂN')}
+ if(!S.tools.shotgun&&R()<.22){S.tools.shotgun=1;add('shell',6);g.push('SÚNG SĂN')}else if(R()<.15){const k=['smg','rifle','sniper'][R()*3|0];if(giveGun(k))g.push(GUNS[k].n.toUpperCase())}
+ if(R()<.35)gv('rammo',8+(R()*10|0));
  msg('Thùng tiếp tế: '+g.join(', '));snd(.3,.5,900);snd(.1,.3,3000);ftext('+$'+m,AD.x,AD.y+2,AD.z,'#ffd84a');AD.g.children[0].scale.multiplyScalar(.85);
  if(night())for(let i=0;i<3;i++)spawnZ()}
 

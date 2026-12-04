@@ -55,7 +55,7 @@ function netWorld(m){if(!S)return;
  WX.t=999;if(WX.type!=m.wx&&WXT_OK.has(m.wx)){WX.type=m.wx;if(running)msg(m.wx=='storm'?'Giông bão kéo đến! Tìm chỗ trú':WNAME[m.wx])}}
 const WXT_OK=new Set(['clear','cloudy','rain','storm']);
 function netDmg(n,from){if(!running||!S||S.hp<=0||deadT||P.safe)return;
- if(P.inCar){C.hp-=S.furn.armor?2.5:6;shake=.15}
+ if(P.inCar){C.hp-=(S.furn.armor?2.5:6)*(hasMod('cage')?.5:1);shake=.15}
  else{S.hp-=n*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)}
 
 /* peers */
@@ -63,17 +63,15 @@ const HEX=/^#[0-9a-f]{6}$/i;
 function safeLook(l){const d=LOOKDEF[l&&l.g=='f'?'f':'m'],o=Object.assign({},d);if(!l)return o;
  for(const k of['face','hair','beard','outfit','hat','cape','top','back','eyes'])if(LK[k].some(x=>x.id===l[k]))o[k]=l[k];
  if(HEX.test(l.skin||''))o.skin=l.skin;if(HEX.test(l.hairC||''))o.hairC=l.hairC;o.outC=HEX.test(l.outC||'')?l.outC:null;return o}
-function mkVan(){const r=VH.root.clone(true),rm=[];r.children[VH.root.children.indexOf(VH.marker)].visible=false;
- const cp=r.children[VH.root.children.indexOf(VH.solar.parent)],kid=o=>cp.children[VH.solar.parent.children.indexOf(o)],v={root:r,solar:kid(VH.solar),armor:kid(VH.armor),led:kid(VH.led)};
- r.traverse(o=>{if(o.isLight)rm.push(o)});rm.forEach(o=>o.parent.remove(o));scene.add(r);return v}
+function mkVan(type){const v=mkVanModel(type,{own:false});scene.add(v.root);return v}
 // a peer's model and van are built the first time it comes near, so a full server stays light
 function addPeer(m){if(m.id==NET.id)return;const look=safeLook(m.look);
  const tag=document.createElement('div');tag.className='nt';tag.style.display='none';const nm=document.createElement('b');nm.textContent=m.name||'Bạn';const hb=document.createElement('i');hb.appendChild(document.createElement('u'));tag.append(nm,hb);$('fx').appendChild(tag);
  const p={id:m.id,name:m.name||'Bạn',look,c:null,van:null,tag,s:null,seen:0,x:0,z:0,a:0,cx:0,cz:0,ca:0,init:false,an:''};tag.classList.toggle('pt',inParty(m.id));NET.peers.set(m.id,p);return p}
-function peerVis(p){if(!p.c){p.c=buildLook(p.look,{items:true});p.van=mkVan()}}
+function peerVis(p){if(!p.c){p.c=buildLook(p.look,{items:true});p.van=mkVan(p.s&&p.s.vt)}}
 function dropPeer(p){if(p.c){removeChar(p.c);scene.remove(p.van.root)}p.tag.remove()}
-function placeVan(root,x,z,a){const fa=Math.sin(a),fc=Math.cos(a),hf=hAt(x+fa*1.6,z+fc*1.6),hb=hAt(x-fa*1.6,z-fc*1.6),hl=hAt(x+fc,z-fa),hr=hAt(x-fc,z+fa);
- root.position.set(x,(hf+hb+hl+hr)/4,z);_e2.set(Math.atan2(hb-hf,3.2),a,Math.atan2(hl-hr,2));root.quaternion.setFromEuler(_e2)}
+function placeVan(root,x,z,a,L=1){const fa=Math.sin(a),fc=Math.cos(a),hf=hAt(x+fa*1.6*L,z+fc*1.6*L),hb=hAt(x-fa*1.6*L,z-fc*1.6*L),hl=hAt(x+fc,z-fa),hr=hAt(x-fc,z+fa);
+ root.position.set(x,(hf+hb+hl+hr)/4,z);_e2.set(Math.atan2(hb-hf,3.2*L),a,Math.atan2(hl-hr,2));root.quaternion.setFromEuler(_e2)}
 function vanPush(e,rad,x,z,a){const f=[Math.sin(a),Math.cos(a)];for(const k of[-1.4,0,1.4]){const cx=x+f[0]*k,cz=z+f[1]*k,d=dist(e.x,e.z,cx,cz),m=1.25+rad;if(d<m&&d>0){e.x=cx+(e.x-cx)/d*m;e.z=cz+(e.z-cz)/d*m}}}
 function netPush(e,rad){if(!NET.on)return;for(const p of NET.peers.values())if(fresh(p))vanPush(e,rad,p.cx,p.cz,p.ca)}
 const peerPos=p=>p.s.in?[p.cx,p.cz]:[p.x,p.z];
@@ -85,12 +83,12 @@ function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
   if(!p.init||dist(p.x,p.z,s.x,s.z)>25){p.x=s.x;p.z=s.z;p.a=s.a}else{p.x+=(s.x-p.x)*k;p.z+=(s.z-p.z)*k;p.a+=angd(s.a,p.a)*k}
   if(!p.init||dist(p.cx,p.cz,car[0],car[1])>25){p.cx=car[0];p.cz=car[1];p.ca=car[2]}else{p.cx+=(car[0]-p.cx)*k;p.cz+=(car[1]-p.cz)*k;p.ca+=angd(car[2],p.ca)*k}
   p.init=true;
-  p.van.root.visible=true;placeVan(p.van.root,p.cx,p.cz,p.ca);const f=s.f|0;p.van.solar.visible=!!(f&1);p.van.armor.visible=!!(f&2);p.van.led.visible=!!(f&4);
+  p.van.root.visible=true;placeVan(p.van.root,p.cx,p.cz,p.ca,VT[s.vt]?VT[s.vt].len:1);const vtp=VT[s.vt]?s.vt:'van';if(p.van.type!==vtp){scene.remove(p.van.root);p.van=mkVan(vtp)}vanMods(p.van,s.f|0);
   const vis=!s.in;c.g.visible=vis;
   if(vis){c.g.position.set(p.x,hAt(p.x,p.z)+(+s.y||0),p.z);c.g.rotation.y=p.a;
    if(s.an!=p.an){if(p.an=='d'||s.an=='d')c.one=null;if(s.an=='d')oneA(c,'Death_A',{hold:true,dur:1.1});p.an=s.an}
    if(!c.one){const sp=+s.sp||0;if(s.an=='s')loopA(c,'Sit_Floor_Idle');else if(s.an=='j')loopA(c,'Jump_Idle',1,.12);else if(s.an=='r')loopA(c,'Running_A',clamp(sp/4.6,.8,1.6));else if(s.an=='w')loopA(c,'Walking_A',clamp(sp/2.3,.6,1.7));else loopA(c,'Idle')}
-   const w=['gun','axe','pick','bat','shotgun','rod'].includes(s.w)?s.w:'knife';if(c.it[w]&&!c.it[w].visible)showItem(c,w);
+   const w=['gun','axe','pick','bat','shotgun','rod','smg','rifle','sniper'].includes(s.w)?s.w:'knife';if(c.it[w]&&!c.it[w].visible)showItem(c,w);
    if(dist(p.x,p.z,ox,oz)<120)updChar(c,dt)}
   const[tx,tz]=peerPos(p),d=dist(tx,tz,ox,oz);
   _v.set(tx,hAt(tx,tz)+(s.in?4.6:2.25+(+s.y||0)),tz).project(camera);
@@ -121,7 +119,7 @@ function updRZ(dt){const now=performance.now(),k=Math.min(1,dt*9);let ch=false;
 
 /* per-frame */
 function netState(){const an=deadT||S.hp<=0?'d':P.sit?'s':P.jy>0?'j':P.spd>5.5?'r':P.spd>.3?'w':'i';
- return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:(S.furn.solar?1:0)|(S.furn.armor?2:0)|(S.furn.lights?4:0)}}
+ return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van}}
 function netFrame(dt){if(!NET.on||!S)return;
  NET.stT-=dt;if(NET.stT<=0){NET.stT=.1;netSend({t:'st',s:netState()})}
  NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}

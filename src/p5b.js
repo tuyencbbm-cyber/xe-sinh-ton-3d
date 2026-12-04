@@ -5,14 +5,17 @@ let curTg=null,shotCd=0,actCd=0,zsp=0,flashT=0,hurtT=0,shake=0,hudT=0,mmT=0,save
 function mkNpcs(){for(const n of npcs)removeChar(n.c);npcs=[];const r=rng(77),pk=a=>a[r()*a.length|0];
  stations.forEach((s,i)=>{const look=randLook(r()<.5?'m':'f',r,false),c=buildLook(look);npcs.push({name:KEEPN[i],kind:'keep',look,x:s.x+9,z:s.z+1.8,a:Math.PI,c,q:null,emo:3+r()*5})});
  for(let i=0;i<8;i++){const ax=r()<.5,k=1+(r()*3|0),side=r()<.5?-11:11,p=40+r()*(WS-80),look=randLook(['m','f','f','m','m','f','m','f'][i],r,true),c=buildLook(look);npcs.push({name:WANN[i],kind:'wand',look,ax,c:c,lane:k*RD+side,lo:p-45,hi:p+45,p,dir:1,x:ax?p:k*RD+side,z:ax?k*RD+side:p,a:0,q:null,emo:4+r()*6})}
- npcs.forEach(newQuest)}
+ npcs.push({name:'Lão Hắc',kind:'arms',look:randLook('m',r,false),x:369.6,z:322,a:-Math.PI/2,q:null,emo:3},{name:'Anh Phát',kind:'cars',look:randLook('m',r,false),x:324.5,z:359.5,a:Math.PI,q:null,emo:5});
+ for(const n of npcs)if(!n.c)n.c=buildLook(n.look);
+ npcs.forEach(n=>{if(n.kind=='keep'||n.kind=='wand')newQuest(n)})}
 function newQuest(n){n.q=Object.assign({},QUESTS[R()*QUESTS.length|0])}
 function buildPlayer(){if(pl)removeChar(pl);pl=buildLook(S.char,{items:true});}
 function newGame(ch){
- S={char:ch,hp:100,food:90,water:90,energy:100,pee:10,money:60,day:1,time:8,tank:0,inv:{bottle:2,can:1},tools:{},wpn:'knife',furn:{},kills:0};
+ S={char:ch,hp:100,food:90,water:90,energy:100,pee:10,money:60,day:1,time:8,tank:0,inv:{bottle:2,can:1},tools:{},wpn:'knife',furn:{},kills:0,van:'van',vans:{van:1},mods:{}};
  P={x:RD+4.5,z:RD+56,a:Math.PI,inCar:false,jy:0,vy:0};C={x:RD,z:RD+60,a:Math.PI,v:0,vx:0,vz:0,fuel:40,hp:100};fires=[];reset(null);
 }
 function reset(cd){
+ if(!VT[S.van])S.van='van';S.vans=S.vans||{van:1};S.vans[S.van]=1;S.mods=S.mods||{};if(!VH||VH.type!==S.van)buildVehicle(S.van);
  for(const q of zs)removeChar(q.c);zs=[];for(const d of drops)scene.remove(d.m);drops=[];
  for(const f of fires)if(f.m)scene.remove(f.m);for(const f of fires)makeFire(f);
  if(comp){removeChar(comp.c);comp=null}
@@ -21,7 +24,7 @@ function reset(cd){
  WX={type:'clear',t:90,flash:0,bolt:6};busy=0;P.act=null;P.sit=false;deadT=0;camYaw=P.inCar?C.a:P.a;buildPlayer();
  for(const o of objs)if(o.max){o.hp=o.max;o.gone=0;refresh(o)}
 }
-const carMax=()=>S.furn.armor?200:100;
+const carMax=()=>vt().hp+(S.furn.armor?100:0);
 function save(){if(!S||S.hp<=0)return;store.set('xesinhton4',JSON.stringify({S,P:{x:P.x,z:P.z,a:P.a,inCar:P.inCar},C,fires:fires.map(f=>({x:f.x,z:f.z,life:f.life})),comp:comp?{name:comp.name,look:comp.look,hp:comp.hp}:null}))}
 function load(){try{const d=JSON.parse(store.get('xesinhton4'));if(!d||!d.S)return false;S=d.S;P=d.P;C=d.C;fires=d.fires||[];if(!S.char.face)S.char=Object.assign({},LOOKDEF[S.char.g=='f'?'f':'m'],{name:S.char.name});if(!S.wpn){S.tools.gun=1;S.wpn='gun'}P.jy=0;P.vy=0;P.act=null;reset(d.comp);return true}catch(e){return false}}
 
@@ -32,7 +35,7 @@ function snd(dur,vol,freq){if(!AC)return;try{const n=AC.sampleRate*dur|0,b=AC.cr
 
 /* ---------- helpers ---------- */
 let msgTO=0;function msg(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgTO);msgTO=setTimeout(()=>m.classList.remove('on'),2400)}
-const curW=()=>(S.wpn=='gun'||S.wpn=='shotgun')&&S.tools[S.wpn]?S.wpn:'knife',night=()=>S.time>=19.3||S.time<5.2,raining=()=>WX.type=='rain'||WX.type=='storm';
+const curW=()=>GUNS[S.wpn]&&S.tools[S.wpn]?S.wpn:'knife',night=()=>S.time>=19.3||S.time<5.2,raining=()=>WX.type=='rain'||WX.type=='storm';
 const fx=()=>P.inCar?C.x:P.x,fz=()=>P.inCar?C.z:P.z;
 const nearFire=(x,z,d=9)=>fires.some(f=>dist(x,z,f.x,f.z)<d);
 const nearCar=(d=5)=>P.inCar||dist(P.x,P.z,C.x,C.z)<d;

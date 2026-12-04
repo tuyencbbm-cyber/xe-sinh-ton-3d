@@ -10,13 +10,22 @@ $('mbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a=='q'){qual=k;store.set('xs4_q',k);applyQual()}
  else if(a=='land'){land=k=='1';store.set('xs4_land',land?'1':'0');layout();if(land)tryLandscape()}
  else if(a=='tp')tpTo(+k);else if(a=='inv8')copyInvite();else if(a=='leave'){netLeave();msg('Đã thoát thế giới chung, quay về chơi một mình')}else if(a=='join')showJoin();else if(a[0]=='p'&&/^p(new|join|inv|leave|kick)$/.test(a))partyAct(a,k);
- else if(a=='buy')buy(k);else if(a=='furn')buyFurn(k);
+ else if(a=='buy')buy(k);else if(a=='furn')buyFurn(k);else if(a=='arm')buyArm(k);else if(a=='van')setVan(k);else if(a=='mod')buyMod(k);
  else if(a=='sell1'||a=='sellall'){const n=a=='sell1'?1:S.inv[k]||0;if(n>0&&S.inv[k]>=n){S.inv[k]-=n;S.money+=n*SELL[k];snd(.1,.2,2400)}}
  if(running&&paused)renderMenu()});
+function gotGun(k){if(!giveGun(k)){msg('Bạn đã có '+GUNS[k].n.toLowerCase()+' rồi');return false}S.wpn=k;if(!P.act&&!P.inCar)showItem(pl,k);msg('Đã mua '+GUNS[k].n.toLowerCase()+' (tặng '+GUNS[k].gift+' viên)! Bấm nút vũ khí cạnh nút Ngồi để đổi');return true}
 function buy(k){const g=SHOP_BUY.find(x=>x.k==k);if(!g||S.money<g.p)return msg('Không đủ tiền');
- if(k=='gun'){if(S.tools.gun)return msg('Bạn đã có súng rồi');S.tools.gun=1;S.wpn='gun';add('ammo',6);msg('Đã mua súng lục! Bấm nút Súng/Dao cạnh nút Ngồi để đổi vũ khí')}
- else if(k=='shotgun'){if(S.tools.shotgun)return msg('Bạn đã có súng săn rồi');S.tools.shotgun=1;S.wpn='shotgun';add('shell',6);msg('Đã mua súng săn! Bắn tỏa, hạ nhiều zombie một lúc ở tầm gần')}else if(k=='fuel'){if(C.fuel>=59)return msg('Bình xăng đã đầy');C.fuel=Math.min(60,C.fuel+10)}else if(k=='repair'){if(C.hp>=carMax())return msg('Xe đang nguyên vẹn');C.hp=carMax()}else add(k,g.q);
+ if(GUNS[k]){if(!gotGun(k))return}else if(k=='fuel'){if(C.fuel>=fuelMax()-1)return msg('Bình xăng đã đầy');C.fuel=Math.min(fuelMax(),C.fuel+10)}else if(k=='repair'){if(C.hp>=carMax())return msg('Xe đang nguyên vẹn');C.hp=carMax()}else add(k,g.q);
  S.money-=g.p;snd(.1,.2,2400)}
+function buyArm(k){const g=ARMS.find(x=>x.k==k);if(!g)return;if(!P.safe)return msg('Chỉ mua được trong Vùng Xanh');if(S.money<g.p)return msg('Không đủ tiền');
+ if(GUNS[k]){if(!gotGun(k))return}else{add(k,g.q);msg('Đã mua '+g.n.toLowerCase())}S.money-=g.p;snd(.1,.2,2400)}
+const carAtLot=()=>inSafe(C.x,C.z);
+function setVan(k){const V=VT[k];if(!V||S.van==k)return;if(!carAtLot())return msg('Lái xe vào Vùng Xanh để đổi xe');
+ if(!S.vans[k]){if(S.money<V.p)return msg('Không đủ tiền');S.money-=V.p;S.vans[k]=1;msg('Đã mua '+V.n+'! Nội thất và đồ độ được chuyển sang xe mới')}else msg('Đã đổi sang '+V.n);
+ S.van=k;buildVehicle(k);C.hp=carMax();C.fuel=Math.min(C.fuel,fuelMax());snd(.3,.3,500)}
+function buyMod(id){const m=MODS.find(x=>x.id==id);if(!m||hasMod(id))return;if(!carAtLot())return msg('Lái xe vào Vùng Xanh để độ xe');if(S.money<m.p)return msg('Không đủ tiền');
+ S.money-=m.p;S.mods[id]=1;if(id=='mg')add('mgammo',100);msg('Đã độ: '+m.n+(id=='mg'?' (tặng 100 viên đạn súng máy)':''));snd(.3,.3,700)}
+function vanIcon(k){const V=VT[k];return`<div class="ic"><svg viewBox="0 0 40 28"><rect x="${V.bus?2:5}" y="5" width="${V.bus?31:25}" height="15" rx="3" fill="${V.c1}" stroke="#222" stroke-width="1"/><rect x="${V.bus?2:5}" y="13" width="${V.bus?31:25}" height="3" fill="${V.c2}"/><path d="M${V.bus?33:30} 9h3q3 0 3 4v7h-6z" fill="${V.c2}" stroke="#222" stroke-width="1"/><rect x="${V.bus?7:9}" y="7" width="6" height="4" rx="1" fill="#3d4b57"/><rect x="${V.bus?17:17}" y="7" width="6" height="4" rx="1" fill="#3d4b57"/><circle cx="11" cy="21" r="${3.2*V.wh}" fill="#222"/><circle cx="31" cy="21" r="${3.2*V.wh}" fill="#222"/></svg></div>`}
 function buyFurn(id){const f=FURN.find(x=>x.id==id);if(!f||S.furn[id]||S.money<f.p)return;S.money-=f.p;S.furn[id]=1;if(id=='armor')C.hp+=100;msg('Đã lắp: '+f.n)}
 function vanSVG(){
  let s=`<svg id="van" viewBox="0 0 340 150"><rect x="2" y="2" width="336" height="146" rx="26" fill="#e9dcc0" stroke="${S.furn.armor?'#6b7178':'#2a9d8f'}" stroke-width="${S.furn.armor?7:4}"/><rect x="8" y="8" width="316" height="134" rx="20" fill="#b9a789"/><rect x="236" y="12" width="50" height="126" fill="#a39274"/><rect x="246" y="20" width="34" height="40" rx="6" fill="#3d4b57"/><rect x="246" y="90" width="34" height="40" rx="6" fill="#3d4b57"/><text x="263" y="78" font-size="10" text-anchor="middle" fill="#2c2418">Ghế lái</text><path d="M292 12h18q14 0 18 20v86q-4 20-18 20h-18z" fill="#25323d"/>`;
@@ -26,25 +35,29 @@ function vanSVG(){
 }
 const needHTML=n=>Object.keys(n).map(k=>`<span class="${(S.inv[k]||0)>=n[k]?'ok':'no'}">${ITEMS[k].n} ${S.inv[k]||0}/${n[k]}</span>`).join(' · ');
 const SVGI={gun:'<svg viewBox="0 0 32 32"><rect x="3" y="8" width="25" height="7" rx="1.5" fill="#aab3bd"/><rect x="25" y="10" width="4" height="3" fill="#6d7680"/><path d="M7 15h8l-1.5 11H6.5z" fill="#7a5236"/><path d="M14 15h4v4.5h-4" fill="none" stroke="#6d7680" stroke-width="1.6"/></svg>',
+ smg:'<svg viewBox="0 0 40 24"><rect x="9" y="7" width="17" height="6" rx="1.5" fill="#4a4f56"/><rect x="26" y="9" width="8" height="2.5" fill="#2a2d32"/><rect x="16" y="13" width="4" height="9" rx="1" fill="#2a2d32"/><path d="M11 13h4l-1 6h-4z" fill="#2a2d32"/><path d="M9 9h-6v2h4v3h-3" fill="none" stroke="#2a2d32" stroke-width="1.6"/></svg>',
+ rifle:'<svg viewBox="0 0 40 24"><rect x="10" y="8" width="15" height="5" rx="1" fill="#3a3e44"/><rect x="25" y="9" width="13" height="2" fill="#2a2d32"/><rect x="22" y="8.5" width="6" height="4" fill="#8a5a32"/><path d="M17 13h4l2 8h-3z" fill="#2a2d32"/><path d="M12 13h3l-1 5h-3z" fill="#8a5a32"/><path d="M10 9l-8 1v5l8-1z" fill="#8a5a32"/></svg>',
+ sniper:'<svg viewBox="0 0 40 24"><rect x="10" y="9" width="15" height="4" rx="1" fill="#4a5a44"/><rect x="25" y="10" width="14" height="1.6" fill="#1e2024"/><rect x="13" y="5" width="9" height="2.6" rx="1.2" fill="#1e2024"/><path d="M14 13h3l-1 5h-3z" fill="#1e2024"/><path d="M10 10l-8 1v5l8-2z" fill="#4a5a44"/><path d="M30 12l-2 7M31 12l2 7" stroke="#1e2024" stroke-width="1"/></svg>',
+ rammo:'<svg viewBox="0 0 32 32">'+[7,14,21].map(x=>`<rect x="${x}" y="12" width="5" height="15" rx="1" fill="#c9a03a"/><path d="M${x} 12q2.5-11 5 0z" fill="#8a8e94"/>`).join('')+'</svg>',
+ mgammo:'<svg viewBox="0 0 32 32">'+[4,10,16,22].map((x,i)=>`<rect x="${x}" y="${12+i}" width="5" height="12" rx="1" fill="#c9a03a"/><path d="M${x} ${12+i}q2.5-8 5 0z" fill="#b0563a"/>`).join('')+'<rect x="3" y="24" width="26" height="3" fill="#4a4e54"/></svg>',
  ammo:'<svg viewBox="0 0 32 32">'+[6,13,20].map(x=>`<rect x="${x}" y="13" width="6" height="13" rx="1" fill="#d9a441"/><path d="M${x} 13q3-9 6 0z" fill="#c26a3a"/>`).join('')+'</svg>'};
-const ICO={wood:'🪵',stone:'🪨',berry:'🫐',can:'🥫',bottle:'💧',soup:'🍲',scrap:'🔩',cloth:'🧵',bandage:'🩹',meat:'🥩',steak:'🍖',fish:'🐟',grill:'🍢',hide:'🦌',shell:'🧨',medkit:'💊',trap:'🪤',flare:'🎆',rod:'🎣',bat:'🏏',jacket:'🧥',shotgun:'🔫',jerry:'⛽',kit:'🔧',knife:'🗡️',axe:'🪓',pick:'⛏️',fire:'🔥',fuel:'⛽',repair:'🔧',bed:'🛏️',sofa:'🛋️',fridge:'🧊',stove:'🍳',tank:'🚰',bench:'🧰',toilet:'🚽',armor:'🛡️',lights:'💡',solar:'☀️'};
+const ICO={wood:'🪵',stone:'🪨',berry:'🫐',can:'🥫',bottle:'💧',soup:'🍲',scrap:'🔩',cloth:'🧵',bandage:'🩹',meat:'🥩',steak:'🍖',fish:'🐟',grill:'🍢',hide:'🦌',shell:'🧨',medkit:'💊',trap:'🪤',flare:'🎆',rod:'🎣',bat:'🏏',jacket:'🧥',shotgun:'🔫',jerry:'⛽',kit:'🔧',knife:'🗡️',axe:'🪓',pick:'⛏️',fire:'🔥',fuel:'⛽',repair:'🔧',bed:'🛏️',sofa:'🛋️',fridge:'🧊',stove:'🍳',tank:'🚰',bench:'🧰',toilet:'🚽',armor:'🛡️',lights:'💡',solar:'☀️',ram:'🚧',mg:'🎯',cage:'🔲',turbo:'🏎️',xtank:'🛢️'};
 const ic=k=>`<div class="ic">${SVGI[k]||ICO[k]||'📦'}</div>`;
-const TABN={inv:'Túi đồ',craft:'Chế tạo',van:'Nhà xe',shop:'Cửa hàng',set:'Cài đặt'};
+const TABN={inv:'Túi đồ',craft:'Chế tạo',van:'Nhà xe',shop:'Cửa hàng',arms:'Vũ khí · Vùng Xanh',cars:'Đại lý xe · Vùng Xanh',set:'Cài đặt'};
 const ST=[['hp','Máu','#e5484d'],['food','No bụng','#e8932b'],['water','Nước','#3d9be0'],['energy','Năng lượng','#9b7be0'],['pee','Buồn vệ sinh','#d8b93a']];
 const mbar=(n,v,mx,c)=>`<div class="stat"><b>${n}<span>${v|0}${mx!=100?'/'+mx:''}</span></b><i><u style="width:${clamp(v/mx*100,0,100)}%;background:${c}"></u></i></div>`;
 function effTxt(it){if(it.place)return it===ITEMS.trap?'Đặt xuống đất, đâm zombie 6 lần':'Gọi thùng tiếp tế thả dù gần bạn';return it.u?Object.entries(it.u).filter(([a])=>a!='pee').map(([a,b])=>(b>0?'+':'')+b+' '+({food:'no',water:'nước',energy:'năng lượng',hp:'máu'})[a]).join(', '):it.car=='fuel'?'+20 lít xăng (gần xe)':it.car?'+45 thân xe (gần xe)':'Nguyên liệu'}
 function renderMenu(){
- for(const b of document.querySelectorAll('#tabs [data-tab]'))b.classList.toggle('on',b.dataset.tab==tab);
+ if(!P.safe&&(tab=='arms'||tab=='cars'))tab='inv';
+ for(const b of document.querySelectorAll('#tabs [data-tab]')){b.classList.toggle('on',b.dataset.tab==tab);if(b.dataset.tab=='arms'||b.dataset.tab=='cars')b.classList.toggle('hide',!P.safe)}
  $('mWho').textContent=S.char.name;$('mMoney').textContent='$'+S.money;$('mTitle').textContent=TABN[tab]||'';$('mInfo').textContent=tab=='shop'||!W||W<H?'$'+S.money:'';
  let h='';
  if(tab=='inv'){
   h+=`<div class="stats">${ST.map(([k,n,c])=>mbar(n,S[k],100,c)).join('')}</div><p class="note">Đã hạ ${S.kills} zombie${comp?` · Đồng đội ${comp.name}: ${comp.hp|0}/100 máu`:''}</p>`;
   const w=curW();
   h+=`<h3>Vũ khí</h3><div class="grid"><div class="card ${w=='knife'?'on':''}">${ic(S.tools.bat?'bat':'knife')}<div class="t"><b>${S.tools.bat?'Gậy đinh':'Dao găm'}</b><small>Cận chiến, không cần đạn${S.tools.bat?', đánh mạnh':''}</small></div>${w=='knife'?'<span class="chip y">Đang cầm</span>':'<button class="btn" data-a="wpn:knife">Cầm</button>'}</div>`;
-  h+=S.tools.gun?`<div class="card ${w=='gun'?'on':''}">${ic('gun')}<div class="t"><b>Súng lục</b><small>Còn ${S.inv.ammo||0} viên đạn</small></div>${w=='gun'?'<span class="chip y">Đang cầm</span>':'<button class="btn" data-a="wpn:gun">Cầm</button>'}</div>`
-   :`<div class="card">${ic('gun')}<div class="t"><b>Súng lục</b><small>Chưa có · mua ở trạm xăng $45</small></div></div>`;
-  h+=S.tools.shotgun?`<div class="card ${w=='shotgun'?'on':''}">${ic('shotgun')}<div class="t"><b>Súng săn</b><small>Bắn tỏa tầm gần · còn ${S.inv.shell||0} viên</small></div>${w=='shotgun'?'<span class="chip y">Đang cầm</span>':'<button class="btn" data-a="wpn:shotgun">Cầm</button>'}</div>`
-   :`<div class="card">${ic('shotgun')}<div class="t"><b>Súng săn</b><small>Chưa có · trạm xăng $150 hoặc thùng tiếp tế</small></div></div>`;
+  for(const k of GUNK){const G=GUNS[k];h+=S.tools[k]?`<div class="card ${w==k?'on':''}">${ic(k)}<div class="t"><b>${G.n}</b><small>Còn ${S.inv[G.am]||0} ${ITEMS[G.am].n.toLowerCase()}</small></div>${w==k?'<span class="chip y">Đang cầm</span>':`<button class="btn" data-a="wpn:${k}">Cầm</button>`}</div>`
+   :`<div class="card dim">${ic(k)}<div class="t"><b>${G.n}</b><small>Chưa có · ${k=='gun'||k=='shotgun'?'trạm xăng hoặc ':''}Vùng Xanh</small></div></div>`}
   h+='</div>';
   const ks=Object.keys(ITEMS).filter(k=>S.inv[k]>0),use=ks.filter(k=>ITEMS[k].v),mat=ks.filter(k=>!ITEMS[k].v);
   h+='<h3>Đồ dùng</h3>';
@@ -60,13 +73,31 @@ function renderMenu(){
    h+=`<div class="card col"><div class="hd">${ic(r.id)}<div class="t"><b>${r.n}</b><small>${r.d}</small></div></div><div class="cf"><div class="need">${needHTML(r.need)}</div><button class="btn o" data-a="craft:${r.id}" ${ok?'':'disabled'}>${own?'Đã có':'Chế'}</button></div></div>`}
   h+='</div>';
  }else if(tab=='van'){
-  h+=`<div class="stats">${mbar("Xăng",C.fuel,60,"#e0a526")}${mbar("Thân xe",Math.max(0,C.hp),carMax(),"#2a9d8f")}${S.furn.tank?mbar("Bồn nước",S.tank,50,'#3d9be0'):''}</div>`;
-  h+=`<h3>Bên trong xe</h3>${vanSVG()}<div class="chips">${['armor','lights','solar'].map(id=>{const f=FURN.find(x=>x.id==id);return`<span class="chip ${S.furn[id]?'y':''}">${ICO[id]} ${f.n}${S.furn[id]?'':' (chưa lắp)'}</span>`}).join('')}</div>`;
+  h+=`<h3 style="margin-top:0">${vt().n}</h3><div class="stats">${mbar("Xăng",C.fuel,fuelMax(),"#e0a526")}${mbar("Thân xe",Math.max(0,C.hp),carMax(),"#2a9d8f")}${S.furn.tank?mbar("Bồn nước",S.tank,50,'#3d9be0'):''}</div>`;
+  h+=`<h3>Bên trong xe</h3>${vanSVG()}<div class="chips">${['armor','lights','solar'].map(id=>{const f=FURN.find(x=>x.id==id);return`<span class="chip ${S.furn[id]?'y':''}">${ICO[id]} ${f.n}${S.furn[id]?'':' (chưa lắp)'}</span>`}).join('')}${MODS.map(m=>`<span class="chip ${hasMod(m.id)?'y':''}">${ICO[m.id]} ${m.n}${hasMod(m.id)?'':' (chưa độ)'}</span>`).join('')}</div>`;
   h+=`<h3>Dùng trong xe</h3><div class="grid">`;
   h+=`<div class="card">${ic('bed')}<div class="t"><b>Ngủ</b><small>${S.furn.bed?'Ngủ đến sáng nếu không có zombie gần':'Cần giường gấp'}</small></div><button class="btn" data-a="sleep" ${S.furn.bed?'':'disabled'}>Ngủ</button></div>`;
   h+=`<div class="card">${ic('toilet')}<div class="t"><b>Toilet mini</b><small>${S.furn.toilet?'Buồn vệ sinh: '+(S.pee|0)+'%':'Chưa lắp'}</small></div><button class="btn" data-a="wc" ${S.furn.toilet&&nearCar()&&S.pee>=10?'':'disabled'}>Đi</button></div>`;
   if(S.furn.tank)h+=`<div class="card col"><div class="hd">${ic('tank')}<div class="t"><b>Bồn nước ${S.tank|0}/50 lít</b><small>Tự đầy khi trời mưa</small></div></div><div class="cf"><button class="btn" data-a="tank:drink" ${S.tank>=10?'':'disabled'}>Uống</button><button class="btn" data-a="tank:fill" ${S.tank>=10?'':'disabled'}>Đổ đầy chai</button></div></div>`;
-  h+='</div><p class="note">Mua nội thất ở tab Cửa hàng khi đỗ xe tại trạm xăng.</p>';
+  h+='</div><p class="note">Mua nội thất ở tab Cửa hàng khi đỗ xe tại trạm xăng. Đổi xe mới và độ xe ở đại lý trong Vùng Xanh.</p>';
+ }else if(tab=='arms'){
+  if(!P.safe)h+=`<div class="empty">Cửa hàng vũ khí chỉ mở trong Vùng Xanh.<br>Mở bản đồ và bấm "🛡 Vùng xanh" để được dẫn đường.</div>`;
+  else{h+=`<p class="note">Lão Hắc bán đủ loại súng và đạn. Trong Vùng Xanh cấm bắn, ra ngoài hẵng dùng.</p><h3>Súng</h3><div class="grid lg">`;
+   for(const g of ARMS)if(GUNS[g.k]){const G=GUNS[g.k],own=S.tools[g.k];h+=`<div class="card col"><div class="hd">${ic(g.k)}<div class="t"><b>${G.n}</b><small>${G.d}</small><small>${G.sg?'Tầm gần 15 m':'Sát thương '+G.dmg+' · tầm '+G.rng+' m'} · ${(1/G.cd).toFixed(1)} phát/giây · ${ITEMS[G.am].n.toLowerCase()}</small></div></div><div class="cf"><span class="q">$${g.p}</span><button class="btn o" data-a="arm:${g.k}" ${!own&&S.money>=g.p?'':'disabled'}>${own?'Đã có':'Mua'}</button></div></div>`}
+   h+=`</div><h3>Đạn</h3><div class="grid">`;
+   for(const g of ARMS)if(!GUNS[g.k])h+=`<div class="card">${ic(g.k)}<div class="t"><b>${g.n}</b><small>$${g.p} · đang có ${S.inv[g.k]||0}</small></div><button class="btn" data-a="arm:${g.k}" ${S.money>=g.p?'':'disabled'}>Mua</button></div>`;
+   h+='</div>'}
+ }else if(tab=='cars'){
+  const lot=carAtLot();
+  if(!P.safe)h+=`<div class="empty">Đại lý xe chỉ mở trong Vùng Xanh.<br>Mở bản đồ và bấm "🛡 Vùng xanh" để được dẫn đường.</div>`;
+  else{h+=`<div class="stats">${mbar('Xăng',C.fuel,fuelMax(),'#e0a526')}${mbar('Thân xe',Math.max(0,C.hp),carMax(),'#2a9d8f')}</div>`;
+   if(!lot)h+=`<div class="empty">Xe của bạn đang ở ngoài Vùng Xanh. Lái xe vào trong để đổi xe hoặc độ xe.</div>`;
+   h+=`<h3>Xe nhà di động</h3><div class="grid lg">`;
+   for(const k of VTK){const V=VT[k],own=S.vans[k],cur=S.van==k;
+    h+=`<div class="card col ${cur?'on':''}"><div class="hd">${vanIcon(k)}<div class="t"><b>${V.n}</b><small>${V.d}</small><small>Thân xe ${V.hp} · xăng ${V.fuel} lít · ${Math.round(V.spd*3.6)} km/h đường nhựa · ${Math.round(V.off*3.6)} km/h đường rừng</small></div></div><div class="cf"><span class="q">${own?'Đã sở hữu':'$'+V.p}</span><button class="btn o" data-a="van:${k}" ${!cur&&lot&&(own||S.money>=V.p)?'':'disabled'}>${cur?'Đang dùng':own?'Lấy xe':'Mua'}</button></div></div>`}
+   h+=`</div><h3>Độ xe</h3><div class="grid lg">`;
+   for(const m of MODS){const own=hasMod(m.id);h+=`<div class="card col"><div class="hd">${ic(m.id)}<div class="t"><b>${m.n}</b><small>${m.d}</small></div></div><div class="cf"><span class="q">$${m.p}</span><button class="btn o" data-a="mod:${m.id}" ${!own&&lot&&S.money>=m.p?'':'disabled'}>${own?'Đã độ':'Độ'}</button></div></div>`}
+   h+='</div><p class="note">Nội thất và đồ độ đi theo bạn khi đổi xe. Xe đã mua được giữ ở đại lý, lấy lại miễn phí.</p>'}
  }else if(tab=='set'){
   if(NET.want)h+=onlineSet();
   h+=`<h3>Chất lượng đồ họa</h3><p class="note">Giảm xuống nếu máy bị giật hoặc nóng.</p>`;
@@ -77,7 +108,7 @@ function renderMenu(){
   if(!nearShop())h+=`<div class="empty">Bạn chưa ở trạm xăng.<br>Lái xe tới trạm xăng (ô vuông cam trên bản đồ nhỏ) và nói chuyện với chủ tiệm để mua bán.</div>`;
   else{
    h+=`<h3>Mua</h3><div class="grid">`;
-   for(const g of SHOP_BUY){const own=(g.k=='gun'||g.k=='shotgun')&&S.tools[g.k];h+=`<div class="card">${ic(g.k)}<div class="t"><b>${g.n}</b><small>$${g.p}</small></div><button class="btn" data-a="buy:${g.k}" ${S.money>=g.p&&!own?'':'disabled'}>${own?'Đã có':'Mua'}</button></div>`}
+   for(const g of SHOP_BUY){const own=GUNS[g.k]&&S.tools[g.k];h+=`<div class="card">${ic(g.k)}<div class="t"><b>${g.n}</b><small>$${g.p}</small></div><button class="btn" data-a="buy:${g.k}" ${S.money>=g.p&&!own?'':'disabled'}>${own?'Đã có':'Mua'}</button></div>`}
    h+=`</div><h3>Nội thất và nâng cấp xe</h3><div class="grid lg">`;
    for(const f of FURN)h+=`<div class="card col"><div class="hd">${ic(f.id)}<div class="t"><b>${f.n}</b><small>${f.d}</small></div></div><div class="cf"><span class="q">$${f.p}</span><button class="btn o" data-a="furn:${f.id}" ${!S.furn[f.id]&&S.money>=f.p?'':'disabled'}>${S.furn[f.id]?'Đã lắp':'Mua'}</button></div></div>`;
    h+=`</div><h3>Bán</h3><div class="grid">`;

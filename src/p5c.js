@@ -29,7 +29,7 @@ function standUp(){if(!P.sit||P.act=='stand')return;P.act='stand';oneA(pl,'Sit_F
 function toggleSit(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
 function jump(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
  P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
-function swapW(){if(!running||paused)return;const L=['knife','gun','shotgun'].filter(k=>k=='knife'||S.tools[k]);if(L.length<2){msg('Chưa có súng. Mua súng lục hoặc súng săn ở trạm xăng');return}S.wpn=L[(L.indexOf(curW())+1)%L.length];if(!P.act&&!P.inCar)showItem(pl,handItem());msg('Cầm '+WPN_N[handItem()].toLowerCase());snd(.05,.2,3000)}
+function swapW(){if(!running||paused)return;const L=['knife'].concat(GUNK.filter(k=>S.tools[k]));if(L.length<2){msg('Chưa có súng. Mua ở trạm xăng hoặc cửa hàng vũ khí trong Vùng Xanh');return}S.wpn=L[(L.indexOf(curW())+1)%L.length];if(!P.act&&!P.inCar)showItem(pl,handItem());msg('Cầm '+WPN_N[handItem()].toLowerCase());snd(.05,.2,3000)}
 let meleeI=0;
 function melee(){const t=allT().filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
  const an=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Stab','1H_Melee_Attack_Slice_Horizontal'][meleeI++%3];
@@ -98,7 +98,7 @@ function wc(){
 function useItem(k){
  const it=ITEMS[k];if(!(S.inv[k]>0))return;
  if(it.place){if(k=='trap'){if(!placeTrap())return;closeMenu()}else{if(AD&&!AD.open){msg('Đang có một thùng tiếp tế chưa mở');return}closeMenu();spawnDrop(true)}S.inv[k]--;return}
- if(it.car){if(!nearCar()){msg('Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(60,C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
+ if(it.car){if(!nearCar()){msg('Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(fuelMax(),C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
  else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
  S.inv[k]--;msg(it.raw?'Đau bụng quá! Lần sau nên nướng chín trên lửa trại':it.v+': '+it.n);if(it.raw){hurtT=.3}
 }
@@ -124,9 +124,9 @@ function sleep(){
 /* ---------- dialog ---------- */
 let dN=null;
 function talk(n){dN=n;paused=true;inp.shoot=inp.act=0;n.a=Math.atan2(P.x-n.x,P.z-n.z);n.c.g.rotation.y=n.a;oneA(n.c,'Interact',{dur:1});updChar(n.c,.016);
- dlg(n.kind=='keep'?`Chào ${S.char.name}! Ở đây có xăng, đồ ăn, đạn và đồ nội thất cho xe.`:`Mình là ${n.name}. Đang lang thang tìm chỗ an toàn...`)}
+ dlg(n.kind=='keep'?`Chào ${S.char.name}! Ở đây có xăng, đồ ăn, đạn và đồ nội thất cho xe.`:n.kind=='arms'?`Hàng nóng đủ loại đây ${S.char.name}: súng lục, tiểu liên, súng săn, súng trường, súng bắn tỉa và đạn. Trong Vùng Xanh cấm bắn, ra ngoài hẵng thử nhé!`:n.kind=='cars'?`Đại lý xe nhà di động đây! Có xe bán tải cắm trại, xe địa hình 4x4, xe buýt nhà. Độ xe thì có cản húc zombie, súng máy trên nóc, lưới thép, tăng áp, bình xăng phụ.`:`Mình là ${n.name}. Đang lang thang tìm chỗ an toàn...`)}
 function dlg(t){const n=dN,q=n.q;let o='';
- if(n.kind=='keep')o+=`<button class="btn o" data-d="shop">Mua bán và nội thất</button>`;
+ if(n.kind=='keep')o+=`<button class="btn o" data-d="shop">Mua bán và nội thất</button>`;if(n.kind=='arms')o+=`<button class="btn o" data-d="arms">Xem súng và đạn</button>`;if(n.kind=='cars')o+=`<button class="btn o" data-d="cars">Xem xe và độ xe</button>`;
  if(q)o+=`<button class="btn" data-d="q">Nhờ việc gì không?</button>`;
  if(n.kind=='wand'){o+=`<button class="btn" data-d="tip">Có kinh nghiệm gì không?</button>`;if(!comp)o+=`<button class="btn" data-d="hire" ${S.money>=100?'':'disabled'}>Rủ đi cùng làm đồng đội ($100)</button>`}
  o+=`<button class="btn" data-d="bye" style="background:#3a4452">Tạm biệt</button>`;
@@ -134,7 +134,7 @@ function dlg(t){const n=dN,q=n.q;let o='';
 function closeDlg(){$('dlg').classList.add('hide');paused=false;dN=null}
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled||!dN)return;const d=b.dataset.d,n=dN,q=n.q;
  if(d=='bye')closeDlg();
- else if(d=='shop'){closeDlg();openMenu('shop')}
+ else if(d=='shop'){closeDlg();openMenu('shop')}else if(d=='arms'||d=='cars'){closeDlg();openMenu(d)}
  else if(d=='tip')dlg(TIPS[R()*TIPS.length|0]);
  else if(d=='q'){const nd=Object.entries(q.need).map(([k,v])=>`${v} ${ITEMS[k].n.toLowerCase()} (có ${S.inv[k]||0})`).join(', '),rw=Object.entries(q.rw).map(([k,v])=>k=='money'?'$'+v:v+' '+ITEMS[k].n.toLowerCase()).join(' + ');
   $('dlg').innerHTML=`<h4>${n.name}</h4><p>${q.t}<br><small style="color:#a3acb5">Cần: ${nd}. Thưởng: ${rw}</small></p><div class="opts"><button class="btn o" data-d="give" ${hasNeed(q.need)?'':'disabled'}>Giao đồ</button><button class="btn" data-d="back" style="background:#3a4452">Để sau</button></div>`}

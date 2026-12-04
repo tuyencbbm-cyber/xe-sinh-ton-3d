@@ -57,9 +57,9 @@ const LOOT={fridge:[['can',.6,1,2],['bottle',.6,1,2],['meat',.25,1,1],['soup',.1
  shopshelf:[['can',.75,1,3],['bottle',.75,1,3],['soup',.25,1,2],['berry',.2,2,4],['flare',.04,1,1]],
  goods:[['cloth',.75,1,3],['bandage',.35,1,2],['bottle',.35,1,2],['can',.3,1,1],['flare',.08,1,1]],
  pharmacy:[['bandage',.85,1,3],['medkit',.4,1,1],['cloth',.5,1,2],['bottle',.3,1,1]],
- gunrack:[['ammo',.9,10,20],['shell',.7,4,8],['gun',.3],['shotgun',.22],['flare',.25,1,1]],
+ gunrack:[['ammo',.9,10,20],['shell',.7,4,8],['rammo',.35,5,12],['gun',.3],['shotgun',.22],['smg',.1],['rifle',.06],['flare',.25,1,1]],
  locker:[['money',.6,15,45],['cloth',.4,1,2],['bandage',.4,1,1],['ammo',.45,4,10],['shell',.25,2,4],['medkit',.08,1,1]],
- ammobox:[['ammo',.95,10,24],['shell',.7,4,8]],safe:[['money',1,40,120],['ammo',.2,6,12]],
+ ammobox:[['ammo',.95,10,24],['shell',.7,4,8],['rammo',.5,6,14],['mgammo',.25,20,40]],safe:[['money',1,40,120],['ammo',.2,6,12]],
  fuel:[['jerry',.9,1,2],['scrap',.2,1,1]],toolwall:[['kit',.6,1,1],['scrap',.6,2,4],['trap',.2,1,1]],parts:[['scrap',.8,2,4],['kit',.35,1,1],['cloth',.3,1,2],['jerry',.15,1,1]],
  register:[['money',1,20,60]],medcab:[['bandage',.85,1,3],['medkit',.4,1,1],['cloth',.4,1,2],['bottle',.2,1,1]],
  trolley:[['bandage',.8,1,2],['medkit',.3,1,1],['cloth',.4,1,2]],reception:[['money',.7,10,35],['bandage',.4,1,1],['bottle',.3,1,1]],
@@ -69,7 +69,7 @@ const LOOT={fridge:[['can',.6,1,2],['bottle',.6,1,2],['meat',.25,1,1],['soup',.1
  crate:[['scrap',.8,1,3],['wood',.5,2,4],['jerry',.2,1,1],['kit',.15,1,1],['trap',.1,1,1]],tools:[['kit',.55,1,1],['scrap',.6,2,3],['jerry',.35,1,1],['ammo',.15,3,6]]};
 function lootCont(o){if(o.gone)return;o.gone=600+R()*300;const g=[];
  for(const[k,p,a=1,b=1]of LOOT[o.ck]||[]){if(R()>p)continue;const n=a+(R()*(b-a+1)|0);
-  if(k=='money'){S.money+=n;g.push('$'+n)}else if(k=='gun'||k=='shotgun'){if(S.tools[k])continue;S.tools[k]=1;add(k=='gun'?'ammo':'shell',6);g.push(k=='gun'?'SÚNG LỤC':'SÚNG SĂN')}else{add(k,n);g.push(n+' '+ITEMS[k].n.toLowerCase())}}
+  if(k=='money'){S.money+=n;g.push('$'+n)}else if(GUNS[k]){if(!giveGun(k))continue;g.push(GUNS[k].n.toUpperCase())}else{add(k,n);g.push(n+' '+ITEMS[k].n.toLowerCase())}}
  const y=hAt(o.x,o.z);snd(.2,.35,900);dust(o.x,y+.8,o.z,3,'#b0a090',.6);
  if(g.length){msg('Lục '+CONTN[o.ck]+': '+g.join(', '));ftext(g[0],o.x,y+2,o.z,g[0][0]=='$'?'#ffd84a':'#e8e8e8')}else msg(CONTN[o.ck][0].toUpperCase()+CONTN[o.ck].slice(1)+' trống trơn, ai đó lục trước rồi');
  if(night()&&R()<.1){spawnZ();msg('Tiếng lục lọi đã đánh thức xác sống gần đây!')}}

@@ -68,26 +68,3 @@ function showItem(c,k){for(const n in c.it)c.it[n].visible=n===k}
 function removeChar(c){scene.remove(c.g);c.mixer.stopAllAction()}
 
 /* ---------- vehicle ---------- */
-let VH=null;
-function buildVehicle(){
- const root=new T.Group();scene.add(root);
- const tr=LIB.truck.clone();tr.scale.setScalar(5);tr.position.y=-META.truck.box.min.y*5;tr.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true}});root.add(tr);
- const wheels=['front_left','front_right','rear_left','rear_right'].map(n=>{const w=tr.getObjectByName('spacetruck_wheel_'+n);if(w)w.rotation.order='YXZ';return w}).filter(Boolean);
- const cp=new T.Group();root.add(cp);
- const cream='#efe6d0',teal='#2a9d8f';
- rbox(2.42,2.15,2.6,cream,0,2.25,-1.0,cp);rbox(2.36,.62,1.45,cream,0,3.02,.5,cp);
- rbox(2.46,.22,2.64,teal,0,1.62,-1.0,cp);rbox(2.46,.07,2.64,'#e07a2a',0,1.8,-1.0,cp);rbox(2.4,.16,1.47,teal,0,2.78,.5,cp);
- const GL=new T.MeshStandardMaterial({color:'#1c2a36',roughness:.1,metalness:.5,emissive:'#ffb35a',emissiveIntensity:0});
- const win=(w,h,d,x,y,z)=>{const m=new T.Mesh(new RoundedBoxGeometry(w,h,d,2,.04),GL);m.position.set(x,y,z);cp.add(m)};
- for(const s of[-1,1]){win(.06,.62,1.1,s*1.22,2.55,-.85);win(.06,.4,.7,s*1.19,3.05,.55)}win(1.4,.32,.06,0,3.07,1.24);win(.7,.6,.06,.45,2.55,-2.31);
- rbox(.9,1.75,.06,shade(cream,.9),-.45,2.1,-2.32,cp);rbox(.08,.05,.18,'#c8ccd0',-.1,2.15,-2.37,cp);
- for(const s of[-1,1])rbox(.05,2.2,.05,'#8a8e94',s*.32+.75,2.3,-2.36,cp);for(let y=1.4;y<3.3;y+=.35)rbox(.68,.04,.04,'#8a8e94',.75,y,-2.36,cp);
- rbox(.7,.28,.7,'#d8d8d2',0,3.48,-1.4,cp);rbox(.16,.16,2.9,'#c84a2a',1.26,3.15,-.6,cp);
- const solar=new T.Group();cp.add(solar);{const s=LIB.solarpanel.clone();s.scale.setScalar(2.6);s.position.set(-.1,3.36,-.7);s.traverse(o=>{if(o.isMesh)o.castShadow=true});solar.add(s)}
- const armor=new T.Group();cp.add(armor);for(const s of[-1,1]){rbox(.1,.55,4.2,'#6b7178',s*1.3,1.05,-.1,armor,{metalness:.5,roughness:.45})}rbox(2.3,.42,.18,'#585e64',0,.8,2.35,armor,{metalness:.5,roughness:.45});for(const x of[-.7,0,.7])rbox(.1,.7,.12,'#585e64',x,1.05,2.37,armor,{metalness:.5});
- const LED=new T.MeshStandardMaterial({color:'#ffffff',emissive:'#eaf6ff',emissiveIntensity:0});const led=new T.Mesh(new RoundedBoxGeometry(1.5,.14,.14,2,.03),LED);led.position.set(0,3.33,1.23);cp.add(led);
- const head=new T.MeshStandardMaterial({color:'#fff6c8',emissive:'#fff2c0',emissiveIntensity:.2});for(const s of[-1,1]){const h=new T.Mesh(new T.CircleGeometry(.16,12),head);h.position.set(s*.78,.95,2.32);cp.add(h)}
- const spot=new T.SpotLight('#fff1cc',0,45,.5,.45,1.1);spot.position.set(0,1.4,2.4);spot.target.position.set(0,0,24);root.add(spot,spot.target);
- const marker=new T.Mesh(new T.ConeGeometry(.45,1,8),new T.MeshBasicMaterial({color:'#ff7a1a'}));marker.rotation.x=Math.PI;marker.position.y=4.6;root.add(marker);
- VH={root,tr,wheels,solar,armor,led,LED,GL,head,spot,marker,spin:0};
-}
