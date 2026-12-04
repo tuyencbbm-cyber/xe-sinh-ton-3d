@@ -1,0 +1,16 @@
+{
+  "name": "xe-sinh-ton-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game sinh tồn 3D trên nhà di động: lái xe, chặt cây, chế tạo, đánh zombie ban đêm.",
+  "scripts": {
+    "build": "sh build.sh",
+    "start": "npx serve ."
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2"
+  }
+}

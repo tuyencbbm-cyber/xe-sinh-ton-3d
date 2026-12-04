@@ -1,0 +1,122 @@
+
+/* ---------- render ---------- */
+const sDir=new T.Vector3(),mDir=new T.Vector3(),cA=new T.Color(),cB=new T.Color();
+const FOG={day:new T.Color('#b9d2e6'),dusk:new T.Color('#e9a77a'),night:new T.Color('#0c1426'),grey:new T.Color('#8c969e')};
+let envKey='',envT=0;
+function skyParams(){const t=S?S.time:10,da=S?dayAmt():1,wf=WX?(WX.type=='storm'?.38:WX.type=='rain'?.58:WX.type=='cloudy'?.8:1):1;
+ const ang=(t-6)/12*Math.PI,el=Math.sin(ang)*68*Math.PI/180,az=Math.PI*.75+ang*.6;sDir.setFromSphericalCoords(1,Math.PI/2-el,az);
+ const ma=((t+24-18.5)%24)/11*Math.PI;mDir.setFromSphericalCoords(1,Math.PI/2-Math.max(.15,Math.sin(ma)*1.1),az+Math.PI);
+ return{t,da,wf,L:da*wf,dusk:clamp(1-Math.min(Math.abs(t-18.6),Math.abs(t-5.6))/1.3,0,1)}}
+function setSky(u,p){const w=WX?WX.type:'clear';u.turbidity.value=w=='storm'?18:w=='rain'?12:w=='cloudy'?7:2.2;u.rayleigh.value=w=='clear'?2.1:.8;u.mieCoefficient.value=w=='clear'?.004:.012;u.mieDirectionalG.value=.82;u.sunPosition.value.copy(sDir)}
+function updEnv(p,force){const key=(Math.round(p.t*4)/4)+(WX?WX.type:'');envT-=1;if(!force&&(key==envKey||envT>0))return;envKey=key;envT=20;
+ setSky(envSky.material.uniforms,p);const rt=pmrem.fromScene(envSky.userData.scene,0,.1,1000);if(envRT)envRT.dispose();envRT=rt;scene.environment=rt.texture}
+function applyQual(){const q=QL[qual];renderer.shadowMap.enabled=q.sh>0;sun.castShadow=q.sh>0;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+ if(q.sh){sun.shadow.mapSize.set(q.sh,q.sh);const c=sun.shadow.camera;c.left=c.bottom=-q.ext;c.right=c.top=q.ext;c.updateProjectionMatrix()}
+ scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});grassC.x=1e9;setupPost();layout()}
+const FLC=['#ffffff','#f2a0c0','#ffe070','#c8a8ff','#ff9a7a'];
+function updGrass(cx,cz){const GR=QL[qual].gr;for(const p of iGrass.parts.concat(iFlow.parts))p.im.visible=GR>0;if(!GR)return;
+ if(dist(cx,cz,grassC.x,grassC.z)<6)return;grassC.x=cx;grassC.z=cz;const SP=1.5,n=Math.ceil(GR/SP),ox=Math.floor(cx/SP),oz=Math.floor(cz/SP);let gi=0,fi=0;
+ const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);
+ for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const gx=ox+a,gz=oz+b,h=hash(gx,gz);if(h>.8)continue;const x=(gx+hash(gx+7,gz))*SP,z=(gz+hash(gx,gz+9))*SP;
+  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||inStation(x,z,1)||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
+  if(h<.045){iFlow.color(fi,FLC[(h*400|0)%5]);iFlow.set(fi++,x,y,z,h*60,s)}else{_c.setHSL(.23+hash(gx*3,gz)*.07,.5,.36+hash(gx,gz*3)*.2);for(const p of iGrass.parts)p.im.setColorAt(gi,_c);iGrass.set(gi++,x,y,z,h*40,s,0,0,.8+h*.6)}}
+ for(const p of iGrass.parts){p.im.count=gi;if(p.im.instanceColor)p.im.instanceColor.needsUpdate=true}for(const p of iFlow.parts)p.im.count=fi}
+const _q2=new T.Quaternion(),_e2=new T.Euler(0,0,0,'YXZ');
+function render(dt){
+ const p=skyParams(),{da,wf,L,dusk}=p,now=performance.now();
+ setSky(sky.material.uniforms,p);updEnv(p);
+ const sunUp=p.t>5.2&&p.t<18.8;
+ if(sunUp){sun.position.copy(sDir).multiplyScalar(150);sun.color.setRGB(1,.92-dusk*.25,.82-dusk*.45);sun.intensity=(.25+2.3*Math.min(1,sDir.y*3))*wf}
+ else{sun.position.copy(mDir).multiplyScalar(150);sun.color.set('#8fa8ff');sun.intensity=.95*(wf>.7?1:.55)}
+ sun.position.add(_v.set(fx(),0,fz()));sun.target.position.set(fx(),0,fz());
+ hemi.intensity=(.32+.04*L)+WX.flash*2;hemi.color.set(da>.4?'#d4e6ff':'#5a6cb0');hemi.groundColor.set(da>.4?'#5a6a3a':'#141a24');
+ scene.environmentIntensity=.12+.38*L;
+ cA.copy(FOG.night).lerp(FOG.day,da);if(dusk>0)cA.lerp(FOG.dusk,dusk*.55);if(wf<1)cA.lerp(cB.copy(FOG.grey).multiplyScalar(.2+.8*da),Math.min(1,(1-wf)*1.4));if(WX.flash)cA.lerp(cB.set('#dfe6ff'),WX.flash*.6);
+ scene.fog.color.copy(cA);scene.fog.near=da>.5?130*wf:10;scene.fog.far=(90+680*L)*(WX.type=='storm'?.7:1)+(1-da)*40;
+ renderer.toneMappingExposure=.82+.04*da+WX.flash*.8;
+ stars.material.opacity=(1-da)*(WX.type=='clear'?1:WX.type=='cloudy'?.3:0);stars.position.copy(camera.position);
+ moon.visible=!sunUp||da<.6;moon.position.copy(mDir).multiplyScalar(800).add(camera.position);moon.material.opacity=(1-da)*(wf>.7?1:.25);
+ // clouds
+ const ncl=WX.type=='clear'?10:WX.type=='cloudy'?20:28,cb=(.25+.75*Math.max(da,.05))*(WX.type=='storm'?.45:WX.type=='rain'?.65:1);for(const m of cloudMats)m.color.setScalar(cb);
+ for(const c of clouds){c.x+=dt*(WX.type=='storm'?7:2.2);if(c.x>1500)c.x=-300;const I=iCloud[c.k],k=clouds.indexOf(c);k<ncl?I.set(c.i,c.x,c.y,c.z,c.ry,c.s,0,0,WX.type=='clear'?1:1.3):I.hide(c.i)}
+ // glows & light pool
+ const nightK=1-L;for(const g of glows)g.material.opacity=Math.min(.95,nightK*1.1);
+ const fx0=fx(),fz0=fz(),src=lampSrc.concat(fires.map(f=>({x:f.x,y:f.y+1.2,z:f.z,f:1}))).map(s=>({s,d:dist(s.x,s.z,fx0,fz0)})).filter(o=>o.d<60).sort((a,b)=>a.d-b.d);
+ lightPool.forEach((l,i)=>{const o=src[i];if(o){l.position.set(o.s.x,o.s.y,o.s.z);l.intensity=(o.s.f?26:18)*(o.s.f?1:nightK)*(o.s.f?1+Math.sin(now/90+i)*.12:1);l.color.set(o.s.f?'#ff9a40':'#ffc880')}else l.intensity=0});
+ for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){if(t.l){scene.remove(t.l);t.l.geometry.dispose()}if(t.s){scene.remove(t.s);glows.splice(glows.indexOf(t.s),1)}tracers.splice(i,1)}else if(t.s)t.s.material.opacity=1}
+ // water & wet roads
+ waterNM.offset.x+=dt*.02;waterNM.offset.y+=dt*.013;const wet=raining();for(const m of roadMat){m.roughness=wet?.25:.85}
+ // vehicle
+ {const fa=Math.sin(C.a),fc=Math.cos(C.a),hf=hAt(C.x+fa*1.6,C.z+fc*1.6),hb=hAt(C.x-fa*1.6,C.z-fc*1.6),hl=hAt(C.x+fc*1,C.z-fa*1),hr=hAt(C.x-fc*1,C.z+fa*1);
+  VH.root.position.set(C.x,(hf+hb+hl+hr)/4,C.z);_e2.set(Math.atan2(hb-hf,3.2),C.a,Math.atan2(hl-hr,2));VH.root.quaternion.setFromEuler(_e2);
+  VH.spin+=C.v*dt/.44;VH.wheels.forEach((w,i)=>{w.rotation.x=VH.spin;w.rotation.y=i<2?(P.inCar?(C.st||0)*.42:0):0});
+  VH.solar.visible=!!S.furn.solar;VH.armor.visible=!!S.furn.armor;VH.led.visible=!!S.furn.lights;VH.LED.emissiveIntensity=S.furn.lights?2+nightK*3:0;
+  VH.GL.emissiveIntensity=nightK*(P.inCar||Object.keys(S.furn).length?1.4:.2);VH.head.emissiveIntensity=P.inCar?.4+nightK*3:.1;
+  VH.spot.intensity=P.inCar?nightK*(S.furn.lights?90:55):0;VH.spot.distance=S.furn.lights?70:45;VH.marker.visible=!P.inCar;VH.marker.position.y=4.8+Math.sin(now/300)*.25}
+ // flashlight
+ if(!P.inCar&&nightK>.3){const py=hAt(P.x,P.z);flash.position.set(P.x+Math.sin(P.a)*.3,py+1.6,P.z+Math.cos(P.a)*.3);flash.target.position.set(P.x+Math.sin(P.a)*8,py,P.z+Math.cos(P.a)*8);flash.intensity=nightK*30+(flashT>0?40:0)}else flash.intensity=0;
+ // rain
+ const rc=raining()?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
+ if(rc){const pp=rainPos,wind=WX.type=='storm'?-4:-1.5,cx=camera.position.x,cz=camera.position.z,cy=camera.position.y;for(let i=0;i<rc;i++){const d=drops3[i];d.y-=dt*30;d.x+=wind*dt;if(d.y<-8){d.y=20+R()*4;d.x=(R()-.5)*60;d.z=(R()-.5)*60}const x=cx+d.x,z=cz+d.z,y=cy-6+d.y;pp[i*6]=x;pp[i*6+1]=y;pp[i*6+2]=z;pp[i*6+3]=x+wind*.05;pp[i*6+4]=y+.9;pp[i*6+5]=z}rainGeo.attributes.position.needsUpdate=true;rainGeo.setDrawRange(0,rc*2)}
+ updGrass(fx(),fz());
+ // camera
+ if(P.inCar&&drag.t<=0&&Math.abs(C.v)>1.5)camYaw+=angd(C.a,camYaw)*Math.min(1,dt*2.2);
+ if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
+ const gy=P.inCar?VH.root.position.y:hAt(P.x,P.z);let dd=P.inCar?12.5:6;const hh=P.inCar?6:3.1;
+ {const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
+ const tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
+ const ty=Math.max(gy+hh,hAt(tx,tz)+1.5);
+ camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
+ if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
+ camera.lookAt(fx(),gy+(P.inCar?1.9:1.35),fz());
+ const fv=baseFov()+(P.running&&!P.inCar?6:0);if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
+ sky.position.copy(camera.position);
+ updText(dt);tbar();
+ if(bloom){bloom.strength=.22+nightK*.55;composer.render()}else renderer.render(scene,camera);
+ $('hurt').style.opacity=hurtT>0?hurtT:0;
+}
+
+/* ---------- screens & loop ---------- */
+const pv=new T.Scene();const pvCam=new T.PerspectiveCamera(34,1,.1,60);let pvC=null,picking=false,pvT=null,pvF=0,pvAim=0,pvAimT=0,pvLY=0,pvTm=0;
+let look=Object.assign({},LOOKDEF.m),pTab='face';
+function pvSetup(){pv.background=new T.Color('#1d1a2c');pv.add(new T.HemisphereLight('#ffe8d0','#302840',1.5));const a=new T.DirectionalLight('#fff0dd',2.6);a.position.set(2,4,3);const b=new T.DirectionalLight('#7ab0ff',1.5);b.position.set(-3,2,-3);pv.add(a,b);
+ const d=new T.Mesh(new T.CylinderGeometry(1.15,1.25,.14,48),STD('#ff7a1a',{roughness:.6}));d.position.y=-.07;pv.add(d);const r=new T.Mesh(new T.TorusGeometry(1.55,.02,6,64).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:'#ffb35a'}));pv.add(r)}
+const ROWS={face:[['face','Gương mặt','sel'],['skin','Màu da','sw'],['hair','Kiểu tóc','sel'],['hairC','Màu tóc','sw'],['beard','Râu','sel'],['eyes','Trên mặt','sel']],
+ wear:[['outfit','Bộ đồ','sel'],['outC','Màu đồ','sw'],['hat','Mũ','sel'],['cape','Áo choàng','sel']],
+ acc:[['top','Trên đầu','sel'],['back','Sau lưng','sel'],['eyes','Trên mặt','sel']]};
+function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&look.g=='f')).map(([k,n,t])=>{
+ if(t=='sel'){const o=LK[k].find(x=>x.id==look[k])||LK[k][0];return`<div class="opt"><span>${n}</span><div class="sty"><button data-k="${k}" data-d="-1" aria-label="${n} trước">‹</button><b>${o.n}</b><button data-k="${k}" data-d="1" aria-label="${n} sau">›</button></div></div>`}
+ return`<div class="opt"><span>${n}</span><div class="sw">${LK[k].map(c=>`<button data-k="${k}" data-c="${c||''}" class="${(look[k]||'')==(c||'')?'on':''}${c?'':' gc'}" style="${c?'background:'+c:''}" aria-label="${n}">${c?'':'Gốc'}</button>`).join('')}</div></div>`}).join('');
+ for(const b of $('ptab').children)b.classList.toggle('on',b.dataset.t==pTab);for(const b of $('pg').children)b.classList.toggle('on',b.dataset.g==look.g)}
+function pvBuild(cheer){clearTimeout(pvT);pvT=setTimeout(()=>{const rot=pvC?pvC.g.rotation.y:.35;if(pvC){pv.remove(pvC.g);pvC.mixer.stopAllAction()}pvC=buildLook(look);pv.add(pvC.g);pvC.g.rotation.y=rot;pvC.flap=2.2;if(cheer)oneA(pvC,'Cheer',{dur:1.6})},20)}
+function showPick(){$('start').classList.add('hide');$('over').classList.add('hide');$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
+function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
+ msg(P.inCar?'Chào mừng trở lại, '+S.char.name+'!':'Trạm xăng ngay cạnh. Nói chuyện với chủ tiệm để mua bán.');tryLandscape()}
+function gameOver(){running=false;document.body.classList.add('off');store.del('xesinhton4');$('bLoad').classList.add('hide');$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}
+let last=0;
+function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
+ if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
+ else if(picking&&pvC){pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
+  const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);
+  pvCam.aspect=W/H;pvCam.position.set(0,ty+lerp(.35,.12,pvF),dd);pvCam.lookAt(0,ty-(W<H?lerp(.55,.25,pvF):0),0);if(W>H)pvCam.setViewOffset(W,H,W*.21,0,W,H);else pvCam.clearViewOffset();pvCam.updateProjectionMatrix();renderer.render(pv,pvCam)}
+ requestAnimationFrame(loop)}
+$('pg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g==look.g)return;look=Object.assign({},LOOKDEF[b.dataset.g]);const n=$('pname');if(n.value=='Minh'||n.value=='Lan')n.value=look.g=='f'?'Lan':'Minh';pkRows();pvBuild(true)});
+$('ptab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;pTab=b.dataset.t;pkRows()});
+$('pkRows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+ if(b.dataset.d){const L=LK[k],i=L.findIndex(x=>x.id==look[k]);look[k]=L[(i+ +b.dataset.d+L.length)%L.length].id}else look[k]=b.dataset.c||null;
+ if(k=='back'||k=='cape'){pvAim=Math.PI*.82;pvAimT=2.8}else if(pTab!='face'){pvAim=.2;pvAimT=2.4}
+ pkRows();pvBuild(k=='top'||k=='back')});
+$('bRand').onclick=()=>{look=randLook(look.g,R,true);if(R()<.5)look.top=LK.top[R()*LK.top.length|0].id;if(R()<.4)look.back=LK.back[R()*LK.back.length|0].id;pkRows();pvBuild(true)};
+$('bNew').onclick=()=>{au();tryLandscape();showPick()};
+$('bGo').onclick=()=>{au();newGame(Object.assign({},look,{name:($('pname').value.trim()||'Bạn').slice(0,14)}));begin()};
+$('bLoad').onclick=()=>{au();if(load())begin();else showPick()};
+$('bAgain').onclick=()=>{showPick()};
+addEventListener('visibilitychange',()=>{if(document.hidden&&running)save()});
+/* ---------- boot ---------- */
+layout();
+if(store.get('xesinhton4'))$('bLoad').classList.remove('hide');
+loadAll(p=>{$('ldb').style.width=(p*100).toFixed(0)+'%';$('ldt').textContent='Đang tải mô hình 3D… '+(p*100|0)+'%'}).then(()=>{
+ $('ldt').textContent='Đang dựng thế giới…';
+ setTimeout(()=>{try{prepClips();buildItems();buildWorld();initParts();buildVehicle();mkNpcs();pvSetup();WX={type:'clear',t:90,flash:0,bolt:6};applyQual();updEnv(skyParams(),true);
+  $('ld').classList.add('hide');for(const b of['bNew','bLoad'])$(b).disabled=false;window.__ready=1}catch(e){$('ldt').textContent='Lỗi khi dựng thế giới: '+e.message;console.error(e)}},30)}).catch(e=>{$('ldt').textContent='Không tải được mô hình. Kiểm tra mạng rồi mở lại.';console.error(e)});
+requestAnimationFrame(loop);

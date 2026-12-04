@@ -1,0 +1,138 @@
+
+/* ---------- input ---------- */
+const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,t:0};
+addEventListener('keydown',e=>{if(!running||document.activeElement==$('pname'))return;K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR')toggleRun();if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
+addEventListener('keyup',e=>{K[e.code]=0;if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
+const jz=$('jz'),jb=$('joy'),kn=$('knob');
+function joyHome(){jb.style.left='96px';jb.style.top=(jz.clientHeight-96)+'px';kn.style.transform=''}
+jz.addEventListener('pointerdown',e=>{au();const[x,y]=toApp(e);joy.on=true;joy.id=e.pointerId;joy.ox=x;joy.oy=y;joy.x=joy.y=0;jb.style.left=(x-jz.offsetLeft)+'px';jb.style.top=(y-jz.offsetTop)+'px';try{jz.setPointerCapture(e.pointerId)}catch(_){}});
+jz.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;const[x,y]=toApp(e);let dx=x-joy.ox,dy=y-joy.oy;const m=Math.hypot(dx,dy),mx=52;if(m>mx){dx*=mx/m;dy*=mx/m}joy.x=dx/mx;joy.y=dy/mx;kn.style.transform=`translate(${dx}px,${dy}px)`});
+const jend=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;joyHome()};
+jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
+cv.addEventListener('pointerdown',e=>{au();drag.id=e.pointerId;drag.x=toApp(e)[0];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const x=toApp(e)[0];camYaw-=(x-drag.x)*.008;drag.x=x;drag.t=1.5});
+const dend=e=>{if(e.pointerId===drag.id)drag.id=null};cv.addEventListener('pointerup',dend);cv.addEventListener('pointercancel',dend);
+function hold(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();au();inp[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>inp[k]=0))}
+hold($('bShoot'),'shoot');hold($('bAct'),'act');
+const tap=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();au();f()});
+tap('bCar',()=>toggleCar());tap('bMenu',()=>toggleMenu());tap('bWC',()=>wc());tap('bRun',()=>toggleRun());tap('bSit',()=>toggleSit());tap('bJump',()=>jump());tap('bWpn',()=>swapW());
+
+/* ---------- car & stances ---------- */
+function toggleCar(){
+ if(!running||paused||busy>0||deadT)return;
+ if(P.inCar){if(Math.abs(C.v)>3){msg('Dừng xe lại đã!');return}P.inCar=false;P.x=C.x+Math.cos(C.a)*2.4;P.z=C.z-Math.sin(C.a)*2.4;P.a=C.a;if(comp){comp.x=C.x-Math.cos(C.a)*2.4;comp.z=C.z+Math.sin(C.a)*2.4}snd(.15,.3,500);return}
+ if(dist(P.x,P.z,C.x,C.z)>5){msg('Đến gần xe để lên xe');return}
+ if(C.hp<=0){msg('Xe hỏng nặng! Dùng bộ sửa xe trước');return}
+ P.sit=false;P.act=null;P.jy=0;P.vy=0;pl.one=null;showItem(pl,null);P.inCar=true;snd(.15,.3,500);
+}
+function standUp(){if(!P.sit||P.act=='stand')return;P.act='stand';oneA(pl,'Sit_Floor_StandUp',{dur:.85,onEnd:()=>{P.sit=false;P.act=null}})}
+function toggleSit(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
+function jump(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
+ P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
+function swapW(){if(!running||paused)return;if(!S.tools.gun){msg('Chưa có súng. Mua súng lục ở trạm xăng');return}S.wpn=S.wpn=='gun'?'knife':'gun';if(!P.act&&!P.inCar)showItem(pl,curW());msg(S.wpn=='gun'?'Cầm súng lục':'Cầm dao găm');snd(.05,.2,3000)}
+let meleeI=0;
+function melee(){const t=zs.filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
+ const an=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Stab','1H_Melee_Attack_Slice_Horizontal'][meleeI++%3];
+ P.act='melee';showItem(pl,'knife');S.energy-=.25;snd(.09,.16,1800);
+ oneA(pl,an,{dur:.52,hitAt:.42,onHit:()=>{let n=0;for(const q of zs){if(q.st=='dead')continue;const d=dist(P.x,P.z,q.x,q.z);if(d>2.15)continue;const a=Math.atan2(q.x-P.x,q.z-P.z);if(d>.9&&Math.abs(angd(a,P.a))>1.2)continue;hurtZ(q,20+R()*10,Math.sin(a)*2.4,Math.cos(a)*2.4);n++}if(n){snd(.1,.45,420);shake=Math.max(shake,.1)}},onEnd:()=>{P.act=null}})}
+function toggleRun(){if(!running||paused)return;P.run=!P.run;if(P.run&&P.sit)standUp();msg(P.run?'Chế độ chạy: BẬT':'Chế độ chạy: TẮT')}
+
+/* ---------- actions ---------- */
+function target(){
+ if(P.inCar)return null;let best=null,bd=1e9;
+ for(const n of npcs)if(n.c.g.visible){const d=dist(P.x,P.z,n.x,n.z);if(d<2.8&&d<bd){bd=d;best=n}}
+ if(best)return best;
+ near(P.x,P.z,o=>{if(o.gone||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
+ return best;
+}
+const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh'};
+function doAct(o){
+ if(P.inCar){openMenu('van');return}
+ if(!o||P.act||deadT)return;
+ if(P.sit){standUp();return}
+ P.a=Math.atan2(o.x-P.x,o.z-P.z);
+ if(o.kind){talk(o);return}
+ if(o.t=='wc'){wc();return}
+ S.energy-=.6;const end=()=>{P.act=null;showItem(pl,null)},H=t=>()=>hit(o,t);
+ if(o.t=='tree'){P.act='chop';if(S.tools.axe){showItem(pl,'axe');oneA(pl,'1H_Melee_Attack_Chop',{dur:.75,hitAt:.48,onHit:H('chop'),onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_A',{dur:.7,hitAt:.42,onHit:H('chop'),onEnd:end})}}
+ else if(o.t=='rock'){P.act='mine';if(S.tools.pick){showItem(pl,'pick');oneA(pl,'2H_Melee_Attack_Chop',{dur:.95,hitAt:.5,onHit:H('mine'),onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_B',{dur:.8,hitAt:.5,onHit:H('mine'),onEnd:end})}}
+ else if(o.t=='bush'){P.act='pick';oneA(pl,'PickUp',{dur:1,hitAt:.5,onHit:H('pick'),onEnd:end})}
+ else if(o.t=='wreck'){P.act='loot';oneA(pl,'Interact',{dur:1.1,hitAt:.65,onHit:H('loot'),onEnd:end})}
+ else if(o.t=='pond'){P.act='drink';oneA(pl,'PickUp',{dur:1.1,hitAt:.6,onHit:H('drink'),onEnd:end})}
+}
+function hit(o,type){
+ if(o.gone)return;
+ const dl=Math.hypot(P.x-o.x,P.z-o.z)||1,dx=(P.x-o.x)/dl,dz=(P.z-o.z)/dl,y=o.y||0;
+ if(type=='chop'){o.hp-=S.tools.axe?2:1;o.shk=.45;add('wood',1);snd(.1,.5,650);snd(.03,.25,3500);shake=Math.max(shake,.07);
+  chips(o.x+dx*.5,y+1+R()*.3,o.z+dz*.5,dx,dz,'#d6a46a',8);leaves(o.x,y+4*o.sc,o.z,5,o.m[0]=='p'?'#d07a3a':'#3f8a4a');ftext('+1 Gỗ',o.x,y+2.4,o.z,'#f0c080');
+  if(o.hp<=0){o.gone=100;fell(o,-dx,-dz)}refresh(o)}
+ else if(type=='mine'){o.hp-=S.tools.pick?2:1;add('stone',1);snd(.06,.5,2200);snd(.12,.3,500);shake=Math.max(shake,.08);
+  chips(o.x+dx*o.r*.8,y+.6*o.sc,o.z+dz*o.r*.8,dx,dz,'#a8aaa4',7);for(let i=0;i<5;i++)sp1(o.x+dx*o.r*.8,y+.6,o.z+dz*o.r*.8,(R()-.5)*5,2+R()*3,(R()-.5)*5,'#ffd27a',.35,.045,'spark');dust(o.x+dx*o.r,y+.3,o.z+dz*o.r,3,'#c8c8c0');ftext('+1 Đá',o.x,y+1.8,o.z,'#d8dce0');
+  if(o.hp<=0){o.gone=140;add('stone',2);for(let i=0;i<12;i++){const a=R()*6.28,v=2+R()*4;sp1(o.x,y+.5,o.z,Math.cos(a)*v,2+R()*4,Math.sin(a)*v,R()<.5?'#9a9a94':'#86887f',1.4,.16+R()*.14)}dust(o.x,y+.3,o.z,8,'#bdbdb5',1.5);snd(.4,.6,300);ftext('+2 Đá',o.x,y+1.4,o.z,'#d8dce0')}refresh(o)}
+ else if(type=='pick'){const n=2+(R()*2|0);add('berry',n);o.gone=70;refresh(o);for(let i=0;i<9;i++)sp1(o.x+(R()-.5),y+.8,o.z+(R()-.5),(R()-.5)*2,2+R()*2,(R()-.5)*2,'#c42c5a',.8,.09);leaves(o.x,y+1,o.z,4,'#4a8040',.8);snd(.08,.25,1800);ftext('+'+n+' Quả mọng',o.x,y+1.6,o.z,'#ff8ab0')}
+ else if(type=='loot'){o.gone=320;refresh(o);const g=[];const sc=1+(R()*3|0);add('scrap',sc);g.push(sc+' sắt vụn');if(R()<.6){const c=1+(R()*2|0);add('cloth',c);g.push(c+' vải')}if(R()<.5){const a=3+(R()*6|0);add('ammo',a);g.push(a+' đạn')}if(R()<.35){add('can',1);g.push('đồ hộp')}if(R()<.3){add('bottle',1);g.push('chai nước')}const m=5+(R()*20|0);S.money+=m;g.push('$'+m);
+  msg('Tìm được: '+g.join(', '));chips(o.x+dx*1.2,y+1,o.z+dz*1.2,dx,dz,'#8a8a8a',6);dust(o.x+dx,y+.8,o.z+dz,4,'#9a8a7a');snd(.25,.4,900);snd(.08,.3,3000);ftext('+'+sc+' Sắt vụn  +$'+m,o.x,y+2,o.z,'#e8e8e8')}
+ else if(type=='drink'){const py=hAt(P.x,P.z);for(let i=0;i<12;i++)sp1(P.x-dx*.9+(R()-.5)*.5,-.2,P.z-dz*.9+(R()-.5)*.5,(R()-.5)*1.5,1.5+R()*2,(R()-.5)*1.5,'#8ac8f0',.6,.06);snd(.2,.25,700);
+  if(S.water<96){S.water=Math.min(100,S.water+22);S.pee=Math.min(100,S.pee+8);ftext('+22 Nước',P.x,py+2.2,P.z,'#7ac0ff')}else{add('bottle',1);ftext('+1 Chai nước',P.x,py+2.2,P.z,'#7ac0ff')}}
+}
+function wcSpot(){
+ if(P.inCar)return S.furn.toilet?'van':null;
+ if(S.furn.toilet&&dist(P.x,P.z,C.x,C.z)<5)return'van';
+ let s=null;near(P.x,P.z,o=>{const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);if(o.t=='wc'&&d<2.4)s='wc';else if(!s&&(o.t=='bush'||o.t=='tree'&&!o.gone)&&d<2.4)s='bush'});return s;
+}
+function wc(){
+ if(!running||paused||busy>0||P.act||deadT)return;
+ const s=wcSpot();
+ if(!s){msg(P.inCar?'Xe chưa có toilet mini':'Tìm bụi cây, nhà vệ sinh trạm xăng, hoặc dùng toilet trong xe');return}
+ if(S.pee<10){msg('Chưa cần đi vệ sinh');return}
+ if(s=='van'&&!P.inCar){P.inCar=true}
+ busy=s=='bush'?3.5:2.5;busy0=busy;wcKind=s;
+ if(s=='bush'){P.sit=true;oneA(pl,'Sit_Floor_Down',{dur:.7,hold:true,onEnd:()=>{pl.one=null}})}
+ msg(s=='bush'?'Đi vệ sinh sau bụi cây... coi chừng zombie':s=='wc'?'Vào nhà vệ sinh trạm xăng...':'Dùng toilet mini trong xe...');
+}
+function useItem(k){
+ const it=ITEMS[k];if(!(S.inv[k]>0))return;
+ if(it.car){if(!nearCar()){msg('Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(60,C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
+ else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
+ S.inv[k]--;msg(it.v+': '+it.n);
+}
+function canReq(q){if(q=='heat')return nearFire(fx(),fz(),10)||(nearCar()&&S.furn.stove);if(q=='bench')return nearCar()&&S.furn.bench;return true}
+const hasNeed=n=>Object.keys(n).every(k=>(S.inv[k]||0)>=n[k]);
+function craft(id){
+ const r=RECIPES.find(x=>x.id==id);if(!r||!hasNeed(r.need)||(r.tool&&S.tools[id])||(r.req&&!canReq(r.req)))return;
+ if(id=='fire'&&P.inCar){msg('Xuống xe để đốt lửa trại');return}
+ for(const k in r.need)S.inv[k]-=r.need[k];
+ if(r.tool)S.tools[id]=1;else if(id=='fire'){const f={x:P.x+Math.sin(P.a)*2,z:P.z+Math.cos(P.a)*2,life:300};makeFire(f);fires.push(f);closeMenu()}else for(const k in r.give)add(k,r.give[k]);
+ msg('Đã chế: '+r.n);
+}
+function sleep(){
+ if(!S.furn.bed){msg('Cần mua giường trước');return}
+ if(!nearCar()){msg('Phải ở trong hoặc cạnh xe');return}
+ if(zs.some(q=>q.st!='dead'&&dist(fx(),fz(),q.x,q.z)<25)){msg('Không ngủ được, zombie đang ở gần!');return}
+ if(S.time>=17){S.day++;S.time=6.5}else if(S.time<6)S.time=6.5;else S.time+=3;
+ S.energy=100;S.food=Math.max(5,S.food-22);S.water=Math.max(5,S.water-26);S.pee=Math.min(100,S.pee+30);S.hp=Math.min(100,S.hp+15);
+ for(const q of zs)removeChar(q.c);zs=[];P.inCar=true;P.sit=false;
+ closeMenu();msg('Một giấc ngon lành. Ngày '+S.day+', '+fmtT(S.time));save();
+}
+
+/* ---------- dialog ---------- */
+let dN=null;
+function talk(n){dN=n;paused=true;inp.shoot=inp.act=0;n.a=Math.atan2(P.x-n.x,P.z-n.z);n.c.g.rotation.y=n.a;oneA(n.c,'Interact',{dur:1});updChar(n.c,.016);
+ dlg(n.kind=='keep'?`Chào ${S.char.name}! Ở đây có xăng, đồ ăn, đạn và đồ nội thất cho xe.`:`Mình là ${n.name}. Đang lang thang tìm chỗ an toàn...`)}
+function dlg(t){const n=dN,q=n.q;let o='';
+ if(n.kind=='keep')o+=`<button class="btn o" data-d="shop">Mua bán và nội thất</button>`;
+ if(q)o+=`<button class="btn" data-d="q">Nhờ việc gì không?</button>`;
+ if(n.kind=='wand'){o+=`<button class="btn" data-d="tip">Có kinh nghiệm gì không?</button>`;if(!comp)o+=`<button class="btn" data-d="hire" ${S.money>=100?'':'disabled'}>Rủ đi cùng làm đồng đội ($100)</button>`}
+ o+=`<button class="btn" data-d="bye" style="background:#3a4452">Tạm biệt</button>`;
+ $('dlg').innerHTML=`<h4>${n.name}</h4><p>${t}</p><div class="opts">${o}</div>`;$('dlg').classList.remove('hide')}
+function closeDlg(){$('dlg').classList.add('hide');paused=false;dN=null}
+$('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled||!dN)return;const d=b.dataset.d,n=dN,q=n.q;
+ if(d=='bye')closeDlg();
+ else if(d=='shop'){closeDlg();openMenu('shop')}
+ else if(d=='tip')dlg(TIPS[R()*TIPS.length|0]);
+ else if(d=='q'){const nd=Object.entries(q.need).map(([k,v])=>`${v} ${ITEMS[k].n.toLowerCase()} (có ${S.inv[k]||0})`).join(', '),rw=Object.entries(q.rw).map(([k,v])=>k=='money'?'$'+v:v+' '+ITEMS[k].n.toLowerCase()).join(' + ');
+  $('dlg').innerHTML=`<h4>${n.name}</h4><p>${q.t}<br><small style="color:#a3acb5">Cần: ${nd}. Thưởng: ${rw}</small></p><div class="opts"><button class="btn o" data-d="give" ${hasNeed(q.need)?'':'disabled'}>Giao đồ</button><button class="btn" data-d="back" style="background:#3a4452">Để sau</button></div>`}
+ else if(d=='back')dlg('Ừ, khi nào có thì ghé nhé.');
+ else if(d=='give'){if(!hasNeed(q.need))return;for(const k in q.need)S.inv[k]-=q.need[k];for(const k in q.rw)k=='money'?S.money+=q.rw[k]:add(k,q.rw[k]);newQuest(n);snd(.1,.2,2400);oneA(n.c,'Cheer',{dur:1.4});dlg('Cảm ơn nhiều lắm! Đây là phần công của bạn.')}
+ else if(d=='hire'){if(comp||S.money<100)return;S.money-=100;removeChar(n.c);npcs.splice(npcs.indexOf(n),1);const c=buildLook(n.look,{items:true});showItem(c,'gun');comp={name:n.name,look:n.look,hp:100,x:n.x,z:n.z,a:0,cd:0,c};closeDlg();msg(n.name+' đã nhập hội! Đồng đội sẽ bắn zombie giúp bạn')}
+});
