@@ -79,6 +79,19 @@ Nếu trang game nằm ở nơi khác (ví dụ GitHub Pages), trong ô **Máy c
 
 ## Chạy trên máy
 
+**Windows, cách dễ nhất:** bấm đúp `chay-server.bat` trong thư mục game. File này sẽ:
+
+1. Kiểm tra Node.js. Nếu chưa có thì tự cài bằng winget, hoặc mở trang tải nếu máy không có winget.
+2. Cài thư viện ở lần chạy đầu.
+3. Hỏi cách cho bạn bè vào:
+   - **1**: chỉ trong mạng nhà, cùng Wi‑Fi.
+   - **2** (mặc định): qua Internet. File tự tải `cloudflared.exe`, mở đường hầm Cloudflare miễn phí, rồi hiện và chép sẵn địa chỉ `https://….trycloudflare.com` để gửi bạn bè.
+4. Hiện các địa chỉ vào chơi, mở trình duyệt và chạy máy chủ. Đóng cửa sổ là tắt máy chủ.
+
+Đổi cổng hoặc số người tối đa: mở Command Prompt trong thư mục game, gõ `set PORT=9000` và `set MAX_PLAYERS=100`, rồi chạy `chay-server.bat`. Địa chỉ trycloudflare đổi mỗi lần chạy lại.
+
+**Cách thủ công (mọi hệ điều hành):**
+
 ```sh
 npm install
 npm start

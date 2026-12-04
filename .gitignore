@@ -2,3 +2,4 @@ node_modules/
 src/main.js
 .DS_Store
 dist/
+cloudflared.exe
