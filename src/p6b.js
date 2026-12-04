@@ -1,9 +1,11 @@
 
 /* ---------- online multiplayer ---------- */
-// Mỗi người tự mô phỏng nhân vật, chiếc xe và zombie quanh mình rồi gửi trạng thái cho người khác.
-// Máy chủ giữ đồng hồ ngày/đêm và thời tiết chung cho cả phòng.
-const NET={ws:null,id:0,on:false,want:null,fatal:false,room:'',peers:new Map(),rz:new Map(),rzl:[],stT:0,zsT:0,retry:0,zid:0,chatOpen:false};
-const NETV=2;
+// Mọi người chơi chung một thế giới. Mỗi người tự mô phỏng nhân vật, chiếc xe và zombie quanh mình rồi gửi trạng thái;
+// máy chủ chỉ chuyển cho người ở gần và đồng đội trong tổ đội, đồng thời giữ ngày/đêm và thời tiết chung.
+const NET={ws:null,id:0,on:false,want:null,fatal:false,peers:new Map(),rz:new Map(),rzl:[],stT:0,zsT:0,retry:0,zid:0,chatOpen:false,count:0,max:50,pmax:8,party:null,inv:null,ch:'all'};
+const NETV=3;
+const fresh=p=>p&&p.s&&p.init&&performance.now()-p.seen<3000;
+const inParty=id=>!!NET.party&&NET.party.members.includes(id);
 const allZ=()=>NET.on&&NET.rzl.length?zs.concat(NET.rzl):zs;
 const r2=v=>Math.round(v*100)/100;
 const netDefaultSrv=()=>store.get('xs4_srv')||'';
@@ -16,28 +18,38 @@ function netConnect(){
  if(!NET.want||NET.ws)return;let ws;
  try{ws=new WebSocket(wsURL(NET.want.srv))}catch(e){msg('Địa chỉ máy chủ không hợp lệ');NET.want=null;onlineUI();return}
  NET.ws=ws;NET.fatal=false;
- ws.onopen=()=>{NET.retry=0;netSend({t:'hello',v:NETV,room:NET.want.room,name:S?S.char.name:'Bạn',look:S?S.char:null})};
+ ws.onopen=()=>{NET.retry=0;netSend({t:'hello',v:NETV,party:NET.want.party||'',name:S?S.char.name:'Bạn',look:S?S.char:null});NET.want.party=''};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}try{netMsg(m)}catch(x){console.error(x)}};
  ws.onclose=()=>{const was=NET.on;NET.ws=null;NET.on=false;netClear();onlineUI();
   if(NET.want&&!NET.fatal){if(running)msg(was?'Mất kết nối máy chủ, đang thử lại…':'Chưa kết nối được máy chủ, đang thử lại…');NET.retry=Math.min(30,(NET.retry||2)*1.6);setTimeout(netConnect,NET.retry*1000)}};
  ws.onerror=()=>{};
 }
 function netLeave(){NET.want=null;const w=NET.ws;NET.ws=null;NET.on=false;if(w)try{w.close()}catch(e){}netClear();onlineUI()}
-function netClear(){for(const p of NET.peers.values())dropPeer(p);NET.peers.clear();for(const z of NET.rz.values())removeChar(z.c);NET.rz.clear();NET.rzl=[]}
+function netClear(){NET.party=null;hideInvite();for(const p of NET.peers.values())dropPeer(p);NET.peers.clear();for(const z of NET.rz.values())removeChar(z.c);NET.rz.clear();NET.rzl=[]}
 function netMsg(m){
- if(m.t=='welcome'){NET.on=true;NET.id=m.id;NET.room=m.room;for(const p of m.players)addPeer(p);onlineUI();if(running)msg(`Đã vào phòng ${m.room}`+(m.players.length?` cùng ${m.players.length} người`:'. Gửi lời mời cho bạn bè trong Cài đặt'))}
+ if(m.t=='welcome'){NET.on=true;NET.id=m.id;NET.max=m.max||50;NET.pmax=m.partyMax||8;NET.count=m.players.length+1;for(const p of m.players)addPeer(p);onlineUI();if(running)msg('Đã vào thế giới chung'+(m.players.length?` cùng ${m.players.length} người khác`:'')+'. Lập tổ đội trong Cài đặt')}
  else if(m.t=='err'){NET.fatal=true;NET.want=null;msg(m.msg);onlineUI()}
- else if(m.t=='world')netWorld(m);
- else if(m.t=='join'){const old=NET.peers.get(m.id);if(old){dropPeer(old);NET.peers.delete(m.id)}addPeer(m);if(!old)chatLine(null,m.name+' đã vào phòng')}
- else if(m.t=='leave'){const p=NET.peers.get(m.id);if(p){chatLine(null,p.name+' đã rời phòng');dropPeer(p);NET.peers.delete(m.id)}dropOwnerZ(m.id)}
- else if(m.t=='st'){const p=NET.peers.get(m.id);if(p)p.s=m.s}
+ else if(m.t=='world'){netWorld(m);if(m.n)NET.count=m.n}
+ else if(m.t=='join'){const old=NET.peers.get(m.id);if(old){dropPeer(old);NET.peers.delete(m.id)}addPeer(m)}
+ else if(m.t=='leave'){const p=NET.peers.get(m.id);if(p){if(inParty(m.id))chatLine(null,p.name+' đã thoát game');dropPeer(p);NET.peers.delete(m.id)}dropOwnerZ(m.id)}
+ else if(m.t=='st'){const p=NET.peers.get(m.id);if(p){p.s=m.s;p.seen=performance.now()}}
  else if(m.t=='zs')netZs(m.from,m.z);
  else if(m.t=='ev')netEvIn(m);
- else if(m.t=='chat')chatLine(m.name,m.text,m.from==NET.id);
+ else if(m.t=='chat')chatLine(m.name,m.text,m.from==NET.id,m.ch=='p');
+ else if(m.t=='info'){msg(m.msg);chatLine(null,m.msg)}
+ else if(m.t=='party'){const was=NET.party;NET.party=m.id?{id:m.id,code:String(m.code||''),leader:m.leader,members:Array.isArray(m.members)?m.members:[]}:null;
+  if(!NET.party&&NET.ch=='p')NET.ch='all';if(NET.party&&!was&&running)msg('Đã vào tổ đội · mã '+NET.party.code);for(const p of NET.peers.values())p.tag.classList.toggle('pt',inParty(p.id));onlineUI();if(paused&&tab=='set')renderMenu()}
+ else if(m.t=='pInvite')showInvite(m);
  else if(m.t=='hitZ'){const q=zs.find(z=>z.id===m.id);if(q&&q.st!='dead')hurtZ(q,clamp(+m.dmg||0,0,60),clamp(+m.ax||0,-3,3),clamp(+m.az||0,-3,3),m.from)}
  else if(m.t=='dmg')netDmg(clamp(+m.n||0,0,40),m.from);
  else if(m.t=='kill'){if(!S)return;const n=clamp(m.n|0,0,20);S.kills++;S.money+=n;ftext('+$'+n,fx(),hAt(fx(),fz())+2.2,fz(),'#ffd84a')}
 }
+/* party invites */
+let invT=0;
+function showInvite(m){NET.inv={party:m.party|0,name:String(m.name||'Ai đó').slice(0,14),n:m.n|0};$('pInvT').textContent=`${NET.inv.name} mời bạn vào tổ đội (${NET.inv.n}/${NET.pmax} người)`;$('pInv').classList.remove('hide');snd(.15,.3,1500);clearTimeout(invT);invT=setTimeout(()=>answerInvite(false,true),30000)}
+function hideInvite(){NET.inv=null;$('pInv').classList.add('hide');clearTimeout(invT)}
+function answerInvite(ok,silent){const v=NET.inv;hideInvite();if(!v)return;if(ok)netSend({t:'pAcc',party:v.party});else if(!silent)netSend({t:'pDec',party:v.party})}
+$('pInvY').onclick=()=>answerInvite(true);$('pInvN').onclick=()=>answerInvite(false);
 function netWorld(m){if(!S)return;
  let d=Math.abs(m.time-S.time);d=Math.min(d,24-d);if(d>.06||m.day!=S.day){S.time=m.time;S.day=m.day}
  WX.t=999;if(WX.type!=m.wx&&WXT_OK.has(m.wx)){WX.type=m.wx;if(running)msg(m.wx=='storm'?'Giông bão kéo đến! Tìm chỗ trú':WNAME[m.wx])}}
@@ -54,17 +66,21 @@ function safeLook(l){const d=LOOKDEF[l&&l.g=='f'?'f':'m'],o=Object.assign({},d);
 function mkVan(){const r=VH.root.clone(true),rm=[];r.children[VH.root.children.indexOf(VH.marker)].visible=false;
  const cp=r.children[VH.root.children.indexOf(VH.solar.parent)],kid=o=>cp.children[VH.solar.parent.children.indexOf(o)],v={root:r,solar:kid(VH.solar),armor:kid(VH.armor),led:kid(VH.led)};
  r.traverse(o=>{if(o.isLight)rm.push(o)});rm.forEach(o=>o.parent.remove(o));scene.add(r);return v}
-function addPeer(m){if(m.id==NET.id)return;const look=safeLook(m.look),c=buildLook(look,{items:true});c.g.visible=false;
- const tag=document.createElement('div');tag.className='nt';const nm=document.createElement('b');nm.textContent=m.name||'Bạn';const hb=document.createElement('i');hb.appendChild(document.createElement('u'));tag.append(nm,hb);$('fx').appendChild(tag);
- const p={id:m.id,name:m.name||'Bạn',look,c,van:mkVan(),tag,s:m.st||null,x:0,z:0,a:0,cx:0,cz:0,ca:0,init:false,an:''};NET.peers.set(m.id,p);return p}
-function dropPeer(p){removeChar(p.c);scene.remove(p.van.root);p.tag.remove()}
+// a peer's model and van are built the first time it comes near, so a full server stays light
+function addPeer(m){if(m.id==NET.id)return;const look=safeLook(m.look);
+ const tag=document.createElement('div');tag.className='nt';tag.style.display='none';const nm=document.createElement('b');nm.textContent=m.name||'Bạn';const hb=document.createElement('i');hb.appendChild(document.createElement('u'));tag.append(nm,hb);$('fx').appendChild(tag);
+ const p={id:m.id,name:m.name||'Bạn',look,c:null,van:null,tag,s:null,seen:0,x:0,z:0,a:0,cx:0,cz:0,ca:0,init:false,an:''};tag.classList.toggle('pt',inParty(m.id));NET.peers.set(m.id,p);return p}
+function peerVis(p){if(!p.c){p.c=buildLook(p.look,{items:true});p.van=mkVan()}}
+function dropPeer(p){if(p.c){removeChar(p.c);scene.remove(p.van.root)}p.tag.remove()}
 function placeVan(root,x,z,a){const fa=Math.sin(a),fc=Math.cos(a),hf=hAt(x+fa*1.6,z+fc*1.6),hb=hAt(x-fa*1.6,z-fc*1.6),hl=hAt(x+fc,z-fa),hr=hAt(x-fc,z+fa);
  root.position.set(x,(hf+hb+hl+hr)/4,z);_e2.set(Math.atan2(hb-hf,3.2),a,Math.atan2(hl-hr,2));root.quaternion.setFromEuler(_e2)}
 function vanPush(e,rad,x,z,a){const f=[Math.sin(a),Math.cos(a)];for(const k of[-1.4,0,1.4]){const cx=x+f[0]*k,cz=z+f[1]*k,d=dist(e.x,e.z,cx,cz),m=1.25+rad;if(d<m&&d>0){e.x=cx+(e.x-cx)/d*m;e.z=cz+(e.z-cz)/d*m}}}
-function netPush(e,rad){if(!NET.on)return;for(const p of NET.peers.values())if(p.init)vanPush(e,rad,p.cx,p.cz,p.ca)}
+function netPush(e,rad){if(!NET.on)return;for(const p of NET.peers.values())if(fresh(p))vanPush(e,rad,p.cx,p.cz,p.ca)}
 const peerPos=p=>p.s.in?[p.cx,p.cz]:[p.x,p.z];
 function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
- for(const p of NET.peers.values()){const s=p.s,c=p.c;if(!s||typeof s.x!='number'){c.g.visible=false;p.van.root.visible=false;p.tag.style.display='none';continue}
+ const now=performance.now();
+ for(const p of NET.peers.values()){const s=p.s;if(!s||typeof s.x!='number'||now-p.seen>3000){if(p.c){p.c.g.visible=false;p.van.root.visible=false}p.tag.style.display='none';p.init=false;continue}
+  peerVis(p);const c=p.c;
   const car=Array.isArray(s.car)?s.car:[s.x,s.z,0];
   if(!p.init||dist(p.x,p.z,s.x,s.z)>25){p.x=s.x;p.z=s.z;p.a=s.a}else{p.x+=(s.x-p.x)*k;p.z+=(s.z-p.z)*k;p.a+=angd(s.a,p.a)*k}
   if(!p.init||dist(p.cx,p.cz,car[0],car[1])>25){p.cx=car[0];p.cz=car[1];p.ca=car[2]}else{p.cx+=(car[0]-p.cx)*k;p.cz+=(car[1]-p.cz)*k;p.ca+=angd(car[2],p.ca)*k}
@@ -79,7 +95,7 @@ function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
   const[tx,tz]=peerPos(p),d=dist(tx,tz,ox,oz);
   _v.set(tx,hAt(tx,tz)+(s.in?4.6:2.25+(+s.y||0)),tz).project(camera);
   if(_v.z>1||d>140){p.tag.style.display='none'}else{p.tag.style.display='';p.tag.style.transform=`translate(${(_v.x*.5+.5)*W}px,${(-_v.y*.5+.5)*H}px) translate(-50%,-100%)`;p.tag.lastChild.firstChild.style.width=clamp(+s.hp||0,0,100)+'%';p.tag.classList.toggle('dead',s.an=='d')}}}
-function netEvIn(m){const p=NET.peers.get(m.from);if(!p||!p.s)return;const ok=n=>typeof n=='number'&&isFinite(n);
+function netEvIn(m){const p=NET.peers.get(m.from);if(!p||!p.s||!p.c)return;const ok=n=>typeof n=='number'&&isFinite(n);
  if(m.k=='a'&&CLIP[m.an]&&!/^(Sit|Death)/.test(m.an)&&!p.s.in){if(/Melee/.test(m.an))showItem(p.c,'knife');oneA(p.c,m.an,{dur:clamp(+m.dur||0,0,3)});if(/Melee/.test(m.an)){const d=dist(p.x,p.z,fx(),fz());if(d<30)snd(.09,.16*(1-d/30),1800)}}
  else if(m.k=='s'&&[m.x1,m.y1,m.z1,m.x2,m.y2,m.z2].every(ok)){shootFx(m.x1,m.y1,m.z1,m.x2,m.y2,m.z2);if(m.p&&!p.s.in){showItem(p.c,'gun');shootAnim(p.c)}const d=dist(m.x1,m.z1,fx(),fz());if(d<60)snd(.14,.5*(1-d/60),2600)}}
 
@@ -110,63 +126,79 @@ function netFrame(dt){if(!NET.on||!S)return;
  NET.stT-=dt;if(NET.stT<=0){NET.stT=.1;netSend({t:'st',s:netState()})}
  NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}
  updPeers(dt);updRZ(dt)}
-const nearPeers=(r=70)=>{if(!NET.on)return 0;let n=0;for(const p of NET.peers.values())if(p.s&&p.init){const[x,z]=peerPos(p);if(dist(x,z,fx(),fz())<r)n++}return n};
+const nearPeers=(r=70)=>{if(!NET.on)return 0;let n=0;for(const p of NET.peers.values())if(fresh(p)){const[x,z]=peerPos(p);if(dist(x,z,fx(),fz())<r)n++}return n};
 // nearest living peer for a zombie at (x,z): [peer,x,z,d]
-function zPeer(x,z){let b=null;if(!NET.on)return b;for(const p of NET.peers.values()){if(!p.s||!p.init||p.s.an=='d')continue;const[px,pz]=peerPos(p),d=dist(x,z,px,pz);if(d<70&&(!b||d<b[3]))b=[p,px,pz,d]}return b}
-function tpTo(id){const p=NET.peers.get(id);if(!p||!p.init){msg('Chưa thấy vị trí của người này');return}if(deadT)return;
+function zPeer(x,z){let b=null;if(!NET.on)return b;for(const p of NET.peers.values()){if(!fresh(p)||p.s.an=='d')continue;const[px,pz]=peerPos(p),d=dist(x,z,px,pz);if(d<70&&(!b||d<b[3]))b=[p,px,pz,d]}return b}
+function tpTo(id){const p=NET.peers.get(id);if(!inParty(id)){msg('Chỉ đến chỗ được đồng đội trong tổ đội');return}if(!fresh(p)){msg('Chưa thấy vị trí của người này');return}if(deadT)return;
  const[x,z]=peerPos(p),a=p.s.in?p.ca:p.a,sx=Math.cos(a)*5,sz=-Math.sin(a)*5;
  C.x=clamp(x+sx,4,WS-4);C.z=clamp(z+sz,4,WS-4);C.a=a;C.v=C.vx=C.vz=0;collide(C,1.3);
  if(P.inCar){P.x=C.x;P.z=C.z}else{P.x=clamp(x-sx*.5,3,WS-3);P.z=clamp(z-sz*.5,3,WS-3);collide(P,.45)}
  P.sit=false;P.act=null;pl.one=null;grassC.x=1e9;camYaw=P.inCar?C.a:P.a;camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);
  if(comp){comp.x=P.x+1.5;comp.z=P.z+1.5}closeMenu();msg('Đã đến chỗ '+p.name)}
-function inviteLink(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('phong',NET.want?NET.want.room:NET.room);if(NET.want&&NET.want.srv)u.searchParams.set('mc',NET.want.srv);return u.toString()}
-async function copyInvite(){const t=inviteLink();try{await navigator.clipboard.writeText(t);msg('Đã chép đường dẫn mời. Gửi cho bạn bè nhé!')}catch(e){msg('Đường dẫn mời: '+t)}}
+function inviteLink(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('doi',NET.party?NET.party.code:'');if(NET.want&&NET.want.srv)u.searchParams.set('mc',NET.want.srv);return u.toString()}
+async function copyInvite(){if(!NET.party){netSend({t:'pNew'});msg('Đang lập tổ đội, bấm Chép lời mời lần nữa');return}const t=inviteLink();try{await navigator.clipboard.writeText(t);msg('Đã chép đường dẫn mời vào tổ đội. Gửi cho bạn bè nhé!')}catch(e){msg('Đường dẫn mời: '+t)}}
 
 /* chat */
 const chatLog=[];
-function chatLine(name,text,mine){const el=$('chat'),d=document.createElement('div');if(name){const b=document.createElement('b');b.textContent=name+': ';if(mine)b.className='me';d.appendChild(b)}else d.className='sys';d.appendChild(document.createTextNode(text));el.appendChild(d);chatLog.push(d);
+function chatLine(name,text,mine,pt){const el=$('chat'),d=document.createElement('div');if(pt)d.className='pt';if(name){const b=document.createElement('b');b.textContent=(pt?'[Tổ đội] ':'')+name+': ';if(mine)b.className='me';d.appendChild(b)}else d.className='sys';d.appendChild(document.createTextNode(text));el.appendChild(d);chatLog.push(d);
  while(chatLog.length>6)chatLog.shift().remove();setTimeout(()=>d.classList.add('old'),9000)}
-function openChat(){if(!NET.on||!running)return;NET.chatOpen=true;for(const k in K)K[k]=0;$('chatF').classList.remove('hide');const i=$('chatIn');i.value='';i.focus()}
+function chatCh(){const p=NET.ch=='p'&&NET.party;$('chatCh').textContent=p?'Tổ đội':'Tất cả';$('chatCh').classList.toggle('pt',!!p);$('chatIn').placeholder=p?'Nhắn cho tổ đội…':'Nhắn cho mọi người…'}
+function openChat(){if(!NET.on||!running)return;NET.chatOpen=true;for(const k in K)K[k]=0;if(!NET.party)NET.ch='all';chatCh();$('chatF').classList.remove('hide');const i=$('chatIn');i.value='';i.focus()}
+$('chatCh').addEventListener('pointerdown',e=>e.preventDefault());
+$('chatCh').onclick=e=>{e.preventDefault();if(!NET.party){msg('Lập hoặc vào tổ đội để nhắn riêng');return}NET.ch=NET.ch=='p'?'all':'p';chatCh();$('chatIn').focus()};
 function closeChat(){NET.chatOpen=false;$('chatF').classList.add('hide');$('chatIn').blur()}
-$('chatF').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.trim();if(t)netSend({t:'chat',text:t.slice(0,120)});closeChat()});
+$('chatF').addEventListener('submit',e=>{e.preventDefault();const t=$('chatIn').value.trim();if(t)netSend({t:'chat',ch:NET.ch=='p'&&NET.party?'p':'all',text:t.slice(0,120)});closeChat()});
 $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Escape')closeChat()});
 $('chatIn').addEventListener('blur',()=>setTimeout(()=>{if(NET.chatOpen&&document.activeElement!=$('chatIn'))closeChat()},150));
 $('bChat').onclick=()=>NET.chatOpen?closeChat():openChat();
 
 /* lobby UI */
-function onlineUI(){const w=NET.want;$('onChip').classList.toggle('hide',!w);if(w)$('onChipT').textContent=`Chơi trực tuyến · phòng ${w.room}`+(NET.on?' · đã kết nối':'');
+function onlineUI(){const w=NET.want;$('onChip').classList.toggle('hide',!w);if(w)$('onChipT').textContent='Thế giới chung'+(w.party?' · tổ đội '+w.party:'')+(NET.on?` · ${NET.count} người online`:'');
  $('bChat').classList.toggle('hide',!NET.on)}
-function showOnline(){$('start').classList.add('hide');$('onl').classList.remove('hide');$('oRoom').value=NET.want?NET.want.room:($('oRoom').value||randRoom());$('oSrv').value=NET.want?NET.want.srv:netDefaultSrv();$('oSt').textContent='';
+function showOnline(){$('start').classList.add('hide');$('onl').classList.remove('hide');$('oParty').value=NET.want?NET.want.party||'':($('oParty').value||'');$('oSrv').value=NET.want?NET.want.srv:netDefaultSrv();$('oSt').textContent='';
  $('oSrvRow').classList.toggle('hide',!needSrv()&&!$('oSrv').value)}
 const needSrv=()=>!/^https?:$/.test(location.protocol)||/github\.io$|claude|usercontent|playdrop/.test(location.hostname);
+const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 function randRoom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[R()*A.length|0];return s}
 $('bOnline').onclick=()=>{au();showOnline()};
 $('oBack').onclick=()=>{$('onl').classList.add('hide');$('start').classList.remove('hide')};
 $('oSrvShow').onclick=()=>$('oSrvRow').classList.remove('hide');
-$('oNew').onclick=()=>{$('oRoom').value=randRoom()};
-$('oGo').onclick=()=>{const room=$('oRoom').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),srv=$('oSrv').value.trim();
- if(!room){$('oSt').textContent='Nhập mã phòng (chữ và số)';return}
+$('oGo').onclick=()=>{const party=cleanCode($('oParty').value),srv=$('oSrv').value.trim();
  if(needSrv()&&!srv){$('oSrvRow').classList.remove('hide');$('oSt').textContent='Trang này không có máy chủ riêng. Nhập địa chỉ máy chủ game (ví dụ ten-game.onrender.com)';return}
  try{wsURL(srv)}catch(e){$('oSt').textContent='Địa chỉ máy chủ không hợp lệ';return}
- store.set('xs4_srv',srv);NET.want={room,srv};NET.fatal=false;$('onl').classList.add('hide');$('start').classList.remove('hide');onlineUI()};
+ store.set('xs4_srv',srv);NET.want={party,srv};NET.fatal=false;$('onl').classList.add('hide');$('start').classList.remove('hide');onlineUI()};
 $('onChipX').onclick=()=>{netLeave()};
-{const q=new URLSearchParams(location.search),r=q.get('phong');if(r){const room=r.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),srv=(q.get('mc')||'').slice(0,200);if(room){NET.want={room,srv:srv||netDefaultSrv()};onlineUI()}}}
+{const q=new URLSearchParams(location.search),d=q.get('doi'),r=q.get('phong');if(d!=null||r){const srv=(q.get('mc')||'').slice(0,200);NET.want={party:cleanCode(d||''),srv:srv||netDefaultSrv()};onlineUI()}}
 
 /* in-game settings section */
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function peerSt(p){const s=p.s;if(!fresh(p))return'Ở xa';if(s.an=='d')return'Đã gục ngã';const[x,z]=peerPos(p),d=dist(x,z,fx(),fz());return(s.in?'Đang lái xe':'Máu '+(s.hp|0))+' · cách '+fmtD(d)}
 function onlineSet(){let h=`<h3>Chơi trực tuyến</h3>`;
  if(NET.want){
-  h+=`<div class="row"><div class="t"><b>Phòng ${escH(NET.want.room)}</b><small>${NET.on?`${NET.peers.size+1} người đang chơi. Gửi đường dẫn mời để bạn bè vào cùng phòng.`:'Đang kết nối máy chủ…'}</small></div><button class="btn o" data-a="inv8">Chép lời mời</button></div>`;
-  for(const p of NET.peers.values()){const s=p.s;h+=`<div class="row"><div class="t"><b>${escH(p.name)}</b><small>${!s?'Đang vào game…':s.an=='d'?'Đã gục ngã':s.in?'Đang lái xe':'Máu '+(s.hp|0)}</small></div><button class="btn" data-a="tp:${p.id}" ${p.init?'':'disabled'}>Đến chỗ</button></div>`}
-  h+=`<div class="row"><div class="t"><b>Rời phòng</b><small>Tiếp tục chơi một mình, giữ nguyên đồ đạc</small></div><button class="btn" data-a="leave">Rời phòng</button></div>`}
- else{h+=`<p class="note">Vào cùng một mã phòng để chơi chung thế giới với bạn bè: cùng ngày đêm, thời tiết và cùng đánh zombie. Đồ đạc của bạn vẫn giữ nguyên.</p>
-  <div class="row"><div class="t"><b>Mã phòng</b></div><input id="sRoom" class="inp" maxlength="8" value="${escH(NET.sug||(NET.sug=randRoom()))}" aria-label="Mã phòng"></div>
+  if(!NET.on)return h+`<div class="row"><div class="t"><b>Thế giới chung</b><small>Đang kết nối máy chủ…</small></div><button class="btn" data-a="leave">Chơi một mình</button></div>`;
+  const pt=NET.party,lead=pt&&pt.leader==NET.id;
+  h+=`<div class="row"><div class="t"><b>Thế giới chung · ${NET.count}/${NET.max} người online</b><small>Mọi người chơi trên cùng một bản đồ, chung ngày đêm và thời tiết.</small></div><button class="btn" data-a="leave">Thoát</button></div>`;
+  h+=`<h3>Tổ đội ${pt?`(${pt.members.length}/${NET.pmax}) · mã ${escH(pt.code)}`:''}</h3>`;
+  if(pt){h+=`<div class="row"><div class="t"><b>Mời bạn bè</b><small>Gửi đường dẫn mời, hoặc bạn bè nhập mã ${escH(pt.code)} khi vào thế giới.</small></div><button class="btn o" data-a="inv8">Chép lời mời</button></div>`;
+   for(const id of pt.members){if(id==NET.id){h+=`<div class="row"><div class="t"><b>${escH(S.char.name)} (bạn)${lead?' ★ Đội trưởng':''}</b><small>Máu ${S.hp|0}</small></div></div>`;continue}
+    const p=NET.peers.get(id);if(!p)continue;h+=`<div class="row"><div class="t"><b>${escH(p.name)}${pt.leader==id?' ★ Đội trưởng':''}</b><small>${peerSt(p)}</small></div><button class="btn" data-a="tp:${id}" ${fresh(p)?'':'disabled'}>Đến chỗ</button>${lead?`<button class="btn" data-a="pkick:${id}">Mời ra</button>`:''}</div>`}
+   h+=`<div class="row"><div class="t"><b>Rời tổ đội</b><small>Vẫn ở trong thế giới chung</small></div><button class="btn" data-a="pleave">Rời tổ đội</button></div>`}
+  else h+=`<p class="note">Lập tổ đội tối đa ${NET.pmax} người: đồng đội luôn hiện trên bản đồ, có kênh chat riêng và có thể dịch chuyển đến chỗ nhau.</p>
+   <div class="row"><div class="t"><b>Lập tổ đội mới</b><small>Bạn làm đội trưởng</small></div><button class="btn o" data-a="pnew">Lập tổ đội</button></div>
+   <div class="row"><div class="t"><b>Vào tổ đội bằng mã</b></div><input id="sParty" class="inp" maxlength="8" placeholder="Mã tổ đội" aria-label="Mã tổ đội"><button class="btn" data-a="pjoin">Vào</button></div>`;
+  const near=[...NET.peers.values()].filter(p=>!inParty(p.id)&&fresh(p)).map(p=>[p,dist(...peerPos(p),fx(),fz())]).sort((a,b)=>a[1]-b[1]).slice(0,8);
+  if(!pt||pt.members.length<NET.pmax){h+=`<h3>Người chơi gần bạn</h3>`;if(!near.length)h+=`<p class="note">Chưa có ai ở gần. Gửi đường dẫn mời để bạn bè vào cùng tổ đội.</p>`;
+   for(const[p,d]of near)h+=`<div class="row"><div class="t"><b>${escH(p.name)}</b><small>Cách ${fmtD(d)}</small></div><button class="btn o" data-a="pinv:${p.id}">Mời vào tổ</button></div>`}}
+ else h+=`<p class="note">Vào thế giới chung với mọi người chơi khác: cùng bản đồ, ngày đêm, thời tiết và cùng đánh zombie. Lập tổ đội tối đa 8 người với bạn bè. Đồ đạc của bạn vẫn giữ nguyên.</p>
+  <div class="row"><div class="t"><b>Mã tổ đội</b><small>Không bắt buộc: nhập mã để vào thẳng tổ đội của bạn bè</small></div><input id="sParty" class="inp" maxlength="8" aria-label="Mã tổ đội"></div>
   <div class="row ${needSrv()?'':'hide'}"><div class="t"><b>Máy chủ</b></div><input id="sSrv" class="inp" maxlength="200" placeholder="ten-game.onrender.com" value="${escH(netDefaultSrv())}" aria-label="Địa chỉ máy chủ"></div>
-  <button class="btn o" data-a="join">Vào phòng</button>`}
+  <button class="btn o" data-a="join">Vào thế giới chung</button>`;
  return h}
-function showJoin(){const room=$('sRoom').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),srv=$('sSrv')?$('sSrv').value.trim():'';
- if(!room){msg('Nhập mã phòng (chữ và số)');return}if(needSrv()&&!srv){msg('Nhập địa chỉ máy chủ game');return}
+function showJoin(){const party=cleanCode($('sParty').value),srv=$('sSrv')?$('sSrv').value.trim():'';
+ if(needSrv()&&!srv){msg('Nhập địa chỉ máy chủ game');return}
  try{wsURL(srv)}catch(e){msg('Địa chỉ máy chủ không hợp lệ');return}
- store.set('xs4_srv',srv);NET.want={room,srv};NET.fatal=false;netConnect();onlineUI();renderMenu()}
+ store.set('xs4_srv',srv);NET.want={party,srv};NET.fatal=false;netConnect();onlineUI();renderMenu()}
+function partyAct(a,k){if(a=='pnew')netSend({t:'pNew'});else if(a=='pjoin'){const c=cleanCode($('sParty').value);if(!c){msg('Nhập mã tổ đội');return}netSend({t:'pJoin',code:c})}
+ else if(a=='pinv')netSend({t:'pInv',to:+k});else if(a=='pleave')netSend({t:'pLeave'});else if(a=='pkick')netSend({t:'pKick',id:+k})}
 // refresh the online list while the settings tab is open
 setInterval(()=>{if(paused&&tab=='set'&&!$('menu').classList.contains('hide')&&document.activeElement.tagName!='INPUT'){const sc=$('mbody').scrollTop;renderMenu();$('mbody').scrollTop=sc}},2000);

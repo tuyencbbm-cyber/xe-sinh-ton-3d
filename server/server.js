@@ -1,6 +1,6 @@
 // Máy chủ chơi nhiều người cho Xe Sinh Tồn 3D.
 // Vừa phục vụ trang game (index.html, game.js, assets/) vừa chạy WebSocket ở /ws.
-// Chạy: node server/server.js   (cổng lấy từ biến PORT, mặc định 8080)
+// Chạy: node server/server.js   (cổng lấy từ biến PORT, mặc định 8080; số người tối đa từ MAX_PLAYERS, mặc định 50)
 'use strict';
 const http = require('http');
 const fs = require('fs');
@@ -10,8 +10,8 @@ const {WebSocketServer} = require('ws');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = +process.env.PORT || 8080;
-const PROTO = 2;
-const MAX_PLAYERS = 8;
+const PROTO = 3;
+const MAX_PLAYERS = Math.max(2, +process.env.MAX_PLAYERS || 50);
 const MAX_MSG = 24 * 1024;
 
 /* ---------- static files (đọc sẵn vào bộ nhớ, nén gzip) ---------- */
@@ -40,29 +40,106 @@ const server = http.createServer((req, res) => {
   res.end(req.method === 'HEAD' ? undefined : body);
 });
 
-/* ---------- rooms ---------- */
-// Mỗi phòng có đồng hồ ngày/đêm và thời tiết chung cho mọi người.
-const rooms = new Map();
+/* ---------- one shared world ---------- */
+// Mọi người chơi cùng một thế giới: chung bản đồ, ngày/đêm và thời tiết.
+// Mỗi người chỉ nhận trạng thái của người ở gần và của đồng đội trong tổ đội.
+const world = {players: new Map(), time: 8, day: 1, wx: 'clear', wxT: 90};
 const WXT = ['clear', 'cloudy', 'rain', 'storm'];
-function getRoom(code) {
-  let r = rooms.get(code);
-  if (!r) { r = {code, players: new Map(), time: 8, day: 1, wx: 'clear', wxT: 90}; rooms.set(code, r); }
-  return r;
-}
-const worldMsg = r => JSON.stringify({t: 'world', time: r.time, day: r.day, wx: r.wx});
-function bcast(r, s, except) { for (const p of r.players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); }
+const worldMsg = () => JSON.stringify({t: 'world', time: world.time, day: world.day, wx: world.wx, n: world.players.size});
+function bcast(s, except) { for (const p of world.players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); }
+const sendTo = (p, m) => { if (p && p.ws.readyState === 1) p.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); };
+const posOf = p => p.st ? (p.st.in && Array.isArray(p.st.car) ? [num(p.st.car[0]), num(p.st.car[1])] : [num(p.st.x), num(p.st.z)]) : null;
+// a recipient hears a sender when they are within range, or in the same party
+function near(a, b, r) { const pa = posOf(a), pb = posOf(b); return !!(pa && pb && Math.hypot(pa[0] - pb[0], pa[1] - pb[1]) < r); }
+const mates = (a, b) => !!a.party && a.party === b.party;
+function relay(from, s, r) { for (const p of world.players.values()) if (p !== from && (mates(p, from) || near(p, from, r))) sendTo(p, s); }
 
 let last = Date.now();
 setInterval(() => {
   const now = Date.now(), dt = Math.min(5, (now - last) / 1000); last = now;
-  for (const r of rooms.values()) {
-    r.time += dt / 30;                      // 30 giây thật = 1 giờ trong game (giống bản chơi đơn)
-    if (r.time >= 24) { r.time -= 24; r.day++; }
-    r.wxT -= dt;
-    if (r.wxT <= 0) { const q = Math.random(); r.wx = q < .42 ? 'clear' : q < .62 ? 'cloudy' : q < .86 ? 'rain' : 'storm'; r.wxT = 50 + Math.random() * 90; }
-    bcast(r, worldMsg(r));
-  }
+  world.time += dt / 30;                      // 30 giây thật = 1 giờ trong game (giống bản chơi đơn)
+  if (world.time >= 24) { world.time -= 24; world.day++; }
+  world.wxT -= dt;
+  if (world.wxT <= 0) { const q = Math.random(); world.wx = q < .42 ? 'clear' : q < .62 ? 'cloudy' : q < .86 ? 'rain' : 'storm'; world.wxT = 50 + Math.random() * 90; }
+  if (world.players.size) bcast(worldMsg());
+  for (const [id, pt] of parties) for (const [to, t] of pt.invites) if (now - t > 60000) pt.invites.delete(to);
 }, 2000);
+
+/* ---------- parties (tổ đội) ---------- */
+const PARTY_MAX = 8;
+const parties = new Map();
+let nextParty = 1;
+const CODE_A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function newCode() { let c; do { c = ''; for (let i = 0; i < 5; i++) c += CODE_A[Math.random() * CODE_A.length | 0]; } while ([...parties.values()].some(p => p.code === c)); return c; }
+const partyMsg = pt => JSON.stringify(pt ? {t: 'party', id: pt.id, code: pt.code, leader: pt.leader, members: [...pt.members]} : {t: 'party', id: 0});
+function partySync(pt) { const s = partyMsg(pt); for (const id of pt.members) sendTo(world.players.get(id), s); }
+const info = (p, msg) => sendTo(p, {t: 'info', msg});
+function createParty(p) { const pt = {id: nextParty++, code: newCode(), leader: p.id, members: new Set([p.id]), invites: new Map()}; parties.set(pt.id, pt); p.party = pt.id; partySync(pt); return pt; }
+function joinParty(p, pt) {
+  if (p.party === pt.id) return;
+  if (pt.members.size >= PARTY_MAX) { info(p, 'Tổ đội đã đủ ' + PARTY_MAX + ' người'); return; }
+  if (p.party) leaveParty(p, true);
+  pt.members.add(p.id); p.party = pt.id; pt.invites.delete(p.id);
+  for (const id of pt.members) if (id !== p.id) info(world.players.get(id), p.name + ' đã vào tổ đội');
+  partySync(pt);
+}
+function leaveParty(p, quiet) {
+  const pt = parties.get(p.party); p.party = 0;
+  if (!pt) return;
+  pt.members.delete(p.id);
+  if (!quiet) sendTo(p, partyMsg(null));
+  if (pt.members.size <= 1) {                 // còn một người thì giải tán
+    for (const id of pt.members) { const q = world.players.get(id); if (q) { q.party = 0; sendTo(q, partyMsg(null)); info(q, 'Tổ đội đã giải tán'); } }
+    parties.delete(pt.id); return;
+  }
+  if (pt.leader === p.id) { pt.leader = pt.members.values().next().value; }
+  for (const id of pt.members) info(world.players.get(id), p.name + ' đã rời tổ đội');
+  partySync(pt);
+}
+function partyCmd(me, m) {
+  const pt = parties.get(me.party);
+  switch (m.t) {
+    case 'pNew': if (!pt) createParty(me); break;
+    case 'pInv': {
+      const to = world.players.get(num(m.to));
+      if (!to || to === me) return;
+      if (mates(to, me)) { info(me, to.name + ' đã ở trong tổ đội'); return; }
+      const p2 = pt || createParty(me);
+      if (p2.members.size >= PARTY_MAX) { info(me, 'Tổ đội đã đủ ' + PARTY_MAX + ' người'); return; }
+      p2.invites.set(to.id, Date.now());
+      sendTo(to, {t: 'pInvite', party: p2.id, from: me.id, name: me.name, n: p2.members.size});
+      info(me, 'Đã gửi lời mời tới ' + to.name);
+      break;
+    }
+    case 'pAcc': {
+      const p2 = parties.get(num(m.party));
+      if (!p2 || !p2.invites.has(me.id)) { info(me, 'Lời mời đã hết hạn'); return; }
+      joinParty(me, p2); break;
+    }
+    case 'pDec': {
+      const p2 = parties.get(num(m.party));
+      if (p2 && p2.invites.delete(me.id)) info(world.players.get(p2.leader), me.name + ' đã từ chối lời mời');
+      break;
+    }
+    case 'pJoin': {
+      const code = String(m.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      const p2 = [...parties.values()].find(p => p.code === code);
+      if (!p2) { info(me, 'Không tìm thấy tổ đội ' + code); return; }
+      joinParty(me, p2); break;
+    }
+    case 'pLeave': if (pt) leaveParty(me); break;
+    case 'pKick': {
+      if (!pt || pt.leader !== me.id) return;
+      const q = world.players.get(num(m.id));
+      if (!q || q.party !== pt.id || q === me) return;
+      info(q, 'Bạn đã bị mời ra khỏi tổ đội'); leaveParty(q); break;
+    }
+    case 'pLead': {
+      if (!pt || pt.leader !== me.id || !pt.members.has(num(m.id))) return;
+      pt.leader = num(m.id); partySync(pt); break;
+    }
+  }
+}
 
 /* ---------- sanitizing ---------- */
 const LOOK_KEYS = ['g', 'face', 'skin', 'hair', 'hairC', 'beard', 'outfit', 'outC', 'hat', 'cape', 'top', 'back', 'eyes'];
@@ -73,14 +150,14 @@ function cleanLook(l) {
   return o;
 }
 const cleanName = n => String(n || 'Bạn').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Bạn';
-const cleanRoom = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 const num = v => typeof v === 'number' && isFinite(v) ? v : 0;
 
 /* ---------- websocket ---------- */
 const wss = new WebSocketServer({server, path: '/ws', maxPayload: MAX_MSG});
 let nextId = 1;
+const pub = p => ({id: p.id, name: p.name, look: p.look});
 wss.on('connection', ws => {
-  let me = null, room = null;
+  let me = null;
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
   ws.on('message', (data, isBin) => {
@@ -91,49 +168,60 @@ wss.on('connection', ws => {
     if (!me) {
       if (m.t !== 'hello') return;
       if (m.v !== PROTO) { ws.send(JSON.stringify({t: 'err', msg: 'Phiên bản game khác máy chủ. Hãy tải lại trang.'})); ws.close(); return; }
-      const code = cleanRoom(m.room);
-      if (!code) { ws.send(JSON.stringify({t: 'err', msg: 'Mã phòng không hợp lệ'})); ws.close(); return; }
-      room = getRoom(code);
-      if (room.players.size >= MAX_PLAYERS) { ws.send(JSON.stringify({t: 'err', msg: 'Phòng đã đủ ' + MAX_PLAYERS + ' người'})); ws.close(); room = null; return; }
-      me = {id: nextId++, ws, name: cleanName(m.name), look: cleanLook(m.look), st: null};
-      ws.send(JSON.stringify({t: 'welcome', id: me.id, room: code, players: [...room.players.values()].map(p => ({id: p.id, name: p.name, look: p.look, st: p.st}))}));
-      ws.send(worldMsg(room));
-      room.players.set(me.id, me);
-      bcast(room, JSON.stringify({t: 'join', id: me.id, name: me.name, look: me.look}), me);
+      if (world.players.size >= MAX_PLAYERS) { ws.send(JSON.stringify({t: 'err', msg: 'Máy chủ đã đủ ' + MAX_PLAYERS + ' người, thử lại sau nhé'})); ws.close(); return; }
+      me = {id: nextId++, ws, name: cleanName(m.name), look: cleanLook(m.look), st: null, party: 0};
+      ws.send(JSON.stringify({t: 'welcome', id: me.id, max: MAX_PLAYERS, partyMax: PARTY_MAX, players: [...world.players.values()].map(pub)}));
+      ws.send(worldMsg());
+      world.players.set(me.id, me);
+      bcast(JSON.stringify(Object.assign({t: 'join'}, pub(me))), me);
+      if (m.party) partyCmd(me, {t: 'pJoin', code: m.party});
       return;
     }
     switch (m.t) {
-      case 'st':   // trạng thái người chơi, gửi cho mọi người khác
+      case 'st': {  // trạng thái người chơi: gửi cho người ở gần và đồng đội
         me.st = m.s && typeof m.s === 'object' ? m.s : null;
-        bcast(room, JSON.stringify({t: 'st', id: me.id, s: me.st}), me);
+        relay(me, JSON.stringify({t: 'st', id: me.id, s: me.st}), 300);
         break;
-      case 'zs': case 'ev':   // zombie mình quản lý, hiệu ứng (chém, bắn)
-        bcast(room, JSON.stringify(Object.assign({}, m, {from: me.id})), me);
+      }
+      case 'zs':    // zombie mình quản lý
+        relay(me, JSON.stringify(Object.assign({}, m, {from: me.id})), 220);
+        break;
+      case 'ev':    // hiệu ứng (chém, bắn)
+        relay(me, JSON.stringify(Object.assign({}, m, {from: me.id})), 160);
         break;
       case 'chat': {
         const text = String(m.text || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 120);
-        if (text) bcast(room, JSON.stringify({t: 'chat', from: me.id, name: me.name, text}));
+        if (!text) break;
+        if (m.ch === 'p') {
+          const pt = parties.get(me.party);
+          if (!pt) { info(me, 'Bạn chưa ở trong tổ đội'); break; }
+          const s = JSON.stringify({t: 'chat', ch: 'p', from: me.id, name: me.name, text});
+          for (const id of pt.members) sendTo(world.players.get(id), s);
+        } else bcast(JSON.stringify({t: 'chat', from: me.id, name: me.name, text}));
         break;
       }
       case 'look':
         me.name = cleanName(m.name); me.look = cleanLook(m.look);
-        bcast(room, JSON.stringify({t: 'join', id: me.id, name: me.name, look: me.look}), me);
+        bcast(JSON.stringify(Object.assign({t: 'join'}, pub(me))), me);
         break;
       case 'hitZ': case 'dmg': case 'kill': {   // gửi riêng cho một người
-        const to = room.players.get(num(m.to));
-        if (to && to.ws.readyState === 1) to.ws.send(JSON.stringify(Object.assign({}, m, {from: me.id})));
+        const to = world.players.get(num(m.to));
+        if (to) sendTo(to, JSON.stringify(Object.assign({}, m, {from: me.id})));
         break;
       }
+      case 'pNew': case 'pInv': case 'pAcc': case 'pDec': case 'pJoin': case 'pLeave': case 'pKick': case 'pLead':
+        partyCmd(me, m);
+        break;
     }
   });
   ws.on('close', () => {
-    if (!me || !room) return;
-    room.players.delete(me.id);
-    bcast(room, JSON.stringify({t: 'leave', id: me.id}));
-    if (!room.players.size) rooms.delete(room.code);
+    if (!me) return;
+    if (me.party) leaveParty(me, true);
+    world.players.delete(me.id);
+    bcast(JSON.stringify({t: 'leave', id: me.id}));
   });
   ws.on('error', () => {});
 });
 setInterval(() => { for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; ws.ping(); } }, 20000);
 
-server.listen(PORT, () => console.log('Xe Sinh Tồn 3D đang chạy ở http://localhost:' + PORT));
+server.listen(PORT, () => console.log('Xe Sinh Tồn 3D đang chạy ở http://localhost:' + PORT + ' (tối đa ' + MAX_PLAYERS + ' người)'));

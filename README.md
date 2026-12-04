@@ -27,7 +27,8 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
 - Tự lưu tiến trình trên trình duyệt
-- **Chơi trực tuyến cùng bạn bè** (tối đa 8 người mỗi phòng): thấy nhau và xe của nhau, chung ngày đêm và thời tiết, cùng đánh zombie, chat, dịch chuyển đến chỗ bạn
+- **Thế giới chung trực tuyến**: mọi người chơi trên cùng một bản đồ (mặc định tối đa 50 người, đổi bằng biến `MAX_PLAYERS`), chung ngày đêm và thời tiết, thấy nhau và xe của nhau, cùng đánh zombie, chat chung
+- **Tổ đội tối đa 8 người**: lập tổ, mời người chơi ở gần, vào tổ bằng mã hoặc đường dẫn mời. Đồng đội có tên màu xanh, luôn hiện trên bản đồ, có kênh chat riêng và dịch chuyển được đến chỗ nhau
 
 ## Cách chơi
 
@@ -64,11 +65,15 @@ Gói miễn phí của Render tự ngủ khi không ai chơi khoảng 15 phút, 
 
 **Cách chơi cùng nhau:**
 
-1. Ở màn hình đầu, bấm **Chơi cùng bạn bè**, giữ mã phòng có sẵn (hoặc nhập mã bạn bè đưa), bấm Tiếp tục.
-2. Bấm **Chơi mới** hoặc **Chơi tiếp**.
-3. Trong game, mở **Túi đồ → Cài đặt → Chơi trực tuyến** để chép đường dẫn mời gửi bạn bè, xem ai đang chơi và bấm **Đến chỗ** để dịch chuyển tới cạnh họ.
+1. Ở màn hình đầu, bấm **Chơi trực tuyến**. Nếu bạn bè đã gửi mã tổ đội thì nhập vào (không bắt buộc), bấm Tiếp tục.
+2. Bấm **Chơi mới** hoặc **Chơi tiếp**: bạn vào thế giới chung cùng mọi người đang online.
+3. Trong game, mở **Túi đồ → Cài đặt**. Phần **Chơi trực tuyến** ở trên cùng:
+   - **Lập tổ đội** (bạn làm đội trưởng), rồi **Chép lời mời** gửi đường dẫn cho bạn bè, hoặc đọc mã tổ đội cho họ.
+   - **Người chơi gần bạn**: bấm **Mời vào tổ**. Người được mời thấy hộp **Vào tổ đội / Từ chối**.
+   - Danh sách đồng đội có máu, khoảng cách và nút **Đến chỗ**. Đội trưởng có thêm nút **Mời ra**. Khi đội trưởng rời đi, người kế tiếp tự lên làm đội trưởng.
+4. Chat: Enter hoặc T (hoặc nút Chat). Bấm nút **Tất cả / Tổ đội** bên trái ô chat để đổi kênh.
 
-Mỗi người giữ xe, đồ đạc và chỉ số riêng (lưu trên máy mình). Ngày đêm, thời tiết là chung cho cả phòng; zombie của ai cũng đánh được, và zombie sẽ đuổi theo người gần nhất. Khi chơi trực tuyến, ngủ chỉ hồi sức chứ không tua nhanh thời gian.
+Mỗi người giữ xe, đồ đạc và chỉ số riêng (lưu trên máy mình). Ngày đêm và thời tiết là chung cho cả thế giới. Zombie của ai cũng đánh được, và zombie sẽ đuổi theo người gần nhất. Để đông người không bị lag, máy chủ chỉ gửi cho mỗi người thông tin của người chơi trong khoảng 300 m và của đồng đội. Khi chơi trực tuyến, ngủ chỉ hồi sức chứ không tua nhanh thời gian.
 
 Nếu trang game nằm ở nơi khác (ví dụ GitHub Pages), trong ô **Máy chủ game** hãy nhập địa chỉ máy chủ Render của bạn.
 
@@ -113,7 +118,7 @@ Cấu trúc:
 - `src/p5d.js` — menu túi đồ, chế tạo, nhà xe, cửa hàng, cài đặt
 - `src/p6.js` — thời tiết, vật lý xe, zombie, vòng lặp cập nhật, HUD
 - `src/p6c.js` — động vật, câu cá, thùng tiếp tế, trăng máu, bẫy, súng săn
-- `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, phòng
+- `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, tổ đội
 - `server/server.js` — máy chủ game (trang web + WebSocket)
 - `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động
 

@@ -166,7 +166,7 @@ function bar(id,v,mx){$(id).firstElementChild.style.width=clamp(v/mx*100,0,100)+
 function hud(tg){
  bar('bhp',S.hp,100);bar('bfood',S.food,100);bar('bwater',S.water,100);bar('ben',S.energy,100);bar('bpee',S.pee,100);bar('bfuel',C.fuel,60);bar('bcar',Math.max(0,C.hp),carMax());
  $('bpee').style.setProperty('--c',S.pee>=80?'#e0483a':'#c9a227');
- $('info').innerHTML=`Ngày ${S.day} · ${fmtT(S.time)}<br>${WNAME[WX.type]}<br><b>$${S.money}</b> · ${curW()=='shotgun'?'Súng săn '+(S.inv.shell||0):curW()=='gun'?'Đạn '+(S.inv.ammo||0):WPN_N[handItem()]}${bloodNight()?'<br><b style="color:#ff5a4a">Trăng máu</b>':''}${comp?`<br>${comp.name}: ${comp.hp|0} máu`:''}${NET.on?`<br><b>Phòng ${NET.room}</b> · ${NET.peers.size+1} người`:NET.want?'<br>Đang kết nối…':''}`;
+ $('info').innerHTML=`Ngày ${S.day} · ${fmtT(S.time)}<br>${WNAME[WX.type]}<br><b>$${S.money}</b> · ${curW()=='shotgun'?'Súng săn '+(S.inv.shell||0):curW()=='gun'?'Đạn '+(S.inv.ammo||0):WPN_N[handItem()]}${bloodNight()?'<br><b style="color:#ff5a4a">Trăng máu</b>':''}${comp?`<br>${comp.name}: ${comp.hp|0} máu`:''}${NET.on?`<br><b>Online ${NET.count}</b>${NET.party?' · Tổ đội '+NET.party.members.length+'/'+NET.pmax:''}`:NET.want?'<br>Đang kết nối…':''}`;
  const ba=$('bAct');ba.textContent=P.inCar?'Nhà xe':P.act=='fish'?'Thu cần':tg?(tg.kind?'Nói chuyện':labelOf(tg)):'Hành động';ba.classList.toggle('off',!P.inCar&&!tg&&P.act!='fish');
  const bc=$('bCar');bc.textContent=P.inCar?'Xuống xe':'Lên xe';bc.classList.toggle('off',!P.inCar&&dist(P.x,P.z,C.x,C.z)>5);
  $('bRun').classList.toggle('on',!!P.run||!!P.running);$('bJump').classList.toggle('off',P.inCar);const bw=$('bWpn');bw.classList.toggle('hide',!S.tools.gun&&!S.tools.shotgun);bw.textContent=curW()=='gun'?'Súng':curW()=='shotgun'?'Săn':S.tools.bat?'Gậy':'Dao';$('bShoot').textContent=P.inCar||curW()!='knife'?'Bắn':'Chém';$('bSit').classList.toggle('on',!!P.sit);$('bRun').classList.toggle('off',P.inCar);$('bSit').classList.toggle('off',P.inCar);
@@ -224,7 +224,7 @@ function minimap(){
  for(const a of anims)if(a.st!='dead'&&inV(a.x,a.z))mmDot(g,...M(a.x,a.z),2.2,'#e8c88a');
  for(const n of npcs)if(n.c.g.visible&&inV(n.x,n.z))mmDot(g,...M(n.x,n.z),3,'#ffffff');
  for(const q of allZ())if(q.st!='dead'&&inV(q.x,q.z))mmDot(g,...M(q.x,q.z),q.brute?4.2:3,q.brute?'#b01a10':'#ff4a3a');
- for(const p of NET.peers.values())if(p.init){if(inV(p.cx,p.cz))mmCar(g,...M(p.cx,p.cz),ang(p.ca),'#c8c2b2',5);if(!p.s.in&&p.s.an!='d'&&inV(p.x,p.z))mmDot(g,...M(p.x,p.z),4,'#ffd23a')}
+ for(const p of NET.peers.values())if(p.init){const pt=inParty(p.id);if(inV(p.cx,p.cz))mmCar(g,...M(p.cx,p.cz),ang(p.ca),pt?'#7ce88a':'#c8c2b2',5);if(!p.s.in&&p.s.an!='d'&&inV(p.x,p.z))mmDot(g,...M(p.x,p.z),pt?4.5:3.5,pt?'#3ee86a':'#ffd23a')}
  if(comp&&!P.inCar&&inV(comp.x,comp.z))mmDot(g,...M(comp.x,comp.z),3.5,'#6fd68a');
  if(NAV){navDraw(g,M,2.2/1);const[a,b]=M(NAV.x,NAV.z);if(inV(NAV.x,NAV.z))mmIcon(g,'flag',a,b)}
  if(AD&&inV(AD.x,AD.z))mmIcon(g,'drop',...M(AD.x,AD.z));
@@ -233,7 +233,7 @@ function minimap(){
  g.restore();
  // off-screen pointers on the rim
  const rim=(x,z,col,k)=>{if(inV(x,z))return;const[a,b]=M(x,z),t=Math.atan2(b-R,a-R),px=R+Math.cos(t)*(R-11),py=R+Math.sin(t)*(R-11);if(k)mmIcon(g,k,px,py,.8);else mmArrow(g,px,py,t+Math.PI/2,col,6)};
- if(!P.inCar)rim(C.x,C.z,'#f4efe4');if(AD)rim(AD.x,AD.z,null,'drop');if(NAV)rim(NAV.x,NAV.z,null,'flag');
+ if(!P.inCar)rim(C.x,C.z,'#f4efe4');for(const p of NET.peers.values())if(p.init&&inParty(p.id))rim(...peerPos(p),'#3ee86a');if(AD)rim(AD.x,AD.z,null,'drop');if(NAV)rim(NAV.x,NAV.z,null,'flag');
  g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(R,R,R-2,0,6.283);g.stroke();
  const[nx,nz]=M(cx,cz-1e3),na=Math.atan2(nz-R,nx-R),qx=R+Math.cos(na)*(R-9),qy=R+Math.sin(na)*(R-9);
  mmDot(g,qx,qy,8,'#c83a2a');g.fillStyle='#fff';g.font='bold 10px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('B',qx,qy+.5);
@@ -246,7 +246,7 @@ function bigMap(){
  for(const b of blds)if(BCOL[b.k])mmIcon(g,b.k,...M(b.x,b.z),1);
  g.font='bold 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.fillStyle='#fff';
  for(const t of towns){const[a,b]=M((t.x0+t.x1)/2,t.z0);g.strokeText(t.name,a,b-9);g.fillText(t.name,a,b-9)}
- for(const p of NET.peers.values())if(p.init){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#c8c2b2',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#ffd23a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
+ for(const p of NET.peers.values())if(p.init&&inParty(p.id)){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#7ce88a',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#3ee86a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
  if(NAV){navDraw(g,M,3);mmIcon(g,'flag',...M(NAV.x,NAV.z),1.3)}
  if(AD)mmIcon(g,'drop',...M(AD.x,AD.z),1.3);
  mmCar(g,...M(C.x,C.z),-C.a+Math.PI,'#f4efe4',7);if(!P.inCar)mmArrow(g,...M(P.x,P.z),-P.a+Math.PI,'#5ab0ff',10);
