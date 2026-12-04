@@ -16,7 +16,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;position:fixed;inset:0;color:var(--ink);font:15px/1.4 'Be Vietnam Pro',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 .hide{display:none!important}
-body.off #hud,body.off #mm,body.off #pad,body.off #jz,body.off #lpad,body.off #tbar,body.off #msg{display:none!important}
+body.off #hud,body.off #mm,body.off #bigmap,body.off #pad,body.off #jz,body.off #lpad,body.off #tbar,body.off #msg{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
@@ -26,7 +26,13 @@ body.off #hud,body.off #mm,body.off #pad,body.off #jz,body.off #lpad,body.off #t
 .bar span{position:relative;padding-left:7px;line-height:15px;text-shadow:0 1px 2px #000}
 #info{font-size:12px;font-weight:700;text-shadow:0 1px 3px #000;margin-top:3px;line-height:1.35}
 #info b{color:var(--acc)}
-#mm{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:104px;height:104px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:#2b3a22}
+#mm{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:132px;height:132px;border-radius:50%;cursor:pointer;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+#bigmap{position:fixed;inset:0;z-index:30;background:rgba(8,10,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
+#bigmap.hide{display:none}
+#bigC{width:min(calc(var(--aw,100vw)*.94),calc(var(--ah,100vh) - 96px));height:auto;aspect-ratio:1;border-radius:14px;border:2px solid rgba(255,255,255,.3)}
+#bigLeg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:#e8e4da;max-width:calc(var(--aw,100vw)*.94)}
+#bigLeg span{display:inline-flex;align-items:center;gap:5px}#bigLeg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #000}
+#bigmap h3{margin:0;font-size:16px;color:#fff}#bigmap small{color:#aab;font-size:12px}
 #msg{position:fixed;left:50%;top:22%;transform:translateX(-50%);background:var(--ui);padding:8px 16px;border-radius:20px;font-weight:700;font-size:14px;pointer-events:none;opacity:0;transition:opacity .3s;text-align:center;max-width:calc(var(--aw,100vw)*.86)}
 #msg.on{opacity:1}
 #jz{position:fixed;left:0;bottom:0;width:50%;height:58%}
@@ -163,7 +169,7 @@ body.land #pick{align-items:flex-end;justify-content:center;background:linear-gr
 
 #app{position:fixed;left:0;top:0;overflow:hidden;background:#0b0e12}
 #c{position:absolute;left:0;top:0;display:block}
-#app .ov,#menu,#hud,#mm,#msg,#prog,#jz,#pad,#lpad,#fx,#tbar,#dlg,#hurt,#vig{position:absolute}
+#app .ov,#menu,#hud,#mm,#bigmap,#msg,#prog,#jz,#pad,#lpad,#fx,#tbar,#dlg,#hurt,#vig{position:absolute}
 body.off #chat,body.off #chatF,body.off .nt{display:none!important}
 #hurt,#vig{inset:0;pointer-events:none}
 #vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.3))}
@@ -214,7 +220,8 @@ body.short .tabs3 button{padding:6px 8px}
  <div class="bar" id="bcar" style="--c:#8fa3b0"><i></i><span>Thân xe</span></div>
  <div id="info"></div>
 </div>
-<canvas id="mm" width="208" height="208"></canvas>
+<canvas id="mm" width="264" height="264" aria-label="Bản đồ nhỏ, chạm để mở bản đồ lớn"></canvas>
+<div id="bigmap" class="hide"><h3>Bản đồ</h3><canvas id="bigC" width="900" height="900"></canvas><div id="bigLeg"><span><i style="background:#5ab0ff"></i>Bạn</span><span><i style="background:#f4efe4;border-radius:3px"></i>Xe</span><span><i style="background:#ff8a1a;border-radius:3px"></i>Trạm xăng</span><span><i style="background:#2a9d8f"></i>Tạp hóa</span><span><i style="background:#e04a3a"></i>Trạm y tế</span><span><i style="background:#3a62b8"></i>Công an</span><span><i style="background:#8a6a3a"></i>Gara</span><span><i style="background:#8a8478"></i>Nghĩa địa</span><span><i style="background:#3d8cc4"></i>Ao hồ</span><span><i style="background:#ffd23a"></i>Bạn bè</span><span><i style="background:#ff3a2a;border-radius:2px"></i>Thùng tiếp tế</span></div><small>Chạm để đóng</small></div>
 <div id="msg"></div>
 <div id="prog" class="hide"><i></i></div>
 <div id="jz"><div id="joy"><div id="knob"></div></div></div>
