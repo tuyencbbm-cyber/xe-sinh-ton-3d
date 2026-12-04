@@ -155,7 +155,7 @@ function onlineUI(){const w=NET.want;$('onChip').classList.toggle('hide',!w);if(
  $('bChat').classList.toggle('hide',!NET.on)}
 function showOnline(){$('start').classList.add('hide');$('onl').classList.remove('hide');$('oParty').value=NET.want?NET.want.party||'':($('oParty').value||'');$('oSrv').value=NET.want?NET.want.srv:netDefaultSrv();$('oSt').textContent='';
  $('oSrvRow').classList.toggle('hide',!needSrv()&&!$('oSrv').value)}
-const needSrv=()=>!/^https?:$/.test(location.protocol)||/github\.io$|claude|usercontent|playdrop/.test(location.hostname);
+const needSrv=()=>!/^https?:$/.test(location.protocol)||/github\.io$|claude|usercontent/.test(location.hostname);
 const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 function randRoom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[R()*A.length|0];return s}
 $('bOnline').onclick=()=>{au();showOnline()};

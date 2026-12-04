@@ -150,18 +150,3 @@ Cấu trúc:
 
 - Mô hình 3D và hoạt ảnh: bộ **KayKit** của Kay Lousberg (kaylousberg.com), giấy phép CC0
 - Đồ họa 3D: **three.js** (giấy phép MIT)
-
-## Đăng lên PlayDrop
-
-PlayDrop (playdrop.ai) chạy game tĩnh trong trình duyệt. Gói game nằm trong thư mục `playdrop/`: `catalogue.json` khai báo tên, mô tả, thẻ và ảnh giới thiệu, còn `listing/` chứa biểu tượng, ảnh bìa và ảnh chơi.
-
-```
-npm run build
-python3 scripts/playdrop-pack.py   # tạo dist/playdrop/ và dist/xe-sinh-ton-3d.zip
-```
-
-- Tải lên tay: mở https://www.playdrop.ai/create/import, chọn `dist/xe-sinh-ton-3d.zip` (hoặc thư mục `dist/playdrop/`).
-- Từ Claude Code: cài plugin PlayDrop (`/plugin marketplace add playdrop-ai/playdrop-plugin`, rồi `/plugin install playdrop@playdrop`), đăng nhập bằng `/mcp`, sau đó chạy `/playdrop:publish` trong thư mục `dist/playdrop/`.
-- Mỗi lần cập nhật, tăng `version` trong `playdrop/catalogue.json` rồi đóng gói lại.
-
-PlayDrop chỉ chạy file tĩnh nên không chạy được máy chủ Node của chế độ trực tuyến. Trên PlayDrop, chơi một mình chạy bình thường. Muốn chơi cùng bạn bè thì nhập địa chỉ máy chủ đã deploy (ví dụ trên Render) vào ô máy chủ ở mục "Chơi cùng bạn bè".

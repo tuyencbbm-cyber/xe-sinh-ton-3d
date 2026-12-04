@@ -97,7 +97,6 @@ echo ==================================================
 echo  ĐỊA CHỈ CHƠI:  %URL%
 echo.
 echo  Đã chép địa chỉ này, dán gửi cho bạn bè là vào chơi được.
-echo  Ở bản chơi trên PlayDrop, nhập địa chỉ này vào ô "Máy chủ game".
 echo  Lưu ý: địa chỉ đổi mỗi lần chạy lại file này.
 echo ==================================================
 echo.
