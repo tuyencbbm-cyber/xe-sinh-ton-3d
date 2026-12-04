@@ -1,7 +1,7 @@
 
 /* ---------- input ---------- */
 const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,t:0};
-addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR')toggleRun();if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
+addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
 const jz=$('jz'),jb=$('joy'),kn=$('knob');
 function joyHome(){jb.style.left='96px';jb.style.top=(jz.clientHeight-96)+'px';kn.style.transform=''}
