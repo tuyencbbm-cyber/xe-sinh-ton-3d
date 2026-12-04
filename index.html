@@ -16,7 +16,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#0b0e12;position:fixed;inset:0;color:var(--ink);font:15px/1.4 'Be Vietnam Pro',system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 .hide{display:none!important}
-body.off #hud,body.off #mm,body.off #bigmap,body.off #pad,body.off #jz,body.off #lpad,body.off #tbar,body.off #msg{display:none!important}
+body.off #hud,body.off #mm,body.off #bigmap,body.off #navI,body.off #pad,body.off #jz,body.off #lpad,body.off #tbar,body.off #msg{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
@@ -29,7 +29,13 @@ body.off #hud,body.off #mm,body.off #bigmap,body.off #pad,body.off #jz,body.off 
 #mm{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:132px;height:132px;border-radius:50%;cursor:pointer;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
 #bigmap{position:fixed;inset:0;z-index:30;background:rgba(8,10,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
 #bigmap.hide{display:none}
-#bigC{width:min(calc(var(--aw,100vw)*.94),calc(var(--ah,100vh) - 96px));height:auto;aspect-ratio:1;border-radius:14px;border:2px solid rgba(255,255,255,.3)}
+#bigNav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:calc(var(--aw,100vw)*.96)}#bigNav button{border:0;border-radius:16px;padding:6px 11px;font-weight:800;font-size:12px;background:#2a3442;color:#fff}#bigNav button[data-n=off]{background:#6a2a2a}
+#bigX{position:absolute;top:10px;right:12px;border:0;border-radius:16px;padding:7px 14px;font-weight:800;background:#c8371f;color:#fff}
+#navI{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 138px);width:132px;box-sizing:border-box;background:rgba(20,24,30,.82);border:1px solid #3ad8ff;color:#ffe9a0;border-radius:12px;padding:5px 26px 5px 8px;font-size:11px;line-height:1.3;cursor:pointer}#navI b{color:#fff}#navI.hide{display:none}#navI button{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:#6a2a2a;color:#fff;border-radius:10px;width:20px;height:20px;font-size:11px;padding:0}
+#bigSide{display:flex;flex-direction:column;align-items:center;gap:8px}
+body.land #bigmap{flex-direction:row;gap:14px}body.land #bigSide{max-width:min(320px,calc(var(--aw,100vw) - var(--ah,100vh) - 20px))}
+body.land #bigC{width:min(calc(var(--ah,100vh) - 24px),calc(var(--aw,100vw)*.62))}
+#bigC{width:min(calc(var(--aw,100vw)*.94),calc(var(--ah,100vh) - 230px));height:auto;aspect-ratio:1;border-radius:14px;border:2px solid rgba(255,255,255,.3)}
 #bigLeg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:12px;color:#e8e4da;max-width:calc(var(--aw,100vw)*.94)}
 #bigLeg span{display:inline-flex;align-items:center;gap:5px}#bigLeg i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #000}
 #bigmap h3{margin:0;font-size:16px;color:#fff}#bigmap small{color:#aab;font-size:12px}
@@ -169,7 +175,7 @@ body.land #pick{align-items:flex-end;justify-content:center;background:linear-gr
 
 #app{position:fixed;left:0;top:0;overflow:hidden;background:#0b0e12}
 #c{position:absolute;left:0;top:0;display:block}
-#app .ov,#menu,#hud,#mm,#bigmap,#msg,#prog,#jz,#pad,#lpad,#fx,#tbar,#dlg,#hurt,#vig{position:absolute}
+#app .ov,#menu,#hud,#mm,#bigmap,#navI,#msg,#prog,#jz,#pad,#lpad,#fx,#tbar,#dlg,#hurt,#vig{position:absolute}
 body.off #chat,body.off #chatF,body.off .nt{display:none!important}
 #hurt,#vig{inset:0;pointer-events:none}
 #vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.3))}
@@ -221,7 +227,8 @@ body.short .tabs3 button{padding:6px 8px}
  <div id="info"></div>
 </div>
 <canvas id="mm" width="264" height="264" aria-label="Bản đồ nhỏ, chạm để mở bản đồ lớn"></canvas>
-<div id="bigmap" class="hide"><h3>Bản đồ</h3><canvas id="bigC" width="900" height="900"></canvas><div id="bigLeg"><span><i style="background:#5ab0ff"></i>Bạn</span><span><i style="background:#f4efe4;border-radius:3px"></i>Xe</span><span><i style="background:#ff8a1a;border-radius:3px"></i>Trạm xăng</span><span><i style="background:#2a9d8f"></i>Tạp hóa</span><span><i style="background:#e04a3a"></i>Trạm y tế</span><span><i style="background:#3a62b8"></i>Công an</span><span><i style="background:#8a6a3a"></i>Gara</span><span><i style="background:#8a8478"></i>Nghĩa địa</span><span><i style="background:#3d8cc4"></i>Ao hồ</span><span><i style="background:#ffd23a"></i>Bạn bè</span><span><i style="background:#ff3a2a;border-radius:2px"></i>Thùng tiếp tế</span></div><small>Chạm để đóng</small></div>
+<div id="bigmap" class="hide"><canvas id="bigC" width="900" height="900"></canvas><div id="bigSide"><h3>Bản đồ & dẫn đường</h3><div id="bigLeg"><span><i style="background:#5ab0ff"></i>Bạn</span><span><i style="background:#f4efe4;border-radius:3px"></i>Xe</span><span><i style="background:#ff8a1a;border-radius:3px"></i>Trạm xăng</span><span><i style="background:#2a9d8f"></i>Tạp hóa</span><span><i style="background:#e04a3a"></i>Trạm y tế</span><span><i style="background:#3a62b8"></i>Công an</span><span><i style="background:#8a6a3a"></i>Gara</span><span><i style="background:#8a8478"></i>Nghĩa địa</span><span><i style="background:#3d8cc4"></i>Ao hồ</span><span><i style="background:#ffd23a"></i>Bạn bè</span><span><i style="background:#ff3a2a;border-radius:2px"></i>Thùng tiếp tế</span><span><i style="background:#ffd23a;border-radius:2px"></i>Điểm đến</span><span><i style="background:#3ad8ff;border-radius:2px"></i>Đường đi</span></div><div id="bigNav"><button data-n="fuel">⛽ Trạm xăng gần nhất</button><button data-n="town">🏘 Khu phố gần nhất</button><button data-n="shop">Tạp hóa</button><button data-n="clinic">Trạm y tế</button><button data-n="police">Công an</button><button data-n="garage">Gara</button><button data-n="car">🚐 Về xe</button><button data-n="off">Hủy dẫn đường</button></div><small>Chạm vào bản đồ hoặc biểu tượng để đặt điểm đến</small></div><button id="bigX" aria-label="Đóng bản đồ">✕ Đóng</button></div>
+<div id="navI" class="hide"></div>
 <div id="msg"></div>
 <div id="prog" class="hide"><i></i></div>
 <div id="jz"><div id="joy"><div id="knob"></div></div></div>

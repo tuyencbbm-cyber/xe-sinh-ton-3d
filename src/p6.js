@@ -190,7 +190,7 @@ function mmBuild(){
  for(const y of yards){g.fillStyle='#5e5a50';g.beginPath();g.arc(y.x,y.z,20,0,6.283);g.fill();g.fillStyle='#cfc8b8';for(let k=0;k<9;k++){const x=y.x-9+(k%3)*8,z=y.z-9+(k/3|0)*8;g.fillRect(x-.6,z-2,1.6,5);g.fillRect(x-1.8,z-.8,4,1.4)}}
  for(const t of towns){g.fillStyle='#a8a498';g.fillRect(t.x0,t.z0,t.x1-t.x0,t.z1-t.z0)}
  g.fillStyle='#34363b';for(let k=0;k<=4;k++){g.fillRect(k*RD-7.5,-30,15,WS+60);g.fillRect(-30,k*RD-7.5,WS+60,15)}
- g.strokeStyle='rgba(240,210,90,.85)';g.lineWidth=1.2;g.setLineDash([7,7]);g.beginPath();for(let k=0;k<=4;k++){g.moveTo(k*RD,0);g.lineTo(k*RD,WS);g.moveTo(0,k*RD);g.lineTo(WS,k*RD)}g.stroke();g.setLineDash([]);
+ g.strokeStyle='rgba(235,235,230,.45)';g.lineWidth=1;g.setLineDash([6,8]);g.beginPath();for(let k=0;k<=4;k++){g.moveTo(k*RD,0);g.lineTo(k*RD,WS);g.moveTo(0,k*RD);g.lineTo(WS,k*RD)}g.stroke();g.setLineDash([]);
  for(const s of stations){g.fillStyle='#8a8c90';g.fillRect(s.x-27,s.z-22,54,44);g.fillStyle='#d8682a';g.fillRect(s.x-12,s.z-9,24,18)}
  for(const b of blds){g.fillStyle=BCOL[b.k]||b.roof;g.fillRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2)}
  MMBG=c}
@@ -200,6 +200,7 @@ function mmIcon(g,k,x,y,z=1){g.save();g.translate(x,y);g.scale(z,z);g.lineWidth=
  else if(k=='grave'){g.fillStyle='#8a8478';g.beginPath();g.arc(0,0,7,0,6.283);g.fill();g.stroke();g.fillStyle='#eee';g.fillRect(-1,-5,2,10);g.fillRect(-3.5,-2.5,7,2)}
  else if(BCOL[k]){g.fillStyle=BCOL[k];g.beginPath();g.arc(0,0,7,0,6.283);g.fill();g.stroke();g.fillStyle='#fff';
   if(k=='clinic'){g.fillRect(-1.5,-4.5,3,9);g.fillRect(-4.5,-1.5,9,3)}else{g.font='bold 9px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(BGLY[k],0,.5)}}
+ else if(k=='flag'){g.fillStyle='#fff';g.fillRect(-1,-9,2,16);g.fillStyle='#ffd23a';g.beginPath();g.moveTo(1,-9);g.lineTo(10,-5.5);g.lineTo(1,-2);g.closePath();g.fill();g.stroke();mmDot(g,0,7,2.5,'#ffd23a')}
  else if(k=='drop'){const on=(performance.now()/350|0)%2;g.fillStyle=on?'#ff3a2a':'#ffd23a';g.fillRect(-6,-6,12,12);g.strokeRect(-6,-6,12,12);g.fillStyle='#fff';g.fillRect(-1,-6,2,12);g.fillRect(-6,-1,12,2)}
  g.restore()}
 function mmArrow(g,x,y,ang,col,sz){g.save();g.translate(x,y);g.rotate(ang);g.fillStyle=col;g.strokeStyle='#10141a';g.lineWidth=2;g.beginPath();g.moveTo(0,-sz);g.lineTo(sz*.75,sz*.8);g.lineTo(0,sz*.4);g.lineTo(-sz*.75,sz*.8);g.closePath();g.stroke();g.fill();g.restore()}
@@ -225,13 +226,14 @@ function minimap(){
  for(const q of allZ())if(q.st!='dead'&&inV(q.x,q.z))mmDot(g,...M(q.x,q.z),q.brute?4.2:3,q.brute?'#b01a10':'#ff4a3a');
  for(const p of NET.peers.values())if(p.init){if(inV(p.cx,p.cz))mmCar(g,...M(p.cx,p.cz),ang(p.ca),'#c8c2b2',5);if(!p.s.in&&p.s.an!='d'&&inV(p.x,p.z))mmDot(g,...M(p.x,p.z),4,'#ffd23a')}
  if(comp&&!P.inCar&&inV(comp.x,comp.z))mmDot(g,...M(comp.x,comp.z),3.5,'#6fd68a');
+ if(NAV){navDraw(g,M,2.2/1);const[a,b]=M(NAV.x,NAV.z);if(inV(NAV.x,NAV.z))mmIcon(g,'flag',a,b)}
  if(AD&&inV(AD.x,AD.z))mmIcon(g,'drop',...M(AD.x,AD.z));
  if(inV(C.x,C.z))mmCar(g,...M(C.x,C.z),ang(C.a),'#f4efe4',P.inCar?7:5.5);
  if(!P.inCar)mmArrow(g,R,R,ang(P.a),'#5ab0ff',8);
  g.restore();
  // off-screen pointers on the rim
  const rim=(x,z,col,k)=>{if(inV(x,z))return;const[a,b]=M(x,z),t=Math.atan2(b-R,a-R),px=R+Math.cos(t)*(R-11),py=R+Math.sin(t)*(R-11);if(k)mmIcon(g,k,px,py,.8);else mmArrow(g,px,py,t+Math.PI/2,col,6)};
- if(!P.inCar)rim(C.x,C.z,'#f4efe4');if(AD)rim(AD.x,AD.z,null,'drop');
+ if(!P.inCar)rim(C.x,C.z,'#f4efe4');if(AD)rim(AD.x,AD.z,null,'drop');if(NAV)rim(NAV.x,NAV.z,null,'flag');
  g.lineWidth=3;g.strokeStyle='rgba(255,255,255,.35)';g.beginPath();g.arc(R,R,R-2,0,6.283);g.stroke();
  const[nx,nz]=M(cx,cz-1e3),na=Math.atan2(nz-R,nx-R),qx=R+Math.cos(na)*(R-9),qy=R+Math.sin(na)*(R-9);
  mmDot(g,qx,qy,8,'#c83a2a');g.fillStyle='#fff';g.font='bold 10px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('B',qx,qy+.5);
@@ -245,9 +247,58 @@ function bigMap(){
  g.font='bold 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.fillStyle='#fff';
  for(const t of towns){const[a,b]=M((t.x0+t.x1)/2,t.z0);g.strokeText(t.name,a,b-9);g.fillText(t.name,a,b-9)}
  for(const p of NET.peers.values())if(p.init){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#c8c2b2',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#ffd23a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
+ if(NAV){navDraw(g,M,3);mmIcon(g,'flag',...M(NAV.x,NAV.z),1.3)}
  if(AD)mmIcon(g,'drop',...M(AD.x,AD.z),1.3);
  mmCar(g,...M(C.x,C.z),-C.a+Math.PI,'#f4efe4',7);if(!P.inCar)mmArrow(g,...M(P.x,P.z),-P.a+Math.PI,'#5ab0ff',10);
  else{const[a,b]=M(C.x,C.z);g.strokeStyle='#5ab0ff';g.lineWidth=3;g.beginPath();g.arc(a,b,14,0,6.283);g.stroke()}}
 function toggleBig(on){bigOpen=on;$('bigmap').classList.toggle('hide',!on);if(on){if(!MMBG)mmBuild();bigMap()}}
 $('mm').addEventListener('click',()=>{if(running)toggleBig(true)});
-$('bigmap').addEventListener('click',()=>toggleBig(false));
+
+/* ---------- navigation: route along the road grid ---------- */
+let NAV=null,navT=0,navBeam=null;
+function snapRoad(x,z){const cl=v=>clamp(v,0,WS),vx=cl(Math.round(x/RD)*RD),hz=cl(Math.round(z/RD)*RD),zz=cl(z),xx=cl(x);
+ return Math.abs(x-vx)<=Math.abs(z-hz)?{x:vx,z:zz,v:1}:{x:xx,z:hz,v:0}}
+function navRoute(sx,sz,tx,tz){
+ if(dist(sx,sz,tx,tz)<70)return[[sx,sz],[tx,tz]];
+ const A=snapRoad(sx,sz),B=snapRoad(tx,tz),N=WS/RD+1,nodes=[],key=(i,j)=>j*N+i;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++)nodes.push([i*RD,j*RD]);
+ const ia=nodes.length,ib=ia+1;nodes.push([A.x,A.z],[B.x,B.z]);const adj=nodes.map(()=>[]),link=(a,b)=>{const d=dist(...nodes[a],...nodes[b]);adj[a].push([b,d]);adj[b].push([a,d])};
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(i<N-1)link(key(i,j),key(i+1,j));if(j<N-1)link(key(i,j),key(i,j+1))}
+ const ends=(p)=>{if(p.v){const i=Math.round(p.x/RD),j0=Math.min(N-2,Math.floor(p.z/RD));return[key(i,j0),key(i,j0+1)]}const j=Math.round(p.z/RD),i0=Math.min(N-2,Math.floor(p.x/RD));return[key(i0,j),key(i0+1,j)]};
+ for(const k of ends(A))link(ia,k);for(const k of ends(B))link(ib,k);
+ const ea=ends(A),eb=ends(B);if(ea[0]==eb[0]&&ea[1]==eb[1])link(ia,ib);
+ const D=nodes.map(()=>1e9),pr=nodes.map(()=>-1),done=new Set();D[ia]=0;
+ while(1){let u=-1,b=1e9;for(let i=0;i<nodes.length;i++)if(!done.has(i)&&D[i]<b){b=D[i];u=i}if(u<0||u==ib)break;done.add(u);for(const[v,w]of adj[u])if(D[u]+w<D[v]){D[v]=D[u]+w;pr[v]=u}}
+ const path=[];for(let u=ib;u>=0;u=pr[u])path.unshift(nodes[u]);return[[sx,sz]].concat(path,[[tx,tz]])}
+function navLen(){let L=0;const r=NAV.route;for(let i=1;i<r.length;i++)L+=dist(...r[i-1],...r[i]);return L}
+function setNav(x,z,name,ar=14){NAV={x,z,name,ar,route:navRoute(fx(),fz(),x,z)};navT=1;
+ if(!navBeam){navBeam=new T.Mesh(new T.CylinderGeometry(.6,.6,90,10,1,true),new T.MeshBasicMaterial({color:'#ffd23a',transparent:true,opacity:.35,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}));scene.add(navBeam)}
+ navBeam.visible=true;navBeam.position.set(x,hAt(x,z)+45,z);msg('Dẫn đường đến '+name+' · '+fmtD(navLen()));navHud()}
+function clearNav(){NAV=null;if(navBeam)navBeam.visible=false;navHud()}
+const fmtD=m=>m>=1000?(m/1000).toFixed(1)+' km':Math.round(m/10)*10+' m';
+function navHud(){const e=$('navI');if(!NAV){e.classList.add('hide');return}e.classList.remove('hide');e.innerHTML='<b>'+NAV.name+'</b><br>còn '+fmtD(navLen())+' <button id="navX" aria-label="Hủy dẫn đường">✕</button>';$('navX').onclick=ev=>{ev.stopPropagation();clearNav()}}
+function updNav(dt){if(!NAV)return;navT-=dt;if(navT>0)return;navT=1;
+ if(dist(fx(),fz(),NAV.x,NAV.z)<NAV.ar){msg('Đã đến '+NAV.name);snd(.2,.4,1200);clearNav();return}
+ NAV.route=navRoute(fx(),fz(),NAV.x,NAV.z);navHud()}
+function navDraw(g,M,w){const r=NAV.route;g.save();g.lineCap=g.lineJoin='round';g.beginPath();r.forEach((p,i)=>{const[a,b]=M(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b)});
+ g.strokeStyle='rgba(0,20,40,.7)';g.lineWidth=w+3;g.stroke();g.strokeStyle='#3ad8ff';g.lineWidth=w;g.stroke();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=w*.4;g.setLineDash([w*1.5,w*4]);g.lineDashOffset=-performance.now()/60;g.stroke();g.restore()}
+// destinations
+const nearest=(list,f=o=>o)=>{let b=null,bd=1e9;for(const o of list){const p=f(o),d=dist(fx(),fz(),p.x,p.z);if(d<bd){bd=d;b=p}}return b};
+const BNAMEV={shop:'Tạp hóa',clinic:'Trạm y tế',police:'Đồn công an',garage:'Gara sửa xe'};
+function bldDoor(b){const[x,z]=b.W(0,-b.d/2-2.5);return{x,z}}
+function navTo(k){let p=null,n='';
+ if(k=='fuel'){p=Object.assign({ar:34},nearest(stations));n='trạm xăng'}else if(k=='car'){p={x:C.x,z:C.z};n='xe của bạn'}
+ else if(k=='town'){const t=nearest(towns,t=>({x:(t.x0+t.x1)/2,z:(t.z0+t.z1)/2,t}));if(t){p=Object.assign(t,{ar:45});n=t.t.name}}
+ else if(BNAMEV[k]){const b=nearest(blds.filter(b=>b.k==k),b=>Object.assign(bldDoor(b),{b}));if(b){p=b;n=BNAMEV[k]+' '+towns.find(t=>t==b.b.town).name}}
+ if(p){setNav(p.x,p.z,n,p.ar);toggleBig(false)}}
+function bigTap(e){const cv=$('bigC'),r=cv.getBoundingClientRect(),[ax,ay]=toApp(e);let u,v;
+ if(ROT){u=(ax-r.top)/r.height;v=(ay-(innerWidth-r.right))/r.width}else{u=(e.clientX-r.left)/r.width;v=(e.clientY-r.top)/r.height}
+ if(u<0||v<0||u>1||v>1)return;const x=u*WS,z=v*WS,pick=13*WS/(cv.clientWidth||600);let best=null,bd=pick;
+ const cands=stations.map(s=>({x:s.x,z:s.z,n:'Trạm xăng',ar:34})).concat(blds.filter(b=>BCOL[b.k]).map(b=>Object.assign(bldDoor(b),{cx:b.x,cz:b.z,n:BNAMEV[b.k]+' '+b.town.name})),yards.map(y=>({x:y.x,z:y.z,n:'Nghĩa địa',ar:24})),towns.map(t=>({x:(t.x0+t.x1)/2,z:(t.z0+t.z1)/2,n:t.name,ar:45})));
+ if(AD)cands.push({x:AD.x,z:AD.z,n:'thùng tiếp tế',ar:6});
+ for(const c of cands){const d=dist(x,z,c.cx??c.x,c.cz??c.z);if(d<bd){bd=d;best=c}}
+ if(best)setNav(best.x,best.z,best.n,best.ar);else setNav(clamp(x,2,WS-2),clamp(z,2,WS-2),'điểm đánh dấu');bigMap()}
+$('bigC').addEventListener('click',e=>{e.stopPropagation();bigTap(e)});
+$('bigX').addEventListener('click',e=>{e.stopPropagation();toggleBig(false)});
+for(const b of document.querySelectorAll('#bigNav button'))b.addEventListener('click',e=>{e.stopPropagation();const k=b.dataset.n;if(k=='off'){clearNav();bigMap()}else navTo(k)});
+$('navI').addEventListener('click',()=>{if(running)toggleBig(true)});
