@@ -29,13 +29,13 @@ function render(dt){
  if(sunUp){sun.position.copy(sDir).multiplyScalar(150);sun.color.setRGB(1,.92-dusk*.25,.82-dusk*.45);sun.intensity=(.25+2.3*Math.min(1,sDir.y*3))*wf}
  else{sun.position.copy(mDir).multiplyScalar(150);sun.color.set('#8fa8ff');sun.intensity=.95*(wf>.7?1:.55)}
  sun.position.add(_v.set(fx(),0,fz()));sun.target.position.set(fx(),0,fz());
- hemi.intensity=(.32+.04*L)+WX.flash*2;hemi.color.set(da>.4?'#d4e6ff':'#5a6cb0');hemi.groundColor.set(da>.4?'#5a6a3a':'#141a24');
+ hemi.intensity=(.32+.04*L)+WX.flash*2;const bm=bloodNight();hemi.color.set(da>.4?'#d4e6ff':bm?'#b05050':'#5a6cb0');hemi.groundColor.set(da>.4?'#5a6a3a':'#141a24');
  scene.environmentIntensity=.12+.38*L;
- cA.copy(FOG.night).lerp(FOG.day,da);if(dusk>0)cA.lerp(FOG.dusk,dusk*.55);if(wf<1)cA.lerp(cB.copy(FOG.grey).multiplyScalar(.2+.8*da),Math.min(1,(1-wf)*1.4));if(WX.flash)cA.lerp(cB.set('#dfe6ff'),WX.flash*.6);
+ cA.copy(FOG.night).lerp(FOG.day,da);if(dusk>0)cA.lerp(FOG.dusk,dusk*.55);if(wf<1)cA.lerp(cB.copy(FOG.grey).multiplyScalar(.2+.8*da),Math.min(1,(1-wf)*1.4));if(bm)cA.lerp(cB.set('#3a0606'),(1-da)*.85);if(WX.flash)cA.lerp(cB.set('#dfe6ff'),WX.flash*.6);
  scene.fog.color.copy(cA);scene.fog.near=da>.5?130*wf:10;scene.fog.far=(90+680*L)*(WX.type=='storm'?.7:1)+(1-da)*40;
  renderer.toneMappingExposure=.82+.04*da+WX.flash*.8;
  stars.material.opacity=(1-da)*(WX.type=='clear'?1:WX.type=='cloudy'?.3:0);stars.position.copy(camera.position);
- moon.visible=!sunUp||da<.6;moon.position.copy(mDir).multiplyScalar(800).add(camera.position);moon.material.opacity=(1-da)*(wf>.7?1:.25);
+ moon.visible=!sunUp||da<.6;moon.position.copy(mDir).multiplyScalar(800).add(camera.position);moon.material.opacity=(1-da)*(wf>.7?1:.25);moon.material.color.set(bm?'#ff5a40':'#ffffff');moon.scale.setScalar(bm?150:90);
  // clouds
  const ncl=WX.type=='clear'?10:WX.type=='cloudy'?20:28,cb=(.25+.75*Math.max(da,.05))*(WX.type=='storm'?.45:WX.type=='rain'?.65:1);for(const m of cloudMats)m.color.setScalar(cb);
  for(const c of clouds){c.x+=dt*(WX.type=='storm'?7:2.2);if(c.x>1500)c.x=-300;const I=iCloud[c.k],k=clouds.indexOf(c);k<ncl?I.set(c.i,c.x,c.y,c.z,c.ry,c.s,0,0,WX.type=='clear'?1:1.3):I.hide(c.i)}
@@ -118,6 +118,6 @@ layout();
 if(store.get('xesinhton4'))$('bLoad').classList.remove('hide');
 loadAll(p=>{$('ldb').style.width=(p*100).toFixed(0)+'%';$('ldt').textContent='Đang tải mô hình 3D… '+(p*100|0)+'%'}).then(()=>{
  $('ldt').textContent='Đang dựng thế giới…';
- setTimeout(()=>{try{prepClips();buildItems();buildWorld();initParts();buildVehicle();mkNpcs();pvSetup();WX={type:'clear',t:90,flash:0,bolt:6};applyQual();updEnv(skyParams(),true);
+ setTimeout(()=>{try{prepClips();buildItems();buildItems2();buildWorld();initParts();buildVehicle();mkNpcs();pvSetup();WX={type:'clear',t:90,flash:0,bolt:6};applyQual();updEnv(skyParams(),true);
   $('ld').classList.add('hide');for(const b of['bNew','bLoad','bOnline'])$(b).disabled=false;window.__ready=1}catch(e){$('ldt').textContent='Lỗi khi dựng thế giới: '+e.message;console.error(e)}},30)}).catch(e=>{$('ldt').textContent='Không tải được mô hình. Kiểm tra mạng rồi mở lại.';console.error(e)});
 requestAnimationFrame(loop);

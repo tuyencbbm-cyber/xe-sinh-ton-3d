@@ -17,6 +17,7 @@ function reset(cd){
  for(const f of fires)if(f.m)scene.remove(f.m);for(const f of fires)makeFire(f);
  if(comp){removeChar(comp.c);comp=null}
  if(cd){const look=cd.look||randLook('m');const c=buildLook(look,{items:true});showItem(c,'gun');comp={name:cd.name,look,hp:cd.hp,x:P.x+2,z:P.z+2,a:0,cd:0,c}}
+ clearAnims();removeDrop();buildTraps();
  WX={type:'clear',t:90,flash:0,bolt:6};busy=0;P.act=null;P.sit=false;deadT=0;camYaw=P.inCar?C.a:P.a;buildPlayer();
  for(const o of objs)if(o.max){o.hp=o.max;o.gone=0;refresh(o)}
 }
@@ -31,7 +32,7 @@ function snd(dur,vol,freq){if(!AC)return;try{const n=AC.sampleRate*dur|0,b=AC.cr
 
 /* ---------- helpers ---------- */
 let msgTO=0;function msg(t){const m=$('msg');m.textContent=t;m.classList.add('on');clearTimeout(msgTO);msgTO=setTimeout(()=>m.classList.remove('on'),2400)}
-const curW=()=>S.wpn=='gun'&&S.tools.gun?'gun':'knife',night=()=>S.time>=19.3||S.time<5.2,raining=()=>WX.type=='rain'||WX.type=='storm';
+const curW=()=>(S.wpn=='gun'||S.wpn=='shotgun')&&S.tools[S.wpn]?S.wpn:'knife',night=()=>S.time>=19.3||S.time<5.2,raining=()=>WX.type=='rain'||WX.type=='storm';
 const fx=()=>P.inCar?C.x:P.x,fz=()=>P.inCar?C.z:P.z;
 const nearFire=(x,z,d=9)=>fires.some(f=>dist(x,z,f.x,f.z)<d);
 const nearCar=(d=5)=>P.inCar||dist(P.x,P.z,C.x,C.z)<d;

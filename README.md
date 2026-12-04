@@ -8,7 +8,12 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Lái nhà di động, đổ xăng, sửa xe, lắp nội thất: giường, sofa, tủ lạnh, bếp ga, bồn nước, bàn thợ, toilet, giáp thép, đèn LED, pin mặt trời
 - Ngày và đêm, trời nắng, mưa, giông có sấm sét
 - Zombie và bộ xương xuất hiện ban đêm, cháy dưới nắng
-- Vũ khí: dao găm (có sẵn từ đầu) và súng lục (mua ở trạm xăng)
+- Vũ khí: dao găm (có sẵn từ đầu), gậy đinh (tự chế), súng lục và súng săn bắn tỏa (mua ở trạm xăng hoặc tìm trong thùng tiếp tế)
+- Động vật hoang dã ban ngày: hươu và thỏ bỏ chạy khi thấy người, lợn rừng hung dữ lao vào húc. Săn để lấy thịt và da thú
+- Câu cá ở ao hồ bằng cần câu tự chế; nướng thịt và cá trên lửa trại (ăn sống dễ đau bụng)
+- Thùng tiếp tế thả dù định kỳ, có khói đỏ và chấm đỏ trên bản đồ; mua pháo sáng để tự gọi thùng
+- Cứ 5 ngày có một đêm trăng máu: trời đỏ, zombie kéo đến gấp đôi, có zombie khổng lồ máu trâu đánh rất đau
+- Bẫy chông đặt quanh xe để phòng thủ, áo khoác da giảm sát thương và chống lạnh khi giông bão
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội

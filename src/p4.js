@@ -54,7 +54,7 @@ function makeChar(type,{hat=true,zombie=false,items=false}={}){
  m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(!hat&&/Hat|Helmet|Hood_?$|_Hood$/.test(o.name))o.visible=false;if(/Eyes/.test(o.name)){o.material=o.material.clone();o.material.emissive=new T.Color('#ff5a2a');o.material.emissiveIntensity=2.5}}});
  const g=new T.Group();g.add(m);scene.add(g);
  const c={g,m,mixer:new T.AnimationMixer(m),acts:{},cur:null,curA:null,one:null,hand:m.getObjectByName('handslotr'),it:{}};
- if(items&&c.hand){for(const k of['axe','pick','gun','knife']){const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}}
+ if(items&&c.hand){for(const k of['axe','pick','gun','knife']){const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}addHandItems(c)}
  return c;
 }
 function act(c,n){return c.acts[n]||(c.acts[n]=c.mixer.clipAction(n=='shoot_add'?SHOOT_ADD:CLIP[n]))}

@@ -44,7 +44,7 @@ function netWorld(m){if(!S)return;
 const WXT_OK=new Set(['clear','cloudy','rain','storm']);
 function netDmg(n,from){if(!running||!S||S.hp<=0||deadT)return;
  if(P.inCar){C.hp-=S.furn.armor?2.5:6;shake=.15}
- else{S.hp-=n;hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)}
+ else{S.hp-=n*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)}
 
 /* peers */
 const HEX=/^#[0-9a-f]{6}$/i;
@@ -74,7 +74,7 @@ function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
   if(vis){c.g.position.set(p.x,hAt(p.x,p.z)+(+s.y||0),p.z);c.g.rotation.y=p.a;
    if(s.an!=p.an){if(p.an=='d'||s.an=='d')c.one=null;if(s.an=='d')oneA(c,'Death_A',{hold:true,dur:1.1});p.an=s.an}
    if(!c.one){const sp=+s.sp||0;if(s.an=='s')loopA(c,'Sit_Floor_Idle');else if(s.an=='j')loopA(c,'Jump_Idle',1,.12);else if(s.an=='r')loopA(c,'Running_A',clamp(sp/4.6,.8,1.6));else if(s.an=='w')loopA(c,'Walking_A',clamp(sp/2.3,.6,1.7));else loopA(c,'Idle')}
-   const w=s.w=='gun'||s.w=='axe'||s.w=='pick'?s.w:'knife';if(c.it[w]&&!c.it[w].visible)showItem(c,w);
+   const w=['gun','axe','pick','bat','shotgun','rod'].includes(s.w)?s.w:'knife';if(c.it[w]&&!c.it[w].visible)showItem(c,w);
    if(dist(p.x,p.z,ox,oz)<120)updChar(c,dt)}
   const[tx,tz]=peerPos(p),d=dist(tx,tz,ox,oz);
   _v.set(tx,hAt(tx,tz)+(s.in?4.6:2.25+(+s.y||0)),tz).project(camera);
@@ -87,9 +87,9 @@ function netEvIn(m){const p=NET.peers.get(m.from);if(!p||!p.s)return;const ok=n=
 const ZST=['rise','walk','atk','hit','dead'];
 function zLook(seed){const zr=rng(seed);return randLook(zr()<.5?'m':'f',zr,false)}
 function netZs(owner,list){if(!Array.isArray(list))return;const now=performance.now();
- for(const e of list.slice(0,40)){if(!Array.isArray(e)||e.length<8)continue;const[id,seed,sk,x,z,a,st,run]=e;if(![id,seed,x,z,a].every(v=>typeof v=='number'&&isFinite(v)))continue;
+ for(const e of list.slice(0,40)){if(!Array.isArray(e)||e.length<8)continue;const[id,seed,sk,x,z,a,st,run,br]=e;if(![id,seed,x,z,a].every(v=>typeof v=='number'&&isFinite(v)))continue;
   const key=owner+':'+id;let q=NET.rz.get(key);
-  if(!q){const c=sk?makeChar(sk==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(zLook(seed|0),{zombie:true});q={remote:true,owner,id,c,sk:!!sk,run:!!run,x:x/10,z:z/10,a:a/100,y:hAt(x/10,z/10),st:'',tx:0,tz:0,ta:0,seen:0,hitCd:0};NET.rz.set(key,q)}
+  if(!q){const c=sk?makeChar(sk==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(zLook(seed|0),{zombie:true});if(br)c.g.scale.setScalar(1.6);q={remote:true,owner,id,c,brute:!!br,sk:!!sk,run:!!run,x:x/10,z:z/10,a:a/100,y:hAt(x/10,z/10),st:'',tx:0,tz:0,ta:0,seen:0,hitCd:0};NET.rz.set(key,q)}
   q.tx=x/10;q.tz=z/10;q.ta=a/100;q.seen=now;const ns=ZST[st]||'walk';
   if(ns!=q.st){const c=q.c;q.st=ns;c.one=null;
    if(ns=='rise')oneA(c,'Spawn_Ground_Skeletons',{dur:2.2});else if(ns=='atk')oneA(c,Math.random()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1});else if(ns=='hit')oneA(c,'Hit_A',{dur:.42});else if(ns=='dead'){q.dt=0;oneA(c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1})}}}
@@ -105,10 +105,10 @@ function updRZ(dt){const now=performance.now(),k=Math.min(1,dt*9);let ch=false;
 
 /* per-frame */
 function netState(){const an=deadT||S.hp<=0?'d':P.sit?'s':P.jy>0?'j':P.spd>5.5?'r':P.spd>.3?'w':'i';
- return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':curW(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:(S.furn.solar?1:0)|(S.furn.armor?2:0)|(S.furn.lights?4:0)}}
+ return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:(S.furn.solar?1:0)|(S.furn.armor?2:0)|(S.furn.lights?4:0)}}
 function netFrame(dt){if(!NET.on||!S)return;
  NET.stT-=dt;if(NET.stT<=0){NET.stT=.1;netSend({t:'st',s:netState()})}
- NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}
+ NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}
  updPeers(dt);updRZ(dt)}
 const nearPeers=(r=70)=>{if(!NET.on)return 0;let n=0;for(const p of NET.peers.values())if(p.s&&p.init){const[x,z]=peerPos(p);if(dist(x,z,fx(),fz())<r)n++}return n};
 // nearest living peer for a zombie at (x,z): [peer,x,z,d]

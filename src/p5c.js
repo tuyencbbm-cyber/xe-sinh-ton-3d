@@ -29,12 +29,12 @@ function standUp(){if(!P.sit||P.act=='stand')return;P.act='stand';oneA(pl,'Sit_F
 function toggleSit(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
 function jump(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
  P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
-function swapW(){if(!running||paused)return;if(!S.tools.gun){msg('Chưa có súng. Mua súng lục ở trạm xăng');return}S.wpn=S.wpn=='gun'?'knife':'gun';if(!P.act&&!P.inCar)showItem(pl,curW());msg(S.wpn=='gun'?'Cầm súng lục':'Cầm dao găm');snd(.05,.2,3000)}
+function swapW(){if(!running||paused)return;const L=['knife','gun','shotgun'].filter(k=>k=='knife'||S.tools[k]);if(L.length<2){msg('Chưa có súng. Mua súng lục hoặc súng săn ở trạm xăng');return}S.wpn=L[(L.indexOf(curW())+1)%L.length];if(!P.act&&!P.inCar)showItem(pl,handItem());msg('Cầm '+WPN_N[handItem()].toLowerCase());snd(.05,.2,3000)}
 let meleeI=0;
-function melee(){const t=allZ().filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
+function melee(){const t=allT().filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
  const an=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Stab','1H_Melee_Attack_Slice_Horizontal'][meleeI++%3];
- P.act='melee';showItem(pl,'knife');S.energy-=.25;snd(.09,.16,1800);
- oneA(pl,an,{dur:.52,hitAt:.42,onHit:()=>{let n=0;for(const q of allZ()){if(q.st=='dead')continue;const d=dist(P.x,P.z,q.x,q.z);if(d>2.15)continue;const a=Math.atan2(q.x-P.x,q.z-P.z);if(d>.9&&Math.abs(angd(a,P.a))>1.2)continue;hurtZ(q,20+R()*10,Math.sin(a)*2.4,Math.cos(a)*2.4);n++}if(n){snd(.1,.45,420);shake=Math.max(shake,.1)}},onEnd:()=>{P.act=null}})}
+ P.act='melee';showItem(pl,S.tools.bat?'bat':'knife');S.energy-=.25;snd(.09,.16,1800);
+ oneA(pl,an,{dur:.52,hitAt:.42,onHit:()=>{let n=0;for(const q of allT()){if(q.st=='dead')continue;const d=dist(P.x,P.z,q.x,q.z);if(d>2.15)continue;const a=Math.atan2(q.x-P.x,q.z-P.z);if(d>.9&&Math.abs(angd(a,P.a))>1.2)continue;hurtZ(q,(20+R()*10)*(S.tools.bat?1.5:1),Math.sin(a)*2.4,Math.cos(a)*2.4);n++}if(n){snd(.1,.45,420);shake=Math.max(shake,.1)}},onEnd:()=>{P.act=null}})}
 function toggleRun(){if(!running||paused)return;P.run=!P.run;if(P.run&&P.sit)standUp();msg(P.run?'Chế độ chạy: BẬT':'Chế độ chạy: TẮT')}
 
 /* ---------- actions ---------- */
@@ -42,12 +42,14 @@ function target(){
  if(P.inCar)return null;let best=null,bd=1e9;
  for(const n of npcs)if(n.c.g.visible){const d=dist(P.x,P.z,n.x,n.z);if(d<2.8&&d<bd){bd=d;best=n}}
  if(best)return best;
+ if(AD&&AD.landed&&!AD.open&&dist(P.x,P.z,AD.x,AD.z)<2.8)return AD;
  near(P.x,P.z,o=>{if(o.gone||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
-const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh'};
+const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
+ if(P.act=='fish'){stopFish('Thu cần câu');return}
  if(!o||P.act||deadT)return;
  if(P.sit){standUp();return}
  P.a=Math.atan2(o.x-P.x,o.z-P.z);
@@ -58,6 +60,8 @@ function doAct(o){
  else if(o.t=='rock'){P.act='mine';if(S.tools.pick){showItem(pl,'pick');oneA(pl,'2H_Melee_Attack_Chop',{dur:.95,hitAt:.5,onHit:H('mine'),onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_B',{dur:.8,hitAt:.5,onHit:H('mine'),onEnd:end})}}
  else if(o.t=='bush'){P.act='pick';oneA(pl,'PickUp',{dur:1,hitAt:.5,onHit:H('pick'),onEnd:end})}
  else if(o.t=='wreck'){P.act='loot';oneA(pl,'Interact',{dur:1.1,hitAt:.65,onHit:H('loot'),onEnd:end})}
+ else if(o.t=='drop'){P.act='loot';oneA(pl,'Interact',{dur:1.2,hitAt:.6,onHit:openDrop,onEnd:end})}
+ else if(o.t=='pond'&&S.tools.rod&&S.water>=70)startFish(o);
  else if(o.t=='pond'){P.act='drink';oneA(pl,'PickUp',{dur:1.1,hitAt:.6,onHit:H('drink'),onEnd:end})}
 }
 function hit(o,type){
@@ -92,9 +96,10 @@ function wc(){
 }
 function useItem(k){
  const it=ITEMS[k];if(!(S.inv[k]>0))return;
+ if(it.place){if(k=='trap'){if(!placeTrap())return;closeMenu()}else{if(AD&&!AD.open){msg('Đang có một thùng tiếp tế chưa mở');return}closeMenu();spawnDrop(true)}S.inv[k]--;return}
  if(it.car){if(!nearCar()){msg('Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(60,C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
  else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
- S.inv[k]--;msg(it.v+': '+it.n);
+ S.inv[k]--;msg(it.raw?'Đau bụng quá! Lần sau nên nướng chín trên lửa trại':it.v+': '+it.n);if(it.raw){hurtT=.3}
 }
 function canReq(q){if(q=='heat')return nearFire(fx(),fz(),10)||(nearCar()&&S.furn.stove);if(q=='bench')return nearCar()&&S.furn.bench;return true}
 const hasNeed=n=>Object.keys(n).every(k=>(S.inv[k]||0)>=n[k]);
