@@ -117,9 +117,9 @@ const PROC={
   for(const x of[-L/4,L/4])for(const z of[-1,1]){P.push([bx(.4,.05,.4,x,.45,z*.65),'#7a5a3a']);P.push([bx(.4,.5,.05,x,.72,z*.85),'#7a5a3a']);for(const sx of[-1,1])P.push([bx(.04,.43,.04,x+sx*.17,.22,z*.65),'#5a3a26'])}
   P.push([cy(.15,.05,0,.8,0),'#e8e4da']);return pmesh(P)},
  tvstand(L){const P=[];P.push([bx(L,.5,.45,0,.25,0),'#4a3a30']);P.push([bx(L*.75,.55,.05,0,.85,-.05),'#15171a']);P.push([bx(.2,.1,.15,0,.55,-.05),'#2a2a2a']);return pmesh(P)},
- hbed(W){const P=[];P.push([bx(W,.08,2,0,.55,0),'#c0c4c8']);for(const s of[-1,1])for(const z of[-.9,.9])P.push([cy(.025,.55,s*(W/2-.05),.28,z),'#a0a4a8']);P.push([bx(W-.05,.15,1.95,0,.66,0),'#f4f6f8']);
+ hbed(W,rr,o){const P=[];P.push([bx(W,.08,2,0,.55,0),'#c0c4c8']);for(const s of[-1,1])for(const z of[-.9,.9])P.push([cy(.025,.55,s*(W/2-.05),.28,z),'#a0a4a8']);P.push([bx(W-.05,.15,1.95,0,.66,0),'#f4f6f8']);
   P.push([bx(W-.1,.04,1.3,0,.75,.3),'#8ac0d8']);P.push([bx(W*.6,.1,.35,0,.78,-.75),'#fff']);P.push([bx(W,.6,.05,0,.85,-1),'#d0d4d8']);for(const s of[-1,1])P.push([bx(.03,.2,1,s*W/2,.82,.2),'#a0a4a8']);
-  P.push([cy(.02,1.8,W/2+.25,.9,-.8),'#c0c4c8']);P.push([bx(.15,.22,.06,W/2+.25,1.65,-.8),'#d8f0f8']);P.push([cy(.18,.03,W/2+.25,.02,-.8),'#80848a']);return pmesh(P)},
+  const ix=(o.ivL?-1:1)*(W/2+.28);P.push([cy(.02,1.8,ix,.9,-.35),'#c0c4c8']);P.push([bx(.15,.22,.06,ix,1.65,-.35),'#d8f0f8']);P.push([cy(.18,.03,ix,.02,-.35),'#80848a']);return pmesh(P)},
  curtain(L){const P=[];P.push([bx(L,.04,.04,0,2.1,0),'#a0a4a8']);for(let x=-L/2+.1;x<L/2;x+=.2)P.push([bx(.2,1.7,.03,x+.1,1.15,((x*5|0)%2)*.05),'#8ad0c8']);return pmesh(P)},
  medcab(L){const P=[];P.push([bx(L,2,.5,0,1,0),'#f0f2f4']);for(const y of[.5,1,1.45])P.push([bx(L-.1,.03,.45,0,y,0),'#d8dce0']);
   for(const y of[1.02,1.47])for(let x=-L/2+.15;x<L/2-.15;x+=.22)P.push([bx(.16,.2,.2,x+.08,y+.11,0),['#e05050','#f0f0f0','#5090e0','#60c080'][(x*9+y*3|0)&3]]);

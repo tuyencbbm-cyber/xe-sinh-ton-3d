@@ -58,7 +58,7 @@ function mkBld(t,side,q,rt){
  else if(k=='clinic'){G('reception','counter',-4,Fr(2.4),'f',3,.7,.4,{tint:'#e8ecf0'});F('#chairs',3.6,Fr(.8),'b',3.3,{bx:[1.65,.25]});
   for(const n of[-.9,1.3,3.5])F('#hbed',L(1.3),n,'r',.9,{bx:[1,.45]});for(const n of[.2,2.4])F('#curtain',L(1.3),n,'f',2.1);G('trolley','trolley',L(3.1),.2,'f',.7,.5,.3);G('trolley','trolley',L(3.1),3.4,'f',.7,.5,.3);
   G('medcab','medcab',.6,Bk(.55),'f',2,.5);G('medcab','medcab',3,Bk(.55),'f',2,.5);G('pharmacy','wallshelf',Rr(.55),2.2,'l',2.4,.5,.3,{tint:'#dfe4ea'});G('locker','locker',Rr(.4),4.8,'l',1.2,.5);
-  G('reception','desk',2.4,-.9,'f',1.6,.8,.4);F('#hbed',Rr(1.3),-1.2,'l',.9,{bx:[1,.45]});F('lamp',L(.6),Fr(.6),'f',1.6)}
+  G('reception','desk',2.4,-.9,'f',1.6,.8,.4);F('#hbed',Rr(1.5),-1.2,'l',.9,{bx:[1,.45],ivL:1});F('lamp',L(.6),Fr(.6),'f',1.6)}
  else if(k=='police'){G('desk','counter',-3.6,Fr(2.4),'f',3,.7,.4);G('desk','desk',3.2,Fr(2.6),'f',1.6,.8,.4);G('desk','desk',5.6,Fr(2.6),'f',1.6,.8,.4);G('desk','desk',3.2,.6,'f',1.6,.8,.4);
   F('#bars',-4.6,1.4,'f',5.2,{bx:[2.3,.06]});F('#bars',-2,3.55,'r',4.3,{bx:[2.15,.06]});F('bed',L(1.1),Bk(1.1),'r',2,{col:.7});
   G('gunrack','gunrack',4.6,Bk(.4),'f',2.6,.5);G('locker','locker',Rr(.4),3.4,'l',2,.5);G('locker','locker',Rr(.4),1.5,'l',1.4,.5);
