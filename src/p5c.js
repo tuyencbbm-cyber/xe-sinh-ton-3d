@@ -21,7 +21,7 @@ tap('bCar',()=>toggleCar());tap('bMenu',()=>toggleMenu());tap('bWC',()=>wc());ta
 function toggleCar(){
  if(!running||paused||busy>0||deadT)return;
  if(P.boat){leaveBoat();return}
- if(!P.inCar&&nearBoat()&&!(dist(P.x,P.z,C.x,C.z)<dist(P.x,P.z,S.bt.x,S.bt.z))){boardBoat();return}
+ {const nb=nearBoat();if(!P.inCar&&nb&&!(dist(P.x,P.z,C.x,C.z)<4)){boardBoat(nb);return}}
  if(P.inCar){if(Math.abs(C.v)>3){msg('Dừng xe lại đã!');return}P.inCar=false;P.x=C.x+Math.cos(C.a)*2.4;P.z=C.z-Math.sin(C.a)*2.4;P.a=C.a;if(comp){comp.x=C.x-Math.cos(C.a)*2.4;comp.z=C.z+Math.sin(C.a)*2.4}snd(.15,.3,500);return}
  if(dist(P.x,P.z,C.x,C.z)>5){msg('Đến gần xe để lên xe');return}
  if(C.hp<=0){msg('Xe hỏng nặng! Dùng bộ sửa xe trước');return}
@@ -102,7 +102,8 @@ function wc(){
 function useItem(k){
  const it=ITEMS[k];if(!(S.inv[k]>0))return;
  if(it.place){if(k=='trap'){if(!placeTrap())return;closeMenu()}else{if(AD&&!AD.open){msg('Đang có một thùng tiếp tế chưa mở');return}closeMenu();spawnDrop(true)}S.inv[k]--;return}
- if(it.car&&it.car=='fuel'&&!P.inCar&&(P.boat||dist(P.x,P.z,S.bt.x,S.bt.z)<6)){if(S.bt.f>=BOATF-1){msg('Bình xăng thuyền đã đầy');return}S.bt.f=Math.min(BOATF,S.bt.f+20)}
+ const fb=it.car=='fuel'&&!P.inCar?(P.boat||nearBoat(3)):null;
+ if(fb){if(fb.f>=fb.T.fuel-1){msg('Bình xăng tàu đã đầy');return}fb.f=Math.min(fb.T.fuel,fb.f+20)}
  else if(it.car){if(!nearCar()){msg(it.car=='fuel'?'Phải ở gần xe hoặc thuyền':'Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(fuelMax(),C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
  else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
  S.inv[k]--;msg(it.raw?'Đau bụng quá! Lần sau nên nướng chín trên lửa trại':it.v+': '+it.n);if(it.raw){hurtT=.3}

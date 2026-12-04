@@ -20,12 +20,12 @@ function reset(cd){
  for(const f of fires)if(f.m)scene.remove(f.m);for(const f of fires)makeFire(f);
  if(comp){removeChar(comp.c);comp=null}
  if(cd){const look=cd.look||randLook('m');const c=buildLook(look,{items:true});showItem(c,'gun');comp={name:cd.name,look,hp:cd.hp,x:P.x+2,z:P.z+2,a:0,cd:0,c}}
- clearAnims();removeDrop();buildTraps();initBoat();if(P.boat){P.x=S.bt.x;P.z=S.bt.z}
+ clearAnims();removeDrop();buildTraps();initFleet();
  WX={type:'clear',t:90,flash:0,bolt:6};busy=0;P.act=null;P.sit=false;deadT=0;camYaw=P.inCar?C.a:P.a;buildPlayer();
  for(const o of objs)if(o.max){o.hp=o.max;o.gone=0;refresh(o)}
 }
 const carMax=()=>vt().hp+(S.furn.armor?100:0);
-function save(){if(!S||S.hp<=0)return;store.set('xesinhton4',JSON.stringify({S,P:{x:P.x,z:P.z,a:P.a,inCar:P.inCar,boat:!!P.boat},C,fires:fires.map(f=>({x:f.x,z:f.z,life:f.life})),comp:comp?{name:comp.name,look:comp.look,hp:comp.hp}:null}))}
+function save(){if(!S||S.hp<=0)return;store.set('xesinhton4',JSON.stringify({S,P:P.boat?{x:PORT.x1-4,z:clamp(P.boat.z,PORT.z0+4,PORT.z1-4),a:P.a,inCar:false}:{x:P.x,z:P.z,a:P.a,inCar:P.inCar},C,fires:fires.map(f=>({x:f.x,z:f.z,life:f.life})),comp:comp?{name:comp.name,look:comp.look,hp:comp.hp}:null}))}
 function load(){try{const d=JSON.parse(store.get('xesinhton4'));if(!d||!d.S)return false;S=d.S;P=d.P;C=d.C;fires=d.fires||[];if(!S.char.face)S.char=Object.assign({},LOOKDEF[S.char.g=='f'?'f':'m'],{name:S.char.name});if(!S.wpn){S.tools.gun=1;S.wpn='gun'}P.jy=0;P.vy=0;P.act=null;reset(d.comp);return true}catch(e){return false}}
 
 /* ---------- audio ---------- */

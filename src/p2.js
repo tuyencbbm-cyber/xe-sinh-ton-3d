@@ -101,6 +101,10 @@ function riverE(x,z){const i=Math.floor((x+RBO)/RB),j=Math.floor((z+RBO)/RB);if(
 const isNew=(x,z)=>x>OLD+5||z>OLD+5;
 // the wooden pier at the end of the road z=900
 const PIER={z:900,x0:roadEnd(900)-4,x1:coastX(900)+60,hw:3.2,y:.55};
+// the sea port on the south-east coast (a concrete apron that juts into the sea) and the military base beside it
+const PORT={x0:1522,x1:1720,z0:1590,z1:1770,y:.6},BASE={x0:1300,x1:1480,z0:1592,z1:1768,y:.12,gz:1680};
+const inPort=(x,z,m=0)=>x>PORT.x0-m&&x<PORT.x1+m&&z>PORT.z0-m&&z<PORT.z1+m;
+const inBase=(x,z,m=0)=>x>BASE.x0-m&&x<BASE.x1+m&&z>BASE.z0-m&&z<BASE.z1+m;
 const onPier=(x,z)=>Math.abs(z-PIER.z)<PIER.hw&&x>PIER.x0&&x<PIER.x1;
 // bridges: every stretch where a road runs over a river. Arched BH m high in the middle so boats pass underneath
 const bridges=[],BH=4,BRL=14;
@@ -124,9 +128,11 @@ function rawH(x,z,walk=true){
  for(const t of towns){const k=rectD(x,z,t);if(k<16)h*=smooth(0,16,k)}
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
  if(x>OLD){const s=x-coastX(z);if(s>-48){h=lerp(h,.35,smooth(-48,-14,s));if(s>-14)h=Math.min(h,.35-(s+14)*.05-Math.max(0,s)*.06);h=Math.max(h,-8)}}
+ {const k=Math.max(BASE.x0-x,x-BASE.x1,BASE.z0-z,z-BASE.z1,0);if(k<22)h=lerp(BASE.y,h,smooth(0,22,k))}
+ {const k=Math.max(PORT.x0-x,PORT.z0-z,z-PORT.z1,0);if(k<18&&x<coastX(z)-6)h=lerp(.45,h,smooth(0,18,k))}
  if(isNew(x,z)||x<0||z<0){const e=riverE(x,z);if(e<12)h=Math.min(h,e<-4?-2.9:e<0?lerp(-2.9,-.6,(e+4)/4):lerp(-.6,h+.01,smooth(0,12,e)))}
  const out=Math.max(-x,-z,z-WS);if(out>0&&!(out==-x&&riverE(x,z)<20)&&!(out==-z&&riverE(x,z)<20))h+=out*.14+vnoise(x,z,70)*out*.1;
- if(walk){const b=bridgeAt(x,z);if(b)h=Math.max(h,bridgeY(b,b.ax?z:x));if(onPier(x,z))h=Math.max(h,PIER.y*smooth(PIER.x0,PIER.x0+5,x))}
+ if(walk){const b=bridgeAt(x,z);if(b)h=Math.max(h,bridgeY(b,b.ax?z:x));if(onPier(x,z))h=Math.max(h,PIER.y*smooth(PIER.x0,PIER.x0+5,x));if(inPort(x,z,1.5))h=Math.max(h,PORT.y)}
  return h}
 const HN=WS/2+1,HGR=new Float32Array(HN*HN);
 for(let j=0;j<HN;j++)for(let i=0;i<HN;i++)HGR[j*HN+i]=rawH(i*2,j*2);
@@ -147,10 +153,36 @@ for(const p of ponds)objs.push(p);
 // clusters of forest decoration (no interaction)
 for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStation(x,z,20)||inYard(x,z,15)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
 for(const d of deco)objs.push({t:'clump',x:d.x,z:d.z,r:3.2*d.s/5.5});
+/* ---------- port and military base layout: colliders and loot here, the meshes in p3e.js ---------- */
+const PL={sheds:[{x:1552,z:1622,hx:11,hz:20,h:10},{x:1552,z:1738,hx:11,hz:20,h:10}],office:{x:1688,z:1605,hx:7,hz:5,h:7},pump:{x:1714,z:1597},
+ blocks:[],cranes:[{x:1705,z:1652},{x:1705,z:1702}],gate:{x:PORT.x0+1,z:1680}};
+const BL={towers:[[1307,1599],[1473,1599],[1307,1761],[1473,1761]],barracks:[{x:1338,z:1614},{x:1338,z:1638},{x:1338,z:1662}],hq:{x:1428,z:1620,hx:12,hz:8,h:8},
+ garage:{x:1436,z:1662,hx:10,hz:7,h:6},heli:{x:1440,z:1730},trucks:[[1342,1712],[1354,1712],[1366,1712]],tank:{x:1392,z:1748},tents:[[1322,1700],[1322,1722],[1322,1744]],
+ booth:{x:1470,z:1693}};
+function wallBoxes(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/10);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);objs.push({t:'box',x,z,hx:x0==x1?.45:L/n/2,hz:x0==x1?L/n/2:.45})}}
+function buildPortObjs(){const r=rng(SEED+777);
+ for(const s of PL.sheds)objs.push({t:'box',x:s.x,z:s.z,hx:s.hx,hz:s.hz});const o=PL.office;objs.push({t:'box',x:o.x,z:o.z,hx:o.hx,hz:o.hz},{t:'post',x:PL.pump.x,z:PL.pump.z,r:.7});
+ for(const bx of[1595,1625,1655])for(const bz of[1610,1644,1716,1750]){const b={x:bx,z:bz,st:[]};for(let c=0;c<3;c++)for(let w=0;w<6;w++)b.st.push(1+(r()*3|0));PL.blocks.push(b);
+  for(const dx of[-7,0,7])objs.push({t:'box',x:bx+dx,z:bz,hx:3.2,hz:8.2});
+  for(const dx of[-7,7])if(r()<.6)objs.push({t:'cont',ck:'ctn',x:bx+dx,z:bz+(r()<.5?-9:9),r:1,max:1,hp:1,gone:0,y:0})}
+ for(const c of PL.cranes)for(const dx of[-8,8])for(const dz of[-5,5])objs.push({t:'post',x:c.x+dx,z:c.z+dz,r:.7});
+ for(let z=PORT.z0+6;z<PORT.z1-4;z+=12)objs.push({t:'pond',x:PORT.x1-1,z,r:1.2,sea:1});
+ wallBoxes(PORT.x1+.9,PORT.z0,PORT.x1+.9,PORT.z1);wallBoxes(PORT.x0,PORT.z1+.9,PORT.x1+1,PORT.z1+.9);wallBoxes(PORT.x0+40,PORT.z0-.9,PORT.x1+1,PORT.z0-.9)}
+function buildBaseObjs(){const B=BASE,g0=B.gz-8,g1=B.gz+8;
+ wallBoxes(B.x0,B.z0,B.x1,B.z0);wallBoxes(B.x0,B.z1,B.x1,B.z1);wallBoxes(B.x0,B.z0,B.x0,B.z1);wallBoxes(B.x1,B.z0,B.x1,g0);wallBoxes(B.x1,g1,B.x1,B.z1);
+ for(const[x,z]of BL.towers)for(const dx of[-1.6,1.6])for(const dz of[-1.6,1.6])objs.push({t:'post',x:x+dx,z:z+dz,r:.3});
+ for(const b of BL.barracks){objs.push({t:'box',x:b.x,z:b.z,hx:14,hz:5});for(const dx of[-8,8])objs.push({t:'cont',ck:'mlocker',x:b.x+dx,z:b.z+5.8,r:.6,max:1,hp:1,gone:0,y:0})}
+ for(const k of['hq','garage']){const o=BL[k];objs.push({t:'box',x:o.x,z:o.z,hx:o.hx,hz:o.hz})}
+ for(const dx of[-10,0,10])objs.push({t:'cont',ck:'marms',x:BL.hq.x+dx,z:BL.hq.z+9.4,r:.7,max:1,hp:1,gone:0,y:0});
+ objs.push({t:'post',x:BL.heli.x,z:BL.heli.z,r:2.4},{t:'cont',ck:'heli',x:BL.heli.x+3.4,z:BL.heli.z+1.5,r:.8,max:1,hp:1,gone:0,y:0});
+ for(const[x,z]of BL.trucks)objs.push({t:'box',x,z,hx:1.3,hz:3.6},{t:'cont',ck:'mtruck',x,z:z+4.4,r:.7,max:1,hp:1,gone:0,y:0});
+ objs.push({t:'box',x:BL.tank.x,z:BL.tank.z,hx:2,hz:3.6},{t:'box',x:BL.booth.x,z:BL.booth.z,hx:1.6,hz:1.6});
+ for(const[x,z]of BL.tents)objs.push({t:'box',x,z,hx:3,hz:4});
+ for(const[x,z]of[[1392,1676],[1396,1690],[1440,1690],[1376,1600],[1460,1745],[1404,1720]])objs.push({t:'cont',ck:'mammo',x,z,r:.7,max:1,hp:1,gone:0,y:0})}
 /* ---------- new lands: forests, beach, boats, fishing spots, bridges ---------- */
 const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
 {const r1=rng(SEED+4242),nearPier=(x,z,m)=>Math.abs(z-PIER.z)<PIER.hw+m&&x>PIER.x0-m;
- const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12;
+ const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12&&!inPort(x,z,16)&&!inBase(x,z,16);
  for(let k=0;k<11000;k++){
   const x=6+r1()*(WS-12),z=6+r1()*(WS-12),q=r1(),sc=.8+r1()*.55,ry=r1()*6.28,forest=vnoise(x+50,z-90,170);
   if(!land(x,z,11))continue;const dens=forest>.55?1:forest>.42?.45:.16;if(r1()>dens)continue;
@@ -161,21 +193,22 @@ const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
   else{if(roadD(x,z)>60)continue;o={t:'wreck',m:CARM[r1()*5|0],r:2,max:1,sc:1}}
   Object.assign(o,{x,z,ry,hp:o.max,gone:0,y:hAt(x,z)});o.i=take(o.m);objs.push(o)}
  // palms and boats on the beach
- for(let k=0;k<400&&palms.length<90;k++){const z=10+r1()*(WS-20),x=coastX(z)-10-r1()*30;if(roadD(x,z)<10||nearPier(x,z,6)||dist(x,z,LH.x,LH.z)<9||palms.some(p=>dist(x,z,p.x,p.z)<5))continue;
+ for(let k=0;k<400&&palms.length<90;k++){const z=10+r1()*(WS-20),x=coastX(z)-10-r1()*30;if(roadD(x,z)<10||nearPier(x,z,6)||inPort(x,z,10)||dist(x,z,LH.x,LH.z)<9||palms.some(p=>dist(x,z,p.x,p.z)<5))continue;
   palms.push({x,z,h:6+r1()*3.5,lean:.12+r1()*.3,ry:r1()*6.28,y:hAt(x,z)});objs.push({t:'post',x,z,r:.4})}
- for(let k=0;k<60&&boats.length<9;k++){const z=40+r1()*(WS-80),x=coastX(z)-5-r1()*7;if(roadD(x,z)<12||nearPier(x,z,10)||palms.some(p=>dist(x,z,p.x,p.z)<5)||boats.some(b=>dist(x,z,b.x,b.z)<20))continue;
+ for(let k=0;k<60&&boats.length<9;k++){const z=40+r1()*(WS-80),x=coastX(z)-5-r1()*7;if(roadD(x,z)<12||nearPier(x,z,10)||inPort(x,z,14)||palms.some(p=>dist(x,z,p.x,p.z)<5)||boats.some(b=>dist(x,z,b.x,b.z)<20))continue;
   const b={x,z,ry:Math.PI/2+(r1()-.5)*.8,c:['#c8402e','#2a6a9a','#e8c23a','#3a8a5a'][r1()*4|0],y:hAt(x,z)};boats.push(b);objs.push({t:'cont',ck:'boat',x,z,r:1.7,max:1,hp:1,gone:0,y:0})}
  for(const[dx,dz]of[[22,-7.5],[38,7.5],[50,-7.5]]){const x=PIER.x0+dx,z=PIER.z+dz;boats.push({x,z,ry:Math.PI/2,c:dz>0?'#2a6a9a':'#c8402e',y:WL-.05,fl:1})}
  // fishing spots along the river banks, the shore and the end of the pier (o.sea: salt water, can't drink)
  for(const rv of RIVERS)for(let i=0;i<rv.line.length-1;i+=2){const[ax,az]=rv.line[i],[bx,bz]=rv.line[i+1],l=dist(ax,az,bx,bz)||1,nx=-(bz-az)/l,nz=(bx-ax)/l,w=rv.w+Math.max(0,(ax-1560)*.12);
   for(const sd of[-1,1]){const x=ax+nx*sd*(w-.5),z=az+nz*sd*(w-.5);if(x<4||z<4||x>WS-4||z>WS-4||roadD(x,z)<12||x>coastX(z)-20)continue;objs.push({t:'pond',x,z,r:.6,rv:1})}}
- for(let z=20;z<WS-10;z+=14){const x=coastX(z)+.5;if(nearPier(x,z,4))continue;objs.push({t:'pond',x,z,r:.6,sea:1})}
+ for(let z=20;z<WS-10;z+=14){const x=coastX(z)+.5;if(nearPier(x,z,4)||inPort(x,z,4))continue;objs.push({t:'pond',x,z,r:.6,sea:1})}
  for(const dx of[1,6,11])objs.push({t:'pond',x:PIER.x1-dx,z:PIER.z,r:2.2,sea:1});
  for(const b of bridges)for(let u=b.a;u<=b.b;u+=1.6)for(const sd of[-1,1]){const[x,z]=b.ax?[b.c+sd*10.1,u]:[u,b.c+sd*10.1];objs.push({t:'post',x,z,r:.3,br:1})}
  // bridge piers stand where the deck is at full height over the water; boats and swimmers bump into them
  for(const b of bridges)for(const o of[-19,-7,7,19]){const u=(b.a+b.b)/2+o;if(u<b.a+BRL||u>b.b-BRL)continue;for(const sd of[-1,1]){const[x,z]=b.ax?[b.c+sd*5.5,u]:[u,b.c+sd*5.5];if(rawH(x,z,false)<WL-.3)BPIERS.push({x,z,r:1})}}
  for(let x=PIER.x0+6;x<=PIER.x1;x+=1.6)for(const sd of[-1,1])objs.push({t:'post',x,z:PIER.z+sd*(PIER.hw+.1),r:.2});
- objs.push({t:'post',x:LH.x,z:LH.z,r:3.4})}
+ objs.push({t:'post',x:LH.x,z:LH.z,r:3.4});
+ buildPortObjs();buildBaseObjs()}
 const grid=Array.from({length:GN*GN},()=>[]);
 const gAdd=o=>grid[clamp(o.z/CS|0,0,GN-1)*GN+clamp(o.x/CS|0,0,GN-1)].push(o);
 function near(x,z,cb){const ci=x/CS|0,cj=z/CS|0;for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(i<0||j<0||i>=GN||j>=GN)continue;const g=grid[j*GN+i];for(let k=0;k<g.length;k++)cb(g[k])}}
@@ -186,3 +219,4 @@ function pushOut(e,rad,o){
 function collide(e,rad,ub){near(e.x,e.z,o=>{if(solid(o)&&!(ub&&o.br))pushOut(e,rad,o)})}
 // ground under someone who is in the water: below a bridge that is the river bed, not the deck
 const lowH=(x,z)=>bridgeZone(x,z)?rawH(x,z,false):hAt(x,z);
+

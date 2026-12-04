@@ -18,7 +18,7 @@ function updGrass(cx,cz){const GR=QL[qual].gr;for(const p of iGrass.parts.concat
  if(dist(cx,cz,grassC.x,grassC.z)<6)return;grassC.x=cx;grassC.z=cz;const SP=1.5,n=Math.ceil(GR/SP),ox=Math.floor(cx/SP),oz=Math.floor(cz/SP);let gi=0,fi=0;
  const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const gx=ox+a,gz=oz+b,h=hash(gx,gz);if(h>.8)continue;const x=(gx+hash(gx+7,gz))*SP,z=(gz+hash(gx,gz+9))*SP;
-  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3))||inStation(x,z,1)||(inTown(x,z)&&inBld(x,z,-.6))||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
+  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3||inPort(x,z,2)||inBase(x,z,1)))||inStation(x,z,1)||(inTown(x,z)&&inBld(x,z,-.6))||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
   if(h<.045){iFlow.color(fi,FLC[(h*400|0)%5]);iFlow.set(fi++,x,y,z,h*60,s)}else{_c.setHSL(.23+hash(gx*3,gz)*.07,.5,.36+hash(gx,gz*3)*.2);for(const p of iGrass.parts)p.im.setColorAt(gi,_c);iGrass.set(gi++,x,y,z,h*40,s,0,0,.8+h*.6)}}
  for(const p of iGrass.parts){p.im.count=gi;if(p.im.instanceColor)p.im.instanceColor.needsUpdate=true}for(const p of iFlow.parts)p.im.count=fi}
 const _q2=new T.Quaternion(),_e2=new T.Euler(0,0,0,'YXZ');
@@ -58,13 +58,13 @@ function render(dt){
  // rain
  const rc=raining()?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
  if(rc){const pp=rainPos,wind=WX.type=='storm'?-4:-1.5,cx=camera.position.x,cz=camera.position.z,cy=camera.position.y;for(let i=0;i<rc;i++){const d=drops3[i];d.y-=dt*30;d.x+=wind*dt;if(d.y<-8){d.y=20+R()*4;d.x=(R()-.5)*60;d.z=(R()-.5)*60}const x=cx+d.x,z=cz+d.z,y=cy-6+d.y;pp[i*6]=x;pp[i*6+1]=y;pp[i*6+2]=z;pp[i*6+3]=x+wind*.05;pp[i*6+4]=y+.9;pp[i*6+5]=z}rainGeo.attributes.position.needsUpdate=true;rainGeo.setDrawRange(0,rc*2)}
- updGrass(fx(),fz());updBoat(dt);
+ updGrass(fx(),fz());updFleet(dt);
  // camera
  if(P.inCar&&drag.t<=0&&Math.abs(C.v)>1.5)camYaw+=angd(C.a,camYaw)*Math.min(1,dt*2.2);
- if(P.boat&&drag.t<=0&&Math.abs(BOAT.v)>1.5)camYaw+=angd(S.bt.a,camYaw)*Math.min(1,dt*1.8);
+ if(P.boat&&drag.t<=0&&Math.abs(P.boat.v)>1.5)camYaw+=angd(P.boat.a,camYaw)*Math.min(1,dt*1.8);
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const low=P.boat||P.under,gy=P.inCar?VH.root.position.y:P.boat?BOAT.y:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?9:curB?3.2:6;const hh=P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:4.2):curB?curB.H+6:3.1;
- if(!curB){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
+ const low=P.boat||P.under,gy=P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:6;const hh=P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:3.1;
+ if(!curB&&!P.boat){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
  const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);

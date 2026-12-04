@@ -3,7 +3,7 @@
 // Mọi người chơi chung một thế giới. Mỗi người tự mô phỏng nhân vật, chiếc xe và zombie quanh mình rồi gửi trạng thái;
 // máy chủ chỉ chuyển cho người ở gần và đồng đội trong tổ đội, đồng thời giữ ngày/đêm và thời tiết chung.
 const NET={ws:null,id:0,on:false,want:null,fatal:false,peers:new Map(),rz:new Map(),rzl:[],stT:0,zsT:0,retry:0,zid:0,chatOpen:false,count:0,max:50,pmax:8,party:null,inv:null,ch:'all'};
-const NETV=3;
+const NETV=4;
 const fresh=p=>p&&p.s&&p.init&&performance.now()-p.seen<3000;
 const inParty=id=>!!NET.party&&NET.party.members.includes(id);
 const allZ=()=>NET.on&&NET.rzl.length?zs.concat(NET.rzl):zs;
@@ -25,7 +25,7 @@ function netConnect(){
  ws.onerror=()=>{};
 }
 function netLeave(){NET.want=null;const w=NET.ws;NET.ws=null;NET.on=false;if(w)try{w.close()}catch(e){}netClear();onlineUI()}
-function netClear(){NET.party=null;hideInvite();for(const p of NET.peers.values())dropPeer(p);NET.peers.clear();for(const z of NET.rz.values())removeChar(z.c);NET.rz.clear();NET.rzl=[]}
+function netClear(){fleetOffline();NET.party=null;hideInvite();for(const p of NET.peers.values())dropPeer(p);NET.peers.clear();for(const z of NET.rz.values())removeChar(z.c);NET.rz.clear();NET.rzl=[]}
 function netMsg(m){
  if(m.t=='welcome'){NET.on=true;NET.id=m.id;NET.max=m.max||50;NET.pmax=m.partyMax||8;NET.count=m.players.length+1;for(const p of m.players)addPeer(p);onlineUI();if(running)msg('Đã vào thế giới chung'+(m.players.length?` cùng ${m.players.length} người khác`:'')+'. Lập tổ đội trong Cài đặt')}
  else if(m.t=='err'){NET.fatal=true;NET.want=null;msg(m.msg);onlineUI()}
@@ -34,6 +34,7 @@ function netMsg(m){
  else if(m.t=='leave'){const p=NET.peers.get(m.id);if(p){if(inParty(m.id))chatLine(null,p.name+' đã thoát game');dropPeer(p);NET.peers.delete(m.id)}dropOwnerZ(m.id)}
  else if(m.t=='st'){const p=NET.peers.get(m.id);if(p){p.s=m.s;p.seen=performance.now()}}
  else if(m.t=='zs')netZs(m.from,m.z);
+ else if(m.t=='boats')netBoats(m.b);
  else if(m.t=='ev')netEvIn(m);
  else if(m.t=='chat')chatLine(m.name,m.text,m.from==NET.id,m.ch=='p');
  else if(m.t=='info'){msg(m.msg);chatLine(null,m.msg)}
@@ -69,7 +70,7 @@ function addPeer(m){if(m.id==NET.id)return;const look=safeLook(m.look);
  const tag=document.createElement('div');tag.className='nt';tag.style.display='none';const nm=document.createElement('b');nm.textContent=m.name||'Bạn';const hb=document.createElement('i');hb.appendChild(document.createElement('u'));tag.append(nm,hb);$('fx').appendChild(tag);
  const p={id:m.id,name:m.name||'Bạn',look,c:null,van:null,tag,s:null,seen:0,x:0,z:0,a:0,cx:0,cz:0,ca:0,init:false,an:''};tag.classList.toggle('pt',inParty(m.id));NET.peers.set(m.id,p);return p}
 function peerVis(p){if(!p.c){p.c=buildLook(p.look,{items:true});p.van=mkVan(p.s&&p.s.vt)}}
-function dropPeer(p){if(p.c){removeChar(p.c);scene.remove(p.van.root)}if(p.boat)scene.remove(p.boat);p.tag.remove()}
+function dropPeer(p){if(p.c){removeChar(p.c);scene.remove(p.van.root)}p.tag.remove()}
 function placeVan(root,x,z,a,L=1){const fa=Math.sin(a),fc=Math.cos(a),hf=hAt(x+fa*1.6*L,z+fc*1.6*L),hb=hAt(x-fa*1.6*L,z-fc*1.6*L),hl=hAt(x+fc,z-fa),hr=hAt(x-fc,z+fa);
  root.position.set(x,(hf+hb+hl+hr)/4,z);_e2.set(Math.atan2(hb-hf,3.2*L),a,Math.atan2(hl-hr,2));root.quaternion.setFromEuler(_e2)}
 function vanPush(e,rad,x,z,a){const f=[Math.sin(a),Math.cos(a)];for(const k of[-1.4,0,1.4]){const cx=x+f[0]*k,cz=z+f[1]*k,d=dist(e.x,e.z,cx,cz),m=1.25+rad;if(d<m&&d>0){e.x=cx+(e.x-cx)/d*m;e.z=cz+(e.z-cz)/d*m}}}
@@ -77,16 +78,16 @@ function netPush(e,rad){if(!NET.on)return;for(const p of NET.peers.values())if(f
 const peerPos=p=>p.s.in?[p.cx,p.cz]:[p.x,p.z];
 function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
  const now=performance.now();
- for(const p of NET.peers.values()){const s=p.s;if(!s||typeof s.x!='number'||now-p.seen>3000){if(p.c){p.c.g.visible=false;p.van.root.visible=false}if(p.boat)p.boat.visible=false;p.tag.style.display='none';p.init=false;continue}
+ for(const p of NET.peers.values()){const s=p.s;if(!s||typeof s.x!='number'||now-p.seen>3000){if(p.c){p.c.g.visible=false;p.van.root.visible=false}p.tag.style.display='none';p.init=false;continue}
   peerVis(p);const c=p.c;
   const car=Array.isArray(s.car)?s.car:[s.x,s.z,0];
   if(!p.init||dist(p.x,p.z,s.x,s.z)>25){p.x=s.x;p.z=s.z;p.a=s.a}else{p.x+=(s.x-p.x)*k;p.z+=(s.z-p.z)*k;p.a+=angd(s.a,p.a)*k}
   if(!p.init||dist(p.cx,p.cz,car[0],car[1])>25){p.cx=car[0];p.cz=car[1];p.ca=car[2]}else{p.cx+=(car[0]-p.cx)*k;p.cz+=(car[1]-p.cz)*k;p.ca+=angd(car[2],p.ca)*k}
   p.init=true;
   p.van.root.visible=true;placeVan(p.van.root,p.cx,p.cz,p.ca,VT[s.vt]?VT[s.vt].len:1);const vtp=VT[s.vt]?s.vt:'van';if(p.van.type!==vtp){scene.remove(p.van.root);p.van=mkVan(vtp)}vanMods(p.van,s.f|0);
-  updPeerBoat(p,dt);const rb=p.boat&&p.boat.visible&&s.bt[3]==1;
+  const pb=peerBoat(p),rb=!!pb;
   const vis=!s.in;c.g.visible=vis;
-  if(vis){if(rb)c.g.position.set(p.bx-Math.sin(p.ba)*.75,p.boat.position.y+.62,p.bz-Math.cos(p.ba)*.75);else c.g.position.set(p.x,Math.max(hAt(p.x,p.z),WL-1.2)+(+s.y||0),p.z);c.g.rotation.y=p.a;
+  if(vis){if(rb){const[sx,sy,sz]=seatPos(pb,s.bt[4]|0);c.g.position.set(sx,sy,sz)}else c.g.position.set(p.x,Math.max(hAt(p.x,p.z),WL-1.2)+(+s.y||0),p.z);c.g.rotation.y=p.a;
    if(s.an!=p.an){if(p.an=='d'||s.an=='d')c.one=null;if(s.an=='d')oneA(c,'Death_A',{hold:true,dur:1.1});p.an=s.an}
    if(!c.one){const sp=+s.sp||0;if(s.an=='s'||rb)loopA(c,'Sit_Floor_Idle');else if(s.an=='j')loopA(c,'Jump_Idle',1,.12);else if(s.an=='r')loopA(c,'Running_A',clamp(sp/4.6,.8,1.6));else if(s.an=='w')loopA(c,'Walking_A',clamp(sp/2.3,.6,1.7));else loopA(c,'Idle')}
    const w=['gun','axe','pick','bat','shotgun','rod','smg','rifle','sniper'].includes(s.w)?s.w:'knife';if(c.it[w]&&!c.it[w].visible)showItem(c,w);
@@ -101,10 +102,11 @@ function netEvIn(m){const p=NET.peers.get(m.from);if(!p||!p.s||!p.c)return;const
 /* zombies owned by others */
 const ZST=['rise','walk','atk','hit','dead'];
 function zLook(seed){const zr=rng(seed);return randLook(zr()<.5?'m':'f',zr,false)}
+function solLook(seed){const L=zLook(seed);L.hat='Knight';L.outC='#4a5a32';L.cape='none';return L}
 function netZs(owner,list){if(!Array.isArray(list))return;const now=performance.now();
  for(const e of list.slice(0,40)){if(!Array.isArray(e)||e.length<8)continue;const[id,seed,sk,x,z,a,st,run,br]=e;if(![id,seed,x,z,a].every(v=>typeof v=='number'&&isFinite(v)))continue;
   const key=owner+':'+id;let q=NET.rz.get(key);
-  if(!q){const c=sk?makeChar(sk==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(zLook(seed|0),{zombie:true});if(br)c.g.scale.setScalar(1.6);q={remote:true,owner,id,c,brute:!!br,sk:!!sk,run:!!run,x:x/10,z:z/10,a:a/100,y:hAt(x/10,z/10),st:'',tx:0,tz:0,ta:0,seen:0,hitCd:0};NET.rz.set(key,q)}
+  if(!q){const c=sk?makeChar(sk==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(br==2?solLook(seed|0):zLook(seed|0),{zombie:true});if(br==1)c.g.scale.setScalar(1.6);q={remote:true,owner,id,c,brute:br==1,sol:br==2?1:0,sk:!!sk,run:!!run,x:x/10,z:z/10,a:a/100,y:hAt(x/10,z/10),st:'',tx:0,tz:0,ta:0,seen:0,hitCd:0};NET.rz.set(key,q)}
   q.tx=x/10;q.tz=z/10;q.ta=a/100;q.seen=now;const ns=ZST[st]||'walk';
   if(ns!=q.st){const c=q.c;q.st=ns;c.one=null;
    if(ns=='rise')oneA(c,'Spawn_Ground_Skeletons',{dur:2.2});else if(ns=='atk')oneA(c,Math.random()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1});else if(ns=='hit')oneA(c,'Hit_A',{dur:.42});else if(ns=='dead'){q.dt=0;oneA(c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1})}}}
@@ -120,10 +122,10 @@ function updRZ(dt){const now=performance.now(),k=Math.min(1,dt*9);let ch=false;
 
 /* per-frame */
 function netState(){const an=deadT||S.hp<=0?'d':P.sit?'s':P.jy>0?'j':P.spd>5.5?'r':P.spd>.3?'w':'i';
- return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:[r2(S.bt.x),r2(S.bt.z),r2(S.bt.a),P.boat?1:0]}}
+ return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:boatNetState()}}
 function netFrame(dt){if(!NET.on||!S)return;
  NET.stT-=dt;if(NET.stT<=0){NET.stT=.1;netSend({t:'st',s:netState()})}
- NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}
+ NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:q.sol?2:0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}
  updPeers(dt);updRZ(dt)}
 const nearPeers=(r=70)=>{if(!NET.on)return 0;let n=0;for(const p of NET.peers.values())if(fresh(p)){const[x,z]=peerPos(p);if(dist(x,z,fx(),fz())<r)n++}return n};
 // nearest living peer for a zombie at (x,z): [peer,x,z,d]

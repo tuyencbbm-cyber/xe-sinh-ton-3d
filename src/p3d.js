@@ -31,7 +31,7 @@ function buildCoast(){
   for(let k=0;k<8;k++){const a=k/8*Math.PI*2+p.ry,f=new T.ConeGeometry(.42,3.4,3).scale(1,1,.18).translate(0,1.7,0).rotateZ(-1.15-hash(k,p.x|0)*.35).rotateY(a).translate(px,py,pz);add(f,k%2?'#3e8a34':'#4fa03e')}
   for(let k=0;k<3;k++){const a=k*2.1+p.ry;add(new T.SphereGeometry(.17,6,5).translate(px+Math.cos(a)*.3,py-.25,pz+Math.sin(a)*.3),'#6a4a28')}}
  // beach umbrellas and loungers near the towns by the sea
- {const rr=rng(SEED+515);for(let k=0;k<26;k++){const z=60+rr()*(WS-120),x=coastX(z)-18-rr()*14;if(roadD(x,z)<12||Math.abs(z-PIER.z)<14||palms.some(p=>dist(x,z,p.x,p.z)<3))continue;const y=hAt(x,z),c=['#e8402a','#2a8ad8','#f0c03a','#3ab06a'][k%4];
+ {const rr=rng(SEED+515);for(let k=0;k<26;k++){const z=60+rr()*(WS-120),x=coastX(z)-18-rr()*14;if(roadD(x,z)<12||Math.abs(z-PIER.z)<14||inPort(x,z,10)||palms.some(p=>dist(x,z,p.x,p.z)<3))continue;const y=hAt(x,z),c=['#e8402a','#2a8ad8','#f0c03a','#3ab06a'][k%4];
   CYL(.05,.05,2.4,x,y+1.2,z,'#e8e4da',6);add(new T.ConeGeometry(1.6,.6,10).translate(x,y+2.5,z),c);B(.7,.15,1.9,x+1.2,y+.3,z+.2,'#f4efe4',.3);B(.7,.15,1.9,x-1.2,y+.3,z-.3,c,-.2)}}
  // boats on the sand (lootable) and moored at the pier (they bob)
  const boat=(b,list)=>{const L=[],a=(g,c)=>L.push([g,c]);a(new T.BoxGeometry(1.7,.7,3.4).translate(0,.35,-.2),b.c);a(new T.ConeGeometry(.98,1.6,4).rotateY(Math.PI/4).scale(1,1,.85).rotateX(Math.PI/2).scale(1,.7,1).translate(0,.4,2.2),b.c);

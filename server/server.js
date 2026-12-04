@@ -10,7 +10,7 @@ const {WebSocketServer} = require('ws');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = +process.env.PORT || 8080;
-const PROTO = 3;
+const PROTO = 4;
 const MAX_PLAYERS = Math.max(2, +process.env.MAX_PLAYERS || 50);
 const MAX_MSG = 24 * 1024;
 
@@ -54,6 +54,15 @@ function near(a, b, r) { const pa = posOf(a), pb = posOf(b); return !!(pa && pb 
 const mates = (a, b) => !!a.party && a.party === b.party;
 function relay(from, s, r) { for (const p of world.players.values()) if (p !== from && (mates(p, from) || near(p, from, r))) sendTo(p, s); }
 
+/* ---------- the 7 shared boats of the sea port ----------
+   Chỉ nhớ trong lúc máy chủ chạy (không lưu). null = đang neo ở cảng. by = id người đang lái. */
+const NBOATS = 7, BOAT_IDLE = 20 * 60 * 1000;
+const boats = new Array(NBOATS).fill(null);
+const boatsMsg = () => JSON.stringify({t: 'boats', b: boats.map(b => b ? [b.x, b.z, b.a, b.f, b.by] : null)});
+const boatIdx = i => Number.isInteger(i) && i >= 0 && i < NBOATS ? i : -1;
+function boatPos(b, m) { const x = num(m.x), z = num(m.z); if (x > -200 && x < 2100 && z > -200 && z < 2100) { b.x = x; b.z = z; b.a = num(m.a); } if (typeof m.f === 'number' && isFinite(m.f)) b.f = Math.max(0, Math.min(100, m.f)); }
+function freeBoats(p) { let ch = false; for (const b of boats) if (b && b.by === p.id) { b.by = 0; b.t = Date.now(); ch = true; } if (ch) bcast(boatsMsg()); }
+
 let last = Date.now();
 setInterval(() => {
   const now = Date.now(), dt = Math.min(5, (now - last) / 1000); last = now;
@@ -62,6 +71,9 @@ setInterval(() => {
   world.wxT -= dt;
   if (world.wxT <= 0) { const q = Math.random(); world.wx = q < .42 ? 'clear' : q < .62 ? 'cloudy' : q < .86 ? 'rain' : 'storm'; world.wxT = 50 + Math.random() * 90; }
   if (world.players.size) bcast(worldMsg());
+  let ch = false;
+  for (let i = 0; i < NBOATS; i++) { const b = boats[i]; if (b && !b.by && (!world.players.size || now - b.t > BOAT_IDLE)) { boats[i] = null; ch = true; } }  // tàu bỏ lâu thì về cảng
+  if (world.players.size && (ch || boats.some(b => b && b.by))) bcast(boatsMsg());
   for (const [id, pt] of parties) for (const [to, t] of pt.invites) if (now - t > 60000) pt.invites.delete(to);
 }, 2000);
 
@@ -172,6 +184,7 @@ wss.on('connection', ws => {
       me = {id: nextId++, ws, name: cleanName(m.name), look: cleanLook(m.look), st: null, party: 0};
       ws.send(JSON.stringify({t: 'welcome', id: me.id, max: MAX_PLAYERS, partyMax: PARTY_MAX, players: [...world.players.values()].map(pub)}));
       ws.send(worldMsg());
+      ws.send(boatsMsg());
       world.players.set(me.id, me);
       bcast(JSON.stringify(Object.assign({t: 'join'}, pub(me))), me);
       if (m.party) partyCmd(me, {t: 'pJoin', code: m.party});
@@ -180,6 +193,8 @@ wss.on('connection', ws => {
     switch (m.t) {
       case 'st': {  // trạng thái người chơi: gửi cho người ở gần và đồng đội
         me.st = m.s && typeof m.s === 'object' ? m.s : null;
+        const bt = me.st && Array.isArray(me.st.bt) ? me.st.bt : null, bi = bt ? boatIdx(bt[0]) : -1;
+        if (bi >= 0 && bt[4] === 0 && boats[bi] && boats[bi].by === me.id) boatPos(boats[bi], {x: bt[1], z: bt[2], a: bt[3], f: bt[5]});
         relay(me, JSON.stringify({t: 'st', id: me.id, s: me.st}), 300);
         break;
       }
@@ -209,6 +224,21 @@ wss.on('connection', ws => {
         if (to) sendTo(to, JSON.stringify(Object.assign({}, m, {from: me.id})));
         break;
       }
+      case 'bClaim': {  // xin lái một chiếc tàu
+        const i = boatIdx(m.i); if (i < 0) break;
+        const b = boats[i];
+        if (b && b.by && b.by !== me.id && world.players.has(b.by)) { sendTo(me, boatsMsg()); break; }
+        boats[i] = Object.assign(b || {x: null, z: null, a: null, f: null}, {by: me.id, t: Date.now()});
+        bcast(boatsMsg());
+        break;
+      }
+      case 'bFree': {   // rời tàu: tàu nằm lại chỗ đó
+        const i = boatIdx(m.i); if (i < 0) break;
+        const b = boats[i]; if (!b || b.by !== me.id) break;
+        b.by = 0; b.t = Date.now(); boatPos(b, m);
+        bcast(boatsMsg());
+        break;
+      }
       case 'pNew': case 'pInv': case 'pAcc': case 'pDec': case 'pJoin': case 'pLeave': case 'pKick': case 'pLead':
         partyCmd(me, m);
         break;
@@ -218,6 +248,7 @@ wss.on('connection', ws => {
     if (!me) return;
     if (me.party) leaveParty(me, true);
     world.players.delete(me.id);
+    freeBoats(me);
     bcast(JSON.stringify({t: 'leave', id: me.id}));
   });
   ws.on('error', () => {});
