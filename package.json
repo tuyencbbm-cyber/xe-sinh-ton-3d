@@ -5,12 +5,16 @@
   "description": "Game sinh tồn 3D trên nhà di động: lái xe, chặt cây, chế tạo, đánh zombie ban đêm.",
   "scripts": {
     "build": "sh build.sh",
-    "start": "npx serve ."
+    "start": "node server/server.js"
   },
   "dependencies": {
-    "three": "0.170.0"
+    "ws": "^8.23.1"
   },
   "devDependencies": {
-    "esbuild": "0.24.2"
+    "esbuild": "0.24.2",
+    "three": "0.170.0"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

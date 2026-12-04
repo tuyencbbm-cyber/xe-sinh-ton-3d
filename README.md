@@ -13,6 +13,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
 - Tự lưu tiến trình trên trình duyệt
+- **Chơi trực tuyến cùng bạn bè** (tối đa 8 người mỗi phòng): thấy nhau và xe của nhau, chung ngày đêm và thời tiết, cùng đánh zombie, chat, dịch chuyển đến chỗ bạn
 
 ## Cách chơi
 
@@ -33,22 +34,44 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 | V | Đi vệ sinh |
 | I hoặc Tab | Túi đồ |
 | Kéo chuột | Xoay camera |
+| Enter hoặc T | Chat (khi chơi trực tuyến) |
+
+## Chơi trực tuyến
+
+Chế độ nhiều người chơi cần một máy chủ nhỏ (`server/server.js`, Node.js). Máy chủ này vừa phục vụ trang game vừa kết nối người chơi với nhau qua WebSocket.
+
+**Đưa lên mạng miễn phí với Render:**
+
+1. Đăng nhập [render.com](https://render.com) bằng tài khoản GitHub.
+2. Chọn **New → Blueprint**, chọn kho `xe-sinh-ton-3d`. Render đọc tệp `render.yaml` và tự cài đặt.
+3. Sau vài phút bạn có địa chỉ dạng `https://xe-sinh-ton-3d.onrender.com`. Mở địa chỉ đó là chơi được, kể cả trên điện thoại.
+
+Gói miễn phí của Render tự ngủ khi không ai chơi khoảng 15 phút, lần mở đầu tiên sau đó cần chờ chừng một phút.
+
+**Cách chơi cùng nhau:**
+
+1. Ở màn hình đầu, bấm **Chơi cùng bạn bè**, giữ mã phòng có sẵn (hoặc nhập mã bạn bè đưa), bấm Tiếp tục.
+2. Bấm **Chơi mới** hoặc **Chơi tiếp**.
+3. Trong game, mở **Túi đồ → Cài đặt → Chơi trực tuyến** để chép đường dẫn mời gửi bạn bè, xem ai đang chơi và bấm **Đến chỗ** để dịch chuyển tới cạnh họ.
+
+Mỗi người giữ xe, đồ đạc và chỉ số riêng (lưu trên máy mình). Ngày đêm, thời tiết là chung cho cả phòng; zombie của ai cũng đánh được, và zombie sẽ đuổi theo người gần nhất. Khi chơi trực tuyến, ngủ chỉ hồi sức chứ không tua nhanh thời gian.
+
+Nếu trang game nằm ở nơi khác (ví dụ GitHub Pages), trong ô **Máy chủ game** hãy nhập địa chỉ máy chủ Render của bạn.
 
 ## Chạy trên máy
 
-Game là trang web tĩnh, chỉ cần một máy chủ web đơn giản (không mở trực tiếp file `index.html` được vì trình duyệt chặn tải tệp):
-
 ```sh
-npx serve .
-# hoặc
-python3 -m http.server 8000
+npm install
+npm start
 ```
 
-Rồi mở `http://localhost:8000`.
+Rồi mở `http://localhost:8080` (chơi được cả một mình lẫn trực tuyến trong mạng nhà: bạn bè cùng wifi mở `http://<địa-chỉ-IP-máy-bạn>:8080`).
 
-## Đăng lên GitHub Pages
+Chỉ chơi một mình thì một máy chủ web tĩnh bất kỳ cũng được (`python3 -m http.server 8000`). Không mở trực tiếp file `index.html` được vì trình duyệt chặn tải tệp.
 
-Vào **Settings → Pages** của kho này, chọn **Deploy from a branch**, nhánh `main`, thư mục `/ (root)`, rồi bấm Save. Sau khoảng một phút game sẽ có địa chỉ dạng `https://<tên-tài-khoản>.github.io/xe-sinh-ton-3d/`.
+## Đăng lên GitHub Pages (chỉ chơi một mình)
+
+Vào **Settings → Pages** của kho này, chọn **Deploy from a branch**, nhánh `main`, thư mục `/ (root)`, rồi bấm Save. Muốn chơi trực tuyến từ trang này thì cần thêm máy chủ ở trên.
 
 ## Sửa mã nguồn
 
@@ -74,6 +97,8 @@ Cấu trúc:
 - `src/p5c.js` — điều khiển, hành động, chiến đấu, hội thoại
 - `src/p5d.js` — menu túi đồ, chế tạo, nhà xe, cửa hàng, cài đặt
 - `src/p6.js` — thời tiết, vật lý xe, zombie, vòng lặp cập nhật, HUD
+- `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, phòng
+- `server/server.js` — máy chủ game (trang web + WebSocket)
 - `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động
 
 ## Ghi công

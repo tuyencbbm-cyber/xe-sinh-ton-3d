@@ -139,11 +139,32 @@ body.menu #msg{z-index:30;top:auto;bottom:14px}
 .sw button.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
 body.land #pick{align-items:flex-end;justify-content:center;background:linear-gradient(90deg,transparent 45%,rgba(12,10,22,.9) 62%)} body.land #pick h2{position:absolute;top:18px;left:0;width:55%} body.land .pk{width:min(410px,calc(var(--aw,100vw)*.5))}
 #pname{width:100%;padding:10px 14px;border-radius:12px;border:2px solid #3a4452;background:#10141a;font-size:16px;text-align:center;user-select:text;-webkit-user-select:text}
+/* online */
+.nt{position:absolute;left:0;top:0;display:grid;justify-items:center;gap:2px;pointer-events:none;font-weight:800;font-size:13px;white-space:nowrap;text-shadow:0 1px 3px #000,0 0 1px #000}
+.nt b{color:#ffe27a}.nt i{display:block;width:44px;height:5px;border-radius:3px;background:rgba(0,0,0,.55);overflow:hidden}.nt i u{display:block;height:100%;background:#e0483a}
+.nt.dead b{color:#aaa;text-decoration:line-through}
+#chat{position:absolute;left:max(164px,calc(env(safe-area-inset-left) + 164px));top:10px;width:min(340px,calc(var(--aw,100vw) - 300px));display:grid;gap:3px;pointer-events:none;font-size:13px}
+#chat div{background:rgba(10,12,16,.62);border-radius:9px;padding:3px 9px;transition:opacity 1s;overflow-wrap:anywhere}#chat div.old{opacity:0}
+#chat b{color:#ffd27a}#chat b.me{color:#8fd694}#chat .sys{color:#bfe3ff;font-style:italic}
+#chatF{position:absolute;left:50%;top:14px;transform:translateX(-50%);display:flex;gap:6px;width:min(480px,calc(var(--aw,100vw)*.9));z-index:25}
+#chatF input,.inp{flex:1;min-width:0;padding:9px 12px;border-radius:10px;border:2px solid #3a4452;background:#10141a;font-size:16px;user-select:text;-webkit-user-select:text}
+.inp{max-width:220px}
+#lpad #bChat{background:#2a5d9a;border-color:#9cc6ff}
+#onl .card2{width:min(420px,100%);display:grid;gap:10px;background:rgba(14,17,22,.86);border-radius:16px;padding:16px;text-align:left}
+#onl label{display:grid;gap:4px;font-weight:700;font-size:14px}#onl label small{color:var(--mut);font-weight:500}
+#onl .rr{display:flex;gap:6px}#onl .rr input{flex:1}
+#onl input{padding:10px 12px;border-radius:10px;border:2px solid #3a4452;background:#10141a;font-size:16px;user-select:text;-webkit-user-select:text}
+#onl input#oRoom{text-transform:uppercase;letter-spacing:.12em;font-weight:900}
+#oSt{color:#ffb0a0;font-size:13px;min-height:1em;margin:0}
+.lnk{border:0;background:none;color:#9cc6ff;text-decoration:underline;padding:4px 0;font-size:13px;justify-self:start}
+#onChip{display:flex;align-items:center;gap:8px;background:#2a9d8f;color:#06201c;font-weight:800;border-radius:20px;padding:4px 6px 4px 14px;margin:0 0 12px}
+#onChip button{border:0;background:rgba(0,0,0,.2);border-radius:14px;padding:4px 10px;font-weight:800;font-size:12px;color:#fff}
 #err{position:fixed;inset:auto 10px 10px 10px;background:#5a1a1a;padding:10px;border-radius:10px;text-align:center}
 
 #app{position:fixed;left:0;top:0;overflow:hidden;background:#0b0e12}
 #c{position:absolute;left:0;top:0;display:block}
 #app .ov,#menu,#hud,#mm,#msg,#prog,#jz,#pad,#lpad,#fx,#tbar,#dlg,#hurt,#vig{position:absolute}
+body.off #chat,body.off #chatF,body.off .nt{display:none!important}
 #hurt,#vig{inset:0;pointer-events:none}
 #vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.3))}
 #ld{width:min(320px,80%);margin:4px auto 14px}
@@ -198,7 +219,9 @@ body.short .tabs3 button{padding:6px 8px}
 <div id="prog" class="hide"><i></i></div>
 <div id="jz"><div id="joy"><div id="knob"></div></div></div>
 <div id="fx"></div><div id="tbar" class="hide"><i></i></div>
-<div id="lpad"><button id="bRun">Chạy</button><button id="bSit">Ngồi</button><button id="bWpn" class="hide">Dao</button></div>
+<div id="lpad"><button id="bRun">Chạy</button><button id="bSit">Ngồi</button><button id="bWpn" class="hide">Dao</button><button id="bChat" class="hide">Chat</button></div>
+<div id="chat" aria-live="polite"></div>
+<form id="chatF" class="hide"><input id="chatIn" maxlength="120" autocomplete="off" placeholder="Nhắn cho cả phòng…" aria-label="Tin nhắn"><button class="btn o">Gửi</button></form>
 <div id="pad">
  <button id="bWC" class="hide">Đi vệ sinh</button>
  <button id="bMenu">Túi đồ</button>
@@ -226,7 +249,8 @@ body.short .tabs3 button{padding:6px 8px}
  <h1>Xe Sinh Tồn 3D</h1>
  <p>Chiếc xe là ngôi nhà của bạn. Ban ngày chặt cây, nhặt đồ, giúp người sống sót, sắm nội thất. Khi trời tối, xác sống trồi lên từ lòng đất.</p>
  <div id="ld"><div class="b"><i id="ldb"></i></div><p id="ldt">Đang tải mô hình 3D…</p></div>
- <div class="bt"><button class="big" id="bNew" disabled>Chơi mới</button><button id="bLoad" class="big s hide" disabled>Chơi tiếp</button></div>
+ <div id="onChip" class="hide"><span id="onChipT"></span><button id="onChipX">Chơi một mình</button></div>
+ <div class="bt"><button class="big" id="bNew" disabled>Chơi mới</button><button id="bLoad" class="big s hide" disabled>Chơi tiếp</button><button id="bOnline" class="big s" disabled>Chơi cùng bạn bè</button></div>
  <small>Điện thoại: game tự xoay ngang, hãy cầm máy nằm ngang. Kéo nửa trái để đi/lái (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera. Máy tính: WASD, giữ Shift để chạy, C ngồi, kéo chuột xoay camera, Space nhảy, J chém/bắn, Q đổi dao/súng, E hành động, F lên/xuống xe, I túi đồ, V đi vệ sinh.</small>
  <small style="margin-top:6px;opacity:.7">Mô hình 3D: KayKit (Kay Lousberg), giấy phép CC0.</small>
 </div>
@@ -239,6 +263,17 @@ body.short .tabs3 button{padding:6px 8px}
   <input id="pname" maxlength="14" value="Minh" aria-label="Tên nhân vật">
   <div class="bt2"><button class="big s" id="bRand">Ngẫu nhiên</button><button class="big" id="bGo">Bắt đầu</button></div>
  </div>
+</div>
+<div id="onl" class="ov hide">
+ <h2>Chơi cùng bạn bè</h2>
+ <div class="card2">
+  <label>Mã phòng<small>Bạn bè nhập cùng mã này (hoặc mở đường dẫn mời) sẽ vào chung một thế giới.</small><span class="rr"><input id="oRoom" maxlength="8" autocomplete="off" aria-label="Mã phòng"><button class="btn" id="oNew">Mã mới</button></span></label>
+  <label id="oSrvRow" class="hide">Máy chủ game<small>Địa chỉ nơi chạy server/server.js, ví dụ ten-game.onrender.com</small><input id="oSrv" maxlength="200" autocomplete="off" placeholder="ten-game.onrender.com" aria-label="Địa chỉ máy chủ"></label>
+  <button class="lnk" id="oSrvShow">Đổi máy chủ</button>
+  <p id="oSt"></p>
+  <div class="bt2"><button class="big s" id="oBack">Quay lại</button><button class="big" id="oGo">Tiếp tục</button></div>
+ </div>
+ <small>Sau khi chọn phòng, bấm Chơi mới hoặc Chơi tiếp. Mỗi người giữ xe và đồ đạc riêng; ngày đêm, thời tiết và zombie là chung. Trong game: phím Enter hoặc T để chat, Cài đặt để mời bạn và đến chỗ bạn.</small>
 </div>
 <div id="over" class="ov hide"><h1>Bạn đã gục ngã</h1><p id="overTxt"></p><div class="bt"><button class="big" id="bAgain">Chơi lại</button></div></div>
 </div>

@@ -91,11 +91,12 @@ function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&l
 function pvBuild(cheer){clearTimeout(pvT);pvT=setTimeout(()=>{const rot=pvC?pvC.g.rotation.y:.35;if(pvC){pv.remove(pvC.g);pvC.mixer.stopAllAction()}pvC=buildLook(look);pv.add(pvC.g);pvC.g.rotation.y=rot;pvC.flap=2.2;if(cheer)oneA(pvC,'Cheer',{dur:1.6})},20)}
 function showPick(){$('start').classList.add('hide');$('over').classList.add('hide');$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
 function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
+ if(NET.want){if(NET.ws&&NET.on)netSend({t:'look',name:S.char.name,look:S.char});else netConnect()}
  msg(P.inCar?'Chào mừng trở lại, '+S.char.name+'!':'Trạm xăng ngay cạnh. Nói chuyện với chủ tiệm để mua bán.');tryLandscape()}
 function gameOver(){running=false;document.body.classList.add('off');store.del('xesinhton4');$('bLoad').classList.add('hide');$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}
 let last=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
+ if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
  else if(picking&&pvC){pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
   const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);
   pvCam.aspect=W/H;pvCam.position.set(0,ty+lerp(.35,.12,pvF),dd);pvCam.lookAt(0,ty-(W<H?lerp(.55,.25,pvF):0),0);if(W>H)pvCam.setViewOffset(W,H,W*.21,0,W,H);else pvCam.clearViewOffset();pvCam.updateProjectionMatrix();renderer.render(pv,pvCam)}
@@ -118,5 +119,5 @@ if(store.get('xesinhton4'))$('bLoad').classList.remove('hide');
 loadAll(p=>{$('ldb').style.width=(p*100).toFixed(0)+'%';$('ldt').textContent='Đang tải mô hình 3D… '+(p*100|0)+'%'}).then(()=>{
  $('ldt').textContent='Đang dựng thế giới…';
  setTimeout(()=>{try{prepClips();buildItems();buildWorld();initParts();buildVehicle();mkNpcs();pvSetup();WX={type:'clear',t:90,flash:0,bolt:6};applyQual();updEnv(skyParams(),true);
-  $('ld').classList.add('hide');for(const b of['bNew','bLoad'])$(b).disabled=false;window.__ready=1}catch(e){$('ldt').textContent='Lỗi khi dựng thế giới: '+e.message;console.error(e)}},30)}).catch(e=>{$('ldt').textContent='Không tải được mô hình. Kiểm tra mạng rồi mở lại.';console.error(e)});
+  $('ld').classList.add('hide');for(const b of['bNew','bLoad','bOnline'])$(b).disabled=false;window.__ready=1}catch(e){$('ldt').textContent='Lỗi khi dựng thế giới: '+e.message;console.error(e)}},30)}).catch(e=>{$('ldt').textContent='Không tải được mô hình. Kiểm tra mạng rồi mở lại.';console.error(e)});
 requestAnimationFrame(loop);

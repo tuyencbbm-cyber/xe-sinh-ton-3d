@@ -1,7 +1,7 @@
 
 /* ---------- input ---------- */
 const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,t:0};
-addEventListener('keydown',e=>{if(!running||document.activeElement==$('pname'))return;K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR')toggleRun();if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
+addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR')toggleRun();if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
 const jz=$('jz'),jb=$('joy'),kn=$('knob');
 function joyHome(){jb.style.left='96px';jb.style.top=(jz.clientHeight-96)+'px';kn.style.transform=''}
@@ -31,10 +31,10 @@ function jump(){if(!running||paused||P.inCar||busy>0||deadT||P.jy>0||P.vy>0)retu
  P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
 function swapW(){if(!running||paused)return;if(!S.tools.gun){msg('Chưa có súng. Mua súng lục ở trạm xăng');return}S.wpn=S.wpn=='gun'?'knife':'gun';if(!P.act&&!P.inCar)showItem(pl,curW());msg(S.wpn=='gun'?'Cầm súng lục':'Cầm dao găm');snd(.05,.2,3000)}
 let meleeI=0;
-function melee(){const t=zs.filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
+function melee(){const t=allZ().filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
  const an=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Stab','1H_Melee_Attack_Slice_Horizontal'][meleeI++%3];
  P.act='melee';showItem(pl,'knife');S.energy-=.25;snd(.09,.16,1800);
- oneA(pl,an,{dur:.52,hitAt:.42,onHit:()=>{let n=0;for(const q of zs){if(q.st=='dead')continue;const d=dist(P.x,P.z,q.x,q.z);if(d>2.15)continue;const a=Math.atan2(q.x-P.x,q.z-P.z);if(d>.9&&Math.abs(angd(a,P.a))>1.2)continue;hurtZ(q,20+R()*10,Math.sin(a)*2.4,Math.cos(a)*2.4);n++}if(n){snd(.1,.45,420);shake=Math.max(shake,.1)}},onEnd:()=>{P.act=null}})}
+ oneA(pl,an,{dur:.52,hitAt:.42,onHit:()=>{let n=0;for(const q of allZ()){if(q.st=='dead')continue;const d=dist(P.x,P.z,q.x,q.z);if(d>2.15)continue;const a=Math.atan2(q.x-P.x,q.z-P.z);if(d>.9&&Math.abs(angd(a,P.a))>1.2)continue;hurtZ(q,20+R()*10,Math.sin(a)*2.4,Math.cos(a)*2.4);n++}if(n){snd(.1,.45,420);shake=Math.max(shake,.1)}},onEnd:()=>{P.act=null}})}
 function toggleRun(){if(!running||paused)return;P.run=!P.run;if(P.run&&P.sit)standUp();msg(P.run?'Chế độ chạy: BẬT':'Chế độ chạy: TẮT')}
 
 /* ---------- actions ---------- */
@@ -109,10 +109,10 @@ function sleep(){
  if(!S.furn.bed){msg('Cần mua giường trước');return}
  if(!nearCar()){msg('Phải ở trong hoặc cạnh xe');return}
  if(zs.some(q=>q.st!='dead'&&dist(fx(),fz(),q.x,q.z)<25)){msg('Không ngủ được, zombie đang ở gần!');return}
- if(S.time>=17){S.day++;S.time=6.5}else if(S.time<6)S.time=6.5;else S.time+=3;
+ if(NET.on)msg('Chơi trực tuyến: thời gian là chung nên giấc ngủ chỉ hồi sức, không tua nhanh');else if(S.time>=17){S.day++;S.time=6.5}else if(S.time<6)S.time=6.5;else S.time+=3;
  S.energy=100;S.food=Math.max(5,S.food-22);S.water=Math.max(5,S.water-26);S.pee=Math.min(100,S.pee+30);S.hp=Math.min(100,S.hp+15);
  for(const q of zs)removeChar(q.c);zs=[];P.inCar=true;P.sit=false;
- closeMenu();msg('Một giấc ngon lành. Ngày '+S.day+', '+fmtT(S.time));save();
+ closeMenu();if(!NET.on)msg('Một giấc ngon lành. Ngày '+S.day+', '+fmtT(S.time));save();
 }
 
 /* ---------- dialog ---------- */

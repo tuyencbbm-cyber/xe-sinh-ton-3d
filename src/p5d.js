@@ -9,6 +9,7 @@ $('mbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a=='tank'){if(S.tank>=10){S.tank-=10;if(k=='fill')add('bottle',1);else{S.water=Math.min(100,S.water+40);S.pee=Math.min(100,S.pee+12)}msg(k=='fill'?'Đổ đầy 1 chai':'Uống nước từ bồn')}}
  else if(a=='q'){qual=k;store.set('xs4_q',k);applyQual()}
  else if(a=='land'){land=k=='1';store.set('xs4_land',land?'1':'0');layout();if(land)tryLandscape()}
+ else if(a=='tp')tpTo(+k);else if(a=='inv8')copyInvite();else if(a=='leave'){netLeave();msg('Đã rời phòng, quay về chơi một mình')}else if(a=='join')showJoin();
  else if(a=='buy')buy(k);else if(a=='furn')buyFurn(k);
  else if(a=='sell1'||a=='sellall'){const n=a=='sell1'?1:S.inv[k]||0;if(n>0&&S.inv[k]>=n){S.inv[k]-=n;S.money+=n*SELL[k];snd(.1,.2,2400)}}
  if(running&&paused)renderMenu()});
@@ -66,6 +67,7 @@ function renderMenu(){
  }else if(tab=='set'){
   h+=`<h3>Chất lượng đồ họa</h3><p class="note">Giảm xuống nếu máy bị giật hoặc nóng.</p>`;
   for(const[k,n,d]of[['hi','Cao','Bóng đổ nét, phát sáng (bloom), cỏ dày'],['mid','Trung bình','Bóng đổ, cỏ vừa'],['lo','Thấp','Tắt bóng đổ và cỏ, chạy mượt nhất']])h+=`<div class="row"><div class="t"><b>${n}</b><small>${d}</small></div><button class="btn ${qual==k?'o':''}" data-a="q:${k}">${qual==k?'Đang dùng':'Chọn'}</button></div>`;
+  h+=onlineSet();
   h+=`<h3>Màn hình</h3><div class="row"><div class="t"><b>Luôn xoay ngang</b><small>Khi cầm máy dọc, game tự xoay để bạn cầm ngang</small></div><button class="btn ${land?'o':''}" data-a="land:${land?0:1}">${land?'Đang bật':'Bật'}</button></div>`;
  }else{
   if(!nearShop())h+=`<div class="empty">Bạn chưa ở trạm xăng.<br>Lái xe tới trạm xăng (ô vuông cam trên bản đồ nhỏ) và nói chuyện với chủ tiệm để mua bán.</div>`;

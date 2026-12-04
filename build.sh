@@ -2,7 +2,7 @@
 # Gộp các phần mã nguồn trong src/ rồi đóng gói thành game.js
 set -e
 cd "$(dirname "$0")"
-cat src/p1.js src/p2.js src/p3.js src/p4.js src/p4b.js src/p5a.js src/p5b.js src/p5c.js src/p5d.js src/p6.js src/p7.js > src/main.js
+cat src/p1.js src/p2.js src/p3.js src/p4.js src/p4b.js src/p5a.js src/p5b.js src/p5c.js src/p5d.js src/p6.js src/p6b.js src/p7.js > src/main.js
 npx esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=game.js --log-level=warning
 rm src/main.js
 echo "Đã tạo game.js"

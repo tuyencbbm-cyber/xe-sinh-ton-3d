@@ -1,0 +1,9 @@
+# Cấu hình triển khai máy chủ game lên Render (render.com), gói miễn phí.
+services:
+  - type: web
+    name: xe-sinh-ton-3d
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev
+    startCommand: node server/server.js
+    healthCheckPath: /healthz
