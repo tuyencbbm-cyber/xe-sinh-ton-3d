@@ -96,7 +96,7 @@ function begin(){picking=false;document.body.classList.remove('off');['start','p
 function gameOver(){running=false;document.body.classList.add('off');store.del('xesinhton4');$('bLoad').classList.add('hide');$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}
 let last=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);updTowns(dt);updNav(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
+ if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);updTowns(dt);updNav(dt);drawCompass(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
  else if(picking&&pvC){pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
   const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);
   pvCam.aspect=W/H;pvCam.position.set(0,ty+lerp(.35,.12,pvF),dd);pvCam.lookAt(0,ty-(W<H?lerp(.55,.25,pvF):0),0);if(W>H)pvCam.setViewOffset(W,H,W*.21,0,W,H);else pvCam.clearViewOffset();pvCam.updateProjectionMatrix();renderer.render(pv,pvCam)}
