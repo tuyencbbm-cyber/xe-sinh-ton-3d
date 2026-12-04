@@ -14,7 +14,8 @@ function carPhys(dt,th,st){
  C.a+=st*dt*1.8*clamp(C.v/6,-1,1);C.st=st;
  const fx=Math.sin(C.a),fz=Math.cos(C.a),g=Math.min(1,(wet?2.2:9)*dt);
  C.vx+=(fx*C.v-C.vx)*g;C.vz+=(fz*C.v-C.vz)*g;
- C.x=clamp(C.x+C.vx*dt,3,WS-3);C.z=clamp(C.z+C.vz*dt,3,WS-3);
+ const ox=C.x,oz=C.z;C.x=clamp(C.x+C.vx*dt,3,WS-3);C.z=clamp(C.z+C.vz*dt,3,WS-3);
+ {const L=1.5*vt().len;if([-L,0,L].some(k=>deep(C.x+Math.sin(C.a)*k,C.z+Math.cos(C.a)*k,.7))&&!deep(ox,oz,.7)){C.x=ox;C.z=oz;C.v*=-.2;C.vx*=-.2;C.vz*=-.2;if(P.inCar&&!carPhys.wm){carPhys.wm=1;msg('Nước sâu! Xe không lội qua được, hãy tìm cầu');setTimeout(()=>carPhys.wm=0,5000)}}}
  if(P.inCar)C.fuel=Math.max(0,C.fuel-(Math.abs(C.v)*dt*.014*(S.furn.solar?.7:1)+(th?.006*dt:0))*V.eco*(tb>1?1.1:1));
  for(const k of[-1.5*V.len,1.5*V.len]){const e={x:C.x+fx*k,z:C.z+fz*k},ox=e.x,oz=e.z;let hitO=null;near(e.x,e.z,o=>{if(solid(o)&&pushOut(e,1.3,o))hitO=o});
   if(hitO){C.x+=e.x-ox;C.z+=e.z-oz;const sp=Math.hypot(C.vx,C.vz);if(sp>9){C.hp-=sp*.35*(hasMod('ram')&&Math.abs(angd(Math.atan2(C.vx,C.vz),C.a))<.6&&k>0?.5:1);shake=.3;snd(.25,.5,400);if(hitO.t=='tree')hitO.shk=.4}C.v*=-.3;C.vx*=-.3;C.vz*=-.3}}
@@ -29,7 +30,7 @@ function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death
 function spawnZ(at){
  const ox=fx(),oz=fz();let x,z;if(at){x=at.x;z=at.z}else{const yd=yards.find(y=>dist(y.x,y.z,ox,oz)<160);
  if(yd&&R()<.45){x=yd.x+(R()-.5)*20;z=yd.z-3-R()*12}else{const a=R()*6.28,rr=34+R()*16;x=clamp(ox+Math.sin(a)*rr,5,WS-5);z=clamp(oz+Math.cos(a)*rr,5,WS-5)}}
- const n={x,z};collide(n,.5);x=n.x;z=n.z;if(inSafe(x,z,at?6:30))return;
+ const n={x,z};collide(n,.5);x=n.x;z=n.z;if(inSafe(x,z,at?6:30)||hAt(x,z)<WL-.2)return;
  const brute=S.day>=3&&((bloodNight()&&!zs.some(q=>q.brute&&q.st!='dead')&&R()<.4)||R()<.04),sk=!brute&&R()<.28+Math.min(.25,S.day*.03),run=!sk&&!brute&&R()<.15;
  const seed=R()*1e9|0,skT=sk?(R()<.5?1:2):0,c=sk?makeChar(skT==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(zLook(seed),{zombie:true});const hp=(30+S.day*6+(sk?10:0))*(brute?7:1);if(brute){c.g.scale.setScalar(1.6);if(dist(x,z,ox,oz)<70)msg('Một con zombie khổng lồ vừa trồi lên gần đây!')}
  const q={id:++NET.zid,seed,skT,c,x,z,y:hAt(x,z),a:R()*6,hp,max:hp,sk,run,brute,sp:brute?1.3+S.day*.03:run?4.4+R()*.6:1.6+R()*.6+S.day*.06,cd:0,st:'rise',dt:0};
@@ -90,12 +91,13 @@ function update(dt){
   if(P.run&&S.energy<=5){P.run=false;msg('Mệt quá, không chạy nổi nữa')}
   if(m>.7){P.hold=(P.hold||0)+dt;P.rel=0}else if((P.rel=(P.rel||0)+dt)>.25)P.hold=0;
   const wantRun=(P.run||K.ShiftLeft||K.ShiftRight||P.hold>=2)&&m>.5&&S.energy>5&&!full;P.running=wantRun&&m>.15;
-  const sp=(S.energy<=0?2.2:wantRun?7.2:3.7)*(raining()?.92:1)*(full?.75:1);
+  const sp=(S.energy<=0?2.2:wantRun?7.2:3.7)*(raining()?.92:1)*(full?.75:1)*(P.swim?.5:P.wade?.75:1);
   if(P.running){S.energy-=dt*.7;S.water-=dt*.07;update.rd=(update.rd||0)-dt;if(update.rd<=0){update.rd=.12;dust(P.x-Math.sin(P.a)*.3,hAt(P.x,P.z)+.05,P.z-Math.cos(P.a)*.3,1,'#b8a888',.3)}}
   if(P.sit){S.energy+=dt*(nearFire(P.x,P.z)?2.2:1.3);if(S.food>30&&S.water>30)S.hp+=dt*.4}
   P.spd=m>.15?sp*m:0;
   if(m>.15){P.x+=wdx*sp*dt;P.z+=wdz*sp*dt;if(aimT<=0){const ta=Math.atan2(wdx,wdz);P.a+=angd(ta,P.a)*Math.min(1,dt*12)}}
   P.x=clamp(P.x,2,WS-2);P.z=clamp(P.z,2,WS-2);collide(P,.45);carPush(P,.45);netPush(P,.45);
+  {const dep=WL-hAt(P.x,P.z),sw=dep>1.05;P.wade=dep>.35;if(sw&&!P.swim)msg(S.tools.jacket?'Đang bơi... chậm và mệt, áo khoác da ướt sũng!':'Đang bơi... chậm và mệt, cẩn thận!');P.swim=sw;if(sw){S.energy-=dt*.3;if(P.sit)P.sit=false}}
   if(P.jy>0||P.vy>0){P.vy-=19*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;dust(P.x,hAt(P.x,P.z)+.05,P.z,4,'#b8a888',.6);snd(.06,.2,500);if(P.spd<.3&&!P.act){oneA(pl,'Jump_Land',{dur:.3,onEnd:()=>{pl.one=null}})}else if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}}
  }
  // shoot
@@ -118,7 +120,7 @@ function update(dt){
  actCd-=dt;const tg=target();curTg=tg;
  if(inp.act&&actCd<=0&&busy<=0&&!(P.jy>0)){actCd=.3;doAct(tg);if(P.inCar||(tg&&tg.kind))inp.act=0}
  // player model
- const py=hAt(P.x,P.z);
+ const py=P.inCar?hAt(P.x,P.z):Math.max(hAt(P.x,P.z),WL-1.2);
  if(!P.inCar){const hideP=busy>0&&wcKind=='wc';pl.g.visible=!hideP;pl.g.position.set(P.x,py+(P.jy||0),P.z);pl.g.rotation.y=P.a;
   if(!pl.one&&!deadT){if(P.jy>0)loopA(pl,'Jump_Idle',1,.12);else if(P.sit)loopA(pl,'Sit_Floor_Idle');else if(P.spd>5.5)loopA(pl,'Running_A',clamp(P.spd/4.6,.8,1.6));else if(P.spd>.3)loopA(pl,'Walking_A',clamp(P.spd/2.3,.6,1.7));else loopA(pl,'Idle')}
   updChar(pl,dt)}else pl.g.visible=false;
@@ -154,7 +156,7 @@ function update(dt){
   for(const f of fires){const fd=dist(q.x,q.z,f.x,f.z);if(fd<9){dx+=(q.x-f.x)/fd*2;dz+=(q.z-f.z)/fd*2}}
   const m=Math.hypot(dx,dz)||1,reach=(P.inCar&&tgt=='p')||(tgt=='r'&&q.rp.s.in)?3:q.brute?2.1:1.35;
   q.a+=angd(Math.atan2(dx,dz),q.a)*Math.min(1,dt*6);q.cd-=dt;
-  if(q.st=='walk'){if(sf||d>reach*.85){const zv=q.sp*(sf?.6:1);q.x+=dx/m*zv*dt;q.z+=dz/m*zv*dt}
+  if(q.st=='walk'){if(sf||d>reach*.85){const zv=q.sp*(sf?.6:1)*(q.y<WL-.4?.5:1);q.x+=dx/m*zv*dt;q.z+=dz/m*zv*dt}
    if(!c.one)q.run?loopA(c,'Running_A',q.sp/4.6):loopA(c,'Walking_D_Skeletons',q.sp/1.5);
    if(!sf&&d<reach&&q.cd<=0){q.st='atk';q.cd=1.5;oneA(c,R()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1,hitAt:.5,onHit:()=>{if(q.st=='dead')return;if(tgt=='r'){const rp=q.rp;if(rp&&rp.s&&NET.peers.has(rp.id)){const[rx,rz]=peerPos(rp);if(dist(q.x,q.z,rx,rz)<=reach+.9&&!inSafe(rx,rz)){netSend({t:'dmg',to:rp.id,n:r2((7+S.day*.7)*(q.brute?2.5:1))});snd(.12,.3,700)}}return}const dd=dist(q.x,q.z,tgt=='c'&&comp?comp.x:P.inCar?C.x:P.x,tgt=='c'&&comp?comp.z:P.inCar?C.z:P.z);if(dd>reach+.9||(tgt=='c'&&comp?inSafe(comp.x,comp.z):P.safe))return;
      if(tgt=='c'&&comp){comp.hp-=8}else if(P.inCar){C.hp-=(S.furn.armor?2.5:6)*(q.brute?2:1)*(hasMod('cage')?.5:1);shake=.15}else{S.hp-=(7+S.day*.7)*(q.brute?2.5:1)*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)},onEnd:()=>{if(q.st=='atk')q.st='walk'}})}}
@@ -162,7 +164,7 @@ function update(dt){
   collide(q,.4);safePush(q,1);if(!P.inCar)carPush(q,.4);
   if(cs>ramMin()&&carHit(q.x,q.z,2.7)){const rk=hasMod('ram')?2:1;q.x+=C.vx*.15*rk;q.z+=C.vz*.15*rk;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
   if(!isN&&!storm&&!inBld(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
-  q.y=hAt(q.x,q.z);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
+  q.y=Math.max(hAt(q.x,q.z),WL-1.3);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
  if(cs>ramMin())for(const q of NET.rzl)if(q.st!='dead'&&q.hitCd<=0&&carHit(q.x,q.z,2.7)){q.hitCd=.5;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
  for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.st=='dead'||b.st=='dead')continue;const d=dist(a.x,a.z,b.x,b.z);if(d<.9&&d>0){const p=(.9-d)/2,nx=(a.x-b.x)/d,nz=(a.z-b.z)/d;a.x+=nx*p;a.z+=nz*p;b.x-=nx*p;b.z-=nz*p}}
  const ox=fx(),oz=fz();zs=zs.filter(q=>{if((q.st=='dead'&&q.dt>4.2)||dist(q.x,q.z,ox,oz)>130){removeChar(q.c);return false}return true});
@@ -197,7 +199,8 @@ const BCOL={shop:'#2a9d8f',clinic:'#e04a3a',police:'#3a62b8',garage:'#8a6a3a'},B
 function mmBuild(){
  const N=HN-1,tc=document.createElement('canvas');tc.width=tc.height=N;const tg=tc.getContext('2d'),id=tg.createImageData(N,N),d=id.data;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const h=HGR[j*HN+i],sh=clamp(1+(h-HGR[(j+1)*HN+i+1])*.45,.62,1.35),t=clamp((h+2)/7,0,1),k=(j*N+i)*4;
-  d[k]=lerp(86,150,t)*sh;d[k+1]=lerp(124,150,t)*sh;d[k+2]=lerp(58,92,t)*sh;d[k+3]=255}
+  d[k]=lerp(86,150,t)*sh;d[k+1]=lerp(124,150,t)*sh;d[k+2]=lerp(58,92,t)*sh;d[k+3]=255;
+  const x=i*2,z=j*2;if(isNew(x,z)){if(h<WL-.05){const dp=clamp((WL-h)/6,0,1);d[k]=lerp(70,30,dp);d[k+1]=lerp(150,90,dp);d[k+2]=lerp(200,160,dp)}else if(x>coastX(z)-46||riverE(x,z)<2.5){d[k]=214;d[k+1]=198;d[k+2]=140}}}
  tg.putImageData(id,0,0);
  const c=document.createElement('canvas');c.width=c.height=WS;const g=c.getContext('2d');g.drawImage(tc,0,0,WS,WS);
  g.fillStyle='rgba(30,62,32,.8)';for(const o of objs)if(o.t=='tree'){g.beginPath();g.arc(o.x,o.z,o.r*1.7+1.2,0,6.283);g.fill()}
@@ -205,8 +208,10 @@ function mmBuild(){
  for(const p of ponds){g.fillStyle='#3d8cc4';g.beginPath();g.arc(p.x,p.z,p.r,0,6.283);g.fill();g.strokeStyle='rgba(220,240,250,.8)';g.lineWidth=2;g.stroke()}
  for(const y of yards){g.fillStyle='#5e5a50';g.beginPath();g.arc(y.x,y.z,20,0,6.283);g.fill();g.fillStyle='#cfc8b8';for(let k=0;k<9;k++){const x=y.x-9+(k%3)*8,z=y.z-9+(k/3|0)*8;g.fillRect(x-.6,z-2,1.6,5);g.fillRect(x-1.8,z-.8,4,1.4)}}
  for(const t of towns){g.fillStyle='#a8a498';g.fillRect(t.x0,t.z0,t.x1-t.x0,t.z1-t.z0)}
- g.fillStyle='#34363b';for(let k=0;k<=4;k++){g.fillRect(k*RD-7.5,-30,15,WS+60);g.fillRect(-30,k*RD-7.5,WS+60,15)}
- g.strokeStyle='rgba(235,235,230,.45)';g.lineWidth=1;g.setLineDash([6,8]);g.beginPath();for(let k=0;k<=4;k++){g.moveTo(k*RD,0);g.lineTo(k*RD,WS);g.moveTo(0,k*RD);g.lineTo(WS,k*RD)}g.stroke();g.setLineDash([]);
+ g.fillStyle='#34363b';for(let k=0;k<=NXR;k++)g.fillRect(k*RD-7.5,-30,15,WS+60);for(let k=0;k<=WS/RD;k++)g.fillRect(-30,k*RD-7.5,roadEnd(k*RD)+30,15);
+ for(const b of bridges){g.fillStyle='#b8b4aa';if(b.ax){g.fillRect(b.c-10.5,b.a,3,b.b-b.a);g.fillRect(b.c+7.5,b.a,3,b.b-b.a)}else{g.fillRect(b.a,b.c-10.5,b.b-b.a,3);g.fillRect(b.a,b.c+7.5,b.b-b.a,3)}}
+ g.fillStyle='#8a6a46';g.fillRect(PIER.x0,PIER.z-PIER.hw,PIER.x1-PIER.x0,PIER.hw*2);mmDot(g,LH.x,LH.z,5,'#e84a3a');
+ g.strokeStyle='rgba(235,235,230,.45)';g.lineWidth=1;g.setLineDash([6,8]);g.beginPath();for(let k=0;k<=NXR;k++){g.moveTo(k*RD,0);g.lineTo(k*RD,WS)}for(let k=0;k<=WS/RD;k++){g.moveTo(0,k*RD);g.lineTo(roadEnd(k*RD),k*RD)}g.stroke();g.setLineDash([]);
  g.fillStyle='rgba(62,232,106,.2)';g.beginPath();g.arc(SZ.x,SZ.z,SZ.r,0,6.283);g.fill();g.strokeStyle='#3ee86a';g.lineWidth=3;g.setLineDash([7,5]);g.stroke();g.setLineDash([]);
  for(const s of stations){g.fillStyle='#8a8c90';g.fillRect(s.x-27,s.z-22,54,44);g.fillStyle='#d8682a';g.fillRect(s.x-12,s.z-9,24,18)}
  for(const b of blds){g.fillStyle=BCOL[b.k]||b.roof;g.fillRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2)}
@@ -265,6 +270,7 @@ function bigMap(){
  for(const b of blds)if(BCOL[b.k])mmIcon(g,b.k,...M(b.x,b.z),1);
  g.font='bold 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.fillStyle='#fff';
  for(const t of towns){const[a,b]=M((t.x0+t.x1)/2,t.z0);g.strokeText(t.name,a,b-9);g.fillText(t.name,a,b-9)}
+ g.font='italic bold 12px system-ui,sans-serif';g.fillStyle='#bfe6ff';for(const[n,x,z]of WLAB){const[a,b]=M(x,z);g.strokeText(n,a,b);g.fillText(n,a,b)}
  for(const p of NET.peers.values())if(p.init&&inParty(p.id)){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#7ce88a',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#3ee86a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
  if(NAV){navDraw(g,M,3);mmIcon(g,'flag',...M(NAV.x,NAV.z),1.3)}
  if(AD)mmIcon(g,'drop',...M(AD.x,AD.z),1.3);
@@ -275,15 +281,15 @@ $('mm').addEventListener('click',()=>{if(running)toggleBig(true)});
 
 /* ---------- navigation: route along the road grid ---------- */
 let NAV=null,navT=0,navBeam=null;
-function snapRoad(x,z){const cl=v=>clamp(v,0,WS),vx=cl(Math.round(x/RD)*RD),hz=cl(Math.round(z/RD)*RD),zz=cl(z),xx=cl(x);
- return Math.abs(x-vx)<=Math.abs(z-hz)?{x:vx,z:zz,v:1}:{x:xx,z:hz,v:0}}
+function snapRoad(x,z){const cl=v=>clamp(v,0,WS),vx=clamp(Math.round(x/RD)*RD,0,NXR*RD),hz=cl(Math.round(z/RD)*RD),zz=cl(z),xx=cl(x);
+ return Math.abs(x-vx)<=Math.abs(z-hz)?{x:vx,z:zz,v:1}:{x:Math.min(xx,roadEnd(hz)),z:hz,v:0}}
 function navRoute(sx,sz,tx,tz){
  if(dist(sx,sz,tx,tz)<70)return[[sx,sz],[tx,tz]];
- const A=snapRoad(sx,sz),B=snapRoad(tx,tz),N=WS/RD+1,nodes=[],key=(i,j)=>j*N+i;
+ const A=snapRoad(sx,sz),B=snapRoad(tx,tz),N=WS/RD+1,NX=NXR+1,nodes=[],key=(i,j)=>j*N+i;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++)nodes.push([i*RD,j*RD]);
  const ia=nodes.length,ib=ia+1;nodes.push([A.x,A.z],[B.x,B.z]);const adj=nodes.map(()=>[]),link=(a,b)=>{const d=dist(...nodes[a],...nodes[b]);adj[a].push([b,d]);adj[b].push([a,d])};
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){if(i<N-1)link(key(i,j),key(i+1,j));if(j<N-1)link(key(i,j),key(i,j+1))}
- const ends=(p)=>{if(p.v){const i=Math.round(p.x/RD),j0=Math.min(N-2,Math.floor(p.z/RD));return[key(i,j0),key(i,j0+1)]}const j=Math.round(p.z/RD),i0=Math.min(N-2,Math.floor(p.x/RD));return[key(i0,j),key(i0+1,j)]};
+ for(let j=0;j<N;j++)for(let i=0;i<NX;i++){if(i<NX-1)link(key(i,j),key(i+1,j));if(j<N-1)link(key(i,j),key(i,j+1))}
+ const ends=(p)=>{if(p.v){const i=Math.round(p.x/RD),j0=Math.min(N-2,Math.floor(p.z/RD));return[key(i,j0),key(i,j0+1)]}const j=Math.round(p.z/RD);if(p.x>=NXR*RD)return[key(NXR,j),key(NXR,j)];const i0=Math.min(NX-2,Math.floor(p.x/RD));return[key(i0,j),key(i0+1,j)]};
  for(const k of ends(A))link(ia,k);for(const k of ends(B))link(ib,k);
  const ea=ends(A),eb=ends(B);if(ea[0]==eb[0]&&ea[1]==eb[1])link(ia,ib);
  const D=nodes.map(()=>1e9),pr=nodes.map(()=>-1),done=new Set();D[ia]=0;
@@ -302,6 +308,7 @@ function updNav(dt){if(!NAV)return;navT-=dt;if(navT>0)return;navT=1;
 function navDraw(g,M,w){const r=NAV.route;g.save();g.lineCap=g.lineJoin='round';g.beginPath();r.forEach((p,i)=>{const[a,b]=M(p[0],p[1]);i?g.lineTo(a,b):g.moveTo(a,b)});
  g.strokeStyle='rgba(0,20,40,.7)';g.lineWidth=w+3;g.stroke();g.strokeStyle='#3ad8ff';g.lineWidth=w;g.stroke();g.strokeStyle='rgba(255,255,255,.85)';g.lineWidth=w*.4;g.setLineDash([w*1.5,w*4]);g.lineDashOffset=-performance.now()/60;g.stroke();g.restore()}
 // destinations
+const WLAB=[['Sông Cái',560,1318],['Sông Cái',1080,1385],['Suối Bạc',1385,420],['Suối Bạc',1420,960],['B I Ể N',1745,520],['B I Ể N',1745,1250]];
 const nearest=(list,f=o=>o)=>{let b=null,bd=1e9;for(const o of list){const p=f(o),d=dist(fx(),fz(),p.x,p.z);if(d<bd){bd=d;b=p}}return b};
 const BNAMEV={shop:'Tạp hóa',clinic:'Trạm y tế',police:'Đồn công an',garage:'Gara sửa xe'};
 function bldDoor(b){const[x,z]=b.W(0,-b.d/2-2.5);return{x,z}}

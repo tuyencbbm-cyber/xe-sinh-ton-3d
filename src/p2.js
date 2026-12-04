@@ -1,13 +1,23 @@
 
 /* ---------- world data ---------- */
-const WS=1200,RD=300,SEED=20261204,CS=40,GN=Math.ceil(WS/CS);
-const roadD=(x,z)=>{const mx=((x%RD)+RD)%RD,mz=((z%RD)+RD)%RD;return Math.min(mx,RD-mx,mz,RD-mz)};
+// the world is WS x WS; the first OLD x OLD metres are the original map, the rest (east and south) are the new lands
+const WS=1800,OLD=1200,RD=300,SEED=20261204,CS=40,GN=Math.ceil(WS/CS);
+/* sea on the east coast: water level WL, the shore line runs north-south at coastX(z) */
+const WL=-.35,coastX=z=>1660+35*Math.sin(z/170)+20*Math.sin(z/61+1);
+const NXR=Math.floor((OLD+300)/RD);  // last north-south road index (x=1500); x=1800 lies in the sea
+const roadEnd=zr=>coastX(zr)-28;      // east-west roads stop at the beach
+function roadD(x,z){
+ const kx=clamp(Math.round(x/RD),0,NXR);let d=Math.abs(x-kx*RD);if(x<0)d=Math.min(d,Math.abs(x+RD));
+ for(const zr of[Math.floor(z/RD)*RD,Math.ceil(z/RD)*RD]){const xe=roadEnd(zr),dz=Math.abs(z-zr);d=Math.min(d,x<=xe?dz:Math.hypot(x-xe,dz))}
+ return d}
 const onRoad=(x,z)=>roadD(x,z)<7.5;
 const stations=[],ponds=[],yards=[],objs=[],deco=[];
 const r0=rng(SEED);
 for(let i=1;i<4;i++)for(let j=1;j<4;j++)if((i==1&&j==1)||r0()<.6)stations.push({x:i*RD+34,z:j*RD+30});
-for(let k=0;k<40&&yards.length<4;k++){const x=80+r0()*(WS-160),z=80+r0()*(WS-160);if(roadD(x,z)<45||stations.some(s=>dist(x,z,s.x,s.z)<90)||yards.some(y=>dist(x,z,y.x,y.z)<250)||dist(x,z,RD,RD)<120)continue;yards.push({x,z})}
-for(let k=0;k<40;k++){const x=40+r0()*(WS-80),z=40+r0()*(WS-80),r=8+r0()*8;if(roadD(x,z)<r+18||stations.some(s=>dist(x,z,s.x,s.z)<r+50)||yards.some(y=>dist(x,z,y.x,y.z)<r+30)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+r+20))continue;ponds.push({t:'pond',x,z,r})}
+stations.push({x:1534,z:630,nw:1},{x:934,z:1530,nw:1},{x:1534,z:1530,nw:1});
+for(let k=0;k<40&&yards.length<4;k++){const x=80+r0()*(OLD-160),z=80+r0()*(OLD-160);if(roadD(x,z)<45||stations.some(s=>dist(x,z,s.x,s.z)<90)||yards.some(y=>dist(x,z,y.x,y.z)<250)||dist(x,z,RD,RD)<120)continue;yards.push({x,z})}
+for(let k=0;k<40;k++){const x=40+r0()*(OLD-80),z=40+r0()*(OLD-80),r=8+r0()*8;if(roadD(x,z)<r+18||stations.some(s=>dist(x,z,s.x,s.z)<r+50)||yards.some(y=>dist(x,z,y.x,y.z)<r+30)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+r+20))continue;ponds.push({t:'pond',x,z,r})}
+yards.push({x:1050,z:1650,nw:1});
 const inStation=(x,z,m=0)=>stations.some(s=>Math.abs(x-s.x)<27+m&&Math.abs(z-s.z)<22+m);
 const inYard=(x,z,m=0)=>yards.some(y=>dist(x,z,y.x,y.z)<20+m);
 const TREEM=['tree_A','tree_B','tree_A','tree_B','pine_orange','pine_yellow'],ROCKM=['rock_A','rock_B','rock_C','rock_D','rock_E'],CARM=['car_sedan','car_taxi','car_hatchback','car_police','car_wagon'];
@@ -29,6 +39,7 @@ function safePush(e,m=1){const dx=e.x-SZ.x,dz=e.z-SZ.z,d=Math.hypot(dx,dz),R_=SZ
   if(yards.some(y=>rectD(y.x,y.z,r)<45)||ponds.some(p=>rectD(p.x,p.z,r)<p.r+10)||stations.some(st=>rectD(st.x,st.z,r)<40))continue;
   if(towns.some(t=>rectD((t.x0+t.x1)/2,(t.z0+t.z1)/2,r)<60))continue;
   towns.push(Object.assign(r,{ax:c.ax,road:c.road,a:c.a,b:c.b,name:TN[towns.length],bl:[]}))}
+ for(const[ax,road,k,name]of[[0,1500,2,'Phố Cầu Mới'],[1,1500,1,'Thị trấn Cửa Biển'],[1,1500,0,'Làng Chài']]){const D=32,a=k*RD+78,b=k*RD+222,r=ax==0?{x0:a,x1:b,z0:road-D,z1:road+D}:{x0:road-D,x1:road+D,z0:a,z1:b};towns.push(Object.assign(r,{ax,road,a,b,name,bl:[],nw:1}))}
  const SPEC=['shop','clinic','police','garage'];
  for(const t of towns){const sp=shuf(SPEC.slice()).slice(0,3);
   for(const side of[-1,1]){let u=t.a+5;const list=[],mine=side<0?sp.splice(0,1+(rt()<.5?1:0)):sp.splice(0),ks=shuf(mine.concat(['house','house']));
@@ -74,22 +85,45 @@ function mkBld(t,side,q,rt){
  b.W=W;for(const wl of walls.concat(fb))objs.push(Object.assign({t:'box'},wl));for(const o of c){o.bld=b;objs.push(o)}
  for(const fu of f)if(fu.col)objs.push({t:'post',x:fu.p[0],z:fu.p[1],r:typeof fu.col=='number'&&fu.col>1?fu.col:.8});
  return b}
-/* heights */
-function rawH(x,z){
+/* rivers: a main river crossing the south from the west edge to the sea, and a branch from the north */
+const RIVERS=[{w:14,pts:[[-140,1350],[-60,1350],[150,1300],[330,1390],[520,1330],[700,1290],[880,1370],[1060,1410],[1250,1340],[1420,1300],[1560,1350],[1700,1380],[1900,1395]]},
+ {w:9,pts:[[1370,-140],[1370,-60],[1330,150],[1410,330],[1350,520],[1300,700],[1390,880],[1450,1060],[1435,1200],[1420,1300]]}];
+const RSEG=[],RB=60,RBO=200,RBN=Math.ceil((WS+2*RBO)/RB),RBK=Array.from({length:RBN*RBN},()=>[]);
+for(const rv of RIVERS){const P=rv.pts,out=[];rv.line=out;
+ for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)],n=Math.ceil(dist(...p1,...p2)/8);
+  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t,f=(a,b,c,d)=>.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t2+(-a+3*b-3*c+d)*t3);out.push([f(p0[0],p1[0],p2[0],p3[0]),f(p0[1],p1[1],p2[1],p3[1])])}}
+ out.push(P[P.length-1]);
+ for(let i=0;i<out.length-1;i++){const[ax,az]=out[i],[bx,bz]=out[i+1],w=rv.w+Math.max(0,(ax-1560)*.12),sg={ax,az,bx,bz,w},m=w+40;RSEG.push(sg);
+  for(let j=Math.floor((Math.min(az,bz)-m+RBO)/RB);j<=Math.floor((Math.max(az,bz)+m+RBO)/RB);j++)for(let i2=Math.floor((Math.min(ax,bx)-m+RBO)/RB);i2<=Math.floor((Math.max(ax,bx)+m+RBO)/RB);i2++)if(i2>=0&&j>=0&&i2<RBN&&j<RBN)RBK[j*RBN+i2].push(sg)}}
+// signed distance to the nearest river bank (negative = in the river)
+function riverE(x,z){const i=Math.floor((x+RBO)/RB),j=Math.floor((z+RBO)/RB);if(i<0||j<0||i>=RBN||j>=RBN)return 99;let e=99;
+ for(const s of RBK[j*RBN+i]){const dx=s.bx-s.ax,dz=s.bz-s.az,t=clamp(((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz),0,1),d=Math.hypot(x-s.ax-dx*t,z-s.az-dz*t)-s.w;if(d<e)e=d}return e}
+const isNew=(x,z)=>x>OLD+5||z>OLD+5;
+// the wooden pier at the end of the road z=900
+const PIER={z:900,x0:roadEnd(900)-4,x1:coastX(900)+60,hw:3.2,y:.55};
+const onPier=(x,z)=>Math.abs(z-PIER.z)<PIER.hw&&x>PIER.x0&&x<PIER.x1;
+const onBridge=(x,z)=>roadD(x,z)<9.9&&riverE(x,z)<9;
+const deep=(x,z,d=.75)=>hAt(x,z)<WL-d;
+/* heights: walk=true gives the height people and cars stand on (bridges and the pier count), false the bare ground */
+function rawH(x,z,walk=true){
  let h=(vnoise(x+1000,z,130)-.5)*7.5+(vnoise(x,z+777,46)-.5)*2.4;
+ const nw=smooth(OLD+5,OLD+50,Math.max(x,z));if(nw>0)h=lerp(h,1+(h+5)*.32,nw);   // new lands: rolling, never below the water
  h*=smooth(11,44,roadD(x,z));
  for(const s of stations){const k=Math.max(Math.abs(x-s.x)-27,Math.abs(z-s.z)-22,0);if(k<16)h*=smooth(0,16,k)}
  for(const y of yards){const d=dist(x,z,y.x,y.z);if(d<34)h=lerp(h,.2,1-smooth(18,34,d))}
  for(const t of towns){const k=rectD(x,z,t);if(k<16)h*=smooth(0,16,k)}
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
- const out=Math.max(-x,-z,x-WS,z-WS);if(out>0)h+=out*.14+vnoise(x,z,70)*out*.1;
+ if(x>OLD){const s=x-coastX(z);if(s>-48){h=lerp(h,.35,smooth(-48,-14,s));if(s>-14)h=Math.min(h,.35-(s+14)*.05-Math.max(0,s)*.06);h=Math.max(h,-8)}}
+ if(isNew(x,z)||x<0||z<0){const e=riverE(x,z);if(e<12)h=Math.min(h,e<-4?-2.9:e<0?lerp(-2.9,-.6,(e+4)/4):lerp(-.6,h+.01,smooth(0,12,e)))}
+ const out=Math.max(-x,-z,z-WS);if(out>0&&!(out==-x&&riverE(x,z)<20)&&!(out==-z&&riverE(x,z)<20))h+=out*.14+vnoise(x,z,70)*out*.1;
+ if(walk){if(onBridge(x,z))h=Math.max(h,0);if(onPier(x,z))h=Math.max(h,PIER.y*smooth(PIER.x0,PIER.x0+5,x))}
  return h}
 const HN=WS/2+1,HGR=new Float32Array(HN*HN);
 for(let j=0;j<HN;j++)for(let i=0;i<HN;i++)HGR[j*HN+i]=rawH(i*2,j*2);
 function hAt(x,z){if(x<0||z<0||x>WS||z>WS)return rawH(x,z);const X=x/2,Z=z/2,i=Math.min(HN-2,X|0),j=Math.min(HN-2,Z|0),fx=X-i,fz=Z-j,a=HGR[j*HN+i],b=HGR[j*HN+i+1],c=HGR[(j+1)*HN+i],d=HGR[(j+1)*HN+i+1];return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
 /* objects */
 for(let k=0;k<5200;k++){
- const x=6+r0()*(WS-12),z=6+r0()*(WS-12),q=r0(),sc=.8+r0()*.55,ry=r0()*6.28,forest=vnoise(x+50,z-90,170);
+ const x=6+r0()*(OLD-12),z=6+r0()*(OLD-12),q=r0(),sc=.8+r0()*.55,ry=r0()*6.28,forest=vnoise(x+50,z-90,170);
  if(roadD(x,z)<11||inStation(x,z,6)||inYard(x,z,4)||inTown(x,z,3)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+3)||dist(x,z,RD+6,RD+60)<16)continue;
  const dens=forest>.55?1:forest>.42?.45:.16;if(r0()>dens)continue;
  let o;
@@ -101,8 +135,39 @@ for(let k=0;k<5200;k++){
  Object.assign(o,{x,z,ry,hp:o.max,gone:0,y:hAt(x,z)});o.i=take(o.m);objs.push(o)}
 for(const p of ponds)objs.push(p);
 // clusters of forest decoration (no interaction)
-for(let k=0;k<400&&deco.length<70;k++){const x=r0()*WS,z=r0()*WS;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStation(x,z,20)||inYard(x,z,15)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
+for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStation(x,z,20)||inYard(x,z,15)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
 for(const d of deco)objs.push({t:'clump',x:d.x,z:d.z,r:3.2*d.s/5.5});
+/* ---------- new lands: forests, beach, boats, fishing spots, bridges ---------- */
+const palms=[],boats=[],bridges=[],LH={x:coastX(1080)-14,z:1080};
+{const r1=rng(SEED+4242),nearPier=(x,z,m)=>Math.abs(z-PIER.z)<PIER.hw+m&&x>PIER.x0-m;
+ const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12;
+ for(let k=0;k<11000;k++){
+  const x=6+r1()*(WS-12),z=6+r1()*(WS-12),q=r1(),sc=.8+r1()*.55,ry=r1()*6.28,forest=vnoise(x+50,z-90,170);
+  if(!land(x,z,11))continue;const dens=forest>.55?1:forest>.42?.45:.16;if(r1()>dens)continue;
+  let o;
+  if(q<.64){const m=forest>.62&&r1()<.35?'pine_'+(r1()<.5?'orange':'yellow'):TREEM[r1()*4|0];o={t:'tree',m,r:(m[0]=='p'?2:1.15)*sc,max:5,sc:sc*(m[0]=='p'?.85:1)}}
+  else if(q<.78){const m=ROCKM[r1()*5|0];o={t:'rock',m,r:(m=='rock_A'?1.1:m=='rock_E'?1.3:1)*sc,max:5,sc}}
+  else if(q<.94){o={t:'bush',m:'bush',r:.8,max:1,sc}}
+  else{if(roadD(x,z)>60)continue;o={t:'wreck',m:CARM[r1()*5|0],r:2,max:1,sc:1}}
+  Object.assign(o,{x,z,ry,hp:o.max,gone:0,y:hAt(x,z)});o.i=take(o.m);objs.push(o)}
+ // palms and boats on the beach
+ for(let k=0;k<400&&palms.length<90;k++){const z=10+r1()*(WS-20),x=coastX(z)-10-r1()*30;if(roadD(x,z)<10||nearPier(x,z,6)||dist(x,z,LH.x,LH.z)<9||palms.some(p=>dist(x,z,p.x,p.z)<5))continue;
+  palms.push({x,z,h:6+r1()*3.5,lean:.12+r1()*.3,ry:r1()*6.28,y:hAt(x,z)});objs.push({t:'post',x,z,r:.4})}
+ for(let k=0;k<60&&boats.length<9;k++){const z=40+r1()*(WS-80),x=coastX(z)-5-r1()*7;if(roadD(x,z)<12||nearPier(x,z,10)||palms.some(p=>dist(x,z,p.x,p.z)<5)||boats.some(b=>dist(x,z,b.x,b.z)<20))continue;
+  const b={x,z,ry:Math.PI/2+(r1()-.5)*.8,c:['#c8402e','#2a6a9a','#e8c23a','#3a8a5a'][r1()*4|0],y:hAt(x,z)};boats.push(b);objs.push({t:'cont',ck:'boat',x,z,r:1.7,max:1,hp:1,gone:0,y:0})}
+ for(const[dx,dz]of[[22,-7.5],[38,7.5],[50,-7.5]]){const x=PIER.x0+dx,z=PIER.z+dz;boats.push({x,z,ry:Math.PI/2,c:dz>0?'#2a6a9a':'#c8402e',y:WL-.05,fl:1})}
+ // fishing spots along the river banks, the shore and the end of the pier (o.sea: salt water, can't drink)
+ for(const rv of RIVERS)for(let i=0;i<rv.line.length-1;i+=2){const[ax,az]=rv.line[i],[bx,bz]=rv.line[i+1],l=dist(ax,az,bx,bz)||1,nx=-(bz-az)/l,nz=(bx-ax)/l,w=rv.w+Math.max(0,(ax-1560)*.12);
+  for(const sd of[-1,1]){const x=ax+nx*sd*(w-.5),z=az+nz*sd*(w-.5);if(x<4||z<4||x>WS-4||z>WS-4||roadD(x,z)<12||x>coastX(z)-20)continue;objs.push({t:'pond',x,z,r:.6,rv:1})}}
+ for(let z=20;z<WS-10;z+=14){const x=coastX(z)+.5;if(nearPier(x,z,4))continue;objs.push({t:'pond',x,z,r:.6,sea:1})}
+ for(const dx of[1,6,11])objs.push({t:'pond',x:PIER.x1-dx,z:PIER.z,r:2.2,sea:1});
+ // bridges: every stretch where a road runs over a river
+ const span=(fx_,fz_,ax)=>{let a=null;for(let u=-40;u<=WS+40;u+=2){const[x,z]=ax?[fx_,u]:[u,fz_],wet=riverE(x,z)<6&&roadD(x,z)<1;
+   if(wet&&a==null)a=u;if(!wet&&a!=null){bridges.push({ax,c:ax?fx_:fz_,a:a-6,b:u+4});a=null}}};
+ for(let k=0;k<=NXR;k++)span(k*RD,0,1);for(let k=0;k<=WS/RD;k++)span(0,k*RD,0);
+ for(const b of bridges)for(let u=b.a;u<=b.b;u+=1.6)for(const sd of[-1,1]){const[x,z]=b.ax?[b.c+sd*10.1,u]:[u,b.c+sd*10.1];objs.push({t:'post',x,z,r:.3})}
+ for(let x=PIER.x0+6;x<=PIER.x1;x+=1.6)for(const sd of[-1,1])objs.push({t:'post',x,z:PIER.z+sd*(PIER.hw+.1),r:.2});
+ objs.push({t:'post',x:LH.x,z:LH.z,r:3.4})}
 const grid=Array.from({length:GN*GN},()=>[]);
 const gAdd=o=>grid[clamp(o.z/CS|0,0,GN-1)*GN+clamp(o.x/CS|0,0,GN-1)].push(o);
 function near(x,z,cb){const ci=x/CS|0,cj=z/CS|0;for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(i<0||j<0||i>=GN||j>=GN)continue;const g=grid[j*GN+i];for(let k=0;k<g.length;k++)cb(g[k])}}

@@ -18,7 +18,7 @@ function updGrass(cx,cz){const GR=QL[qual].gr;for(const p of iGrass.parts.concat
  if(dist(cx,cz,grassC.x,grassC.z)<6)return;grassC.x=cx;grassC.z=cz;const SP=1.5,n=Math.ceil(GR/SP),ox=Math.floor(cx/SP),oz=Math.floor(cz/SP);let gi=0,fi=0;
  const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const gx=ox+a,gz=oz+b,h=hash(gx,gz);if(h>.8)continue;const x=(gx+hash(gx+7,gz))*SP,z=(gz+hash(gx,gz+9))*SP;
-  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||inStation(x,z,1)||(inTown(x,z)&&inBld(x,z,-.6))||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
+  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3))||inStation(x,z,1)||(inTown(x,z)&&inBld(x,z,-.6))||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
   if(h<.045){iFlow.color(fi,FLC[(h*400|0)%5]);iFlow.set(fi++,x,y,z,h*60,s)}else{_c.setHSL(.23+hash(gx*3,gz)*.07,.5,.36+hash(gx,gz*3)*.2);for(const p of iGrass.parts)p.im.setColorAt(gi,_c);iGrass.set(gi++,x,y,z,h*40,s,0,0,.8+h*.6)}}
  for(const p of iGrass.parts){p.im.count=gi;if(p.im.instanceColor)p.im.instanceColor.needsUpdate=true}for(const p of iFlow.parts)p.im.count=fi}
 const _q2=new T.Quaternion(),_e2=new T.Euler(0,0,0,'YXZ');
@@ -40,7 +40,7 @@ function render(dt){
  const ncl=WX.type=='clear'?10:WX.type=='cloudy'?20:28,cb=(.25+.75*Math.max(da,.05))*(WX.type=='storm'?.45:WX.type=='rain'?.65:1);for(const m of cloudMats)m.color.setScalar(cb);
  for(const c of clouds){c.x+=dt*(WX.type=='storm'?7:2.2);if(c.x>1500)c.x=-300;const I=iCloud[c.k],k=clouds.indexOf(c);k<ncl?I.set(c.i,c.x,c.y,c.z,c.ry,c.s,0,0,WX.type=='clear'?1:1.3):I.hide(c.i)}
  // glows & light pool
- const nightK=1-L;for(const g of glows)g.material.opacity=Math.min(.95,nightK*1.1);
+ const nightK=1-L;for(const g of glows)g.material.opacity=Math.min(.95,nightK*1.1);updCoast(dt,nightK);
  const fx0=fx(),fz0=fz(),src=lampSrc.concat(fires.map(f=>({x:f.x,y:f.y+1.2,z:f.z,f:1}))).map(s=>({s,d:dist(s.x,s.z,fx0,fz0)})).filter(o=>o.d<60).sort((a,b)=>a.d-b.d);
  lightPool.forEach((l,i)=>{const o=src[i];if(o){l.position.set(o.s.x,o.s.y,o.s.z);l.intensity=(o.s.f?26:18)*(o.s.f?1:nightK)*(o.s.f?1+Math.sin(now/90+i)*.12:1);l.color.set(o.s.f?'#ff9a40':'#ffc880')}else l.intensity=0});
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){if(t.l){scene.remove(t.l);t.l.geometry.dispose()}if(t.s){scene.remove(t.s);glows.splice(glows.indexOf(t.s),1)}tracers.splice(i,1)}else if(t.s)t.s.material.opacity=1}

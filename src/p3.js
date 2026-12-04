@@ -41,15 +41,15 @@ function buildWorld(){
  {const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=R()*6.28,y=.06+R()*.94,r=Math.sqrt(1-y*y);p.set([Math.cos(a)*r*900,y*900,Math.sin(a)*r*900],i*3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));stars=new T.Points(g,new T.PointsMaterial({color:'#fff',size:mobile?1.7:2.1,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));stars.frustumCulled=false;scene.add(stars)}
  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(240,244,255,1)');gr.addColorStop(.32,'rgba(225,232,255,1)');gr.addColorStop(.38,'rgba(170,190,255,.35)');gr.addColorStop(1,'rgba(120,150,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);g.fillStyle='rgba(180,186,205,.55)';for(const[x,y,r]of[[54,52,7],[72,70,9],[60,78,5],[76,50,4]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;moon=new T.Sprite(new T.SpriteMaterial({map:t,fog:false,depthWrite:false,transparent:true}));moon.scale.set(90,90,1);scene.add(moon)}
  // terrain
- {const SZ=WS+900,N=mobile?260:330,gg=new T.PlaneGeometry(SZ,SZ,N,N);gg.rotateX(-Math.PI/2);const p=gg.attributes.position,col=new Float32Array(p.count*3),c=new T.Color();
+ {const SZ=WS+900,N=mobile?310:430,gg=new T.PlaneGeometry(SZ,SZ,N,N);gg.rotateX(-Math.PI/2);const p=gg.attributes.position,col=new Float32Array(p.count*3),c=new T.Color();
   const c1=new T.Color('#24561a'),c2=new T.Color('#4a8226'),cd=new T.Color('#7a8034'),cr=new T.Color('#8f7a58'),cs=new T.Color('#d8c690'),co=new T.Color('#8a9a50'),cdk=new T.Color('#3e6a2c');
-  for(let i=0;i<p.count;i++){const x=p.getX(i)+WS/2,z=p.getZ(i)+WS/2,h=hAt(x,z);p.setY(i,h);
+  for(let i=0;i<p.count;i++){const x=p.getX(i)+WS/2,z=p.getZ(i)+WS/2,h=x>=0&&z>=0&&x<=WS&&z<=WS&&!isNew(x,z)?hAt(x,z):rawH(x,z,false);p.setY(i,h);
    const n=vnoise(x,z,52)*.6+vnoise(x,z,13)*.4;c.copy(c1).lerp(c2,n);const dn=vnoise(x+500,z,80);if(dn>.6)c.lerp(cd,(dn-.6)*2);
    const fo=vnoise(x+50,z-90,170);if(fo>.55)c.lerp(cdk,(fo-.55)*1.8);
    const rd=roadD(x,z);if(x>-5&&z>-5&&x<WS+5&&z<WS+5&&rd<14)c.lerp(cr,clamp((14-rd)/5,0,1)*.9);
    if(inStation(x,z,3))c.lerp(cr,.6);if(inYard(x,z,2))c.lerp(new T.Color('#6a6a48'),.5);
-   if(h<-.15)c.lerp(cs,clamp(-h*1.4,0,1));
-   if(x<0||z<0||x>WS||z>WS)c.lerp(co,.5);
+   if(h<-.15)c.lerp(cs,clamp(-h*1.4,0,1));if(x>OLD){const sb=x-coastX(z);if(sb>-50)c.lerp(cs,smooth(-50,-26,sb)*.9)}if(isNew(x,z)&&riverE(x,z)<4)c.lerp(cs,.55);
+   if(x<0||z<0||z>WS)c.lerp(co,.5);
    col.set([c.r,c.g,c.b],i*3)}
   gg.setAttribute('color',new T.BufferAttribute(col,3));gg.computeVertexNormals();
   const tc=document.createElement('canvas');tc.width=tc.height=256;const g=tc.getContext('2d');g.fillStyle='#cfcfcf';g.fillRect(0,0,256,256);
@@ -65,11 +65,16 @@ function buildWorld(){
    const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.SRGBColorSpace;return t};
   const tv=rt(0),th=rt(1);tv.repeat.set(1,WS/24);th.repeat.set(WS/24,1);
   roadMat.push(new T.MeshStandardMaterial({map:tv,roughness:.85}),new T.MeshStandardMaterial({map:th,roughness:.85}));const sw=STD('#a39e92',{roughness:.9});
-  for(let k=0;k<=4;k++){const v=new T.Mesh(new T.PlaneGeometry(15,WS+30,1,40).rotateX(-Math.PI/2),roadMat[0]);v.position.set(k*RD,.035,WS/2);const h=new T.Mesh(new T.PlaneGeometry(WS+30,15,40,1).rotateX(-Math.PI/2),roadMat[1]);h.position.set(WS/2,.045,k*RD);v.receiveShadow=h.receiveShadow=true;scene.add(v,h);
-   for(const s of[-1,1]){const a=new T.Mesh(new T.BoxGeometry(2.2,.16,WS+30),sw);a.position.set(k*RD+s*8.6,.03,WS/2);const b=new T.Mesh(new T.BoxGeometry(WS+30,.16,2.2),sw);b.position.set(WS/2,.035,k*RD+s*8.6);a.receiveShadow=b.receiveShadow=true;scene.add(a,b)}}}
+  for(let k=0;k<=NXR;k++){const v=new T.Mesh(new T.PlaneGeometry(15,WS+30,1,60).rotateX(-Math.PI/2),roadMat[0]);v.position.set(k*RD,.035,WS/2);v.receiveShadow=true;scene.add(v);
+   for(const s of[-1,1]){const a=new T.Mesh(new T.BoxGeometry(2.2,.16,WS+30),sw);a.position.set(k*RD+s*8.6,.03,WS/2);a.receiveShadow=true;scene.add(a)}}
+  for(let k=0;k<=WS/RD;k++){const xe=roadEnd(k*RD),L=xe+15,t=th.clone();t.repeat.set(L/24,1);t.needsUpdate=true;const m=new T.MeshStandardMaterial({map:t,roughness:.85});roadMat.push(m);
+   const h=new T.Mesh(new T.PlaneGeometry(L,15,60,1).rotateX(-Math.PI/2),m);h.position.set(xe-L/2,.045,k*RD);h.receiveShadow=true;scene.add(h);
+   for(const s of[-1,1]){const b=new T.Mesh(new T.BoxGeometry(L,.16,2.2),sw);b.position.set(xe-L/2,.035,k*RD+s*8.6);b.receiveShadow=true;scene.add(b)}}}
  // water
  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=Math.sin(x/128*6.28*3+Math.sin(y/128*6.28*2)*1.5)*.5,b=Math.cos(y/128*6.28*4+Math.sin(x/128*6.28)*1.2)*.5,i=(y*128+x)*4;im.data[i]=128+a*60;im.data[i+1]=128+b*60;im.data[i+2]=255;im.data[i+3]=255}g.putImageData(im,0,0);waterNM=new T.CanvasTexture(c);waterNM.wrapS=waterNM.wrapT=T.RepeatWrapping;waterNM.repeat.set(3,3)}
  const WM=new T.MeshStandardMaterial({color:'#3a7f9e',roughness:.06,metalness:.1,transparent:true,opacity:.86,normalMap:waterNM,normalScale:new T.Vector2(.25,.25)});
+ // one water sheet over the new lands: it shows wherever the ground dips below the water level (river, sea)
+ for(const[x0,x1,z0,z1]of[[OLD-10,WS+900,-900,WS+900],[-900,OLD-10,OLD-10,WS+900]]){const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2),WM);m.position.set((x0+x1)/2,WL,(z0+z1)/2);m.receiveShadow=true;scene.add(m)}
  for(const p of ponds){const m=new T.Mesh(new T.CircleGeometry(p.r+2.2,40).rotateX(-Math.PI/2),WM);m.position.set(p.x,-.32,p.z);m.receiveShadow=true;scene.add(m)}
  const lily=new Inst('lily_A',ponds.length*4,{scale:6,cast:false});let li=0;for(const p of ponds)for(let k=0;k<4;k++){const a=k*1.7+p.x,r=p.r*(.3+hash(k,p.x|0)*.55);lily.set(li++,p.x+Math.cos(a)*r,-.3,p.z+Math.sin(a)*r,a,1+hash(p.z|0,k)*.6)}
  // trees, stumps, rocks, wrecks
@@ -87,7 +92,7 @@ function buildWorld(){
  for(const o of objs)refresh(o);
  // clouds
  for(const k of['cloud_big','cloud_small']){const mt=src=>{const m=src.clone();m.fog=false;m.transparent=true;m.opacity=.95;cloudMats.push(m);return m};iCloud.push(new Inst(k,14,{scale:1,cast:false,recv:false,mat:mt}))}
- for(let i=0;i<28;i++)clouds.push({x:R()*1800-300,z:R()*1800-300,y:120+R()*60,s:10+R()*10,ry:R()*6,k:i%2,i:i>>1});
+ for(let i=0;i<28;i++)clouds.push({x:R()*(WS+600)-300,z:R()*(WS+600)-300,y:120+R()*60,s:10+R()*10,ry:R()*6,k:i%2,i:i>>1});
  // rain
  rainPos=new Float32Array(RN*6);rainGeo=new T.BufferGeometry();rainGeo.setAttribute('position',new T.BufferAttribute(rainPos,3));
  rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:'#b8c8dc',transparent:true,opacity:.45}));rain.frustumCulled=false;scene.add(rain);
@@ -99,7 +104,7 @@ function buildWorld(){
   const fl=[new T.CylinderGeometry(.012,.012,.38,4).translate(0,.19,0),new T.IcosahedronGeometry(.08,0).scale(1,.5,1).translate(0,.4,0),new T.SphereGeometry(.03,5,4).translate(0,.43,0)],fc=['#3a6a2a','#ffffff','#f2c84b'];
   fl.forEach((g,i)=>{const gg=g.index?g.toNonIndexed():g;fl[i]=gg;const n=gg.attributes.position.count,c=new T.Color(fc[i]),a=new Float32Array(n*3);for(let k=0;k<n;k++)a.set([c.r,c.g,c.b],k*3);gg.setAttribute('color',new T.BufferAttribute(a,3));gg.deleteAttribute('uv')});
   iFlow=new Inst([{geo:mergeGeometries(fl),mat:null}],MAX,{cast:false,mat:()=>windMat(new T.MeshStandardMaterial({vertexColors:true,roughness:.7}),.2),colors:true})}
- buildStations();buildYards();buildTowns();buildSafe();
+ buildStations();buildYards();buildTowns();buildSafe();buildCoast();
  for(const o of objs)gAdd(o);
 }
 const roadMat=[],cloudMats=[];

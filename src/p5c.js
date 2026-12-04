@@ -62,7 +62,8 @@ function doAct(o){
  else if(o.t=='wreck'){P.act='loot';oneA(pl,'Interact',{dur:1.1,hitAt:.65,onHit:H('loot'),onEnd:end})}
  else if(o.t=='cont'){P.act='loot';oneA(pl,'Interact',{dur:1,hitAt:.6,onHit:()=>lootCont(o),onEnd:end})}
  else if(o.t=='drop'){P.act='loot';oneA(pl,'Interact',{dur:1.2,hitAt:.6,onHit:openDrop,onEnd:end})}
- else if(o.t=='pond'&&S.tools.rod&&S.water>=70)startFish(o);
+ else if(o.t=='pond'&&S.tools.rod&&(S.water>=70||o.sea))startFish(o);
+ else if(o.t=='pond'&&o.sea){msg('Nước biển mặn, không uống được. Có cần câu thì câu cá biển được');P.act=null}
  else if(o.t=='pond'){P.act='drink';oneA(pl,'PickUp',{dur:1.1,hitAt:.6,onHit:H('drink'),onEnd:end})}
 }
 function hit(o,type){

@@ -4,7 +4,7 @@ let S,P,C,zs=[],drops=[],fires=[],comp=null,WX,pl=null,npcs=[],running=false,pau
 let curTg=null,shotCd=0,actCd=0,zsp=0,flashT=0,hurtT=0,shake=0,hudT=0,mmT=0,saveT=0,aimT=0,gunT=0,deadT=0;
 function mkNpcs(){for(const n of npcs)removeChar(n.c);npcs=[];const r=rng(77),pk=a=>a[r()*a.length|0];
  stations.forEach((s,i)=>{const look=randLook(r()<.5?'m':'f',r,false),c=buildLook(look);npcs.push({name:KEEPN[i],kind:'keep',look,x:s.x+9,z:s.z+1.8,a:Math.PI,c,q:null,emo:3+r()*5})});
- for(let i=0;i<8;i++){const ax=r()<.5,k=1+(r()*3|0),side=r()<.5?-11:11,p=40+r()*(WS-80),look=randLook(['m','f','f','m','m','f','m','f'][i],r,true),c=buildLook(look);npcs.push({name:WANN[i],kind:'wand',look,ax,c:c,lane:k*RD+side,lo:p-45,hi:p+45,p,dir:1,x:ax?p:k*RD+side,z:ax?k*RD+side:p,a:0,q:null,emo:4+r()*6})}
+ for(let i=0;i<8;i++){const ax=r()<.5,k=1+(r()*3|0),side=r()<.5?-11:11,p=40+r()*(OLD+220),look=randLook(['m','f','f','m','m','f','m','f'][i],r,true),c=buildLook(look);npcs.push({name:WANN[i],kind:'wand',look,ax,c:c,lane:k*RD+side,lo:p-45,hi:p+45,p,dir:1,x:ax?p:k*RD+side,z:ax?k*RD+side:p,a:0,q:null,emo:4+r()*6})}
  npcs.push({name:'Lão Hắc',kind:'arms',look:randLook('m',r,false),x:369.6,z:322,a:-Math.PI/2,q:null,emo:3},{name:'Anh Phát',kind:'cars',look:randLook('m',r,false),x:324.5,z:359.5,a:Math.PI,q:null,emo:5});
  for(const n of npcs)if(!n.c)n.c=buildLook(n.look);
  npcs.forEach(n=>{if(n.kind=='keep'||n.kind=='wand')newQuest(n)})}

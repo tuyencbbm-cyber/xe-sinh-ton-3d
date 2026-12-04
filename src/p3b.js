@@ -50,8 +50,9 @@ function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b
  msg('Có tiếng động trong '+BNAME[b.k].toLowerCase()+'... cẩn thận!')}
 
 /* loot */
-const CONTN={fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
-const LOOT={fridge:[['can',.6,1,2],['bottle',.6,1,2],['meat',.25,1,1],['soup',.15,1,1],['berry',.3,1,3]],
+const CONTN={boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
+const LOOT={boat:[['fish',.6,1,3],['money',.5,5,25],['bottle',.4,1,2],['cloth',.35,1,2],['jerry',.15,1,1],['shell',.1,2,4],['flare',.05,1,1]],
+ fridge:[['can',.6,1,2],['bottle',.6,1,2],['meat',.25,1,1],['soup',.15,1,1],['berry',.3,1,3]],
  shelf:[['cloth',.55,1,2],['bandage',.3,1,1],['can',.3,1,1],['money',.5,5,20],['ammo',.15,2,5],['bottle',.25,1,1]],
  chest:[['money',.7,10,35],['ammo',.35,3,8],['cloth',.4,1,2],['shell',.12,2,3],['scrap',.3,1,2]],
  shopshelf:[['can',.75,1,3],['bottle',.75,1,3],['soup',.25,1,2],['berry',.2,2,4],['flare',.04,1,1]],
