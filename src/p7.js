@@ -18,7 +18,7 @@ function updGrass(cx,cz){const GR=QL[qual].gr;for(const p of iGrass.parts.concat
  if(dist(cx,cz,grassC.x,grassC.z)<6)return;grassC.x=cx;grassC.z=cz;const SP=1.5,n=Math.ceil(GR/SP),ox=Math.floor(cx/SP),oz=Math.floor(cz/SP);let gi=0,fi=0;
  const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const gx=ox+a,gz=oz+b,h=hash(gx,gz);if(h>.8)continue;const x=(gx+hash(gx+7,gz))*SP,z=(gz+hash(gx,gz+9))*SP;
-  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||inStation(x,z,1)||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
+  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||inStation(x,z,1)||(inTown(x,z)&&inBld(x,z,-.6))||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
   if(h<.045){iFlow.color(fi,FLC[(h*400|0)%5]);iFlow.set(fi++,x,y,z,h*60,s)}else{_c.setHSL(.23+hash(gx*3,gz)*.07,.5,.36+hash(gx,gz*3)*.2);for(const p of iGrass.parts)p.im.setColorAt(gi,_c);iGrass.set(gi++,x,y,z,h*40,s,0,0,.8+h*.6)}}
  for(const p of iGrass.parts){p.im.count=gi;if(p.im.instanceColor)p.im.instanceColor.needsUpdate=true}for(const p of iFlow.parts)p.im.count=fi}
 const _q2=new T.Quaternion(),_e2=new T.Euler(0,0,0,'YXZ');
@@ -62,9 +62,9 @@ function render(dt){
  // camera
  if(P.inCar&&drag.t<=0&&Math.abs(C.v)>1.5)camYaw+=angd(C.a,camYaw)*Math.min(1,dt*2.2);
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const gy=P.inCar?VH.root.position.y:hAt(P.x,P.z);let dd=P.inCar?12.5:6;const hh=P.inCar?6:3.1;
- {const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
- const tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
+ const gy=P.inCar?VH.root.position.y:hAt(P.x,P.z);let dd=P.inCar?12.5:curB?3.2:6;const hh=P.inCar?6:curB?curB.H+6:3.1;
+ if(!curB){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
+ let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
  const ty=Math.max(gy+hh,hAt(tx,tz)+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
@@ -96,7 +96,7 @@ function begin(){picking=false;document.body.classList.remove('off');['start','p
 function gameOver(){running=false;document.body.classList.add('off');store.del('xesinhton4');$('bLoad').classList.add('hide');$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}
 let last=0;
 function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
+ if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);updTowns(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
  else if(picking&&pvC){pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
   const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);
   pvCam.aspect=W/H;pvCam.position.set(0,ty+lerp(.35,.12,pvF),dd);pvCam.lookAt(0,ty-(W<H?lerp(.55,.25,pvF):0),0);if(W>H)pvCam.setViewOffset(W,H,W*.21,0,W,H);else pvCam.clearViewOffset();pvCam.updateProjectionMatrix();renderer.render(pv,pvCam)}

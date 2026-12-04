@@ -46,7 +46,7 @@ function target(){
  near(P.x,P.z,o=>{if(o.gone||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
-const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế'};
+const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',cont:'Lục đồ'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
  if(P.act=='fish'){stopFish('Thu cần câu');return}
@@ -60,6 +60,7 @@ function doAct(o){
  else if(o.t=='rock'){P.act='mine';if(S.tools.pick){showItem(pl,'pick');oneA(pl,'2H_Melee_Attack_Chop',{dur:.95,hitAt:.5,onHit:H('mine'),onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_B',{dur:.8,hitAt:.5,onHit:H('mine'),onEnd:end})}}
  else if(o.t=='bush'){P.act='pick';oneA(pl,'PickUp',{dur:1,hitAt:.5,onHit:H('pick'),onEnd:end})}
  else if(o.t=='wreck'){P.act='loot';oneA(pl,'Interact',{dur:1.1,hitAt:.65,onHit:H('loot'),onEnd:end})}
+ else if(o.t=='cont'){P.act='loot';oneA(pl,'Interact',{dur:1,hitAt:.6,onHit:()=>lootCont(o),onEnd:end})}
  else if(o.t=='drop'){P.act='loot';oneA(pl,'Interact',{dur:1.2,hitAt:.6,onHit:openDrop,onEnd:end})}
  else if(o.t=='pond'&&S.tools.rod&&S.water>=70)startFish(o);
  else if(o.t=='pond'){P.act='drink';oneA(pl,'PickUp',{dur:1.1,hitAt:.6,onHit:H('drink'),onEnd:end})}

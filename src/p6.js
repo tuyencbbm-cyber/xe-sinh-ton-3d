@@ -26,9 +26,9 @@ function hurtZ(q,dmg,ax,az,by){if(q.animal){hurtA(q,dmg,ax,az);return}if(q.st=='
 function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1});snd(.3,.35,400);let mn=3+(R()*6|0);
  if(q.brute){mn+=30+(R()*30|0);dropAt(q.x,q.z+1,'scrap',3);dropAt(q.x,q.z-1,R()<.5?'medkit':'shell',R()<.5?1:4)}
  if(by)netSend({t:'kill',to:by,n:mn});else{S.kills++;dropAt(q.x,q.z,'money',mn)}if(R()<.3)dropAt(q.x+.9,q.z,R()<.5?'cloth':'scrap',1);if(R()<.2)dropAt(q.x-.9,q.z,'ammo',3)}
-function spawnZ(){
- const ox=fx(),oz=fz();let x,z;const yd=yards.find(y=>dist(y.x,y.z,ox,oz)<160);
- if(yd&&R()<.45){x=yd.x+(R()-.5)*20;z=yd.z-3-R()*12}else{const a=R()*6.28,rr=34+R()*16;x=clamp(ox+Math.sin(a)*rr,5,WS-5);z=clamp(oz+Math.cos(a)*rr,5,WS-5)}
+function spawnZ(at){
+ const ox=fx(),oz=fz();let x,z;if(at){x=at.x;z=at.z}else{const yd=yards.find(y=>dist(y.x,y.z,ox,oz)<160);
+ if(yd&&R()<.45){x=yd.x+(R()-.5)*20;z=yd.z-3-R()*12}else{const a=R()*6.28,rr=34+R()*16;x=clamp(ox+Math.sin(a)*rr,5,WS-5);z=clamp(oz+Math.cos(a)*rr,5,WS-5)}}
  const n={x,z};collide(n,.5);x=n.x;z=n.z;
  const brute=S.day>=3&&((bloodNight()&&!zs.some(q=>q.brute&&q.st!='dead')&&R()<.4)||R()<.04),sk=!brute&&R()<.28+Math.min(.25,S.day*.03),run=!sk&&!brute&&R()<.15;
  const seed=R()*1e9|0,skT=sk?(R()<.5?1:2):0,c=sk?makeChar(skT==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(zLook(seed),{zombie:true});const hp=(30+S.day*6+(sk?10:0))*(brute?7:1);if(brute){c.g.scale.setScalar(1.6);if(dist(x,z,ox,oz)<70)msg('Một con zombie khổng lồ vừa trồi lên gần đây!')}
@@ -49,7 +49,7 @@ function update(dt){
  S.food-=dt*(S.furn.fridge?.12:.16);S.water-=dt*(WX.type=='clear'&&!isN?.27:.22);S.pee+=dt*.2;
  S.energy+=sit?dt*.9:-dt*(.09+(WX.type=='storm'&&!P.inCar?.15:0)+(full?.07:0));
  if(S.food<=0||S.water<=0)S.hp-=dt*1.3;else if(S.food>60&&S.water>60&&S.energy>15&&!full)S.hp+=dt*.35;
- if(WX.type=='storm'&&!P.inCar&&!nearFire(P.x,P.z)&&!S.tools.jacket)S.hp-=dt*.3;
+ if(WX.type=='storm'&&!P.inCar&&!nearFire(P.x,P.z)&&!S.tools.jacket&&!inBld(P.x,P.z))S.hp-=dt*.3;
  for(const k of['food','water','energy','hp','pee'])S[k]=clamp(S[k],0,100);
  if(S.pee>=100&&!update.pw){msg('Mót quá rồi! Đi vệ sinh ngay (bụi cây, trạm xăng hoặc toilet trong xe)');update.pw=1;setTimeout(()=>update.pw=0,15000)}
  if(S.furn.tank&&raining())S.tank=Math.min(50,S.tank+dt*(WX.type=='storm'?1:.5));
@@ -145,7 +145,7 @@ function update(dt){
   if(P.sit&&tgt=='p'&&d<6){standUp();msg('Zombie! Đứng dậy!')}
   collide(q,.4);if(!P.inCar)carPush(q,.4);
   if(cs>6&&dist(q.x,q.z,C.x,C.z)<2.7){q.x+=C.vx*.15;q.z+=C.vz*.15;C.hp-=S.furn.armor?.5:2;snd(.15,.4,500);hurtZ(q,cs*5,C.vx/cs,C.vz/cs)}
-  if(!isN&&!storm){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
+  if(!isN&&!storm&&!inBld(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
   q.y=hAt(q.x,q.z);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
  if(cs>6)for(const q of NET.rzl)if(q.st!='dead'&&q.hitCd<=0&&dist(q.x,q.z,C.x,C.z)<2.7){q.hitCd=.5;C.hp-=S.furn.armor?.5:2;snd(.15,.4,500);hurtZ(q,cs*5,C.vx/cs,C.vz/cs)}
  for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.st=='dead'||b.st=='dead')continue;const d=dist(a.x,a.z,b.x,b.z);if(d<.9&&d>0){const p=(.9-d)/2,nx=(a.x-b.x)/d,nz=(a.z-b.z)/d;a.x+=nx*p;a.z+=nz*p;b.x-=nx*p;b.z-=nz*p}}
@@ -179,6 +179,7 @@ function minimap(){
  const g=$('mm').getContext('2d'),s=208/WS;g.fillStyle='#3f5530';g.fillRect(0,0,208,208);
  g.fillStyle='#55555a';for(let k=0;k<=4;k++){g.fillRect(k*RD*s-2,0,4,208);g.fillRect(0,k*RD*s-2,208,4)}
  g.fillStyle='#4a8fc0';for(const p of ponds){g.beginPath();g.arc(p.x*s,p.z*s,Math.max(2,p.r*s),0,6.28);g.fill()}
+ g.fillStyle='#c8b8a0';for(const b of blds)g.fillRect((b.x-b.hx)*s,(b.z-b.hz)*s,b.hx*2*s,b.hz*2*s);
  g.fillStyle='#8a5ab8';for(const y of yards){g.beginPath();g.arc(y.x*s,y.z*s,5,0,6.28);g.fill()}
  g.fillStyle='#ff7a1a';for(const t of stations)g.fillRect(t.x*s-5,t.z*s-5,10,10);
  g.fillStyle='#fff';for(const n of npcs)if(n.c.g.visible)g.fillRect(n.x*s-1.5,n.z*s-1.5,3,3);

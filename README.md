@@ -14,6 +14,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Thùng tiếp tế thả dù định kỳ, có khói đỏ và chấm đỏ trên bản đồ; mua pháo sáng để tự gọi thùng
 - Cứ 5 ngày có một đêm trăng máu: trời đỏ, zombie kéo đến gấp đôi, có zombie khổng lồ máu trâu đánh rất đau
 - Bẫy chông đặt quanh xe để phòng thủ, áo khoác da giảm sát thương và chống lạnh khi giông bão
+- 4 khu phố rải trên bản đồ (Phố Hoa Sữa, Thị trấn Bến Đò, Xóm Cầu Tre, Phố Chợ Cũ), mỗi khu có nhà dân, cửa hàng tạp hóa, trạm y tế, đồn công an hoặc gara. Nhà nào cũng vào được: mái tự ẩn khi bước vào, lục tủ lạnh, tủ đồ, rương, kệ hàng, tủ thuốc, tủ vũ khí, thùng gỗ để nhặt đồ. Đồ hồi lại sau một thời gian. Trong nhà không có nắng nên có thể có zombie núp sẵn
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
@@ -95,6 +96,7 @@ Cấu trúc:
 - `src/p1.js` — khởi tạo, đồ họa, tải tài nguyên
 - `src/p2.js` — bản đồ, địa hình, va chạm
 - `src/p3.js` — dựng thế giới (cây, đá, đường, nước, mây, mưa, cỏ)
+- `src/p3b.js` — khu phố: dựng nhà, nội thất, lục đồ
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ
@@ -102,6 +104,7 @@ Cấu trúc:
 - `src/p5c.js` — điều khiển, hành động, chiến đấu, hội thoại
 - `src/p5d.js` — menu túi đồ, chế tạo, nhà xe, cửa hàng, cài đặt
 - `src/p6.js` — thời tiết, vật lý xe, zombie, vòng lặp cập nhật, HUD
+- `src/p6c.js` — động vật, câu cá, thùng tiếp tế, trăng máu, bẫy, súng săn
 - `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, phòng
 - `server/server.js` — máy chủ game (trang web + WebSocket)
 - `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động
