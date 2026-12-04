@@ -10,7 +10,7 @@ const {WebSocketServer} = require('ws');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = +process.env.PORT || 8080;
-const PROTO = 1;
+const PROTO = 2;
 const MAX_PLAYERS = 8;
 const MAX_MSG = 24 * 1024;
 
@@ -56,7 +56,7 @@ let last = Date.now();
 setInterval(() => {
   const now = Date.now(), dt = Math.min(5, (now - last) / 1000); last = now;
   for (const r of rooms.values()) {
-    r.time += dt / 15;                      // 15 giây thật = 1 giờ trong game (giống bản chơi đơn)
+    r.time += dt / 30;                      // 30 giây thật = 1 giờ trong game (giống bản chơi đơn)
     if (r.time >= 24) { r.time -= 24; r.day++; }
     r.wxT -= dt;
     if (r.wxT <= 0) { const q = Math.random(); r.wx = q < .42 ? 'clear' : q < .62 ? 'cloudy' : q < .86 ? 'rain' : 'storm'; r.wxT = 50 + Math.random() * 90; }

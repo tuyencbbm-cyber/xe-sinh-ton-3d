@@ -3,7 +3,7 @@
 // Mỗi người tự mô phỏng nhân vật, chiếc xe và zombie quanh mình rồi gửi trạng thái cho người khác.
 // Máy chủ giữ đồng hồ ngày/đêm và thời tiết chung cho cả phòng.
 const NET={ws:null,id:0,on:false,want:null,fatal:false,room:'',peers:new Map(),rz:new Map(),rzl:[],stT:0,zsT:0,retry:0,zid:0,chatOpen:false};
-const NETV=1;
+const NETV=2;
 const allZ=()=>NET.on&&NET.rzl.length?zs.concat(NET.rzl):zs;
 const r2=v=>Math.round(v*100)/100;
 const netDefaultSrv=()=>store.get('xs4_srv')||'';

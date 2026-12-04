@@ -15,7 +15,7 @@ function carPhys(dt,th,st){
  const fx=Math.sin(C.a),fz=Math.cos(C.a),g=Math.min(1,(wet?2.2:9)*dt);
  C.vx+=(fx*C.v-C.vx)*g;C.vz+=(fz*C.v-C.vz)*g;
  C.x=clamp(C.x+C.vx*dt,3,WS-3);C.z=clamp(C.z+C.vz*dt,3,WS-3);
- if(P.inCar)C.fuel=Math.max(0,C.fuel-Math.abs(C.v)*dt*.022*(S.furn.solar?.7:1)-(th?.01*dt:0));
+ if(P.inCar)C.fuel=Math.max(0,C.fuel-Math.abs(C.v)*dt*.014*(S.furn.solar?.7:1)-(th?.006*dt:0));
  for(const k of[-1.5,1.5]){const e={x:C.x+fx*k,z:C.z+fz*k},ox=e.x,oz=e.z;let hitO=null;near(e.x,e.z,o=>{if(solid(o)&&pushOut(e,1.3,o))hitO=o});
   if(hitO){C.x+=e.x-ox;C.z+=e.z-oz;const sp=Math.hypot(C.vx,C.vz);if(sp>9){C.hp-=sp*.35;shake=.3;snd(.25,.5,400);if(hitO.t=='tree')hitO.shk=.4}C.v*=-.3;C.vx*=-.3;C.vz*=-.3}}
 }
@@ -42,12 +42,12 @@ function shootFrom(c,x,y,z,a,rng,dmg,acc){let tz=null,bd=rng;for(const q of(c===
  if(tz&&(bd<14||R()<acc))hurtZ(tz,dmg,Math.sin(aa),Math.cos(aa));
  shootFx(x+Math.sin(aa)*.7,y,z+Math.cos(aa)*.7,ex,ey,ez);netEv({k:'s',p:c===pl?1:0,x1:r2(x+Math.sin(aa)*.7),y1:r2(y),z1:r2(z+Math.cos(aa)*.7),x2:r2(ex),y2:r2(ey),z2:r2(ez)});return aa}
 function update(dt){
- S.time+=dt/15;if(S.time>=24){S.time-=24;S.day++;msg('Bắt đầu ngày '+S.day)}
+ S.time+=dt/30;if(S.time>=24){S.time-=24;S.day++;msg('Bắt đầu ngày '+S.day)}
  const isN=night();if(update.n!==undefined&&isN&&!update.n)msg(bloodNight()?'TRĂNG MÁU! Bầy xác sống kéo đến, có cả con khổng lồ!':S.day%5==4?'Đêm xuống... mai là đêm trăng máu, chuẩn bị đi!':'Đêm xuống... xác sống đang trồi lên!');if(update.n&&!isN)msg('Trời sáng! Zombie cháy dưới nắng');update.n=isN;
  weather(dt);WIND.value+=dt*(WX.type=='storm'?2.2:1);
  const sit=P.inCar&&S.furn.sofa&&Math.abs(C.v)<1.5,full=S.pee>=80;
- S.food-=dt*(S.furn.fridge?.21:.28);S.water-=dt*(WX.type=='clear'&&!isN?.46:.38);S.pee+=dt*.2;
- S.energy+=sit?dt*.9:-dt*(.15+(WX.type=='storm'&&!P.inCar?.25:0)+(full?.12:0));
+ S.food-=dt*(S.furn.fridge?.12:.16);S.water-=dt*(WX.type=='clear'&&!isN?.27:.22);S.pee+=dt*.2;
+ S.energy+=sit?dt*.9:-dt*(.09+(WX.type=='storm'&&!P.inCar?.15:0)+(full?.07:0));
  if(S.food<=0||S.water<=0)S.hp-=dt*1.3;else if(S.food>60&&S.water>60&&S.energy>15&&!full)S.hp+=dt*.35;
  if(WX.type=='storm'&&!P.inCar&&!nearFire(P.x,P.z)&&!S.tools.jacket)S.hp-=dt*.3;
  for(const k of['food','water','energy','hp','pee'])S[k]=clamp(S[k],0,100);
@@ -78,7 +78,7 @@ function update(dt){
   if(m>.7){P.hold=(P.hold||0)+dt;P.rel=0}else if((P.rel=(P.rel||0)+dt)>.25)P.hold=0;
   const wantRun=(P.run||K.ShiftLeft||K.ShiftRight||P.hold>=2)&&m>.5&&S.energy>5&&!full;P.running=wantRun&&m>.15;
   const sp=(S.energy<=0?2.2:wantRun?7.2:3.7)*(raining()?.92:1)*(full?.75:1);
-  if(P.running){S.energy-=dt*1.1;S.water-=dt*.12;update.rd=(update.rd||0)-dt;if(update.rd<=0){update.rd=.12;dust(P.x-Math.sin(P.a)*.3,hAt(P.x,P.z)+.05,P.z-Math.cos(P.a)*.3,1,'#b8a888',.3)}}
+  if(P.running){S.energy-=dt*.7;S.water-=dt*.07;update.rd=(update.rd||0)-dt;if(update.rd<=0){update.rd=.12;dust(P.x-Math.sin(P.a)*.3,hAt(P.x,P.z)+.05,P.z-Math.cos(P.a)*.3,1,'#b8a888',.3)}}
   if(P.sit){S.energy+=dt*(nearFire(P.x,P.z)?2.2:1.3);if(S.food>30&&S.water>30)S.hp+=dt*.4}
   P.spd=m>.15?sp*m:0;
   if(m>.15){P.x+=wdx*sp*dt;P.z+=wdz*sp*dt;if(aimT<=0){const ta=Math.atan2(wdx,wdz);P.a+=angd(ta,P.a)*Math.min(1,dt*12)}}
