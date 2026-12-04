@@ -23,6 +23,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Tạp hóa: 4 dãy kệ hàng hai mặt (đồ hộp, nước, súp), kệ gia dụng (vải, băng gạc), quầy thuốc (băng gạc, hộp cứu thương), tủ lạnh và quầy thu ngân
   - Đồn công an: quầy tiếp dân, bàn làm việc, phòng tạm giam, giá súng (súng lục, súng săn, đạn), tủ cá nhân, thùng đạn và két sắt nhiều tiền
   - Gara: cầu nâng xe, tường dụng cụ và bàn sửa xe (bộ sửa xe, sắt vụn), kệ can xăng, kệ phụ tùng
+- **Vùng Xanh** (khu an toàn) quanh trạm xăng ở ngã tư gần điểm xuất phát: rào bê tông viền xanh, cổng có biển "VÙNG XANH · CẤM GIAO TRANH" ở mỗi đường vào, cờ xanh và vạch sáng trên mặt đất đánh dấu ranh giới. Trong vùng không dùng được vũ khí (nút bắn chuyển thành "Cấm"), không bị tấn công, zombie không sinh ra và không vào được (đến rào là quay đi), thú dữ không vào và lợn rừng thôi húc. Máu hồi nhanh hơn khi đủ ăn uống. Có chủ trạm xăng để mua bán. Trên màn hình hiện nhãn VÙNG XANH khi đang ở trong, bản đồ tô vùng màu xanh, có nút dẫn đường "Vùng xanh"
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
@@ -121,6 +122,7 @@ Cấu trúc:
 - `src/p2.js` — bản đồ, địa hình, va chạm
 - `src/p3.js` — dựng thế giới (cây, đá, đường, nước, mây, mưa, cỏ)
 - `src/p3b.js` — khu phố: dựng nhà, nội thất, lục đồ
+- `src/p3c.js` — Vùng Xanh: hàng rào, cổng, cờ, luật cấm giao tranh
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ

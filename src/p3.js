@@ -99,7 +99,7 @@ function buildWorld(){
   const fl=[new T.CylinderGeometry(.012,.012,.38,4).translate(0,.19,0),new T.IcosahedronGeometry(.08,0).scale(1,.5,1).translate(0,.4,0),new T.SphereGeometry(.03,5,4).translate(0,.43,0)],fc=['#3a6a2a','#ffffff','#f2c84b'];
   fl.forEach((g,i)=>{const gg=g.index?g.toNonIndexed():g;fl[i]=gg;const n=gg.attributes.position.count,c=new T.Color(fc[i]),a=new Float32Array(n*3);for(let k=0;k<n;k++)a.set([c.r,c.g,c.b],k*3);gg.setAttribute('color',new T.BufferAttribute(a,3));gg.deleteAttribute('uv')});
   iFlow=new Inst([{geo:mergeGeometries(fl),mat:null}],MAX,{cast:false,mat:()=>windMat(new T.MeshStandardMaterial({vertexColors:true,roughness:.7}),.2),colors:true})}
- buildStations();buildYards();buildTowns();
+ buildStations();buildYards();buildTowns();buildSafe();
  for(const o of objs)gAdd(o);
 }
 const roadMat=[],cloudMats=[];

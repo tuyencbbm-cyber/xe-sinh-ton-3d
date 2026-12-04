@@ -54,7 +54,7 @@ function netWorld(m){if(!S)return;
  let d=Math.abs(m.time-S.time);d=Math.min(d,24-d);if(d>.06||m.day!=S.day){S.time=m.time;S.day=m.day}
  WX.t=999;if(WX.type!=m.wx&&WXT_OK.has(m.wx)){WX.type=m.wx;if(running)msg(m.wx=='storm'?'Giông bão kéo đến! Tìm chỗ trú':WNAME[m.wx])}}
 const WXT_OK=new Set(['clear','cloudy','rain','storm']);
-function netDmg(n,from){if(!running||!S||S.hp<=0||deadT)return;
+function netDmg(n,from){if(!running||!S||S.hp<=0||deadT||P.safe)return;
  if(P.inCar){C.hp-=S.furn.armor?2.5:6;shake=.15}
  else{S.hp-=n*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)}
 

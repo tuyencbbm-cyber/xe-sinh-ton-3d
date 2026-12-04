@@ -26,7 +26,7 @@ function aniMesh(k){const g=new T.Group(),legs=[],B=(w,h,d,c,x,y,z,p=g)=>{const 
   for(let i=0;i<5;i++)B(.06,.16,.14,'#2a201a',0,1.1,.3-i*.16);for(const[x,z]of[[-.18,.4],[.18,.4],[-.18,-.4],[.18,-.4]])leg(x,z,.48,'#3a2c24',.07);void h}
  scene.add(g);return{g,legs}}
 function spawnAni(){const ox=fx(),oz=fz();for(let t=0;t<8;t++){const a=R()*6.28,r=50+R()*45,x=ox+Math.sin(a)*r,z=oz+Math.cos(a)*r;
-  if(x<8||z<8||x>WS-8||z>WS-8||roadD(x,z)<9||inTown(x,z,5)||inStation(x,z,8)||inYard(x,z,6)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+4))continue;
+  if(x<8||z<8||x>WS-8||z>WS-8||roadD(x,z)<9||inSafe(x,z,12)||inTown(x,z,5)||inStation(x,z,8)||inYard(x,z,6)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+4))continue;
   const q=R(),k=q<.42?'rabbit':q<.85?'deer':'boar',d=ANI[k],{g,legs}=aniMesh(k),n=k=='rabbit'?1:R()<.5?2:1;
   for(let i=0;i<n;i++){const m=i?aniMesh(k):{g,legs},ax=x+i*2.2,az=z+i*1.5;anims.push({animal:1,k,d,g:m.g,legs:m.legs,x:ax,z:az,y:hAt(ax,az),a:R()*6.28,hp:d.hp,st:'wander',t:R()*3,tx:ax,tz:az,ph:R()*6,cd:0,dt:0,hitCd:0})}return}}
 function hurtA(an,dmg,ax,az){if(an.st=='dead')return;an.hp-=dmg;ftext('-'+(dmg|0),an.x,an.y+1.6,an.z,'#ff9a7a');puff(an.x,an.y+.8,an.z,'#7a1a12',5);an.x+=ax*.2;an.z+=az*.2;
@@ -39,14 +39,14 @@ function updAnims(dt,isN){
   if(an.st=='dead'){an.dt+=dt;g.rotation.z=Math.min(1.5,an.dt*4);if(an.dt>4)g.position.y-=dt*.5;if(an.dt>6){scene.remove(g);return false}return true}
   const pd=dist(an.x,an.z,px,pz);if(pd>170){scene.remove(g);return false}
   let sp=0,dx=0,dz=0;an.t-=dt;an.hitCd-=dt;an.cd-=dt;
-  if(d.agg&&an.st=='wander'&&!P.inCar&&!deadT&&pd<11)an.st='charge',an.t=8;
+  if(d.agg&&an.st=='wander'&&!P.inCar&&!deadT&&!P.safe&&pd<11)an.st='charge',an.t=8;
   if(!d.agg&&pd<d.scare&&an.st!='flee'){an.st='flee';an.t=5}
   if(an.st=='flee'){dx=an.x-px;dz=an.z-pz;sp=d.run;if(an.t<=0&&pd>d.scare*2)an.st='wander'}
-  else if(an.st=='charge'){dx=P.x-an.x;dz=P.z-an.z;sp=d.run;if(P.inCar||deadT||pd>30||an.t<=0)an.st='wander';
-   if(pd<1.7&&an.cd<=0){an.cd=1.4;S.hp-=9*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;snd(.15,.4,300);if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35});if(P.sit)standUp();an.x-=dx/pd*.8;an.z-=dz/pd*.8}}
+  else if(an.st=='charge'){dx=P.x-an.x;dz=P.z-an.z;sp=d.run;if(P.inCar||deadT||P.safe||pd>30||an.t<=0)an.st='wander';
+   if(pd<1.7&&an.cd<=0&&!P.safe){an.cd=1.4;S.hp-=9*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;snd(.15,.4,300);if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35});if(P.sit)standUp();an.x-=dx/pd*.8;an.z-=dz/pd*.8}}
   else{if(an.t<=0){an.t=3+R()*5;if(R()<.6){const a=R()*6.28;an.tx=an.x+Math.sin(a)*8;an.tz=an.z+Math.cos(a)*8}else{an.tx=an.x;an.tz=an.z}}dx=an.tx-an.x;dz=an.tz-an.z;if(Math.hypot(dx,dz)>.5)sp=d.walk}
   const m=Math.hypot(dx,dz);if(m>.01&&sp){dx/=m;dz/=m;an.x+=dx*sp*dt;an.z+=dz*sp*dt;an.a+=angd(Math.atan2(dx,dz),an.a)*Math.min(1,dt*8)}
-  an.x=clamp(an.x,4,WS-4);an.z=clamp(an.z,4,WS-4);collide(an,.45);carPush(an,.45);netPush(an,.45);
+  an.x=clamp(an.x,4,WS-4);an.z=clamp(an.z,4,WS-4);collide(an,.45);safePush(an,1);carPush(an,.45);netPush(an,.45);
   if(cs>6&&an.hitCd<=0&&dist(an.x,an.z,C.x,C.z)<2.6){an.hitCd=.6;hurtA(an,cs*5,C.vx/cs,C.vz/cs)}
   an.y=hAt(an.x,an.z);an.ph+=dt*(sp?sp*2.4:0);const hop=an.k=='rabbit'&&sp?Math.abs(Math.sin(an.ph*.8))*.35:0;
   g.position.set(an.x,an.y+hop,an.z);g.rotation.y=an.a;an.legs.forEach((l,i)=>{l.rotation.x=sp?Math.sin(an.ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.7:0});

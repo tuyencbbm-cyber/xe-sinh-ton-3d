@@ -17,6 +17,10 @@ const towns=[],blds=[];
 const rectD=(x,z,r)=>Math.hypot(Math.max(r.x0-x,0,x-r.x1),Math.max(r.z0-z,0,z-r.z1));
 const inTown=(x,z,m=0)=>towns.some(t=>rectD(x,z,t)<=m);
 const inBld=(x,z,m=0)=>blds.find(b=>Math.abs(x-b.x)<b.hx-m&&Math.abs(z-b.z)<b.hz-m)||null;
+/* green zone (safe zone): no fighting, no zombies or wild animals inside */
+const SZ={x:330,z:326,r:47,name:'Vùng Xanh'};
+const inSafe=(x,z,m=0)=>dist(x,z,SZ.x,SZ.z)<SZ.r+m;
+function safePush(e,m=1){const dx=e.x-SZ.x,dz=e.z-SZ.z,d=Math.hypot(dx,dz),R_=SZ.r+m;if(d>=R_)return false;const k=d>.01?R_/d:0;if(k){e.x=SZ.x+dx*k;e.z=SZ.z+dz*k}else e.x=SZ.x+R_;return true}
 {const rt=rng(SEED+99),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rt()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},TN=['Phố Hoa Sữa','Thị trấn Bến Đò','Xóm Cầu Tre','Phố Chợ Cũ','Khu Đồi Thông','Phố Ga'];
  const cand=[];for(let r=1;r<4;r++)for(let k=0;k<4;k++)for(const ax of[0,1])cand.push({ax,road:r*RD,a:k*RD+78,b:k*RD+222});
  for(let i=cand.length-1;i>0;i--){const j=rt()*(i+1)|0;[cand[i],cand[j]]=[cand[j],cand[i]]}
@@ -93,6 +97,7 @@ for(let k=0;k<5200;k++){
  else if(q<.78){const m=ROCKM[r0()*5|0];o={t:'rock',m,r:(m=='rock_A'?1.1:m=='rock_E'?1.3:1)*sc,max:5,sc}}
  else if(q<.94){o={t:'bush',m:'bush',r:.8,max:1,sc}}
  else{if(roadD(x,z)>60)continue;o={t:'wreck',m:CARM[r0()*5|0],r:2,max:1,sc:1}}
+ if(inSafe(x,z,4))continue;
  Object.assign(o,{x,z,ry,hp:o.max,gone:0,y:hAt(x,z)});o.i=take(o.m);objs.push(o)}
 for(const p of ponds)objs.push(p);
 // clusters of forest decoration (no interaction)
