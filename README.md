@@ -76,6 +76,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Chùa Thiên Mụ**: tháp Phước Duyên bảy tầng bát giác, lầu chuông, nhà bia, chánh điện và cổng tam quan
     - **Cầu Vàng**: cây cầu vàng uốn cong cao gần 7 m nối hai gò đồi trồng hoa, đỡ bởi **hai bàn tay đá khổng lồ** phủ rêu; đi bộ hay chạy xe qua cầu được
     - **Tháp Bà Po Nagar**: nền gạch cao, tháp chính nhiều tầng và hai tháp nhỏ kiểu Chăm, hàng cột gạch của tiền đình phía trước
+    - **Zombie lảng vảng quanh các địa danh** cả ngày lẫn đêm: tới gần là chúng trồi lên từng tốp quanh khu đó (cả bên trong chợ và nhà thờ), ban đêm đông hơn. Ban ngày chúng không bị nắng đốt khi còn quanh địa danh, chỉ cháy khi đuổi theo bạn ra xa. Hạ chúng rơi nhiều tiền hơn zombie thường
     - Các đền, chùa, nhà thờ có **hòm công đức** lục được tiền, đôi khi vàng cục. Bản đồ lớn và bản đồ nhỏ ghi tên các địa danh (🏛), chạm vào tên trên bản đồ lớn để dẫn đường tới
   - Cầu xây dạng vòm, giữa cầu cao 4 m để ca nô qua được, trụ cầu chừa luồng ở giữa dòng
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới

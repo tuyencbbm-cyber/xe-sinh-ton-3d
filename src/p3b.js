@@ -46,7 +46,7 @@ function updTowns(dt){townT-=dt;if(townT>0)return;townT=.25;
  const nb=S&&!P.inCar?inBld(P.x,P.z,-.1):null;
  if(nb!==curB){if(curB)curB.rg.visible=true;if(nb){nb.rg.visible=false;if(!nb.shell)enterBld(nb)}curB=nb}
  const t=S?towns.find(q=>rectD(fx(),fz(),q)<2):null;if(t!==curTown){curTown=t;if(t&&running)msg('Đến '+t.name+'. Vào nhà lục tủ, kệ, rương để tìm đồ')}
- const lm=S?inLmk(fx(),fz(),-4):null;if(lm!==curLmk){curLmk=lm;if(lm&&running)msg('Đến '+lm.n+(LMSUB[lm.k]?' · '+LMSUB[lm.k]:''))}}
+ const lm=S?inLmk(fx(),fz(),-4):null;if(lm!==curLmk){curLmk=lm;if(lm&&running)msg('Đến '+lm.n+(LMSUB[lm.k]?' · '+LMSUB[lm.k]:'')+'. Coi chừng zombie lảng vảng quanh đây!')}}
 function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b.amb=now+240;
  const ch=(night()?.5:.28)*(b.k=='police'?1.4:1);if(R()>ch)return;
  const n=b.k=='house'?1:1+(R()<.5?1:0);for(let i=0;i<n;i++){const[x,z]=b.W((R()-.5)*(b.w-3),b.d/2-1.4);spawnZ({x,z},b.k=='police'?'pol':b.k=='clinic'?'med':0)}

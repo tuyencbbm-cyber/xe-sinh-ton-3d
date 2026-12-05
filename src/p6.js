@@ -28,7 +28,7 @@ function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death
  if(q.sol){mn+=8+(R()*12|0);if(R()<.5)dropAt(q.x+.9,q.z-.6,R()<.5?'rammo':'ammo',4+(R()*5|0));if(R()<.12)dropAt(q.x-.6,q.z+.9,'mgammo',20)}
  if(q.uni=='pol'&&R()<.35)dropAt(q.x+.8,q.z-.5,'ammo',3+(R()*4|0));if(q.uni=='min'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'scrap',1+(R()*2|0));if(R()<.06)dropAt(q.x-.6,q.z+.8,'gold',1)}if(q.uni=='med'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'bandage',1);if(R()<.08)dropAt(q.x-.6,q.z+.8,'medkit',1)}
  if(q.brute){mn+=30+(R()*30|0);dropAt(q.x,q.z+1,'scrap',3);dropAt(q.x,q.z-1,R()<.5?'medkit':'shell',R()<.5?1:4)}
- if(by)netSend({t:'kill',to:by,n:mn});else{S.kills++;dropAt(q.x,q.z,'money',mn)}if(R()<.3)dropAt(q.x+.9,q.z,R()<.5?'cloth':'scrap',1);if(R()<.2)dropAt(q.x-.9,q.z,'ammo',3)}
+ if(q.lm)mn+=3+(R()*5|0);if(by)netSend({t:'kill',to:by,n:mn});else{S.kills++;dropAt(q.x,q.z,'money',mn)}if(R()<.3)dropAt(q.x+.9,q.z,R()<.5?'cloth':'scrap',1);if(R()<.2)dropAt(q.x-.9,q.z,'ammo',3)}
 function spawnZ(at,uni){const sol=uni=='sol';
  const ox=fx(),oz=fz();let x,z;if(at){x=at.x;z=at.z}else{const yd=yards.find(y=>dist(y.x,y.z,ox,oz)<160);
  if(yd&&R()<.45){x=yd.x+(R()-.5)*20;z=yd.z-3-R()*12}else{const a=R()*6.28,rr=34+R()*16;x=clamp(ox+Math.sin(a)*rr,5,WS-5);z=clamp(oz+Math.cos(a)*rr,5,WS-5)}}
@@ -36,13 +36,21 @@ function spawnZ(at,uni){const sol=uni=='sol';
  const brute=!uni&&S.day>=3&&((bloodNight()&&!zs.some(q=>q.brute&&q.st!='dead')&&R()<.4)||R()<.04),sk=!uni&&!brute&&R()<.28+Math.min(.25,S.day*.03),run=!sk&&!brute&&R()<(sol?.35:.15);
  const seed=R()*1e9|0,skT=sk?(R()<.5?1:2):0,c=sk?makeChar(skT==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(uni?uniLook(uni,seed):zLook(seed),{zombie:true});const hp=sol?60+S.day*8:(30+S.day*6+(sk?10:0))*(brute?7:1);if(brute){c.g.scale.setScalar(1.6);if(dist(x,z,ox,oz)<70)msg('Một con zombie khổng lồ vừa trồi lên gần đây!')}
  const q={id:++NET.zid,seed,skT,c,x,z,y:hAt(x,z),a:R()*6,hp,max:hp,sk,run,brute,sol:sol?1:0,uni:uni||0,sp:sol&&!run?2.3+R()*.5+S.day*.05:brute?1.3+S.day*.03:run?4.4+R()*.6:1.6+R()*.6+S.day*.06,cd:0,st:'rise',dt:0};
- c.g.position.set(x,q.y,z);oneA(c,'Spawn_Ground_Skeletons',{dur:2.2,onEnd:()=>{if(q.st=='rise')q.st='walk'}});dust(x,q.y+.2,z,6,'#7a6a50',1.2);zs.push(q)}
+ c.g.position.set(x,q.y,z);oneA(c,'Spawn_Ground_Skeletons',{dur:2.2,onEnd:()=>{if(q.st=='rise')q.st='walk'}});dust(x,q.y+.2,z,6,'#7a6a50',1.2);zs.push(q);return q}
 // military base: soldier zombies stand guard day and night
 let baseT=0,baseWas=false;
 function updBase(dt){const x=fx(),z=fz(),inB=inBase(x,z,30)&&!deadT;
  if(inB&&!baseWas&&inBase(x,z,5))msg('CĂN CỨ QUÂN SỰ: lính zombie canh gác ngày đêm. Hòm vũ khí, thùng đạn, xe tải và trực thăng có đồ quân dụng');if(inBase(x,z,5))baseWas=true;else if(!inB)baseWas=false;
  if(!inB)return;baseT-=dt;const n=zs.filter(q=>q.sol&&q.st!='dead').length;
  if(baseT<=0&&n<(mobile?4:6)+Math.min(4,S.day)){baseT=3.5;for(let k=0;k<6;k++){const px=BASE.x0+8+R()*(BASE.x1-BASE.x0-16),pz=BASE.z0+8+R()*(BASE.z1-BASE.z0-16);if(dist(px,pz,x,z)>16){spawnZ({x:px,z:pz},'sol');break}}}}
+// the landmarks draw a crowd: zombies roam around each one day and night (in the sun they burn only once they stray from it)
+let lmzT=0;
+function updLmZ(dt){lmzT-=dt;if(lmzT>0||deadT)return;lmzT=2.5;const x=fx(),z=fz(),L=inLmk(x,z,70);if(!L)return;
+ if(zs.filter(q=>q.st!='dead').length>(mobile?18:26))return;const n=zs.filter(q=>q.lm===L&&q.st!='dead').length;
+ const cap=(mobile?5:8)+Math.min(4,S.day>>1)+(night()?2:0);let m=Math.min(3,cap-n);if(m<=0)return;
+ for(let k=0;k<24&&m>0;k++){const a=R()*6.283,r=L.r*.25+R()*(L.r*.8+8),px=L.x+Math.sin(a)*r,pz=L.z+Math.cos(a)*r;if(dist(px,pz,x,z)<16||roadD(px,pz)<9)continue;
+  const q=spawnZ({x:px,z:pz});if(q){q.lm=L;m--}}}
+const lmHome=q=>q.lm&&dist(q.x,q.z,q.lm.x,q.lm.z)<q.lm.r+40;
 // police stations and clinics keep their staff: uniformed zombies inside when you come near
 let staffT=0;
 function updStaff(dt){staffT-=dt;if(staffT>0||deadT)return;staffT=1.5;const x=fx(),z=fz(),now=performance.now()/1000;
@@ -179,7 +187,7 @@ function update(dt){
   else{if(dist(n.x,n.z,P.x,P.z)<7&&!P.inCar)n.a+=angd(Math.atan2(P.x-n.x,P.z-n.z),n.a)*Math.min(1,dt*5);n.emo-=dt;if(n.emo<=0&&!c.one){n.emo=5+R()*8;oneA(c,R()<.5?'Interact':'Idle_B',{dur:R()<.5?1.3:2})}if(!c.one)loopA(c,'Idle')}
   if(dist(n.x,n.z,fx(),fz())<90){c.g.position.set(n.x,hAt(n.x,n.z),n.z);c.g.rotation.y=n.a;updChar(c,dt)}}
  // zombies
- updBase(dt);updMine(dt);updStaff(dt);zsp-=dt;const storm=WX.type=='storm',cap=Math.min(mobile?16:26,isN?(4+S.day*2)*(bloodNight()?1.8:1):storm?3:0),alive=zs.filter(q=>q.st!='dead').length*(1+.6*nearPeers());
+ updBase(dt);updMine(dt);updStaff(dt);updLmZ(dt);zsp-=dt;const storm=WX.type=='storm',cap=Math.min(mobile?16:26,isN?(4+S.day*2)*(bloodNight()?1.8:1):storm?3:0),alive=zs.filter(q=>q.st!='dead').length*(1+.6*nearPeers());
  if(alive<cap&&zsp<=0){zsp=isN?Math.max(bloodNight()?.5:1,2.6-S.day*.12)*(bloodNight()?.5:1):6;spawnZ()}
  const cs=Math.hypot(C.vx,C.vz);
  for(const q of zs){const c=q.c;
@@ -201,7 +209,7 @@ function update(dt){
   if(P.sit&&tgt=='p'&&d<6&&!sf){standUp();msg('Zombie! Đứng dậy!')}
   collide(q,.4);safePush(q,1);if(!P.inCar)carPush(q,.4);else mvPush(q,.4);
   if(cs>ramMin()&&carHit(q.x,q.z,2.7)){const rk=hasMod('ram')?2:1;q.x+=C.vx*.15*rk;q.z+=C.vz*.15*rk;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
-  if(!isN&&!storm&&!q.sol&&!inBld(q.x,q.z)&&!inTun(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
+  if(!isN&&!storm&&!q.sol&&!lmHome(q)&&!inBld(q.x,q.z)&&!inTun(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
   q.y=Math.max(hAt(q.x,q.z),WL-1.3);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
  if(cs>ramMin())for(const q of NET.rzl)if(q.st!='dead'&&q.hitCd<=0&&carHit(q.x,q.z,2.7)){q.hitCd=.5;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
  for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.st=='dead'||b.st=='dead')continue;const d=dist(a.x,a.z,b.x,b.z);if(d<.9&&d>0){const p=(.9-d)/2,nx=(a.x-b.x)/d,nz=(a.z-b.z)/d;a.x+=nx*p;a.z+=nz*p;b.x-=nx*p;b.z-=nz*p}}
