@@ -210,7 +210,7 @@ function hud(tg){
  $('bpee').style.setProperty('--c',S.pee>=80?'#e0483a':'#c9a227');
  $('info').innerHTML=`Ngày ${S.day} · ${fmtT(S.time)}<br>${WNAME[WX.type]}<br><b>$${S.money}</b> · ${P.mv?mvInfo():(P.inCar&&hasMod('mg'))||boatMG()?'Súng máy '+(S.inv.mgammo||0):GUNS[curW()]?GUNS[curW()].n+' '+(RLD.w===curW()?'<b>đang nạp…</b>':ammoTxt(curW())):WPN_N[handItem()]}${bloodNight()?'<br><b style="color:#ff5a4a">Trăng máu</b>':''}${comp?`<br>${comp.name}: ${comp.hp|0} máu`:''}${NET.on?`<br><b>Online ${NET.count}</b>${NET.party?' · Tổ đội '+NET.party.members.length+'/'+NET.pmax:''}`:NET.want?'<br>Đang kết nối…':''}`;
  const ba=$('bAct');ba.textContent=P.mv?mvActLabel():P.inCar?'Nhà xe':P.act=='fish'?'Thu cần':P.boat?boatActLabel():tg?(tg.kind?'Nói chuyện':labelOf(tg)):'Hành động';ba.classList.toggle('off',!P.mv&&!P.inCar&&!tg&&P.act!='fish'&&!(P.boat&&boatActLabel()!='Hành động'));
- const bc=$('bCar'),nbB=nearBoat(),nb=nbB&&!(dist(P.x,P.z,C.x,C.z)<4),nmv=!nb&&!(dist(P.x,P.z,C.x,C.z)<4)&&nearMV();bc.textContent=P.mv?(P.mv.k=='tank'?'Ra khỏi xe':'Ra khỏi máy bay'):P.inCar?'Xuống xe':P.boat?'Lên bờ':nmv?mvEnterLabel(nmv):nb?(nbB.by&&nbB.by!==meId()?'Đi nhờ tàu':'Lên tàu'):'Lên xe';bc.classList.toggle('off',P.mv?(P.mv.air||Math.abs(P.mv.v)>3):!P.inCar&&!P.boat&&!nb&&!nmv&&dist(P.x,P.z,C.x,C.z)>5);
+ const bc=$('bCar'),nbB=nearBoat(),nb=nbB&&!(dist(P.x,P.z,C.x,C.z)<4),nmv=!nb&&!(dist(P.x,P.z,C.x,C.z)<4)&&nearMV();bc.textContent=P.mv?(P.mv.k=='tank'?'Ra khỏi xe':'Ra khỏi máy bay'):P.inCar?'Xuống xe':P.boat?'Lên bờ':nmv?mvEnterLabel(nmv):nb?(nbB.by&&nbB.by!==meId()?(nbB.T.row?'Đi nhờ thuyền':'Đi nhờ tàu'):nbB.T.row?'Lên thuyền':'Lên tàu'):'Lên xe';bc.classList.toggle('off',P.mv?(P.mv.air||Math.abs(P.mv.v)>3):!P.inCar&&!P.boat&&!nb&&!nmv&&dist(P.x,P.z,C.x,C.z)>5);
  $('bRun').classList.toggle('on',!!P.run||!!P.running);$('bJump').classList.toggle('off',P.inCar||P.boat||!!P.mv);{const jl=P.swim?(SWM.dv?'Nổi lên':'Lặn'):'Nhảy',bj=$('bJump');if(bj.textContent!=jl)bj.textContent=jl}const bw=$('bWpn');bw.classList.toggle('hide',!GUNK.some(k=>S.tools[k]));bw.textContent={gun:'Lục',smg:'Tiểu liên',shotgun:'Săn',rifle:'Trường',sniper:'Tỉa',gatling:'Gatling',mortar:'Cối'}[curW()]||(S.tools.bat?'Gậy':'Dao');{const rb=$('bRel'),gw=!!GUNS[curW()]&&!P.mv&&!((P.inCar&&hasMod('mg'))||boatMG());rb.classList.toggle('hide',!gw);if(gw){const w=curW(),rl=RLD.w===w;rb.classList.toggle('on',rl);rb.classList.toggle('off',!rl&&(magOf(w)>=magCap(w)||!(S.inv[GUNS[w].am]>0)));const t=rl?'Đang nạp':'Nạp đạn';if(rb.textContent!=t)rb.textContent=t}}
  $('bShoot').textContent=P.safe?'Cấm':P.mv?mvShootLabel():(P.inCar&&hasMod('mg'))||boatMG()?'Súng máy':P.inCar||curW()!='knife'?'Bắn':'Chém';$('bShoot').classList.toggle('off',!!P.safe);$('bSit').classList.toggle('on',!!P.sit);$('bRun').classList.toggle('off',P.inCar||!!P.mv);$('bSit').classList.toggle('off',P.inCar||!!P.mv);
  $('bWC').classList.toggle('hide',!(S.pee>=35&&busy<=0&&wcSpot()));
@@ -290,7 +290,7 @@ function minimap(){
  if(NAV){navDraw(g,M,2.2/1);const[a,b]=M(NAV.x,NAV.z);if(inV(NAV.x,NAV.z))mmIcon(g,'flag',a,b)}
  if(AD&&inV(AD.x,AD.z))mmIcon(g,'drop',...M(AD.x,AD.z));if(MD&&!MD.open&&inV(MD.x,MD.z))mmIcon(g,'drop',...M(MD.x,MD.z));
  for(const V of S.mvs||[])if(inV(V.x,V.z))mmCar(g,...M(V.x,V.z),ang(V.a),V.k=='tank'?'#9aa86a':'#d8e0ea',(V.k=='tank'?5:6)*(P.mv===V?1.3:1));
- for(const B of FLEET)if(inV(B.x,B.z))mmCar(g,...M(B.x,B.z),ang(B.a),B.k=='mil'?'#8a9a6a':'#ff6a4a',(B.k=='cano'?4:6)*(P.boat===B?1.3:1));if(inV(C.x,C.z))mmCar(g,...M(C.x,C.z),ang(C.a),'#f4efe4',P.inCar?7:5.5);
+ for(const B of FLEET)if(inV(B.x,B.z))mmCar(g,...M(B.x,B.z),ang(B.a),B.k=='mil'?'#8a9a6a':B.k=='row'?'#d8a060':'#ff6a4a',(B.k=='row'?3.2:B.k=='cano'?4:6)*(P.boat===B?1.3:1));if(inV(C.x,C.z))mmCar(g,...M(C.x,C.z),ang(C.a),'#f4efe4',P.inCar?7:5.5);
  if(!P.inCar)mmArrow(g,R,R,ang(P.a),'#5ab0ff',8);
  g.restore();
  // off-screen pointers on the rim
@@ -316,7 +316,7 @@ function bigMap(){
  for(const p of NET.peers.values())if(p.init&&inParty(p.id)){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#7ce88a',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#3ee86a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
  if(NAV){navDraw(g,M,3);mmIcon(g,'flag',...M(NAV.x,NAV.z),1.3)}
  if(AD)mmIcon(g,'drop',...M(AD.x,AD.z),1.3);if(MD&&!MD.open)mmIcon(g,'drop',...M(MD.x,MD.z),1.3);for(const V of S.mvs||[])mmCar(g,...M(V.x,V.z),-V.a+Math.PI,V.k=='tank'?'#9aa86a':'#d8e0ea',6);
- for(const B of FLEET)mmCar(g,...M(B.x,B.z),-B.a+Math.PI,B.k=='mil'?'#8a9a6a':'#ff6a4a',B.k=='cano'?4:6);mmCar(g,...M(C.x,C.z),-C.a+Math.PI,'#f4efe4',7);if(!P.inCar)mmArrow(g,...M(P.x,P.z),-P.a+Math.PI,'#5ab0ff',10);
+ for(const B of FLEET)mmCar(g,...M(B.x,B.z),-B.a+Math.PI,B.k=='mil'?'#8a9a6a':B.k=='row'?'#d8a060':'#ff6a4a',B.k=='row'?3.2:B.k=='cano'?4:6);mmCar(g,...M(C.x,C.z),-C.a+Math.PI,'#f4efe4',7);if(!P.inCar)mmArrow(g,...M(P.x,P.z),-P.a+Math.PI,'#5ab0ff',10);
  else{const[a,b]=M(C.x,C.z);g.strokeStyle='#5ab0ff';g.lineWidth=3;g.beginPath();g.arc(a,b,14,0,6.283);g.stroke()}}
 function toggleBig(on){bigOpen=on;$('bigmap').classList.toggle('hide',!on);if(on){if(!MMBG)mmBuild();bigMap()}}
 $('mm').addEventListener('click',()=>{if(running)toggleBig(true)});

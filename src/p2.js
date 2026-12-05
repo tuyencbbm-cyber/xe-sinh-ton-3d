@@ -212,7 +212,10 @@ function buildPortObjs(){const r=rng(SEED+777),box=(x,z,hx,hz)=>objs.push({t:'bo
   for(const dx of[-7,7])if(r()<.6)objs.push({t:'cont',ck:'ctn',x:bx+dx,z:bz+(r()<.5?-9:9),r:1,max:1,hp:1,gone:0,y:0})}
  for(const c of PL.cranes)for(const dx of[-8,8])for(const dz of[-5,5])objs.push({t:'post',x:c.x+dx,z:c.z+dz,r:.7});
  for(let z=PORT.z0+6;z<PORT.z1-4;z+=12)objs.push({t:'pond',x:PORT.x1-1,z,r:1.2,sea:1});
- wallBoxes(PORT.x1+.9,PORT.z0,PORT.x1+.9,PORT.z1);wallBoxes(PORT.x0,PORT.z1+.9,PORT.x1+1,PORT.z1+.9);wallBoxes(PORT.x0+40,PORT.z0-.9,PORT.x1+1,PORT.z0-.9)}
+ wallBoxes(PORT.x1+.9,PORT.z0,PORT.x1+.9,PORT.z1);wallBoxes(PORT.x0,PORT.z1+.9,PORT.x1+1,PORT.z1+.9);wallBoxes(PORT.x0+40,PORT.z0-.9,PORT.x1+1,PORT.z0-.9);
+ // steel wall round the port: the land side, north and south edges; the only way in on foot is the gate (the quay stays open to the sea)
+ for(const[x0,z0,x1,z1]of PWALL)wallBoxes(x0,z0,x1,z1)}
+const PWALL=[[PORT.x0+.3,PORT.z0,PORT.x0+.3,PL.gate.z-9.4],[PORT.x0+.3,PL.gate.z+9.4,PORT.x0+.3,PORT.z1],[PORT.x0,PORT.z0+.3,PORT.x1,PORT.z0+.3],[PORT.x0,PORT.z1-.3,PORT.x1,PORT.z1-.3]];
 function buildBaseObjs(){const B=BASE,g0=B.gz-8,g1=B.gz+8,box=(x,z,hx,hz)=>objs.push({t:'box',x,z,hx,hz});
  wallBoxes(B.x0,B.z0,B.x1,B.z0);wallBoxes(B.x0,B.z1,B.x1,B.z1);wallBoxes(B.x0,B.z0,B.x0,B.z1);wallBoxes(B.x1,B.z0,B.x1,g0);wallBoxes(B.x1,g1,B.x1,B.z1);
  for(const[x,z]of BL.towers)for(const dx of[-1.6,1.6])for(const dz of[-1.6,1.6])objs.push({t:'post',x:x+dx,z:z+dz,r:.3});

@@ -5,10 +5,15 @@ const BT={
   seats:[[0,1.2,-1.3],[-1,1.2,-4],[1,1.2,-4],[0,1.2,-5.2]]},
  big:{n:'Tàu lớn',hp:130,arm:.9,len:11,w:3.8,spd:11,acc:2.6,turn:.7,fuel:70,eco:1.3,tall:1,draft:1.1,deck:1.3,cam:[14,6.5],
   seats:[[0,1.3,-1.5],[-1.1,1.3,-4.2],[1.1,1.3,-4.2],[0,1.3,-4.6],[-1.1,1.3,2.3],[1.1,1.3,2.3],[-1.1,1.3,3.7],[1.1,1.3,3.7]]},
- cano:{n:'Ca nô',hp:70,arm:1.1,len:5,w:2,spd:15,acc:5,turn:1.3,fuel:30,eco:1,draft:.55,deck:.62,cam:[9,4.2],seats:[[0,.62,-.75],[0,.62,1.7]]}};
+ cano:{n:'Ca nô',hp:70,arm:1.1,len:5,w:2,spd:15,acc:5,turn:1.3,fuel:30,eco:1,draft:.55,deck:.62,cam:[9,4.2],seats:[[0,.62,-.75],[0,.62,1.7]]},
+ row:{n:'Thuyền chèo',hp:45,arm:1.3,len:4.2,w:1.6,spd:5.2,acc:2.4,turn:1.15,fuel:1,eco:0,draft:.3,deck:.2,cam:[8,3.8],row:1,seats:[[0,.2,-.2],[0,.2,1.25]]}};
+// rowboats: a few floating at the water's edge along the beach, parallel to the shore. No fuel: you row, and rowing tires you
+const ROWZ=[300,560,1210,1330];
+function rowHome(z){const c=coastX(z);let x=c+1;while(x<c+20&&lowH(x,z)>WL-.4)x+=.25;return[x+1.2,z,0]}
 // moored stern-to along the quay, bows pointing out to sea
 const FLEET=[['mil','#6a7078',1752],['big','#2a6a9a',1740],['big','#c8402e',1728],['cano','#c8402e',1716],['cano','#e8b830',1710],['cano','#3a8a5a',1704],['cano','#2a6a9a',1698]]
- .map(([k,col,z],i)=>{const T_=BT[k];return{i,k,T:T_,col,home:[PORT.x1+2.4+T_.len/2,z,Math.PI/2],x:0,z:0,a:0,f:T_.fuel,h:T_.hp,v:0,vx:0,vz:0,st:0,by:0,y:WL,root:null,tur:null,muz:null,tx:0,tz:0,ta:0}});
+   .concat(ROWZ.map((z,j)=>['row',['#8a5a32','#6a7a4a','#9a3a2e','#2a5a7a'][j],z,rowHome(z)]))
+ .map(([k,col,z,hm],i)=>{const T_=BT[k];return{i,k,T:T_,col,home:hm||[PORT.x1+2.4+T_.len/2,z,Math.PI/2],shore:hm?[coastX(z)-2.5,z]:null,op:0,x:0,z:0,a:0,f:T_.fuel,h:T_.hp,v:0,vx:0,vz:0,st:0,by:0,y:WL,root:null,tur:null,muz:null,tx:0,tz:0,ta:0}});
 const meId=()=>NET.on?NET.id:-1;
 function boatHomeSet(B){[B.x,B.z,B.a]=B.home;B.tx=B.x;B.tz=B.z;B.ta=B.a;B.f=B.T.fuel;B.h=B.T.hp;B.v=B.vx=B.vz=0}
 /* models: forward is +z, the hull's waterline near y=0 */
@@ -39,7 +44,14 @@ function milModel(col){const L=[],a=(g,c)=>L.push([g,c]);hullParts(a,3.6,13,1.6,
  a(new T.BoxGeometry(2.2,.5,1.2).translate(0,1.45,-5.4),'#3a3e44');for(const s of[-1,1])a(new T.BoxGeometry(.5,.7,1.4).translate(s*1.2,1.55,-3.2),'#4a5058');
  a(new T.CylinderGeometry(.55,.65,.5,10).translate(0,1.45,3.4),'#3a3e44');
  return L}
-function fleetModel(B){const g=new T.Group(),m=pmesh(B.k=='cano'?canoModel(B.col):B.k=='big'?bigModel(B.col):milModel(B.col));m.castShadow=true;g.add(m);
+function rowModel(col){const L=[],a=(g,c)=>L.push([g,c]),wd='#8a6440';
+ a(new T.BoxGeometry(1.5,.5,3.1).translate(0,.15,-.35),col);a(new T.ConeGeometry(.88,1.3,4).rotateY(Math.PI/4).scale(1,1,.85).rotateX(Math.PI/2).scale(1,.55,1).translate(0,.2,1.85),col);
+ a(new T.BoxGeometry(1.3,.04,3).translate(0,.2,-.35),wd);for(const s of[-1,1])a(new T.BoxGeometry(.08,.1,3.1).translate(s*.75,.43,-.35),'#5a3e26');a(new T.BoxGeometry(1.5,.1,.08).translate(0,.43,-1.9),'#5a3e26');
+ for(const z of[-1.5,.15,1.15])a(new T.BoxGeometry(1.36,.06,.32).translate(0,.36,z),wd);for(const s of[-1,1])a(new T.BoxGeometry(.06,.14,.06).translate(s*.76,.52,.15),'#3a3e44');
+ a(new T.BoxGeometry(1.52,.06,3.12).translate(0,-.02,-.35),'#f2f0ea');return L}
+function oarModel(){const L=[[new T.CylinderGeometry(.035,.035,2.5,6).rotateZ(Math.PI/2).translate(1.05,0,0),'#c8a070'],[new T.BoxGeometry(.6,.03,.2).translate(2.1,0,0),'#c8a070']];return pmesh(L)}
+function fleetModel(B){const g=new T.Group(),m=pmesh(B.k=='row'?rowModel(B.col):B.k=='cano'?canoModel(B.col):B.k=='big'?bigModel(B.col):milModel(B.col));m.castShadow=true;g.add(m);
+ if(B.k=='row'){B.oars=[-1,1].map(s=>{const o=new T.Group();o.position.set(s*.76,.55,.15);const m=oarModel();m.scale.x=s;o.add(m);g.add(o);return o})}
  if(B.k=='mil'){const tu=new T.Group();tu.position.set(0,1.75,3.4);g.add(tu);const tm=pmesh([[new T.BoxGeometry(.5,.45,.9).translate(0,.25,0),'#2a2c30'],[new T.CylinderGeometry(.06,.08,1.6,8).rotateX(Math.PI/2).translate(0,.32,1.2),'#1e2024'],
    [new T.BoxGeometry(1,.7,.08).translate(0,.45,-.45),'#4a5058'],[new T.BoxGeometry(.3,.2,.3).translate(.32,.2,-.1),'#5a6a3a']]);tu.add(tm);const mz=new T.Object3D();mz.position.set(0,.32,2.05);tu.add(mz);B.tur=tu;B.muz=mz;
   const nb=new T.MeshBasicMaterial({map:txtTex('TQ-01','#6a7078','#f4efe4',256,96,60),side:T.DoubleSide});for(const s of[-1,1]){const n=new T.Mesh(new T.PlaneGeometry(1.6,.6),nb);n.position.set(s*1.82,.65,1.8);n.rotation.y=s*Math.PI/2;g.add(n)}}
@@ -56,12 +68,13 @@ function boatBlocked(B,x,z){const T_=B.T;if(lowH(x,z)>WL-T_.draft)return 'shallo
  for(const p of BPIERS)if(dist(x,z,p.x,p.z)<p.r+T_.w/2)return 'hit';for(const f of FBOATS)if(dist(x,z,f.b.x,f.b.z)<2+T_.w/2)return 'hit';
  for(const o of FLEET)if(o!==B&&hullD(o,x,z)<o.T.w/2+T_.w/2-.3)return 'hit';return null}
 const WHY={shallow:'Nước cạn! Tàu không vào được. Sát bờ thì bấm "Lên bờ"',bridge:'Tàu quá cao, không chui qua gầm cầu được. Chỉ ca nô đi được trên sông'};
-function boatPhys(B,dt,th,st){const T_=B.T;if(B.f<=0||B.h<=0)th=0;
+function boatPhys(B,dt,th,st){const T_=B.T;if((B.f<=0&&!T_.row)||B.h<=0)th=0;
+ if(T_.row&&th&&P.boat===B){S.energy=Math.max(0,S.energy-dt*.2*Math.abs(th));if(S.energy<=0&&!boatPhys.ne){boatPhys.ne=1;msg('Kiệt sức, chèo không nổi nữa! Nghỉ hoặc ăn uống để hồi sức');setTimeout(()=>boatPhys.ne=0,6000)}}
  if(B.h<=0&&!boatPhys.nh){boatPhys.nh=1;msg('Tàu thủng nặng, chết máy! Dùng bộ sửa chữa (Túi đồ) để vá, hoặc bơi vào bờ');setTimeout(()=>boatPhys.nh=0,6000)}
- const vmax=T_.spd*(B.h<T_.hp*.35?.55+.45*B.h/(T_.hp*.35):1);
+ const vmax=T_.spd*(B.h<T_.hp*.35?.55+.45*B.h/(T_.hp*.35):1)*(T_.row&&P.boat===B&&S.energy<=0?.35:1);
  if(th)B.v+=th*(th>0?T_.acc:T_.acc*.8)*dt;B.v-=B.v*(th?.22:.6)*dt;if(B.v>vmax)B.v=vmax;if(B.v<-4)B.v=-4;
  B.a+=st*dt*T_.turn*clamp((Math.abs(B.v)+1.2)/6,0,1)*(B.v<-.3?-1:1);B.st=st;
- const fx=Math.sin(B.a),fz=Math.cos(B.a),g=Math.min(1,(B.k=='cano'?2.4:1.6)*dt);B.vx+=(fx*B.v-B.vx)*g;B.vz+=(fz*B.v-B.vz)*g;
+ const fx=Math.sin(B.a),fz=Math.cos(B.a),g=Math.min(1,(B.k=='cano'||B.k=='row'?2.4:1.6)*dt);B.vx+=(fx*B.v-B.vx)*g;B.vz+=(fz*B.v-B.vz)*g;
  const ox=B.x,oz=B.z;B.x=clamp(B.x+B.vx*dt,3,WS+120);B.z=clamp(B.z+B.vz*dt,3,WS-3);
  let why=null;const h=T_.len/2,sx=Math.sin(B.a),sz=Math.cos(B.a),hw=T_.w/2;
  for(const[k,l]of[[-h+.6,0],[0,0],[h-.4,0],[0,hw],[0,-hw],[-h+1,hw],[-h+1,-hw]]){const x=B.x+sx*k+sz*l,z=B.z+sz*k-sx*l;why=l?(inPort(x,z,1.6)||lowH(x,z)>WL-.3?'hit':null):boatBlocked(B,x,z);if(why)break}
@@ -77,7 +90,7 @@ function driveIn(kb,wdx,wdz,a,v){let th=0,st=0;
 // seats taken by other players riding this boat
 function seatsTaken(B){const u=new Set();for(const p of NET.peers.values()){const b=p.s&&p.s.bt;if(Array.isArray(b)&&b[0]===B.i&&performance.now()-p.seen<3000)u.add(b[4]|0)}return u}
 function sit(B,s){if(P.act=='fish')stopFish('Thu cần câu');P.sit=false;P.act=null;P.jy=0;P.vy=0;pl.one=null;showItem(pl,null);P.boat=B;P.seat=s;P.swim=P.wade=false;P.x=B.x;P.z=B.z;snd(.15,.3,420);
- if(s==0){B.by=meId();if(B.f<=0)msg(B.T.n+' hết xăng! Đổ ở trạm xăng tàu của cảng');else msg('Lái '+B.T.n.toLowerCase()+(B.T.mg?'. Bấm Súng máy để bắn':'')+(B.T.tall?'. Tàu cao, không qua gầm cầu được':'')+'. Sát bờ hoặc cảng thì bấm "Lên bờ"')}
+ if(s==0){B.by=meId();if(B.T.row)msg('Chèo thuyền: chạy chậm, không cần xăng nhưng tốn sức. Đi được cả sông, sát bờ thì bấm "Lên bờ"');else if(B.f<=0)msg(B.T.n+' hết xăng! Đổ ở trạm xăng tàu của cảng');else msg('Lái '+B.T.n.toLowerCase()+(B.T.mg?'. Bấm Súng máy để bắn':'')+(B.T.tall?'. Tàu cao, không qua gầm cầu được':'')+'. Sát bờ hoặc cảng thì bấm "Lên bờ"')}
  else msg('Ngồi ghế khách trên '+B.T.n.toLowerCase()+'. Bấm "Lên bờ" khi tàu cập bến')}
 function boardBoat(B){if(!B)return;const me=meId();
  if(B.by&&B.by!==me){const u=seatsTaken(B);let s=-1;for(let k=1;k<B.T.seats.length;k++)if(!u.has(k)){s=k;break}if(s<0){msg(B.T.n+' đã kín chỗ');return}sit(B,s);return}
@@ -110,7 +123,7 @@ function fireBoatMG(){const B=P.boat;if(!(S.inv.mgammo>0)){msg('Hết đạn sú
  netEv({k:'s',p:0,x1:r2(_bmz.x),y1:r2(_bmz.y),z1:r2(_bmz.z),x2:r2(ex),y2:r2(ey),z2:r2(ez)});
  S.inv.mgammo--;shotCd=.11;flashT=.04;snd(.08,.42,1900);shake=Math.max(shake,.05)}
 const boatMG=()=>!!(P.boat&&P.seat==0&&P.boat.T.mg);
-function placeBoat(B,t){const r=B.root,wr=B.h<=0?1:B.h<B.T.hp*.35?.35:0;r.position.set(B.x,WL-.12-wr*.4+Math.sin(t*1.6+B.x*.3)*.05*(B.k=='cano'?1:.6),B.z);r.rotation.set(0,B.a,0);
+function placeBoat(B,t){const r=B.root,wr=B.h<=0?1:B.h<B.T.hp*.35?.35:0;r.position.set(B.x,WL-.12-wr*.4+Math.sin(t*1.6+B.x*.3)*.05*(B.k=='cano'||B.k=='row'?1:.6),B.z);r.rotation.set(0,B.a,0);
  r.rotateX(-clamp(B.v*.012,-.05,.14)+Math.sin(t*1.3+B.z)*.012-wr*.05);r.rotateZ(Math.sin(t*1.1+B.x)*.02-B.st*.05+wr*.09);B.y=r.position.y}
 function updFleet(dt){const t=performance.now()/1000,me=meId(),k=Math.min(1,dt*8);
  if(NET.bPend&&performance.now()-NET.bPend.t>4000){NET.bPend=null;msg('Không lên được tàu, thử lại nhé')}
@@ -118,6 +131,8 @@ function updFleet(dt){const t=performance.now()/1000,me=meId(),k=Math.min(1,dt*8
   if(B.by&&B.by!==me){const ox=B.x,oz=B.z;B.x+=(B.tx-B.x)*k;B.z+=(B.tz-B.z)*k;B.a+=angd(B.ta,B.a)*k;B.v=dt>0?Math.hypot(B.x-ox,B.z-oz)/dt:0;B.st=0}
   else if(!(P.boat===B&&P.seat==0)){B.v-=B.v*Math.min(1,dt*1.5);B.vx-=B.vx*Math.min(1,dt*1.5);B.vz-=B.vz*Math.min(1,dt*1.5);B.st=0}
   placeBoat(B,t);
+  if(B.oars){const mv=Math.abs(B.v)>.25||Math.abs(B.st)>.1;B.op=mv?B.op+dt*(3.2+Math.abs(B.v)*.4):B.op;const sw=mv?Math.sin(B.op)*.55:0,lf=mv?.12+Math.cos(B.op)*.14:.28;
+   B.oars.forEach((o,j)=>{const s=j?1:-1;o.rotation.set(0,s*(sw+.15),s*(-lf))})}
   if(B.h<B.T.hp*.35&&R()<dt*(B.h<=0?5:2.5)){const h=B.T.len/2-1,bx=B.x-Math.sin(B.a)*h,bz=B.z-Math.cos(B.a)*h;sp1(bx,B.y+1.2,bz,(R()-.5)*.5,1+R(),(R()-.5)*.5,B.h<=0?'#3a3a3a':'#6a6a6a',1.3,.1,'dust')}
   if(Math.abs(B.v)>3&&R()<dt*Math.abs(B.v)*1.6){const h=B.T.len/2+.4,bx=B.x-Math.sin(B.a)*h,bz=B.z-Math.cos(B.a)*h;sp1(bx+(R()-.5)*B.T.w*.6,WL,bz+(R()-.5)*B.T.w*.6,(R()-.5)*1.5,1+R()*1.5,(R()-.5)*1.5,'#e8f4f8',.6,.09)}}
  // a passenger whose driver stepped off takes the wheel
@@ -139,8 +154,8 @@ const boatMine=B=>!NET.on||B.by===meId();
 function boatHull(B,d){if(boatMine(B))B.h=clamp(B.h+d,0,B.T.hp);else{if(d>0||!B.by)B.h=clamp(B.h+d,0,B.T.hp);netSend({t:'bHull',i:B.i,d:Math.round(d),h:Math.round(B.h)})}}
 // a shark or killer whale rams the hull: armour lost, the boat is shoved
 function boatHit(B,n,ax,az,who){n=Math.max(1,Math.round(n*B.T.arm));const was=B.h;boatHull(B,-n);
- if(boatMine(B)){const k=B.k=='cano'?3:B.k=='big'?1.6:1.2;B.vx+=ax*k*n/10;B.vz+=az*k*n/10;B.a+=(R()-.5)*.012*n/B.T.arm}
- shake=Math.max(shake,B.k=='cano'?.45:.3);snd(.35,.55,130);ftext('-'+n+' giáp',B.x,B.y+2.2,B.z,'#ffb04a');
+ if(boatMine(B)){const k=B.k=='row'?3.6:B.k=='cano'?3:B.k=='big'?1.6:1.2;B.vx+=ax*k*n/10;B.vz+=az*k*n/10;B.a+=(R()-.5)*.012*n/B.T.arm}
+ shake=Math.max(shake,B.k=='cano'||B.k=='row'?.45:.3);snd(.35,.55,130);ftext('-'+n+' giáp',B.x,B.y+2.2,B.z,'#ffb04a');
  for(let i=0;i<14;i++)sp1(B.x-ax*B.T.w*.5+(R()-.5),WL+.1,B.z-az*B.T.w*.5+(R()-.5),(R()-.5)*3,2+R()*3,(R()-.5)*3,'#e8f4f8',.8,.12);
  if(boatMine(B)&&was>0&&B.h<=0)msg('Tàu thủng nặng, chết máy! Dùng bộ sửa chữa (Túi đồ) để vá, hoặc bơi vào bờ');else msg(who+' húc tàu! -'+n+' giáp');}
 // the server passes on what a passenger's sea creatures did, or a repair

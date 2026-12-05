@@ -54,6 +54,11 @@ function buildPortBase(){
   sign('XĂNG TÀU','#c8402e','#fff',2.4,.7,p.x-1.2,y0+3.8,p.z,Math.PI/2,512)}
  // gate on the land side
  {const g=PL.gate;for(const dz of[-9,9])B(.6,6,.6,g.x,y0+3,g.z+dz,'#3a3e44');B(.5,.6,18.8,g.x,y0+6,g.z,'#2a6a9a');sign('CẢNG BIỂN · BẾN TÀU','#2a6a9a','#fff',14,1.2,g.x-.3,y0+5,g.z,-Math.PI/2)}
+ // the steel wall: corrugated panels between posts, a top rail and a strand of barbed wire
+ for(const[x0,z0,x1,z1]of PWALL){const al=z0==z1,L=al?x1-x0:z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,P_=(t,w,h,d,y,c)=>al?B(w,h,d,x0+t,y,z0,c):B(d,h,w,x0,y,z0+t,c);
+  P_(L/2,L,4.2,.16,y0+1.35,'#7d8a94');P_(L/2,L,.16,.36,y0+3.42,'#56626b');P_(L/2,L,.04,.04,y0+4.05,'#3a3e44');
+  for(let t=.5;t<L;t+=1)for(const sd of[-1,1])al?B(.3,3.3,.06,x0+t,y0+1.65,z0+sd*.1,'#6f7c86'):B(.06,3.3,.3,x0+sd*.1,y0+1.65,z0+t,'#6f7c86');
+  for(let t=0;t<=L+.01;t+=L/Math.ceil(L/4)){P_(t,.34,4.6,.34,y0+1.55,'#4c5860');P_(t,.06,.7,.06,y0+3.85,'#3a3e44')}}
  sign('BẾN QUÂN SỰ','#3a4a2a','#ffd23a',5,1,Q.x1-6,y0+2.8,Q.z1-30,Math.PI/2,512);for(const dz of[-1.5,1.5])B(.12,2.6,.12,Q.x1-6,y0+1.3,Q.z1-30+dz,'#3a3e44');
  /* ===== military base ===== */
  const M=BASE,my=M.y,mx=(M.x0+M.x1)/2,mz=(M.z0+M.z1)/2,ol='#5a6440',ol2='#4a5236',con='#a7a397';

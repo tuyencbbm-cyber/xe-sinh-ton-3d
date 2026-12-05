@@ -54,9 +54,9 @@ function near(a, b, r) { const pa = posOf(a), pb = posOf(b); return !!(pa && pb 
 const mates = (a, b) => !!a.party && a.party === b.party;
 function relay(from, s, r) { for (const p of world.players.values()) if (p !== from && (mates(p, from) || near(p, from, r))) sendTo(p, s); }
 
-/* ---------- the 7 shared boats of the sea port ----------
+/* ---------- the shared boats: 7 at the sea port, then 4 rowboats along the beach (same order as FLEET in src/p6d.js) ----------
    Chỉ nhớ trong lúc máy chủ chạy (không lưu). null = đang neo ở cảng. by = id người đang lái. */
-const NBOATS = 7, BOAT_IDLE = 20 * 60 * 1000;
+const NBOATS = 11, BOAT_IDLE = 20 * 60 * 1000;
 const boats = new Array(NBOATS).fill(null);
 const boatsMsg = () => JSON.stringify({t: 'boats', b: boats.map(b => b ? [b.x, b.z, b.a, b.f, b.by, b.h] : null)});
 const boatIdx = i => Number.isInteger(i) && i >= 0 && i < NBOATS ? i : -1;
