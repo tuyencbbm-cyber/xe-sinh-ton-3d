@@ -131,8 +131,11 @@ const bridgeZone=(x,z)=>bridges.some(b=>{const u=b.ax?z:x,n=(b.ax?x:z)-b.c;retur
 const deep=(x,z,d=.75)=>hAt(x,z)<WL-d;
 /* heights: walk=true gives the height people and cars stand on (bridges and the pier count), false the bare ground */
 function rawH(x,z,walk=true){
- let h=(vnoise(x+1000,z,130)-.5)*7.5+(vnoise(x,z+777,46)-.5)*2.4;
- const nw=smooth(OLD+5,OLD+50,Math.max(x,z));if(nw>0)h=lerp(h,1+(h+5)*.32,nw);   // new lands: rolling, never below the water
+ const h0=(vnoise(x+1000,z,130)-.5)*7.5+(vnoise(x,z+777,46)-.5)*2.4;
+ // the noise's hollows level out into low meadows just above the water instead of dipping under it (only the ponds,
+ // rivers and the sea hold water): matches h0 above .6, eases down to .15 below it
+ let h=h0>=.6?h0:.15+.45*Math.exp((h0-.6)/.45);
+ const nw=smooth(OLD+5,OLD+50,Math.max(x,z));if(nw>0)h=lerp(h,1+(h0+5)*.32,nw);   // new lands: rolling, never below the water
  h*=smooth(11,44,roadD(x,z));
  for(const g of RINGS){const d=dist(x,z,g.x,g.z);if(d<g.r+30)h*=smooth(g.r,g.r+30,d)}
  for(const s of stations){const k=Math.max(Math.abs(x-s.x)-27,Math.abs(z-s.z)-22,0);if(k<16)h*=smooth(0,16,k)}
