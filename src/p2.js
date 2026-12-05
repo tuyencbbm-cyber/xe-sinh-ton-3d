@@ -116,6 +116,8 @@ const isNew=(x,z)=>x>OLD+5||z>OLD+5;
 const PIER={z:900,x0:roadEnd(900)-4,x1:coastX(900)+60,hw:3.2,y:.55};
 // the sea port on the south-east coast (a concrete apron that juts into the sea) and the military base beside it
 const PORT={x0:1522,x1:1720,z0:1590,z1:1770,y:.6},BASE={x0:1300,x1:1480,z0:1592,z1:1768,y:.12,gz:1680};
+// an old wooden coaster sunk off the east coast, about 5 m down
+const WRK={x:coastX(1150)+50,z:1150,a:.7};
 const inPort=(x,z,m=0)=>x>PORT.x0-m&&x<PORT.x1+m&&z>PORT.z0-m&&z<PORT.z1+m;
 const inBase=(x,z,m=0)=>x>BASE.x0-m&&x<BASE.x1+m&&z>BASE.z0-m&&z<BASE.z1+m;
 // the mine in the south-west corner: a gravel yard below a cluster of steep limestone peaks, with a tunnel into the biggest one.
@@ -291,11 +293,17 @@ const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
  objs.push({t:'post',x:LH.x,z:LH.z,r:3.4});
  // barricades where a road stops at a river bank
  for(const g of RGAP)for(const u of[g.a-1.4,g.b+1.4])objs.push(g.ax?{t:'box',x:g.c,z:u,hx:7.3,hz:.35,h:1.3}:{t:'box',x:u,z:g.c,hx:.35,hz:7.3,h:1.3});
- buildPortObjs();buildBaseObjs();buildMineObjs()}
+ buildPortObjs();buildBaseObjs();buildMineObjs();buildSunkObjs()}
+// sunken crates in the deep middle of the rivers and off the coast (only a diver opens them) and three chests by the old wreck
+function buildSunkObjs(){const put=(ck,x,z)=>objs.push({t:'cont',ck,x,z,r:.8,max:1,hp:1,gone:0,y:0,sunk:1});
+ const on=(rv,k,v)=>{let b=null,bd=1e9;for(const p of rv.line){const d=Math.abs(p[k]-v);if(d<bd){bd=d;b=p}}return b};
+ for(const x of[690,1040,1330])put('sunk',...on(RIVERS[0],0,x));for(const z of[730,1060])put('sunk',...on(RIVERS[1],1,z));
+ for(const z of[430,1460])put('sunk',coastX(z)+34,z);
+ const sa=Math.sin(WRK.a),ca=Math.cos(WRK.a);for(const[u,v]of[[-9,4.6],[3,-5.2],[10,4]])put('wbox',WRK.x+sa*u+ca*v,WRK.z+ca*u-sa*v)}
 const grid=Array.from({length:GN*GN},()=>[]);
 const gAdd=o=>grid[clamp(o.z/CS|0,0,GN-1)*GN+clamp(o.x/CS|0,0,GN-1)].push(o);
 function near(x,z,cb){const ci=x/CS|0,cj=z/CS|0;for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(i<0||j<0||i>=GN||j>=GN)continue;const g=grid[j*GN+i];for(let k=0;k<g.length;k++)cb(g[k])}}
-const solid=o=>o.t=='wreck'||o.t=='box'||o.t=='cont'||o.t=='post'||o.t=='clump'||o.t=='wc'||(!o.gone&&(o.t=='tree'||o.t=='rock'||o.t=='ore'));
+const solid=o=>o.t=='wreck'||o.t=='box'||(o.t=='cont'&&!o.sunk)||o.t=='post'||o.t=='clump'||o.t=='wc'||(!o.gone&&(o.t=='tree'||o.t=='rock'||o.t=='ore'));
 function pushOut(e,rad,o){
  if(o.t=='box'){const dx=e.x-o.x,dz=e.z-o.z,px=o.hx+rad-Math.abs(dx),pz=o.hz+rad-Math.abs(dz);if(px>0&&pz>0){if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;return true}return false}
  const m=o.r+rad,d=dist(e.x,e.z,o.x,o.z);if(d<m&&d>0){e.x=o.x+(e.x-o.x)/d*m;e.z=o.z+(e.z-o.z)/d*m;return true}return false}

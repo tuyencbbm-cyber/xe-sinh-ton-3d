@@ -94,7 +94,10 @@ function buildWorld(){
  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=Math.sin(x/128*6.28*3+Math.sin(y/128*6.28*2)*1.5)*.5,b=Math.cos(y/128*6.28*4+Math.sin(x/128*6.28)*1.2)*.5,i=(y*128+x)*4;im.data[i]=128+a*60;im.data[i+1]=128+b*60;im.data[i+2]=255;im.data[i+3]=255}g.putImageData(im,0,0);waterNM=new T.CanvasTexture(c);waterNM.wrapS=waterNM.wrapT=T.RepeatWrapping;waterNM.repeat.set(3,3)}
  const WM=new T.MeshStandardMaterial({color:'#3a7f9e',roughness:.06,metalness:.1,transparent:true,opacity:.86,normalMap:waterNM,normalScale:new T.Vector2(.25,.25)});
  // one water sheet over the new lands: it shows wherever the ground dips below the water level (river, sea)
- for(const[x0,x1,z0,z1]of[[OLD-10,WS+900,-900,WS+900],[-900,OLD-10,OLD-10,WS+900]]){const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2),WM);m.position.set((x0+x1)/2,WL,(z0+z1)/2);m.receiveShadow=true;scene.add(m)}
+ // (and its underside, seen only by a diver)
+ const UWM=new T.MeshBasicMaterial({color:'#8cc9d6',transparent:true,opacity:.9,side:T.BackSide});
+ for(const[x0,x1,z0,z1]of[[OLD-10,WS+900,-900,WS+900],[-900,OLD-10,OLD-10,WS+900]]){const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2),WM);m.position.set((x0+x1)/2,WL,(z0+z1)/2);m.receiveShadow=true;scene.add(m);
+  const u=new T.Mesh(m.geometry,UWM);u.position.copy(m.position);u.visible=false;scene.add(u);uwSheets.push(u)}
  for(const p of ponds){const m=new T.Mesh(new T.CircleGeometry(p.r+2.2,40).rotateX(-Math.PI/2),WM);m.position.set(p.x,-.32,p.z);m.receiveShadow=true;scene.add(m)}
  const lily=new Inst('lily_A',ponds.length*4,{scale:6,cast:false});let li=0;for(const p of ponds)for(let k=0;k<4;k++){const a=k*1.7+p.x,r=p.r*(.3+hash(k,p.x|0)*.55);lily.set(li++,p.x+Math.cos(a)*r,-.3,p.z+Math.sin(a)*r,a,1+hash(p.z|0,k)*.6)}
  // trees, stumps, rocks, wrecks
@@ -124,7 +127,7 @@ function buildWorld(){
   const fl=[new T.CylinderGeometry(.012,.012,.38,4).translate(0,.19,0),new T.IcosahedronGeometry(.08,0).scale(1,.5,1).translate(0,.4,0),new T.SphereGeometry(.03,5,4).translate(0,.43,0)],fc=['#3a6a2a','#ffffff','#f2c84b'];
   fl.forEach((g,i)=>{const gg=g.index?g.toNonIndexed():g;fl[i]=gg;const n=gg.attributes.position.count,c=new T.Color(fc[i]),a=new Float32Array(n*3);for(let k=0;k<n;k++)a.set([c.r,c.g,c.b],k*3);gg.setAttribute('color',new T.BufferAttribute(a,3));gg.deleteAttribute('uv')});
   iFlow=new Inst([{geo:mergeGeometries(fl),mat:null}],MAX,{cast:false,mat:()=>windMat(new T.MeshStandardMaterial({vertexColors:true,roughness:.7}),.2),colors:true})}
- buildStations();buildYards();buildTowns();buildSafe();buildCoast();buildPortBase();buildMine();
+ buildStations();buildYards();buildTowns();buildSafe();buildCoast();buildPortBase();buildMine();buildSunk();
  for(const o of objs)gAdd(o);
 }
 const roadMat=[],cloudMats=[];

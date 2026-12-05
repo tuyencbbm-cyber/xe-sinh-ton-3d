@@ -50,8 +50,10 @@ function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b
  msg('Có tiếng động trong '+BNAME[b.k].toLowerCase()+'... cẩn thận!')}
 
 /* loot */
-const CONTN={mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
-const LOOT={mlock:[['cloth',.6,1,2],['bottle',.5,1,2],['can',.45,1,2],['bandage',.35,1,1],['money',.55,8,30],['flare',.06,1,1]],
+const CONTN={sunk:'thùng hàng chìm',wbox:'rương tàu đắm',mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
+const LOOT={sunk:[['money',.8,25,80],['gold',.35,1,2],['ammo',.5,6,14],['medkit',.25,1,1],['kit',.3,1,1],['rammo',.25,6,12],['flare',.2,1,1],['smg',.06],['rifle',.04]],
+ wbox:[['money',1,60,160],['gold',.6,1,3],['medkit',.4,1,1],['ammo',.5,8,16],['grenade',.25,1,2],['rifle',.06],['sniper',.05]],
+ mlock:[['cloth',.6,1,2],['bottle',.5,1,2],['can',.45,1,2],['bandage',.35,1,1],['money',.55,8,30],['flare',.06,1,1]],
  mfirst:[['bandage',.85,1,2],['medkit',.3,1,1],['bottle',.3,1,1]],mtoolb:[['scrap',.75,2,4],['kit',.35,1,1],['wood',.4,2,3],['trap',.15,1,1],['jerry',.15,1,1]],
  mcart:[['stone',.9,2,5],['scrap',.55,1,3],['gold',.12,1,1]],mboom:[['grenade',.45,1,2],['mine',.15,1,1],['c4',.12,1,1],['flare',.3,1,1]],
  mdump:[['jerry',.6,1,1],['scrap',.6,2,3],['kit',.25,1,1],['bottle',.2,1,1]],
@@ -79,7 +81,7 @@ const LOOT={mlock:[['cloth',.6,1,2],['bottle',.5,1,2],['can',.45,1,2],['bandage'
 function lootCont(o){if(o.gone)return;o.gone=600+R()*300;const g=[];
  for(const[k,p,a=1,b=1]of LOOT[o.ck]||[]){if(R()>p)continue;const n=a+(R()*(b-a+1)|0);
   if(k=='money'){S.money+=n;g.push('$'+n)}else if(GUNS[k]){if(!giveGun(k)){if(!GUNS[k].rare)continue;const a2=GUNS[k].am,n2=a2=='mshell'?3:60;add(a2,n2);g.push(n2+' '+ITEMS[a2].n.toLowerCase());continue}g.push(GUNS[k].n.toUpperCase())}else{add(k,n);g.push(n+' '+ITEMS[k].n.toLowerCase())}}
- const y=hAt(o.x,o.z);snd(.2,.35,900);dust(o.x,y+.8,o.z,3,'#b0a090',.6);
+ const y=hAt(o.x,o.z);snd(.2,.35,900);if(o.sunk)bubble(o.x,y+.8,o.z,6);else dust(o.x,y+.8,o.z,3,'#b0a090',.6);
  if(g.length){msg('Lục '+CONTN[o.ck]+': '+g.join(', '));ftext(g[0],o.x,y+2,o.z,g[0][0]=='$'?'#ffd84a':'#e8e8e8')}else msg(CONTN[o.ck][0].toUpperCase()+CONTN[o.ck].slice(1)+' trống trơn, ai đó lục trước rồi');
  if(night()&&R()<.1){spawnZ();msg('Tiếng lục lọi đã đánh thức xác sống gần đây!')}}
 

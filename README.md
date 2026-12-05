@@ -10,7 +10,13 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - **Sông Cái** chảy từ tây sang đông ra biển, có nhánh **Suối Bạc** từ phía bắc đổ vào. Chỉ có 3 cây cầu bê tông (lan can, trụ cầu, đèn cầu): Sông Cái có một cầu phía tây và một cầu phía đông, Suối Bạc có một cầu phía trên ra Thị trấn Cửa Biển. Các đường khác dừng ở bờ sông, có rào chắn sọc đỏ trắng và biển "ĐƯỜNG CỤT"; dẫn đường tự đi vòng qua cầu
   - **Biển** dọc bờ đông: bãi cát, hàng dừa, ô che nắng và ghế nằm, thuyền kéo lên bãi (lục được đồ), thuyền neo nhấp nhô cạnh **cầu tàu** gỗ, **hải đăng** sọc đỏ trắng quét đèn ban đêm
   - 3 khu phố mới (Phố Cầu Mới, Thị trấn Cửa Biển, Làng Chài), 3 trạm xăng mới và 1 gara mới
-  - Nước sâu: người bơi được nhưng chậm và mất sức nhanh. Xe không lội qua sông hay biển được, phải tìm cầu. Zombie và thú không sinh ra dưới nước
+  - **Bơi và lặn** ở chỗ nước sâu (sông, suối, biển, ao sâu):
+    - Đứng yên thì đạp nước, đầu nhô trên mặt nước; di chuyển thì bơi sải nằm ngang, tay quạt tung bọt, mặt nước gợn vòng sóng. Giữ Chạy (Shift) để bơi nhanh, nhưng tốn sức hơn nhiều
+    - Bấm Space (nút "Lặn") để lặn xuống, bấm lần nữa (nút "Nổi lên") để ngoi lên. Dưới nước nhìn thấy đáy sông, đáy tàu, cá mập. Có thanh **Dưỡng khí** đủ khoảng 30 giây; hết hơi thì mất máu và tự ngoi lên. Lặn sâu thì zombie mất dấu, chỉ quanh quẩn chỗ bạn lặn xuống
+    - Bơi tốn năng lượng. Kiệt sức giữa dòng thì bắt đầu chết đuối (mất máu dần): bơi vào bờ hoặc trèo lên tàu ngay. Đang bơi không dùng được súng, dao hay chất nổ
+    - **Thùng hàng chìm** nằm dưới đáy giữa Sông Cái, Suối Bạc và ngoài khơi. Ngoài bờ đông có một **xác tàu đắm** sâu khoảng 5 m (bản đồ lớn ghi "Tàu đắm"), cạnh đó có 3 rương. Phải lặn xuống sát đáy mới lục được: tiền, vàng cục, đạn, hộp cứu thương, đôi khi có súng. Xác tàu nằm trong vùng cá mập. Lục xong thì 10–15 phút sau có đồ lại
+    - Chơi trực tuyến, người khác thấy bạn bơi và lặn
+  - Xe không lội qua sông hay biển được, phải tìm cầu. Zombie và thú không sinh ra dưới nước
   - Câu cá ven sông, ven biển và ở đầu cầu tàu. Nước biển mặn, không uống được
   - **Cảng biển** ở góc đông nam bờ biển: bến cảng bê tông, kho hàng, chồng container (lục được), 2 cần cẩu, văn phòng cảng, cây "Xăng tàu" (đổ xăng cho tàu $0.5/lít)
   - **Đội tàu dùng chung cho cả bản đồ**, neo ở cảng: 1 **tàu tuần tra quân sự** (có súng máy, dùng đạn súng trường), 2 **tàu lớn** (chở nhiều người, bình xăng to) và 4 **ca nô** nhỏ (nhanh). Đến gần bấm "Lên tàu", lái như lái xe; sát bờ hoặc cảng bấm "Lên bờ". Tàu đã có người lái thì bấm "Đi nhờ tàu" để ngồi ghế khách; tài xế rời đi thì khách tự cầm lái. Tàu quân sự và tàu lớn cao, không qua gầm cầu được, chỉ ca nô mới vào sông. Dùng can xăng khi ngồi trên hoặc đứng gần tàu, có cần câu thì câu cá ngay trên tàu. Trên tàu chỉ bắn súng được
@@ -85,8 +91,8 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 | Phím | Tác dụng |
 |---|---|
 | W A S D | Đi / lái xe |
-| Shift | Chạy |
-| Space | Nhảy |
+| Shift | Chạy (dưới nước: bơi nhanh) |
+| Space | Nhảy (dưới nước: lặn / nổi lên) |
 | J | Chém / bắn |
 | Q | Đổi dao / súng |
 | E | Hành động (chặt cây, đập đá, nói chuyện...) |
@@ -189,6 +195,7 @@ Cấu trúc:
 - `src/p6e.js` — cá mập và cá voi sát thủ: mô hình, bơi, săn người đang bơi, húc tàu
 - `src/p6f.js` — vũ khí quân dụng: súng máy Gatling, súng cối, lựu đạn, pháo choáng, mìn, C4, vụ nổ
 - `src/p6g.js` — hòm thính quân sự mỗi ngày và phương tiện bên trong: xe tăng, máy bay chiến đấu, máy bay nhỏ (mô hình, lái, bay, vũ khí, đồng bộ)
+- `src/p6h.js` — bơi và lặn: tư thế bơi dựng trên xương nhân vật, dưỡng khí, chết đuối, cảnh dưới nước, gợn sóng và bọt khí, thùng hàng chìm, xác tàu đắm
 - `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, tổ đội
 - `server/server.js` — máy chủ game (trang web + WebSocket)
 - `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động

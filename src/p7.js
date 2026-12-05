@@ -56,7 +56,7 @@ function render(dt){
  // flashlight
  if(!P.inCar&&nightK>.3){const py=hAt(P.x,P.z);flash.position.set(P.x+Math.sin(P.a)*.3,py+1.6,P.z+Math.cos(P.a)*.3);flash.target.position.set(P.x+Math.sin(P.a)*8,py,P.z+Math.cos(P.a)*8);flash.intensity=nightK*30+(flashT>0?40:0)}else flash.intensity=0;
  // rain
- const rc=raining()&&tunDark<.5?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
+ const rc=raining()&&tunDark<.5&&!SWM.uw?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
  if(rc){const pp=rainPos,wind=WX.type=='storm'?-4:-1.5,cx=camera.position.x,cz=camera.position.z,cy=camera.position.y;for(let i=0;i<rc;i++){const d=drops3[i];d.y-=dt*30;d.x+=wind*dt;if(d.y<-8){d.y=20+R()*4;d.x=(R()-.5)*60;d.z=(R()-.5)*60}const x=cx+d.x,z=cz+d.z,y=cy-6+d.y;pp[i*6]=x;pp[i*6+1]=y;pp[i*6+2]=z;pp[i*6+3]=x+wind*.05;pp[i*6+4]=y+.9;pp[i*6+5]=z}rainGeo.attributes.position.needsUpdate=true;rainGeo.setDrawRange(0,rc*2)}
  updGrass(fx(),fz());updFleet(dt);
  // camera
@@ -64,16 +64,16 @@ function render(dt){
  if(P.boat&&drag.t<=0&&Math.abs(P.boat.v)>1.5)camYaw+=angd(P.boat.a,camYaw)*Math.min(1,dt*1.8);
  if(P.mv&&drag.t<=0&&(P.mv.air||Math.abs(P.mv.v)>1.5))camYaw+=angd(P.mv.a,camYaw)*Math.min(1,dt*(P.mv.air?2.6:2));
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:6;const hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:3.1;
+ const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;const hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
  if(!curB&&!P.boat&&!(P.mv&&P.mv.air)){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
  const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
- camera.lookAt(fx(),gy+(P.mv?2.4:P.inCar?1.9:1.35),fz());
+ camera.lookAt(fx(),gy+(P.mv?2.4:P.inCar?1.9:swD?.2:1.35),fz());
  const fv=baseFov()+(P.running&&!P.inCar?6:0);if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
  sky.position.copy(camera.position);
- updText(dt);tbar();
+ updText(dt);tbar();uwView(da);
  if(bloom){bloom.strength=.22+nightK*.55;composer.render()}else renderer.render(scene,camera);
  $('hurt').style.opacity=hurtT>0?hurtT:0;
 }

@@ -31,7 +31,7 @@ function toggleCar(){
 }
 function standUp(){if(!P.sit||P.act=='stand')return;P.act='stand';oneA(pl,'Sit_Floor_StandUp',{dur:.85,onEnd:()=>{P.sit=false;P.act=null}})}
 function toggleSit(){if(!running||paused||P.inCar||P.boat||P.mv||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
-function jump(){if(!running||paused||P.inCar||P.boat||P.mv||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
+function jump(){if(!running||paused||P.inCar||P.boat||P.mv||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.swim){if(!P.act)toggleDive();return}if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
  P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
 function swapW(){if(!running||paused)return;const L=['knife'].concat(GUNK.filter(k=>S.tools[k]));if(L.length<2){msg('Chưa có súng. Mua ở trạm xăng hoặc cửa hàng vũ khí trong Vùng Xanh');return}S.wpn=L[(L.indexOf(curW())+1)%L.length];if(!P.act&&!P.inCar)showItem(pl,handItem());msg('Cầm '+WPN_N[handItem()].toLowerCase());snd(.05,.2,3000)}
 let meleeI=0;
@@ -44,11 +44,13 @@ function toggleRun(){if(!running||paused)return;P.run=!P.run;if(P.run&&P.sit)sta
 /* ---------- actions ---------- */
 function target(){
  if(P.inCar||P.boat||P.mv)return null;let best=null,bd=1e9;
+ // in deep water only a sunken crate below can be reached
+ if(P.swim){near(P.x,P.z,o=>{if(!o.sunk||o.gone)return;const d=dist(P.x,P.z,o.x,o.z)-o.r;if(d<2.2&&d<bd){bd=d;best=o}});return best}
  for(const n of npcs)if(n.c.g.visible){const d=dist(P.x,P.z,n.x,n.z);if(d<2.8&&d<bd){bd=d;best=n}}
  if(best)return best;
  if(AD&&AD.landed&&!AD.open&&dist(P.x,P.z,AD.x,AD.z)<2.8)return AD;
  if(MD&&MD.landed&&!MD.open&&dist(P.x,P.z,MD.x,MD.z)<3.2)return MD;
- near(P.x,P.z,o=>{if(o.gone||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
+ near(P.x,P.z,o=>{if(o.gone||o.sunk||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
 const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ'};
@@ -59,6 +61,7 @@ function doAct(o){
  if(P.act=='fish'){stopFish('Thu cần câu');return}
  if(!o||P.act||deadT)return;
  if(P.sit){standUp();return}
+ if(o.sunk&&!sunkReach(o)){msg('Bấm Space / nút Lặn để lặn xuống đáy rồi mới lục được');return}
  P.a=Math.atan2(o.x-P.x,o.z-P.z);
  if(o.kind){talk(o);return}
  if(o.t=='wc'){wc();return}

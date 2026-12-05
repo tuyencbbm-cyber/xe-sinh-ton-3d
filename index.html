@@ -189,6 +189,7 @@ body.land #pick{align-items:flex-end;justify-content:center;background:linear-gr
 body.off #chat,body.off #chatF,body.off .nt{display:none!important}
 #hurt,#vig{inset:0;pointer-events:none}
 #vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.3))}
+#uw{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 15%,rgba(120,210,230,.14),rgba(4,40,56,.5) 78%)}#uw.on{opacity:1}
 #ld{width:min(320px,80%);margin:4px auto 14px}
 #ld .b{height:10px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden}
 #ld .b i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff7a1a,#ffc35a);transition:width .2s}
@@ -226,11 +227,13 @@ body.short .tabs3 button{padding:6px 8px}
 <div id="app">
 <canvas id="c"></canvas>
 <div id="vig"></div>
+<div id="uw"></div>
 <div id="hud">
  <div class="bar" id="bhp" style="--c:#e0483a"><i></i><span>Máu</span></div>
  <div class="bar" id="bfood" style="--c:#e09b2a"><i></i><span>No bụng</span></div>
  <div class="bar" id="bwater" style="--c:#3c9be0"><i></i><span>Nước</span></div>
  <div class="bar" id="ben" style="--c:#9b7be0"><i></i><span>Năng lượng</span></div>
+ <div class="bar hide" id="boxy" style="--c:#5fd0e8"><i></i><span>Dưỡng khí</span></div>
  <div class="bar" id="bpee" style="--c:#c9a227"><i></i><span>Buồn vệ sinh</span></div>
  <div class="bar" id="bfuel" style="--c:#e0c33c"><i></i><span>Xăng</span></div>
  <div class="bar" id="bcar" style="--c:#8fa3b0"><i></i><span>Thân xe</span></div>

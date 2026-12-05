@@ -60,7 +60,7 @@ function makeChar(type,{hat=true,zombie=false,items=false}={}){
 function act(c,n){return c.acts[n]||(c.acts[n]=c.mixer.clipAction(n=='shoot_add'?SHOOT_ADD:CLIP[n]))}
 function loopA(c,n,ts=1,fade=.22){if(c.one)return;if(c.cur===n){c.curA.timeScale=ts;return}const a=act(c,n);a.enabled=true;a.setLoop(T.LoopRepeat,Infinity);a.reset();a.timeScale=ts;a.setEffectiveWeight(1);a.play();if(c.curA&&c.curA!==a)a.crossFadeFrom(c.curA,fade,false);c.cur=n;c.curA=a}
 function oneA(c,n,{dur=0,fade=.14,hold=false,hitAt=null,onHit=null,onEnd=null}={}){if(c===pl&&NET.on)netEv({k:'a',an:n,dur});const a=act(c,n),cl=CLIP[n];a.enabled=true;a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=true;a.timeScale=dur?cl.duration/dur:1;a.setEffectiveWeight(1);a.play();if(c.curA&&c.curA!==a)a.crossFadeFrom(c.curA,fade,false);c.cur='!'+n;c.curA=a;c.one={a,hitAt,onHit,onEnd,hold,hd:false,done:false}}
-function updChar(c,dt){c.mixer.update(dt);if(c.anim&&c.anim.length)animAcc(c,performance.now()/1000);const o=c.one;if(!o)return;const a=o.a,p=a.time/a.getClip().duration;
+function updChar(c,dt){if(c.swR)swimRestore(c);c.mixer.update(dt);if(c.anim&&c.anim.length)animAcc(c,performance.now()/1000);const o=c.one;if(!o)return;const a=o.a,p=a.time/a.getClip().duration;
  if(!o.hd&&o.hitAt!=null&&p>=o.hitAt){o.hd=true;o.onHit&&o.onHit()}
  if(!o.done&&(p>=.995||!a.isRunning())){o.done=true;const e=o.onEnd;if(!o.hold)c.one=null;e&&e()}}
 function shootAnim(c){const a=act(c,'shoot_add');a.reset();a.setLoop(T.LoopOnce,1);a.clampWhenFinished=false;a.timeScale=1.9;a.setEffectiveWeight(1);a.play()}

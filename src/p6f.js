@@ -70,7 +70,7 @@ function flashbang(x,z){flashFx(x,z);netEv({k:'fl',x:r2(x),z:r2(z)});let n=0;
  if(n)msg('Pháo choáng: '+n+' zombie đứng sững 6 giây!')}
 
 /* throwing and firing */
-const milOK=()=>{if(P.safe){msg('Vùng Xanh: cấm dùng vũ khí ở đây');return false}if(deadT||busy>0||P.act)return false;if(P.inCar){msg('Xuống xe để dùng chất nổ');return false}return true};
+const milOK=()=>{if(P.safe){msg('Vùng Xanh: cấm dùng vũ khí ở đây');return false}if(P.swim){msg('Đang bơi, không dùng được chất nổ');return false}if(deadT||busy>0||P.act)return false;if(P.inCar){msg('Xuống xe để dùng chất nổ');return false}return true};
 function aimAt(x,z,max,cone){let best=null,bd=max;for(const q of allT()){if(q.st=='dead'||(q.animal&&!q.d.agg))continue;const d=dist(x,z,q.x,q.z);if(d>bd||d<2.5)continue;if(cone&&Math.abs(angd(Math.atan2(q.x-x,q.z-z),P.a))>cone)continue;bd=d;best=q}return best}
 // shells that burst on impact: mortar, tank cannon (k 'tank'), jet rockets (k 'rocket'); o = {dmg, r, g, ty}
 const IMPACT=new Set(['mortar','tank','rocket']);
