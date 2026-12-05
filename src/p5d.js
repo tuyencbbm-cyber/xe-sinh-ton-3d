@@ -12,7 +12,7 @@ $('mbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a=='lay'){startEdit();return}
  else if(a=='fpsv'){fpsShow=k=='1';store.set('xs4_fpsv',k);$('fpsI').classList.toggle('hide',!fpsShow)}
  else if(a=='land'){land=k=='1';store.set('xs4_land',land?'1':'0');layout();if(land)tryLandscape()}
- else if(a=='tp')tpTo(+k);else if(a=='inv8')copyInvite();else if(a=='leave'){netLeave();msg('Đã thoát thế giới chung, quay về chơi một mình')}else if(a=='join')showJoin();else if(a[0]=='p'&&/^p(new|join|inv|leave|kick)$/.test(a))partyAct(a,k);
+ else if(a=='tp')tpTo(+k);else if(a=='inv8')copyInvite();else if(a=='leave'){netLeave();msg('Đã thoát thế giới chung, quay về chơi một mình')}else if(a=='join')showJoin();else if(/^ac(pw|out|quit|re)$/.test(a))accAct(a);else if(a[0]=='p'&&/^p(new|join|inv|leave|kick)$/.test(a))partyAct(a,k);
  else if(a=='buy')buy(k);else if(a=='furn')buyFurn(k);else if(a=='arm')buyArm(k);else if(a=='van')setVan(k);else if(a=='mod')buyMod(k);
  else if(a=='sell1'||a=='sellall'){const n=a=='sell1'?1:S.inv[k]||0;if(n>0&&S.inv[k]>=n){S.inv[k]-=n;S.money+=n*SELL[k];snd(.1,.2,2400)}}
  if(running&&paused)renderMenu()});

@@ -186,11 +186,13 @@ Chế độ nhiều người chơi cần một máy chủ nhỏ (`server/server.
 2. Chọn **New → Blueprint**, chọn kho `xe-sinh-ton-3d`. Render đọc tệp `render.yaml` và tự cài đặt.
 3. Sau vài phút bạn có địa chỉ dạng `https://xe-sinh-ton-3d.onrender.com`. Mở địa chỉ đó là chơi được, kể cả trên điện thoại.
 
+4. Làm thêm bước **Lưu tài khoản bằng PostgreSQL** ở mục [Tài khoản](#tài-khoản) bên dưới. Nếu bỏ qua, mọi tài khoản sẽ mất mỗi khi Render khởi động lại máy chủ.
+
 Gói miễn phí của Render tự ngủ khi không ai chơi khoảng 15 phút, lần mở đầu tiên sau đó cần chờ chừng một phút.
 
 **Cách chơi cùng nhau:**
 
-1. Ở màn hình đầu, bấm **Chơi trực tuyến**. Nếu bạn bè đã gửi mã tổ đội thì nhập vào (không bắt buộc), bấm Tiếp tục.
+1. Ở màn hình đầu, bấm **Chơi trực tuyến**, rồi **Đăng nhập** hoặc **Tạo tài khoản** (xem mục [Tài khoản](#tài-khoản)). Nếu bạn bè đã gửi mã tổ đội thì nhập vào (không bắt buộc).
 2. Bấm **Chơi mới** hoặc **Chơi tiếp**: bạn vào thế giới chung cùng mọi người đang online.
 3. Trong game, mở **Túi đồ → Cài đặt**. Phần **Chơi trực tuyến** ở trên cùng:
    - **Lập tổ đội** (bạn làm đội trưởng), rồi **Chép lời mời** gửi đường dẫn cho bạn bè, hoặc đọc mã tổ đội cho họ.
@@ -198,9 +200,40 @@ Gói miễn phí của Render tự ngủ khi không ai chơi khoảng 15 phút, 
    - Danh sách đồng đội có máu, khoảng cách và nút **Đến chỗ**. Đội trưởng có thêm nút **Mời ra**. Khi đội trưởng rời đi, người kế tiếp tự lên làm đội trưởng.
 4. Chat: Enter hoặc T (hoặc nút Chat). Bấm nút **Tất cả / Tổ đội** bên trái ô chat để đổi kênh.
 
-Mỗi người giữ xe, đồ đạc và chỉ số riêng (lưu trên máy mình). Ngày đêm và thời tiết là chung cho cả thế giới. Zombie của ai cũng đánh được, và zombie sẽ đuổi theo người gần nhất. Để đông người không bị lag, máy chủ chỉ gửi cho mỗi người thông tin của người chơi trong khoảng 300 m và của đồng đội. Khi chơi trực tuyến, ngủ chỉ hồi sức chứ không tua nhanh thời gian.
+Mỗi người giữ xe, đồ đạc và chỉ số riêng (lưu trong tài khoản trên máy chủ). Ngày đêm và thời tiết là chung cho cả thế giới. Zombie của ai cũng đánh được, và zombie sẽ đuổi theo người gần nhất. Để đông người không bị lag, máy chủ chỉ gửi cho mỗi người thông tin của người chơi trong khoảng 300 m và của đồng đội. Khi chơi trực tuyến, ngủ chỉ hồi sức chứ không tua nhanh thời gian.
 
 Nếu trang game nằm ở nơi khác (ví dụ GitHub Pages), trong ô **Máy chủ game** hãy nhập địa chỉ máy chủ Render của bạn.
+
+### Tài khoản
+
+Chơi trực tuyến cần tài khoản. Tên tài khoản cũng là tên nhân vật, mỗi tên chỉ một người dùng được.
+
+- **Tạo tài khoản:** tên dài 3–14 ký tự, gồm chữ (có dấu cũng được), số, dấu chấm hoặc gạch dưới, không có dấu cách. Không phân biệt chữ hoa, chữ thường. Mật khẩu từ 6 ký tự.
+- **Ghi nhớ đăng nhập:** để tick thì lần sau chỉ cần bấm **Vào bằng tài khoản …**, không phải gõ lại mật khẩu (nhớ 60 ngày).
+- **Tiến trình online** (xe, đồ đạc, tiền, nhiệm vụ…) được lưu trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được. Tiến trình chơi một mình vẫn lưu riêng trên từng máy và không bị đụng tới.
+- **Mang tiến trình chơi một mình lên tài khoản:** với tài khoản mới (chưa có tiến trình), bấm **Chơi tiếp** là tiến trình đang chơi một mình trên máy đó được chép sang tài khoản.
+- Mỗi tài khoản chỉ chơi ở một nơi một lúc: đăng nhập ở máy khác thì máy cũ bị đưa về màn hình chính.
+- Trong game, **Túi đồ → Cài đặt → Chơi trực tuyến** có **Đổi mật khẩu** (các máy khác đang đăng nhập sẽ bị đăng xuất) và **Đăng xuất**.
+- Đang chơi một mình muốn lên online: vào **Cài đặt**, bấm **Đăng nhập để chơi online**. Game lưu ván đang chơi rồi mở màn hình đăng nhập.
+- Nếu rớt mạng, game vẫn lưu tiến trình trên máy và gửi lên máy chủ khi kết nối lại.
+
+Mật khẩu không được lưu nguyên văn: máy chủ chỉ giữ bản băm scrypt có muối. Sai mật khẩu 8 lần trong 10 phút thì tài khoản (và địa chỉ đó) phải chờ 10 phút mới thử lại được.
+
+**Nơi máy chủ lưu tài khoản:**
+
+- Mặc định: file `server/data/accounts.json` trong thư mục game. Đổi thư mục bằng biến môi trường `DATA_DIR`. Khi tải bản game mới về chép đè, **giữ lại thư mục `server/data`**, nếu không sẽ mất hết tài khoản.
+- Có biến `DATABASE_URL`: lưu vào PostgreSQL (bảng `xs_accounts`, tự tạo khi chạy lần đầu).
+
+**Lưu tài khoản bằng PostgreSQL trên Render:** ổ đĩa của gói miễn phí bị xóa mỗi lần máy chủ ngủ dậy hoặc cập nhật, nên trên Render bắt buộc phải dùng cơ sở dữ liệu.
+
+1. Tạo một cơ sở dữ liệu PostgreSQL miễn phí, chọn một trong các nơi:
+   - Render: **New → Postgres**, gói Free (lưu ý: cơ sở dữ liệu miễn phí của Render có hạn dùng, hết hạn sẽ bị xóa; xem điều kiện gói Free trước khi dùng lâu dài).
+   - [Neon](https://neon.tech) hoặc [Supabase](https://supabase.com): có gói miễn phí lâu dài.
+2. Chép chuỗi kết nối, dạng `postgres://người-dùng:mật-khẩu@máy-chủ/tên-csdl`. Với Render Postgres dùng **Internal Database URL**.
+3. Mở dịch vụ game trên Render → **Environment**, thêm biến `DATABASE_URL` với chuỗi vừa chép, lưu lại. Máy chủ tự khởi động lại.
+4. Xem **Logs**: dòng đầu ghi `… tài khoản, lưu ở PostgreSQL` là xong.
+
+Máy chủ tự bật SSL khi kết nối tới cơ sở dữ liệu bên ngoài. Nếu cần ép bật hoặc tắt, đặt thêm biến `PGSSL=1` hoặc `PGSSL=0`.
 
 ## Chạy trên máy
 
@@ -267,8 +300,9 @@ Cấu trúc:
 - `src/p6f.js` — vũ khí quân dụng: súng máy Gatling, súng cối, lựu đạn, pháo choáng, mìn, C4, vụ nổ
 - `src/p6g.js` — hòm thính quân sự mỗi ngày và phương tiện bên trong: xe tăng, máy bay chiến đấu, máy bay nhỏ (mô hình, lái, bay, vũ khí, đồng bộ)
 - `src/p6h.js` — bơi và lặn: tư thế bơi dựng trên xương nhân vật, dưỡng khí, chết đuối, cảnh dưới nước, gợn sóng và bọt khí, thùng hàng chìm, xác tàu đắm
-- `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, tổ đội
+- `src/p6b.js` — chơi trực tuyến: kết nối, đăng nhập, lưu tiến trình lên tài khoản, người chơi khác, zombie chung, chat, tổ đội
 - `server/server.js` — máy chủ game (trang web + WebSocket)
+- `server/accounts.js` — tài khoản: tạo, đăng nhập, ghi nhớ đăng nhập, đổi mật khẩu, lưu tiến trình (file hoặc PostgreSQL)
 - `src/p7.js` — vẽ khung hình, giới hạn số khung hình mỗi giây, camera, màn hình tạo nhân vật, khởi động
 
 ## Ghi công

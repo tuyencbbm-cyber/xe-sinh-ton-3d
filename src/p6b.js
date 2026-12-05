@@ -2,8 +2,8 @@
 /* ---------- online multiplayer ---------- */
 // Mọi người chơi chung một thế giới. Mỗi người tự mô phỏng nhân vật, chiếc xe và zombie quanh mình rồi gửi trạng thái;
 // máy chủ chỉ chuyển cho người ở gần và đồng đội trong tổ đội, đồng thời giữ ngày/đêm và thời tiết chung.
-const NET={ws:null,id:0,on:false,want:null,fatal:false,peers:new Map(),rz:new Map(),rzl:[],stT:0,zsT:0,retry:0,zid:0,chatOpen:false,count:0,max:50,pmax:8,party:null,inv:null,ch:'all'};
-const NETV=4;
+const NET={ws:null,id:0,on:false,want:null,fatal:false,peers:new Map(),rz:new Map(),rzl:[],stT:0,zsT:0,retry:0,zid:0,chatOpen:false,count:0,max:50,pmax:8,party:null,inv:null,ch:'all',acct:null,pend:null,invL:null,openOnl:0};
+const NETV=5;
 const fresh=p=>p&&p.s&&p.init&&performance.now()-p.seen<3000;
 const inParty=id=>!!NET.party&&NET.party.members.includes(id);
 const allZ=()=>NET.on&&NET.rzl.length?zs.concat(NET.rzl):zs;
@@ -18,17 +18,24 @@ function netConnect(){
  if(!NET.want||NET.ws)return;let ws;
  try{ws=new WebSocket(wsURL(NET.want.srv))}catch(e){msg('Địa chỉ máy chủ không hợp lệ');NET.want=null;onlineUI();return}
  NET.ws=ws;NET.fatal=false;
- ws.onopen=()=>{NET.retry=0;netSend({t:'hello',v:NETV,party:NET.want.party||'',name:S?S.char.name:'Bạn',look:S?S.char:null});NET.want.party=''};
+ ws.onopen=()=>{NET.retry=0;const a=NET.acct;if(a)netSend({t:'login',v:NETV,user:a.user,tok:a.tok});else if(NET.pend)netSend(Object.assign({v:NETV},NET.pend.m))};
  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}try{netMsg(m)}catch(x){console.error(x)}};
- ws.onclose=()=>{const was=NET.on;NET.ws=null;NET.on=false;netClear();onlineUI();
-  if(NET.want&&!NET.fatal){if(running)msg(was?'Mất kết nối máy chủ, đang thử lại…':'Chưa kết nối được máy chủ, đang thử lại…');NET.retry=Math.min(30,(NET.retry||2)*1.6);setTimeout(netConnect,NET.retry*1000)}};
+ ws.onclose=()=>{const was=NET.on;NET.ws=null;NET.on=false;NET.authed=false;netClear();onlineUI();
+  if(NET.want&&!NET.fatal){if(running)msg(was?'Mất kết nối máy chủ, đang thử lại…':'Chưa kết nối được máy chủ, đang thử lại…');else if(NET.pend)lobbySt('Chưa kết nối được máy chủ, đang thử lại…');NET.retry=Math.min(30,(NET.retry||2)*1.6);setTimeout(netConnect,NET.retry*1000)}};
  ws.onerror=()=>{};
 }
-function netLeave(){NET.want=null;const w=NET.ws;NET.ws=null;NET.on=false;if(w)try{w.close()}catch(e){}netClear();onlineUI()}
+function netLeave(){NET.want=null;NET.acct=null;NET.pend=null;NET.authed=false;const w=NET.ws;NET.ws=null;NET.on=false;if(w)try{w.close()}catch(e){}netClear();onlineUI();refreshLoad()}
+function netHello(){if(!S||!NET.want)return;netSend({t:'hello',v:NETV,party:NET.want.party||'',look:S.char});NET.want.party=''}
 function netClear(){fleetOffline();NET.party=null;hideInvite();for(const p of NET.peers.values())dropPeer(p);NET.peers.clear();for(const z of NET.rz.values())removeChar(z.c);NET.rz.clear();NET.rzl=[]}
 function netMsg(m){
  if(m.t=='welcome'){NET.on=true;NET.id=m.id;NET.max=m.max||50;NET.pmax=m.partyMax||8;NET.count=m.players.length+1;for(const p of m.players)addPeer(p);onlineUI();if(running)msg('Đã vào thế giới chung'+(m.players.length?` cùng ${m.players.length} người khác`:'')+'. Lập tổ đội trong Cài đặt')}
- else if(m.t=='err'){NET.fatal=true;NET.want=null;msg(m.msg);onlineUI()}
+ else if(m.t=='auth')netAuth(m);
+ else if(m.t=='authErr')netAuthErr(m);
+ else if(m.t=='pwOk'){msg('Đã đổi mật khẩu. Các máy khác đang đăng nhập tài khoản này đã bị đăng xuất');if(paused&&tab=='set')renderMenu()}
+ else if(m.t=='info')msg(m.msg);
+ else if(m.t=='err'){NET.fatal=true;NET.want=null;NET.pend=null;onlineUI();
+  if(m.kick){NET.acct=null;store.del('xs4_accbakp');if(running&&ACCG){ACCG.dead=1;msg(m.msg+'. Đang quay về màn hình chính…');setTimeout(()=>location.reload(),3500);return}}
+  if(running)msg(m.msg);else{lobbySt(m.msg);lobbyUI()}}
  else if(m.t=='world'){netWorld(m);if(m.n)NET.count=m.n}
  else if(m.t=='join'){const old=NET.peers.get(m.id);if(old){dropPeer(old);NET.peers.delete(m.id)}addPeer(m)}
  else if(m.t=='leave'){const p=NET.peers.get(m.id);if(p){if(inParty(m.id))chatLine(null,p.name+' đã thoát game');dropPeer(p);NET.peers.delete(m.id)}dropOwnerZ(m.id)}
@@ -157,32 +164,95 @@ $('chatIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Escape
 $('chatIn').addEventListener('blur',()=>setTimeout(()=>{if(NET.chatOpen&&document.activeElement!=$('chatIn'))closeChat()},150));
 $('bChat').onclick=()=>NET.chatOpen?closeChat():openChat();
 
+/* accounts: online play needs one; the progress of an online game is kept on the server */
+let ACCG=null;     // the account the running game belongs to {k,user}; null = a game alone on this device
+const accKey=u=>String(u||'').normalize('NFC').toLowerCase();
+const accMem=()=>{try{return JSON.parse(store.get('xs4_acc')||'null')}catch(e){return null}};   // "ghi nhớ đăng nhập" {srv,user,tok}
+const ACS={d:null,dirty:false,t:0,tm:0};
+// a copy of the last online save stays on this device; xs4_accbakp marks it as not yet on the server
+const accBak=()=>{try{const b=JSON.parse(store.get('xs4_accbak')||'null');return b&&store.get('xs4_accbakp')?b:null}catch(e){return null}};
+function accSave(d){if(!ACCG||ACCG.dead)return;const a=NET.acct;if(a&&a.k==ACCG.k)a.save=d;
+ ACS.d=d;ACS.dirty=true;store.set('xs4_accbak',JSON.stringify({k:ACCG.k,s:ACCG.srv,d}));store.set('xs4_accbakp','1');accPush(false)}
+function accPush(force){const a=NET.acct;if(!ACS.dirty||!a||!ACCG||ACCG.dead||a.k!=ACCG.k||!NET.ws||NET.ws.readyState!=1)return;
+ const now=Date.now();if(!force&&now-ACS.t<20000){if(!ACS.tm)ACS.tm=setTimeout(()=>{ACS.tm=0;accPush(true)},20000-(now-ACS.t));return}
+ netSend({t:'save',d:ACS.d});ACS.t=now;ACS.dirty=false;store.del('xs4_accbakp')}
+function netAuth(m){const re=!!NET.acct,p=NET.pend,srv=NET.want?NET.want.srv:'';NET.pend=null;NET.authed=true;
+ if(re)NET.acct.tok=m.tok;else NET.acct={user:m.user,k:accKey(m.user),tok:m.tok,save:m.save,isNew:m.isNew,rem:p?p.rem:true};
+ const a=NET.acct;if(a.rem)store.set('xs4_acc',JSON.stringify({srv,user:a.user,tok:a.tok}));
+ const b=accBak();if(!re&&b&&b.k==a.k&&b.s==srv)a.save=b.d;    // played here while the server could not be reached
+ if(running){netHello();accPush(true)}else if(re){onlineUI();refreshLoad()}else lobbyDone()}
+function netAuthErr(m){if(m.pw){msg(m.msg);return}
+ const p=NET.pend;NET.pend=null;
+ if(NET.acct&&!p){NET.fatal=true;NET.want=null;NET.acct=null;const w=NET.ws;if(w)try{w.close()}catch(e){}store.del('xs4_acc');onlineUI();
+  if(running)msg(m.msg+'. Tiến trình vẫn giữ trên máy này, vào Cài đặt để đăng nhập lại');else{refreshLoad();lobbySt(m.msg)}return}
+ if(p&&p.m.tok){store.del('xs4_acc');OQX=1}
+ lobbySt(m.msg);lobbyUI()}
+function refreshLoad(){const a=NET.acct;$('bLoad').classList.toggle('hide',!((a&&a.save)||store.get('xesinhton4')))}
+
 /* lobby UI */
-function onlineUI(){const w=NET.want;$('onChip').classList.toggle('hide',!w);if(w)$('onChipT').textContent='Thế giới chung'+(w.party?' · tổ đội '+w.party:'')+(NET.on?` · ${NET.count} người online`:'');
- $('bChat').classList.toggle('hide',!NET.on)}
-function showOnline(){$('start').classList.add('hide');$('onl').classList.remove('hide');$('oParty').value=NET.want?NET.want.party||'':($('oParty').value||'');$('oSrv').value=NET.want?NET.want.srv:netDefaultSrv();$('oSt').textContent='';
- $('oSrvRow').classList.toggle('hide',!needSrv()&&!$('oSrv').value)}
+let OM='login',OQX=0;
+const lobbySt=(t,ok)=>{const e=$('oSt');e.textContent=t||'';e.classList.toggle('ok',!!ok)};
+function onlineUI(){const a=NET.acct,w=NET.want,on=!!(a&&w);$('onChip').classList.toggle('hide',!on);if(on)$('onChipT').textContent='Online · '+a.user+(w.party?' · tổ đội '+w.party:'');
+ $('bOnline').classList.toggle('hide',on);$('bChat').classList.toggle('hide',!NET.on)}
+function lobbyUI(){const mm=accMem(),srv=$('oSrv').value.trim(),q=!!(mm&&mm.srv==srv&&!OQX),busy=!!NET.pend,reg=OM=='reg';
+ $('oQuick').classList.toggle('hide',!q);$('oForm').classList.toggle('hide',q);if(q)$('oQuickU').textContent=mm.user;
+ for(const b of $('oTab').children)b.classList.toggle('on',b.dataset.m==OM);
+ for(const i of['oUserH','oPassH','oPass2R'])$(i).classList.toggle('hide',!reg);$('oPass').autocomplete=reg?'new-password':'current-password';
+ $('oGo').classList.toggle('hide',q);$('oGo').disabled=$('oQuickB').disabled=busy;$('oGo').textContent=busy?'Đang kết nối…':reg?'Tạo tài khoản':'Đăng nhập'}
+function showOnline(){$('start').classList.add('hide');$('onl').classList.remove('hide');const iv=NET.invL;NET.invL=null;
+ $('oParty').value=iv?iv.party:($('oParty').value||'');$('oSrv').value=iv&&iv.srv?iv.srv:netDefaultSrv();lobbySt('');OQX=0;
+ const mm=accMem();if(mm&&!$('oUser').value)$('oUser').value=mm.user;
+ $('oSrvRow').classList.toggle('hide',!needSrv()&&!$('oSrv').value);lobbyUI()}
+function lobbyDone(){$('onl').classList.add('hide');$('start').classList.remove('hide');lobbySt('');$('oPass').value=$('oPass2').value='';onlineUI();refreshLoad()}
 const needSrv=()=>!/^https?:$/.test(location.protocol)||/github\.io$|claude|usercontent/.test(location.hostname);
 const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
 function randRoom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[R()*A.length|0];return s}
+function lobbySrv(){const srv=$('oSrv').value.trim();
+ if(needSrv()&&!srv){$('oSrvRow').classList.remove('hide');lobbySt('Trang này không có máy chủ riêng. Nhập địa chỉ máy chủ game (ví dụ ten-game.onrender.com)');return null}
+ try{wsURL(srv)}catch(e){lobbySt('Địa chỉ máy chủ không hợp lệ');return null}return srv}
+function accGo(m,rem,srv){const party=cleanCode($('oParty').value);store.set('xs4_srv',srv);
+ if(NET.want&&NET.want.srv!=srv)netLeave();
+ NET.want={party,srv};NET.fatal=false;NET.pend={m,rem};lobbySt('Đang kết nối máy chủ…',1);lobbyUI();const p=NET.pend;
+ setTimeout(()=>{if(NET.pend===p&&!NET.on)lobbySt('Đang chờ máy chủ… máy chủ miễn phí có thể mất tới 1 phút để khởi động',1)},5000);
+ if(NET.ws&&NET.ws.readyState==1)netSend(Object.assign({v:NETV},m));else netConnect()}
 $('bOnline').onclick=()=>{au();showOnline()};
-$('oBack').onclick=()=>{$('onl').classList.add('hide');$('start').classList.remove('hide')};
+$('oBack').onclick=()=>{if(!NET.acct&&NET.want)netLeave();$('onl').classList.add('hide');$('start').classList.remove('hide')};
 $('oSrvShow').onclick=()=>$('oSrvRow').classList.remove('hide');
-$('oGo').onclick=()=>{const party=cleanCode($('oParty').value),srv=$('oSrv').value.trim();
- if(needSrv()&&!srv){$('oSrvRow').classList.remove('hide');$('oSt').textContent='Trang này không có máy chủ riêng. Nhập địa chỉ máy chủ game (ví dụ ten-game.onrender.com)';return}
- try{wsURL(srv)}catch(e){$('oSt').textContent='Địa chỉ máy chủ không hợp lệ';return}
- store.set('xs4_srv',srv);NET.want={party,srv};NET.fatal=false;$('onl').classList.add('hide');$('start').classList.remove('hide');onlineUI()};
+$('oSrv').oninput=()=>lobbyUI();
+$('oTab').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;OM=b.dataset.m;lobbySt('');lobbyUI()};
+$('oQuickX').onclick=()=>{OQX=1;lobbySt('');lobbyUI();$('oUser').focus()};
+$('oQuickB').onclick=()=>{const mm=accMem(),srv=lobbySrv();if(!mm||srv==null||NET.pend)return;accGo({t:'login',user:mm.user,tok:mm.tok},true,srv)};
+$('oF').onsubmit=e=>{e.preventDefault();if(NET.pend)return;const srv=lobbySrv();if(srv==null)return;
+ const user=$('oUser').value.trim().normalize('NFC'),pass=$('oPass').value,reg=OM=='reg';
+ if(!user){lobbySt('Nhập tên tài khoản');return}
+ if(reg&&!/^[\p{L}\p{N}_.]{3,14}$/u.test(user)){lobbySt('Tên tài khoản dài 3–14 ký tự, chỉ gồm chữ, số, dấu chấm hoặc gạch dưới, không có dấu cách');return}
+ if(pass.length<6){lobbySt(reg?'Mật khẩu ít nhất 6 ký tự':'Nhập mật khẩu');return}
+ if(reg&&pass!=$('oPass2').value){lobbySt('Hai lần nhập mật khẩu chưa giống nhau');return}
+ accGo({t:reg?'reg':'login',user,pass},$('oRem').checked,srv)};
 $('onChipX').onclick=()=>{netLeave()};
-{const q=new URLSearchParams(location.search),d=q.get('doi'),r=q.get('phong');if(d!=null||r){const srv=(q.get('mc')||'').slice(0,200);NET.want={party:cleanCode(d||''),srv:srv||netDefaultSrv()};onlineUI()}}
+{const q=new URLSearchParams(location.search),d=q.get('doi');
+ if(d!=null){NET.invL={party:cleanCode(d),srv:(q.get('mc')||'').slice(0,200)};NET.openOnl=1}
+ if(q.get('dn')){NET.openOnl=1;q.delete('dn');try{history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}}}
+// leave an online game: everything is saved first, then the page goes back to the start screen
+function accHome(t,dn){NET.want=null;if(t)msg(t);setTimeout(()=>{const u=new URL(location.href);u.searchParams.delete('doi');u.searchParams.delete('mc');if(dn)u.searchParams.set('dn','1');location.replace(u.toString())},t?700:250)}
+function accAct(a){
+ if(a=='acpw'){const o=$('sPw0').value,n=$('sPw1').value;if(!o){msg('Nhập mật khẩu hiện tại');return}if(n.length<6){msg('Mật khẩu mới ít nhất 6 ký tự');return}
+  if(!NET.on){msg('Chưa kết nối máy chủ');return}netSend({t:'pw',old:o,pass:n});$('sPw0').value=$('sPw1').value='';msg('Đang đổi mật khẩu…')}
+ else if(a=='acout'){save();accPush(true);netSend({t:'logout'});store.del('xs4_acc');if(ACCG)ACCG.dead=1;accHome('Đã đăng xuất')}
+ else if(a=='acquit'){save();accPush(true);accHome()}
+ else if(a=='acre'){save();accHome(null,1)}}
 
 /* in-game settings section */
 const escH=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function peerSt(p){const s=p.s;if(!fresh(p))return'Ở xa';if(s.an=='d')return'Đã gục ngã';const[x,z]=peerPos(p),d=dist(x,z,fx(),fz());return(s.in?'Đang lái xe':'Máu '+(s.hp|0))+' · cách '+fmtD(d)}
 function onlineSet(){let h=`<h3>Chơi trực tuyến</h3>`;
  if(NET.want){
-  if(!NET.on)return h+`<div class="row"><div class="t"><b>Thế giới chung</b><small>Đang kết nối máy chủ…</small></div><button class="btn" data-a="leave">Chơi một mình</button></div>`;
+  const a=NET.acct,quit=ACCG?'acquit':'leave';
+  if(!NET.on)return h+`<div class="row"><div class="t"><b>Thế giới chung</b><small>Đang kết nối máy chủ…</small></div><button class="btn" data-a="${quit}">${ACCG?'Về màn hình chính':'Chơi một mình'}</button></div>`;
   const pt=NET.party,lead=pt&&pt.leader==NET.id;
-  h+=`<div class="row"><div class="t"><b>Thế giới chung · ${NET.count}/${NET.max} người online</b><small>Mọi người chơi trên cùng một bản đồ, chung ngày đêm và thời tiết.</small></div><button class="btn" data-a="leave">Thoát</button></div>`;
+  h+=`<div class="row"><div class="t"><b>Thế giới chung · ${NET.count}/${NET.max} người online</b><small>Mọi người chơi trên cùng một bản đồ, chung ngày đêm và thời tiết.</small></div><button class="btn" data-a="${quit}">Thoát</button></div>`;
+  if(a)h+=`<div class="row"><div class="t"><b>Tài khoản ${escH(a.user)}</b><small>Tiến trình được lưu trên máy chủ: đăng nhập ở máy khác vẫn chơi tiếp được</small></div><button class="btn" data-a="acout">Đăng xuất</button></div>
+   <div class="row"><div class="t"><b>Đổi mật khẩu</b><small>Các máy khác đang đăng nhập tài khoản này sẽ bị đăng xuất</small></div><input id="sPw0" class="inp" type="password" maxlength="64" autocomplete="current-password" placeholder="Mật khẩu hiện tại" aria-label="Mật khẩu hiện tại"><input id="sPw1" class="inp" type="password" maxlength="64" autocomplete="new-password" placeholder="Mật khẩu mới" aria-label="Mật khẩu mới"><button class="btn" data-a="acpw">Đổi</button></div>`;
   h+=`<h3>Tổ đội ${pt?`(${pt.members.length}/${NET.pmax}) · mã ${escH(pt.code)}`:''}</h3>`;
   if(pt){h+=`<div class="row"><div class="t"><b>Mời bạn bè</b><small>Gửi đường dẫn mời, hoặc bạn bè nhập mã ${escH(pt.code)} khi vào thế giới.</small></div><button class="btn o" data-a="inv8">Chép lời mời</button></div>`;
    for(const id of pt.members){if(id==NET.id){h+=`<div class="row"><div class="t"><b>${escH(S.char.name)} (bạn)${lead?' ★ Đội trưởng':''}</b><small>Máu ${S.hp|0}</small></div></div>`;continue}
@@ -194,16 +264,12 @@ function onlineSet(){let h=`<h3>Chơi trực tuyến</h3>`;
   const near=[...NET.peers.values()].filter(p=>!inParty(p.id)&&fresh(p)).map(p=>[p,dist(...peerPos(p),fx(),fz())]).sort((a,b)=>a[1]-b[1]).slice(0,8);
   if(!pt||pt.members.length<NET.pmax){h+=`<h3>Người chơi gần bạn</h3>`;if(!near.length)h+=`<p class="note">Chưa có ai ở gần. Gửi đường dẫn mời để bạn bè vào cùng tổ đội.</p>`;
    for(const[p,d]of near)h+=`<div class="row"><div class="t"><b>${escH(p.name)}</b><small>Cách ${fmtD(d)}</small></div><button class="btn o" data-a="pinv:${p.id}">Mời vào tổ</button></div>`}}
- else h+=`<p class="note">Vào thế giới chung với mọi người chơi khác: cùng bản đồ, ngày đêm, thời tiết và cùng đánh zombie. Lập tổ đội tối đa 8 người với bạn bè. Đồ đạc của bạn vẫn giữ nguyên.</p>
-  <div class="row"><div class="t"><b>Mã tổ đội</b><small>Không bắt buộc: nhập mã để vào thẳng tổ đội của bạn bè</small></div><input id="sParty" class="inp" maxlength="8" aria-label="Mã tổ đội"></div>
-  <div class="row ${needSrv()?'':'hide'}"><div class="t"><b>Máy chủ</b></div><input id="sSrv" class="inp" maxlength="200" placeholder="ten-game.onrender.com" value="${escH(netDefaultSrv())}" aria-label="Địa chỉ máy chủ"></div>
-  <button class="btn o" data-a="join">Vào thế giới chung</button>`;
+ else if(ACCG)h+=`<div class="row"><div class="t"><b>Tài khoản ${escH(ACCG.user)} · mất kết nối</b><small>Tiến trình đang lưu trên máy này và sẽ được gửi lên máy chủ khi bạn đăng nhập lại</small></div><button class="btn o" data-a="acre">Đăng nhập lại</button></div>`;
+ else h+=`<p class="note">Vào thế giới chung với mọi người chơi khác: cùng bản đồ, ngày đêm, thời tiết và cùng đánh zombie. Lập tổ đội tối đa 8 người với bạn bè. Chơi online cần tài khoản và có tiến trình riêng, lưu trên máy chủ; ván chơi một mình này vẫn được giữ trên máy.</p>
+  <button class="btn o" data-a="join">Đăng nhập để chơi online</button>`;
  return h}
-function showJoin(){const party=cleanCode($('sParty').value),srv=$('sSrv')?$('sSrv').value.trim():'';
- if(needSrv()&&!srv){msg('Nhập địa chỉ máy chủ game');return}
- try{wsURL(srv)}catch(e){msg('Địa chỉ máy chủ không hợp lệ');return}
- store.set('xs4_srv',srv);NET.want={party,srv};NET.fatal=false;netConnect();onlineUI();renderMenu()}
+function showJoin(){save();accHome(null,1)}
 function partyAct(a,k){if(a=='pnew')netSend({t:'pNew'});else if(a=='pjoin'){const c=cleanCode($('sParty').value);if(!c){msg('Nhập mã tổ đội');return}netSend({t:'pJoin',code:c})}
  else if(a=='pinv')netSend({t:'pInv',to:+k});else if(a=='pleave')netSend({t:'pLeave'});else if(a=='pkick')netSend({t:'pKick',id:+k})}
 // refresh the online list while the settings tab is open
-setInterval(()=>{if(paused&&tab=='set'&&!$('menu').classList.contains('hide')&&document.activeElement.tagName!='INPUT'){const sc=$('mbody').scrollTop;renderMenu();$('mbody').scrollTop=sc}},2000);
+setInterval(()=>{if(paused&&tab=='set'&&!$('menu').classList.contains('hide')&&document.activeElement.tagName!='INPUT'&&!($('sPw0')&&($('sPw0').value||$('sPw1').value))){const sc=$('mbody').scrollTop;renderMenu();$('mbody').scrollTop=sc}},2000);

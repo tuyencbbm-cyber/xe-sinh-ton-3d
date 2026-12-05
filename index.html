@@ -194,7 +194,10 @@ body.land #pick{align-items:flex-end;justify-content:center;background:linear-gr
 #onl input{padding:10px 12px;border-radius:10px;border:2px solid #3a4452;background:#10141a;font-size:16px;user-select:text;-webkit-user-select:text}
 #onl input#oRoom{text-transform:uppercase;letter-spacing:.12em;font-weight:900}
 #oSt{color:#ffb0a0;font-size:13px;min-height:1em;margin:0}
-.lnk{border:0;background:none;color:#9cc6ff;text-decoration:underline;padding:4px 0;font-size:13px;justify-self:start}
+#onl{justify-content:flex-start}#onl>h2{margin-top:auto}#onl>small{margin-bottom:auto}body.short #onl{padding-top:10px}body.short #onl .note2{display:none}body.short #onl .card2{gap:7px;padding:12px 14px}body.short #onl input{padding:7px 10px}
+#onl .ck{display:flex;align-items:center;gap:8px;font-weight:600}#onl .ck input{width:20px;height:20px;accent-color:var(--acc)}
+#onl .seg button{flex:1;padding:8px 10px;min-height:40px;font-size:15px;color:#f4efe4}#onl .seg button.on{color:#1b0e02}#oQuick{display:grid;gap:4px}#oQuick .big{width:100%}#oQuickU{font-weight:900}#oForm{display:grid;gap:10px}#oForm.hide{display:none}
+#oSt.ok{color:#9be8a8}.lnk{border:0;background:none;color:#9cc6ff;text-decoration:underline;padding:4px 0;font-size:13px;justify-self:start}
 #onChip{display:flex;align-items:center;gap:8px;background:#2a9d8f;color:#06201c;font-weight:800;border-radius:20px;padding:4px 6px 4px 14px;margin:0 0 12px}
 #onChip button{border:0;background:rgba(0,0,0,.2);border-radius:14px;padding:4px 10px;font-weight:800;font-size:12px;color:#fff}
 #err{position:fixed;inset:auto 10px 10px 10px;background:#5a1a1a;padding:10px;border-radius:10px;text-align:center}
@@ -314,16 +317,24 @@ body.short .tabs3 button{padding:6px 8px}
  </div>
 </div>
 <div id="onl" class="ov hide">
- <h2>Thế giới chung</h2>
- <div class="card2">
-  <p class="note2">Mọi người chơi chung một thế giới: cùng bản đồ, ngày đêm, thời tiết và cùng đánh zombie. Lập tổ đội tối đa 8 người với bạn bè.</p>
+ <h2>Chơi online</h2>
+ <form class="card2" id="oF" novalidate>
+  <p class="note2">Mọi người chơi chung một thế giới: cùng bản đồ, ngày đêm, thời tiết và cùng đánh zombie. Chơi online cần tài khoản: tiến trình được lưu trên máy chủ, đăng nhập ở máy nào cũng chơi tiếp được.</p>
+  <div id="oQuick" class="hide"><button type="button" class="big" id="oQuickB">Vào bằng tài khoản <span id="oQuickU"></span></button><button type="button" class="lnk" id="oQuickX">Dùng tài khoản khác</button></div>
+  <div id="oForm">
+   <div class="seg" id="oTab"><button type="button" data-m="login" class="on">Đăng nhập</button><button type="button" data-m="reg">Tạo tài khoản</button></div>
+   <label>Tên tài khoản<small id="oUserH" class="hide">3–14 ký tự: chữ, số, dấu chấm hoặc gạch dưới, không có dấu cách. Đây cũng là tên nhân vật của bạn.</small><input id="oUser" name="username" maxlength="14" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Tên tài khoản"></label>
+   <label>Mật khẩu<small id="oPassH" class="hide">Ít nhất 6 ký tự</small><input id="oPass" name="password" type="password" maxlength="64" autocomplete="current-password" aria-label="Mật khẩu"></label>
+   <label id="oPass2R" class="hide">Nhập lại mật khẩu<input id="oPass2" type="password" maxlength="64" autocomplete="new-password" aria-label="Nhập lại mật khẩu"></label>
+   <label class="ck"><input type="checkbox" id="oRem" checked> Ghi nhớ đăng nhập trên máy này</label>
+  </div>
   <label>Mã tổ đội<small>Không bắt buộc. Nhập mã bạn bè gửi (hoặc mở đường dẫn mời) để vào thẳng tổ đội của họ.</small><input id="oParty" maxlength="8" autocomplete="off" placeholder="Bỏ trống nếu chưa có" aria-label="Mã tổ đội"></label>
   <label id="oSrvRow" class="hide">Máy chủ game<small>Địa chỉ nơi chạy server/server.js, ví dụ ten-game.onrender.com</small><input id="oSrv" maxlength="200" autocomplete="off" placeholder="ten-game.onrender.com" aria-label="Địa chỉ máy chủ"></label>
-  <button class="lnk" id="oSrvShow">Đổi máy chủ</button>
-  <p id="oSt"></p>
-  <div class="bt2"><button class="big s" id="oBack">Quay lại</button><button class="big" id="oGo">Tiếp tục</button></div>
- </div>
- <small>Sau đó bấm Chơi mới hoặc Chơi tiếp. Mỗi người giữ xe và đồ đạc riêng. Trong game: Enter hoặc T để chat, vào Cài đặt để lập tổ đội, mời người chơi gần bạn và đến chỗ đồng đội.</small>
+  <button type="button" class="lnk" id="oSrvShow">Đổi máy chủ</button>
+  <p id="oSt" role="status"></p>
+  <div class="bt2"><button type="button" class="big s" id="oBack">Quay lại</button><button type="submit" class="big" id="oGo">Đăng nhập</button></div>
+ </form>
+ <small>Sau khi đăng nhập, bấm Chơi mới hoặc Chơi tiếp. Mỗi người giữ xe và đồ đạc riêng. Trong game: Enter hoặc T để chat, vào Cài đặt để lập tổ đội, mời người chơi gần bạn, đến chỗ đồng đội, đổi mật khẩu hoặc đăng xuất.</small>
 </div>
 <div id="over" class="ov hide"><h1>Bạn đã gục ngã</h1><p id="overTxt"></p><div class="bt"><button class="big" id="bAgain">Chơi lại</button></div></div>
 </div>

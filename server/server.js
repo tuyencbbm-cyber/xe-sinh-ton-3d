@@ -7,12 +7,14 @@ const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
 const {WebSocketServer} = require('ws');
+const {makeAccounts} = require('./accounts');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = +process.env.PORT || 8080;
-const PROTO = 4;
+const PROTO = 5;
 const MAX_PLAYERS = Math.max(2, +process.env.MAX_PLAYERS || 50);
-const MAX_MSG = 24 * 1024;
+const MAX_MSG = 24 * 1024, MAX_SAVE_MSG = 420 * 1024;
+const acc = makeAccounts();
 
 /* ---------- static files (đọc sẵn vào bộ nhớ, nén gzip) ---------- */
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.txt': 'text/plain; charset=utf-8'};
@@ -177,15 +179,48 @@ function cleanLook(l) {
   for (const k of LOOK_KEYS) { const v = l[k]; if (v === null || (typeof v === 'string' && v.length <= 24 && /^[#\w-]*$/.test(v))) o[k] = v; }
   return o;
 }
-const cleanName = n => String(n || 'Bạn').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14) || 'Bạn';
 const num = v => typeof v === 'number' && isFinite(v) ? v : 0;
 
 /* ---------- websocket ---------- */
-const wss = new WebSocketServer({server, path: '/ws', maxPayload: MAX_MSG});
+// Chơi online cần tài khoản: trước 'hello', người chơi gửi 'reg' (tạo tài khoản) hoặc 'login' (mật khẩu, hoặc mã ghi nhớ đăng nhập).
+const wss = new WebSocketServer({server, path: '/ws', maxPayload: MAX_SAVE_MSG});
+const online = new Map();      // tài khoản đang chơi -> ws
+const ipOf = req => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+async function authCmd(ws, m, ip) {
+  if (m.v !== PROTO) { ws.send(JSON.stringify({t: 'err', msg: 'Phiên bản game khác máy chủ. Hãy tải lại trang.'})); ws.close(); return; }
+  if (ws.authBusy || ws.acct) return;
+  ws.authBusy = true;
+  try {
+    const res = m.t === 'reg' ? await acc.register(m.user, m.pass, ip) : m.tok ? await acc.resume(m.user, m.tok, ip) : await acc.login(m.user, m.pass, ip);
+    if (ws.readyState !== 1) return;
+    const old = online.get(res.r.k);
+    if (old && old !== ws) { try { old.send(JSON.stringify({t: 'err', kick: 1, msg: 'Tài khoản của bạn vừa đăng nhập ở nơi khác'})); old.close(); } catch (e) {} }
+    online.set(res.r.k, ws);
+    ws.acct = res.r; ws.tok = res.tok;
+    ws.send(JSON.stringify({t: 'auth', user: res.r.user, tok: res.tok, isNew: m.t === 'reg', save: res.r.save, saveT: res.r.saveT}));
+  } catch (e) {
+    if (!(e instanceof acc.AuthError)) console.error(e);
+    ws.authFails = (ws.authFails || 0) + 1;
+    if (ws.readyState === 1) ws.send(JSON.stringify({t: 'authErr', msg: e instanceof acc.AuthError ? e.message : 'Máy chủ gặp lỗi, thử lại sau'}));
+    if (ws.authFails >= 8) ws.close();
+  } finally { ws.authBusy = false; }
+}
+async function acctCmd(ws, m) {
+  const r = ws.acct;
+  try {
+    if (m.t === 'save') { if (!(await acc.setSave(r, m.d === null ? null : m.d))) ws.send(JSON.stringify({t: 'info', msg: 'Tiến trình quá lớn, máy chủ không lưu được'})); }
+    else if (m.t === 'pw') { await acc.changePw(r, m.old, m.pass, ws.tok); ws.send(JSON.stringify({t: 'pwOk'})); }
+    else if (m.t === 'logout') { await acc.logout(r, ws.tok); ws.close(); }
+  } catch (e) {
+    if (!(e instanceof acc.AuthError)) console.error(e);
+    ws.send(JSON.stringify({t: 'authErr', msg: e instanceof acc.AuthError ? e.message : 'Máy chủ gặp lỗi, thử lại sau', pw: m.t === 'pw'}));
+  }
+}
 let nextId = 1;
 const pub = p => ({id: p.id, name: p.name, look: p.look});
-wss.on('connection', ws => {
+wss.on('connection', (ws, req) => {
   let me = null;
+  const ip = ipOf(req);
   ws.isAlive = true;
   ws.on('pong', () => { ws.isAlive = true; });
   ws.on('message', (data, isBin) => {
@@ -193,11 +228,15 @@ wss.on('connection', ws => {
     let m;
     try { m = JSON.parse(data.toString()); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
+    if (m.t !== 'save' && data.length > MAX_MSG) return;
+    if (m.t === 'reg' || m.t === 'login') { authCmd(ws, m, ip); return; }
+    if (m.t === 'save' || m.t === 'pw' || m.t === 'logout') { if (ws.acct) acctCmd(ws, m); return; }
     if (!me) {
       if (m.t !== 'hello') return;
+      if (!ws.acct) { ws.send(JSON.stringify({t: 'authErr', msg: 'Hãy đăng nhập để chơi online'})); return; }
       if (m.v !== PROTO) { ws.send(JSON.stringify({t: 'err', msg: 'Phiên bản game khác máy chủ. Hãy tải lại trang.'})); ws.close(); return; }
       if (world.players.size >= MAX_PLAYERS) { ws.send(JSON.stringify({t: 'err', msg: 'Máy chủ đã đủ ' + MAX_PLAYERS + ' người, thử lại sau nhé'})); ws.close(); return; }
-      me = {id: nextId++, ws, name: cleanName(m.name), look: cleanLook(m.look), st: null, party: 0};
+      me = {id: nextId++, ws, name: ws.acct.user, look: cleanLook(m.look), st: null, party: 0};
       ws.send(JSON.stringify({t: 'welcome', id: me.id, max: MAX_PLAYERS, partyMax: PARTY_MAX, players: [...world.players.values()].map(pub)}));
       ws.send(worldMsg());
       ws.send(boatsMsg());
@@ -233,7 +272,7 @@ wss.on('connection', ws => {
         break;
       }
       case 'look':
-        me.name = cleanName(m.name); me.look = cleanLook(m.look);
+        me.look = cleanLook(m.look);
         bcast(JSON.stringify(Object.assign({t: 'join'}, pub(me))), me);
         break;
       case 'hitZ': case 'dmg': case 'kill': {   // gửi riêng cho một người
@@ -278,6 +317,7 @@ wss.on('connection', ws => {
     }
   });
   ws.on('close', () => {
+    if (ws.acct && online.get(ws.acct.k) === ws) online.delete(ws.acct.k);
     if (!me) return;
     if (me.party) leaveParty(me, true);
     world.players.delete(me.id);
@@ -288,4 +328,8 @@ wss.on('connection', ws => {
 });
 setInterval(() => { for (const ws of wss.clients) { if (!ws.isAlive) { ws.terminate(); continue; } ws.isAlive = false; ws.ping(); } }, 20000);
 
-server.listen(PORT, () => console.log('Xe Sinh Tồn 3D đang chạy ở http://localhost:' + PORT + ' (tối đa ' + MAX_PLAYERS + ' người)'));
+for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { acc.flush(); process.exit(0); });
+acc.init().then(async () => {
+  const n = await acc.store.count();
+  server.listen(PORT, () => console.log('Xe Sinh Tồn 3D đang chạy ở http://localhost:' + PORT + ' (tối đa ' + MAX_PLAYERS + ' người) · ' + n + ' tài khoản, lưu ở ' + acc.store.where));
+}).catch(e => { console.error('Không mở được nơi lưu tài khoản: ' + e.message); process.exit(1); });

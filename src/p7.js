@@ -95,11 +95,11 @@ function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&l
  return`<div class="opt"><span>${n}</span><div class="sw">${LK[k].map(c=>`<button data-k="${k}" data-c="${c||''}" class="${(look[k]||'')==(c||'')?'on':''}${c?'':' gc'}" style="${c?'background:'+c:''}" aria-label="${n}">${c?'':'Gốc'}</button>`).join('')}</div></div>`}).join('');
  for(const b of $('ptab').children)b.classList.toggle('on',b.dataset.t==pTab);for(const b of $('pg').children)b.classList.toggle('on',b.dataset.g==look.g)}
 function pvBuild(cheer){clearTimeout(pvT);pvT=setTimeout(()=>{const rot=pvC?pvC.g.rotation.y:.35;if(pvC){pv.remove(pvC.g);pvC.mixer.stopAllAction()}pvC=buildLook(look);pv.add(pvC.g);pvC.g.rotation.y=rot;pvC.flap=2.2;if(cheer)oneA(pvC,'Cheer',{dur:1.6})},20)}
-function showPick(){$('start').classList.add('hide');$('over').classList.add('hide');$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
+function showPick(){const a=NET.acct,n=$('pname');n.disabled=!!a;if(a)n.value=a.user;$('start').classList.add('hide');$('over').classList.add('hide');$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
 function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));applyBtns();running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;camPit=0;joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
- if(NET.want){if(NET.ws&&NET.on)netSend({t:'look',name:S.char.name,look:S.char});else netConnect()}
+ if(NET.want){if(NET.on)netSend({t:'look',look:S.char});else if(NET.authed)netHello();else netConnect()}
  msg(P.inCar?'Chào mừng trở lại, '+S.char.name+'!':'Trạm xăng ngay cạnh. Nói chuyện với chủ tiệm để mua bán.');tryLandscape()}
-function gameOver(){running=false;document.body.classList.add('off');if(!TESTM){store.del('xesinhton4');$('bLoad').classList.add('hide')}$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}
+function gameOver(){running=false;document.body.classList.add('off');if(!TESTM){if(ACCG){accSave(null);accPush(true)}else store.del('xesinhton4');refreshLoad()}$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}
 let last=0,rafT=0,frAcc=0;
 function loop(t){requestAnimationFrame(loop);
  // frame cap: skip screen refreshes until a frame's worth of time has gathered (30 a second on a 60, 90 or 120 Hz screen)
@@ -113,16 +113,17 @@ function loop(t){requestAnimationFrame(loop);
 // on-screen counter (Cài đặt → Hiện số khung hình): frames drawn a second, and the game's own work per frame in ms (the graphics chip's time is not in it)
 let fpsN=0,fpsW=0,fpsT0=0;
 function fpsTick(t,w0){if(!fpsShow)return;fpsN++;fpsW+=performance.now()-w0;if(t-fpsT0>=500){const e=$('fpsI');e.classList.remove('hide');e.textContent=`${Math.round(fpsN*1000/(t-fpsT0))} FPS · ${(fpsW/fpsN).toFixed(1)} ms`;fpsN=fpsW=0;fpsT0=t}}
-$('pg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g==look.g)return;look=Object.assign({},LOOKDEF[b.dataset.g]);const n=$('pname');if(n.value=='Minh'||n.value=='Lan')n.value=look.g=='f'?'Lan':'Minh';pkRows();pvBuild(true)});
+$('pg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g==look.g)return;look=Object.assign({},LOOKDEF[b.dataset.g]);const n=$('pname');if(!n.disabled&&(n.value=='Minh'||n.value=='Lan'))n.value=look.g=='f'?'Lan':'Minh';pkRows();pvBuild(true)});
 $('ptab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;pTab=b.dataset.t;pkRows()});
 $('pkRows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
  if(b.dataset.d){const L=LK[k],i=L.findIndex(x=>x.id==look[k]);look[k]=L[(i+ +b.dataset.d+L.length)%L.length].id}else look[k]=b.dataset.c||null;
  if(k=='back'||k=='cape'){pvAim=Math.PI*.82;pvAimT=2.8}else if(pTab!='face'){pvAim=.2;pvAimT=2.4}
  pkRows();pvBuild(k=='top'||k=='back')});
 $('bRand').onclick=()=>{look=randLook(look.g,R,true);if(R()<.5)look.top=LK.top[R()*LK.top.length|0].id;if(R()<.4)look.back=LK.back[R()*LK.back.length|0].id;pkRows();pvBuild(true)};
-$('bNew').onclick=()=>{au();tryLandscape();showPick()};
-$('bGo').onclick=()=>{au();TESTM=false;newGame(Object.assign({},look,{name:($('pname').value.trim()||'Bạn').slice(0,14)}));begin()};
-$('bLoad').onclick=()=>{au();TESTM=false;if(load())begin();else showPick()};
+$('bNew').onclick=()=>{const a=NET.acct;if(a&&a.save&&!confirm('Chơi mới sẽ xóa tiến trình online của tài khoản '+a.user+'. Tiếp tục?'))return;au();tryLandscape();showPick()};
+const accG=()=>{const a=NET.acct;ACCG=a?{k:a.k,user:a.user,srv:NET.want?NET.want.srv:''}:null};
+$('bGo').onclick=()=>{au();TESTM=false;accG();newGame(Object.assign({},look,{name:ACCG?ACCG.user:($('pname').value.trim()||'Bạn').slice(0,14)}));begin()};
+$('bLoad').onclick=()=>{au();TESTM=false;accG();const a=NET.acct;if(load(a&&a.save)){if(a)S.char.name=a.user;begin()}else showPick()};
 $('bAgain').onclick=()=>{showPick()};
 // "Chạy thử": a play-alone test character holding everything in the game (all items, guns, tools, furniture, vans, mods,
 // the tank and both planes parked beside the start); nothing it does is saved, so the real save stays as it was
@@ -134,7 +135,7 @@ function freeSpot(x0,z0,cl,taken){for(let r=10;r<160;r+=3)for(let i=0,n=Math.max
  let ok=true;const h=hAt(x,z);if(h<WL+.4)continue;for(let k=0;k<8&&ok;k++){const b=k/8*6.283;if(Math.abs(hAt(x+Math.sin(b)*cl,z+Math.cos(b)*cl)-h)>1.2||hAt(x+Math.sin(b)*cl,z+Math.cos(b)*cl)<WL+.4)ok=false}if(!ok)continue;
  near(x,z,o=>{if(!ok||o.gone)return;if(o.hx!=null){if(Math.abs(x-o.x)<o.hx+cl&&Math.abs(z-o.z)<o.hz+cl)ok=false}else if(o.r!=null&&dist(x,z,o.x,o.z)<o.r+cl)ok=false});
  if(ok)return[x,z]}return[x0,z0]}
-function testGame(){if(NET.want)netLeave();TESTM=true;
+function testGame(){if(NET.want)netLeave();ACCG=null;TESTM=true;
  newGame(Object.assign({},look,{name:'Chạy thử'}));
  const big={ammo:300,shell:120,rammo:200,mgammo:999,mshell:40,tshell:40,rocket:40,grenade:20,stun:20,mine:20,c4:10,trap:20,flare:10,jerry:10,kit:10,medkit:20,bandage:20};
  for(const k in ITEMS)S.inv[k]=big[k]||99;
@@ -144,12 +145,12 @@ function testGame(){if(NET.want)netLeave();TESTM=true;
  buildVehicle(S.van);C.hp=carMax();C.fuel=fuelMax();
  const taken=[[P.x,P.z,3],[C.x,C.z,4]];for(const[k,cl]of TESTMV){const[x,z]=freeSpot(P.x,P.z,cl,taken);taken.push([x,z,cl]);mvGive(k,x,z)}}
 
-addEventListener('visibilitychange',()=>{if(document.hidden&&running)save()});
+addEventListener('visibilitychange',()=>{if(document.hidden&&running){save();accPush(true)}});
 /* ---------- boot ---------- */
 layout();
 if(store.get('xesinhton4'))$('bLoad').classList.remove('hide');
 loadAll(p=>{$('ldb').style.width=(p*100).toFixed(0)+'%';$('ldt').textContent='Đang tải mô hình 3D… '+(p*100|0)+'%'}).then(()=>{
  $('ldt').textContent='Đang dựng thế giới…';
  setTimeout(()=>{try{prepClips();buildItems();buildItems2();buildWorld();initParts();buildVehicle();mkNpcs();pvSetup();WX={type:'clear',t:90,flash:0,bolt:6};applyQual();updEnv(skyParams(),true);
-  $('ld').classList.add('hide');for(const b of['bNew','bLoad','bOnline','bTest'])$(b).disabled=false;window.__ready=1}catch(e){$('ldt').textContent='Lỗi khi dựng thế giới: '+e.message;console.error(e)}},30)}).catch(e=>{$('ldt').textContent='Không tải được mô hình. Kiểm tra mạng rồi mở lại.';console.error(e)});
+  $('ld').classList.add('hide');for(const b of['bNew','bLoad','bOnline','bTest'])$(b).disabled=false;window.__ready=1;if(NET.openOnl)showOnline()}catch(e){$('ldt').textContent='Lỗi khi dựng thế giới: '+e.message;console.error(e)}},30)}).catch(e=>{$('ldt').textContent='Không tải được mô hình. Kiểm tra mạng rồi mở lại.';console.error(e)});
 requestAnimationFrame(loop);

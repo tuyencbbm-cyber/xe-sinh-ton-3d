@@ -43,7 +43,7 @@ exit /b 1
 
 rem ---------- 2. Thư viện ----------
 :deps
-if exist "node_modules\ws\package.json" goto :depsok
+if exist "node_modules\ws\package.json" if exist "node_modules\pg\package.json" goto :depsok
 echo [2/3] Đang cài thư viện cho lần chạy đầu tiên...
 call npm install --omit=dev --no-audit --no-fund
 if errorlevel 1 goto :depsfail
