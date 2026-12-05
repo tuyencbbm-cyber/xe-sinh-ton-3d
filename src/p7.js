@@ -16,9 +16,9 @@ function applyQual(){const q=QL[qual];renderer.shadowMap.enabled=q.sh>0;sun.cast
 const FLC=['#ffffff','#f2a0c0','#ffe070','#c8a8ff','#ff9a7a'];
 function updGrass(cx,cz){const GR=QL[qual].gr;for(const p of iGrass.parts.concat(iFlow.parts))p.im.visible=GR>0;if(!GR)return;
  if(dist(cx,cz,grassC.x,grassC.z)<6)return;grassC.x=cx;grassC.z=cz;const SP=1.5,n=Math.ceil(GR/SP),ox=Math.floor(cx/SP),oz=Math.floor(cz/SP);let gi=0,fi=0;
- const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);
+ const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);const nl=LMK.filter(L=>L.k!='hoguom'&&L.k!='cauvang'&&dist(L.x,L.z,cx,cz)<GR+L.r);
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const gx=ox+a,gz=oz+b,h=hash(gx,gz);if(h>.8)continue;const x=(gx+hash(gx+7,gz))*SP,z=(gz+hash(gx,gz+9))*SP;
-  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3||inPort(x,z,2)||inBase(x,z,1)))||inStation(x,z,1)||(inTown(x,z)&&inBld(x,z,-.6))||SHELLS.some(b=>Math.abs(x-b.x)<b.hx+.6&&Math.abs(z-b.z)<b.hz+.6)||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8))continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
+  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3||inPort(x,z,2)||inBase(x,z,1)))||inStation(x,z,1)||(inTown(x,z)&&inBld(x,z,-.6))||SHELLS.some(b=>Math.abs(x-b.x)<b.hx+.6&&Math.abs(z-b.z)<b.hz+.6)||inYard(x,z,-3)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8)||nl.some(L=>dist(x,z,L.x,L.z)<L.r*.85)||lmDeck(x,z)>-1e8)continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
   if(h<.045){iFlow.color(fi,FLC[(h*400|0)%5]);iFlow.set(fi++,x,y,z,h*60,s)}else{_c.setHSL(.23+hash(gx*3,gz)*.07,.5,.36+hash(gx,gz*3)*.2);for(const p of iGrass.parts)p.im.setColorAt(gi,_c);iGrass.set(gi++,x,y,z,h*40,s,0,0,.8+h*.6)}}
  for(const p of iGrass.parts){p.im.count=gi;if(p.im.instanceColor)p.im.instanceColor.needsUpdate=true}for(const p of iFlow.parts)p.im.count=fi}
 const _q2=new T.Quaternion(),_e2=new T.Euler(0,0,0,'YXZ');

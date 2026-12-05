@@ -66,6 +66,17 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - Lục đồ: tủ đồ thợ mỏ, tủ sơ cứu, hòm dụng cụ (sắt vụn, bộ sửa chữa), xe goòng (đá, sắt vụn, đôi khi vàng), xe ben (can xăng), **hòm thuốc nổ** trong kho thuốc nổ và cuối nhánh lò phía bắc (lựu đạn, đôi khi mìn hoặc C4)
     - **Zombie thợ mỏ** đội mũ bảo hộ có đèn, mặc áo phản quang cam: ban ngày nấp trong hầm tối (không bị nắng đốt khi còn trong hầm), ban đêm ra cả bãi mỏ. Hạ được có thể rơi sắt vụn, hiếm khi rơi vàng cục
   - Bản đồ có nút "Cảng biển", "Căn cứ quân sự" và "Hầm mỏ" để dẫn đường; bản đồ lớn ghi tên ba khu này
+  - **Địa danh nổi tiếng Việt Nam** dựng trên các khoảng đất trống, mỗi nơi có lối đá dẫn ra đường gần nhất, tới gần sẽ hiện "Đến ...":
+    - **Hồ Gươm**: mặt hồ lớn, **Tháp Rùa** trên gò giữa hồ, **đền Ngọc Sơn** trên đảo có cổng Đắc Nguyệt, **cầu Thê Húc** sơn đỏ cong vòm đi bộ được từ bờ ra đảo, cổng đền và **Tháp Bút** trên bờ
+    - **Văn Miếu**: tường gạch bao quanh, cổng tam quan Văn Miếu Môn, Đại Trung Môn, **Khuê Văn Các** bốn trụ gạch với gác có cửa sổ hình mặt trời, giếng Thiên Quang, bốn dãy bia tiến sĩ đặt trên lưng rùa đá dưới mái ngói, điện Đại Thành
+    - **Cột cờ Hà Nội**: ba tầng đế vuông có tường răng cưa, thân tháp bát giác, vọng lâu và lá cờ đỏ sao vàng bay trên đỉnh
+    - **Chùa Một Cột**: ao vuông có lá sen, cột đá đỡ ngôi chùa nhỏ mái cong, cầu thang đá dẫn lên
+    - **Chợ Bến Thành**: **vào được bên trong**, tháp đồng hồ trên cổng chính, mái che khuất khi vào trong, các dãy sạp hàng có mái bạt màu; **lục sạp hàng** được đồ hộp, nước, vải, quả rừng, tiền
+    - **Nhà thờ Đức Bà**: gạch đỏ, hai tháp chuông mái nhọn có thánh giá, cửa sổ hoa hồng, **vào được bên trong** với các dãy ghế và bàn thờ; tượng Đức Mẹ giữa quảng trường
+    - **Chùa Thiên Mụ**: tháp Phước Duyên bảy tầng bát giác, lầu chuông, nhà bia, chánh điện và cổng tam quan
+    - **Cầu Vàng**: cây cầu vàng uốn cong cao gần 7 m nối hai gò đồi trồng hoa, đỡ bởi **hai bàn tay đá khổng lồ** phủ rêu; đi bộ hay chạy xe qua cầu được
+    - **Tháp Bà Po Nagar**: nền gạch cao, tháp chính nhiều tầng và hai tháp nhỏ kiểu Chăm, hàng cột gạch của tiền đình phía trước
+    - Các đền, chùa, nhà thờ có **hòm công đức** lục được tiền, đôi khi vàng cục. Bản đồ lớn và bản đồ nhỏ ghi tên các địa danh (🏛), chạm vào tên trên bản đồ lớn để dẫn đường tới
   - Cầu xây dạng vòm, giữa cầu cao 4 m để ca nô qua được, trụ cầu chừa luồng ở giữa dòng
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới
 - Ngày và đêm, trời nắng, mưa, giông có sấm sét
@@ -240,6 +251,7 @@ Cấu trúc:
 - `src/p3d.js` — vùng đất mới: cầu, cầu tàu, hải đăng, hàng dừa, bãi biển, thuyền
 - `src/p3e.js` — dựng hình cảng biển và căn cứ quân sự
 - `src/p3f.js` — khu hầm mỏ: núi đá vôi, hầm đi vào được, bãi mỏ, mạch quặng, zombie thợ mỏ
+- `src/p3g.js` — dựng hình các địa danh Việt Nam (vị trí, địa hình và va chạm nằm trong `src/p2.js`)
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse)
 - `src/p4c.js` — các loại xe nhà di động và đồ độ xe

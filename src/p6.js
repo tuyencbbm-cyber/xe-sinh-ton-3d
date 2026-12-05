@@ -294,6 +294,7 @@ function minimap(){
  for(const b of blds)if(BCOL[b.k]&&inV(b.x,b.z,10))mmIcon(g,b.k,...M(b.x,b.z),.9);
  g.font='bold 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle='#fff';
  for(const t of towns){const x=(t.x0+t.x1)/2,z=(t.z0+t.z1)/2;if(inV(x,z,60)){const[a,b]=M(x,z);g.strokeText(t.name,a,b-14);g.fillText(t.name,a,b-14)}}
+ g.fillStyle='#ffe9a8';for(const L of LMK)if(inV(L.x,L.z,40)){const[a,b]=M(L.x,L.z+(L.k=='hoguom'?34:0));g.strokeText('🏛 '+L.n,a,b);g.fillText('🏛 '+L.n,a,b)}g.fillStyle='#fff';
  for(const t of S.traps||[])if(inV(t.x,t.z)){const[a,b]=M(t.x,t.z);g.fillStyle='#c8ced4';g.fillRect(a-2,b-2,4,4)}
  for(const a of anims)if(a.st!='dead'&&inV(a.x,a.z))mmDot(g,...M(a.x,a.z),2.2,'#e8c88a');
  for(const a of seas)if(a.st!='dead'&&inV(a.x,a.z))mmDot(g,...M(a.x,a.z),a.k=='orca'?3.2:2.4,'#4ab0ff');
@@ -326,6 +327,7 @@ function bigMap(){
   for(const f of rd.len>700?[.3,.72]:[.5]){const[x0,z0]=roadPt(rd,rd.len*f),[a,b]=M(x0,z0);g.fillStyle=ql?'#c8372d':'#f2c230';g.strokeStyle='rgba(0,0,0,.7)';g.lineWidth=1.5;g.beginPath();g.roundRect?g.roundRect(a-w/2,b-7,w,14,3):g.rect(a-w/2,b-7,w,14);g.fill();g.stroke();g.fillStyle=ql?'#fff':'#222';g.fillText(t,a,b+.5)}}
  g.font='bold 13px system-ui,sans-serif';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.fillStyle='#fff';
  for(const[n,x,z]of[['⛏ Hầm mỏ',212,1526],['⚓ Cảng biển',1640,1786],['🎖 Căn cứ quân sự',1390,1578],['☠ Tàu đắm',WRK.x-78,WRK.z+20]]){const[a,b]=M(x,z);g.strokeText(n,a,b);g.fillText(n,a,b)}
+ g.font='bold 11px system-ui,sans-serif';g.fillStyle='#ffe9a8';for(const L of LMK){const[a,b]=M(L.x,L.z);g.strokeText('🏛 '+L.n,a,b);g.fillText('🏛 '+L.n,a,b)}g.fillStyle='#fff';
  g.font='italic bold 12px system-ui,sans-serif';g.fillStyle='#bfe6ff';for(const[n,x,z]of WLAB){const[a,b]=M(x,z);g.strokeText(n,a,b);g.fillText(n,a,b)}
  for(const p of NET.peers.values())if(p.init&&inParty(p.id)){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#7ce88a',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#3ee86a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
  if(NAV){navDraw(g,M,3);mmIcon(g,'flag',...M(NAV.x,NAV.z),1.3)}
@@ -367,7 +369,7 @@ function bigTap(e){const cv=$('bigC'),r=cv.getBoundingClientRect(),[ax,ay]=toApp
  if(ROT){u=(ax-r.top)/r.height;v=(ay-(innerWidth-r.right))/r.width}else{u=(e.clientX-r.left)/r.width;v=(e.clientY-r.top)/r.height}
  if(u<0||v<0||u>1||v>1)return;const x=u*WS,z=v*WS,pick=13*WS/(cv.clientWidth||600);let best=null,bd=pick;
  const cands=stations.map(s=>({x:s.x,z:s.z,n:'Trạm xăng',ar:34})).concat(blds.filter(b=>BCOL[b.k]).map(b=>Object.assign(bldDoor(b),{cx:b.x,cz:b.z,n:BNAMEV[b.k]+' '+b.town.name})),yards.map(y=>({x:y.x,z:y.z,n:'Nghĩa địa',ar:24})),towns.map(t=>({x:(t.x0+t.x1)/2,z:(t.z0+t.z1)/2,n:t.name,ar:45})));
- cands.push({x:SZ.x-14,z:SZ.z+SZ.r-12,n:SZ.name,ar:SZ.r-6});if(AD)cands.push({x:AD.x,z:AD.z,n:'thùng tiếp tế',ar:6});if(MD&&!MD.open)cands.push({x:MD.x,z:MD.z,n:'hòm thính quân sự',ar:6});for(const V of S.mvs||[])if(P.mv!==V)cands.push({x:V.x,z:V.z,n:MVT[V.k].n.toLowerCase(),ar:5});
+ cands.push({x:SZ.x-14,z:SZ.z+SZ.r-12,n:SZ.name,ar:SZ.r-6});for(const L of LMK)cands.push({x:L.x,z:L.z,n:L.n,ar:L.r*.7});if(AD)cands.push({x:AD.x,z:AD.z,n:'thùng tiếp tế',ar:6});if(MD&&!MD.open)cands.push({x:MD.x,z:MD.z,n:'hòm thính quân sự',ar:6});for(const V of S.mvs||[])if(P.mv!==V)cands.push({x:V.x,z:V.z,n:MVT[V.k].n.toLowerCase(),ar:5});
  for(const c of cands){const d=dist(x,z,c.cx??c.x,c.cz??c.z);if(d<bd){bd=d;best=c}}
  if(best)setNav(best.x,best.z,best.n,best.ar);else setNav(clamp(x,2,WS-2),clamp(z,2,WS-2),'điểm đánh dấu');bigMap()}
 $('bigC').addEventListener('click',e=>{e.stopPropagation();bigTap(e)});

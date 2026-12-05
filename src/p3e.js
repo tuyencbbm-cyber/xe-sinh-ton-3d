@@ -133,4 +133,4 @@ function buildPortBase(){
   else if(k=='ctnx'){y=yb(o);B(.9,.7,.9,x,y+.45,z,'#8a6a3a');B(.94,.06,.94,x,y+.83,z,'#6a4e2a');for(const t of[-.25,.25])B(.92,.06,.04,x,y+.45+t,z+.45,'#6a4e2a')}
   else if(k=='mtoolb'&&inB(o)){y=yb(o);B(.9,.8,.5,x,y+.4,z,'#b8322a');B(.92,.06,.52,x,y+.83,z,'#2a2c30');for(const h of[.25,.5])B(.8,.02,.02,x,y+h,z+.26,'#2a2c30')}}
  for(const m of pmeshes(P))scene.add(m);
- shGroups(sh=>!sh.mine)}
+ shGroups(sh=>!sh.mine&&!sh.lm)}

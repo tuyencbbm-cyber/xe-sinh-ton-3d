@@ -24,6 +24,13 @@ const inBld=(x,z,m=0)=>blds.find(b=>Math.abs(x-b.x)<b.hx-m&&Math.abs(z-b.z)<b.hz
 /* green zone (safe zone): no fighting, no zombies or wild animals inside */
 const SZ={x:330,z:326,r:47,name:'Vùng Xanh'};
 const inSafe=(x,z,m=0)=>dist(x,z,SZ.x,SZ.z)<SZ.r+m;
+/* famous Vietnamese landmarks on the open land (filled in just before the height grid; colliders in buildLmObjs, meshes in p3g.js).
+   Each has a local frame: u across, v toward the road it faces; world x=X+u*c+v*s, z=Z-u*s+v*c (c,s: cos,sin of its turn) */
+const LMK=[],LMD=[];
+const lmL=(L,x,z)=>{const dx=x-L.x,dz=z-L.z;return[dx*L.c-dz*L.s,dx*L.s+dz*L.c]};
+const inLmk=(x,z,m=0)=>LMK.find(L=>dist(x,z,L.x,L.z)<L.r+m)||null;
+// raised walkways (Thê Húc and the Golden Bridge): their height, or -1e9 off them
+function lmDeck(x,z){for(const D of LMD){if(x<D.x0||x>D.x1||z<D.z0||z>D.z1)continue;const[u,v]=lmL(D.L,x,z),y=D.f(u,v);if(y>-1e8)return y}return -1e9}
 function safePush(e,m=1){const dx=e.x-SZ.x,dz=e.z-SZ.z,d=Math.hypot(dx,dz),R_=SZ.r+m;if(d>=R_)return false;const k=d>.01?R_/d:0;if(k){e.x=SZ.x+dx*k;e.z=SZ.z+dz*k}else e.x=SZ.x+R_;return true}
 {const rt=rng(SEED+99),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rt()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  for(let i=0;i<23;i++)rt();   // (the draws that used to pick the towns, so every building stays as it was)
@@ -143,21 +150,42 @@ function rawH(x,z,walk=true){
  for(const y of yards){const d=dist(x,z,y.x,y.z);if(d<34)h=lerp(h,.2,1-smooth(18,34,d))}
  for(const t of towns){const k=rectD(x,z,t);if(k<16)h*=smooth(0,16,k)}
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
+ for(const L of LMK){const d=dist(x,z,L.x,L.z);if(d>L.r+46)continue;
+  if(L.k!='hoguom'&&d<L.r+20)h=lerp(h,L.h,1-smooth(L.r,L.r+18,d));
+  for(const I of L.isl){const e=dist(x,z,I.x,I.z);if(e<I.r+3)h=Math.max(h,lerp(-1.7,I.top,1-smooth(I.r-1.5,I.r+3,e)))}
+  if(L.pads.length||L.cv){const[u,v]=lmL(L,x,z);
+   for(const[u0,u1,v0,v1,dh]of L.pads){const k=Math.max(u0-u,u-u1,v0-v,v-v1);if(k<2)h=Math.max(h,L.h+dh*(1-smooth(0,2,k)))}
+   if(L.cv)for(const sd of[-1,1]){const e=dist(u,v,sd*31,0);if(e<24)h=Math.max(h,lerp(h,L.h+6.45,1-smooth(9,23,e)))}}}
  if(x>OLD){const s=x-coastX(z);if(s>-48){h=lerp(h,.35,smooth(-48,-14,s));if(s>-14)h=Math.min(h,.35-(s+14)*.05-Math.max(0,s)*.06);h=Math.max(h,-8)}}
  {const k=Math.max(BASE.x0-x,x-BASE.x1,BASE.z0-z,z-BASE.z1,0);if(k<22)h=lerp(BASE.y,h,smooth(0,22,k))}
  {const k=Math.max(MINE.x0-x,x-MINE.x1,MINE.z0-z,z-MINE.z1,0);if(k<22)h=lerp(MINE.y,h,smooth(0,22,k))}
  {const k=Math.max(PORT.x0-x,PORT.z0-z,z-PORT.z1,0);if(k<18&&x<coastX(z)-6)h=lerp(.45,h,smooth(0,18,k))}
  if(isNew(x,z)||x<0||z<0){const e=riverE(x,z);if(e<12)h=Math.min(h,e<-4?-2.9:e<0?lerp(-2.9,-.6,(e+4)/4):lerp(-.6,h+.01,smooth(0,12,e)))}
  const out=Math.max(-x,-z,z-WS);if(out>0&&!(out==-x&&riverE(x,z)<20)&&!(out==-z&&riverE(x,z)<20))h+=out*.14+vnoise(x,z,70)*out*.1;
- if(walk){const b=bridgeAt(x,z);if(b)h=Math.max(h,bridgeY(b,b.ax?z:x));if(onPier(x,z))h=Math.max(h,PIER.y*smooth(PIER.x0,PIER.x0+5,x));if(inPort(x,z,1.5))h=Math.max(h,PORT.y)}
+ if(walk){h=Math.max(h,lmDeck(x,z));const b=bridgeAt(x,z);if(b)h=Math.max(h,bridgeY(b,b.ax?z:x));if(onPier(x,z))h=Math.max(h,PIER.y*smooth(PIER.x0,PIER.x0+5,x));if(inPort(x,z,1.5))h=Math.max(h,PORT.y)}
  return h}
+{const D=[['hoguom','Hồ Gươm',468,480,46],['vanmieu','Văn Miếu',176,732,30],['cotco','Cột cờ Hà Nội',348,1196,14],['motcot','Chùa Một Cột',248,138,16],
+  ['benthanh','Chợ Bến Thành',428,860,28],['ducba','Nhà thờ Đức Bà',786,726,26],['thienmu','Chùa Thiên Mụ',1200,790,16],['cauvang','Cầu Vàng',1304,1390,32],['thapcham','Tháp Bà Po Nagar',1068,1134,18]];
+ const out=[];
+ for(const[k,n,x,z,r]of D){let best=0,bd=1e9;for(let i=0;i<4;i++){const a=i*Math.PI/2,d=roadD(x+Math.sin(a)*(r+16),z+Math.cos(a)*(r+16));if(d<bd){bd=d;best=i}}
+  const a=best*Math.PI/2,L={k,n,x,z,r,a,c:Math.round(Math.cos(a)),s:Math.round(Math.sin(a)),h:Math.max(rawH(x,z,false),.3),isl:[],pads:[]};out.push(L)}
+ for(const L of out){const W=(u,v)=>[L.x+u*L.c+v*L.s,L.z-u*L.s+v*L.c];L.W=W;
+  if(L.k=='hoguom'){L.h=.25;ponds.push({t:'pond',x:L.x,z:L.z,r:30,lake:1});
+   for(const[u,v,r,top]of[[0,15,6,.55],[-4,-6,2.6,.45]]){const[x,z]=W(u,v);L.isl.push({x,z,r,top})}
+   // Thê Húc: the red arched bridge from the shore out to Ngọc Sơn island
+   LMD.push({L,f:(u,v)=>Math.abs(u)<1.25&&v>19.5&&v<38.5?L.h+.35+1.25*Math.sin(Math.PI*clamp((v-19.5)/19,0,1)):-1e9})}
+  if(L.k=='cauvang'){L.cv=u=>7*(1-Math.min(1,(u/26)**2));L.dy=6.6;
+   LMD.push({L,f:(u,v)=>Math.abs(u)<29&&Math.abs(v-L.cv(u))<1.75?L.h+L.dy:-1e9})}
+  if(L.k=='thapcham')L.pads.push([-11,11,-9,6,1])}
+ for(const D of LMD){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const u of[-30,30])for(const v of[-3,40]){const[x,z]=D.L.W(u,v);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}Object.assign(D,{x0,x1,z0,z1})}
+ LMK.push(...out)}
 const HN=WS/2+1,HGR=new Float32Array(HN*HN);
 for(let j=0;j<HN;j++)for(let i=0;i<HN;i++)HGR[j*HN+i]=rawH(i*2,j*2);
-function hAt(x,z){if(x<0||z<0||x>WS||z>WS)return rawH(x,z);const X=x/2,Z=z/2,i=Math.min(HN-2,X|0),j=Math.min(HN-2,Z|0),fx=X-i,fz=Z-j,a=HGR[j*HN+i],b=HGR[j*HN+i+1],c=HGR[(j+1)*HN+i],d=HGR[(j+1)*HN+i+1];return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
+function hAt(x,z){if(x<0||z<0||x>WS||z>WS)return rawH(x,z);for(const D of LMD)if(x>D.x0&&x<D.x1&&z>D.z0&&z<D.z1&&lmDeck(x,z)>-1e8)return rawH(x,z);const X=x/2,Z=z/2,i=Math.min(HN-2,X|0),j=Math.min(HN-2,Z|0),fx=X-i,fz=Z-j,a=HGR[j*HN+i],b=HGR[j*HN+i+1],c=HGR[(j+1)*HN+i],d=HGR[(j+1)*HN+i+1];return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
 /* objects */
 function plantObj(x,z,rr,stIn){
  const q=rr(),sc=.8+rr()*.55,ry=rr()*6.28,forest=vnoise(x+50,z-90,170);
- if(roadD(x,z)<11||stIn(x,z,6)||inYard(x,z,4)||inTown(x,z,3)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+3)||dist(x,z,RD+6,RD+60)<16||inRing(x,z,4))return;
+ if(roadD(x,z)<11||stIn(x,z,6)||inYard(x,z,4)||inTown(x,z,3)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+3)||dist(x,z,RD+6,RD+60)<16||inLmk(x,z,6)||inRing(x,z,4))return;
  const dens=forest>.55?1:forest>.42?.45:.16;if(rr()>dens)return;
  let o;
  if(q<.64){const m=forest>.62&&rr()<.35?'pine_'+(rr()<.5?'orange':'yellow'):TREEM[rr()*4|0];o={t:'tree',m,r:(m[0]=='p'?2:1.15)*sc,max:5,sc:sc*(m[0]=='p'?.85:1)}}
@@ -288,7 +316,7 @@ function buildMineObjs(){const M=MINE,y=M.y,box=(x,z,hx,hz,h)=>objs.push({t:'box
 /* ---------- new lands: forests, beach, boats, fishing spots, bridges ---------- */
 const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
 {const r1=rng(SEED+4242),nearPier=(x,z,m)=>Math.abs(z-PIER.z)<PIER.hw+m&&x>PIER.x0-m;
- const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12&&!inPort(x,z,16)&&!inBase(x,z,16);
+ const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12&&!inPort(x,z,16)&&!inBase(x,z,16)&&!inLmk(x,z,6);
  for(let k=0;k<11000;k++){
   const x=6+r1()*(WS-12),z=6+r1()*(WS-12),q=r1(),sc=.8+r1()*.55,ry=r1()*6.28,forest=vnoise(x+50,z-90,170);
   if(!land(x,z,11))continue;const dens=forest>.55?1:forest>.42?.45:.16;if(r1()>dens)continue;
@@ -319,7 +347,43 @@ const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
  // barricades where a road stops at a river bank (a row of posts across the end), the islands of the roundabouts
  for(const e of roadEnds())for(let k=-2;k<=2;k++)objs.push({t:'post',x:e.x+e.nx*k*e.w/2,z:e.z+e.nz*k*e.w/2,r:1.3});
  for(const g of RINGS)objs.push({t:'post',x:g.x,z:g.z,r:g.r-RCL[g.k].hw-.4,isl:1});
- buildPortObjs();buildBaseObjs();buildMineObjs();buildSunkObjs()}
+ buildPortObjs();buildBaseObjs();buildMineObjs();buildSunkObjs();buildLmObjs()}
+/* landmark colliders (meshes: p3g.js). L.lm: the walk-in buildings, stall and donation-box spots, for the meshes */
+function lmT(L){const W=L.W,sw=L.s!=0,
+  box=(u,v,hu,hv,h,o)=>{const[x,z]=W(u,v),b=Object.assign({t:'box',x,z,hx:sw?hv:hu,hz:sw?hu:hv,h,low:h<1.4?1:0},o);objs.push(b);return b},
+  post=(u,v,r,o)=>{const[x,z]=W(u,v);objs.push(Object.assign({t:'post',x,z,r},o))},
+  cont=(ck,u,v,r=.6)=>{const[x,z]=W(u,v);shCont(ck,x,z,r)},
+  // a world side for a local one, and a door's offset along that wall
+  side=ls=>{const[dx,dz]=ls[0]=='v'?[L.s,L.c]:[L.c,-L.s],g=ls[1]=='+'?1:-1;return Math.abs(dx)>.5?(dx*g>0?'x+':'x-'):(dz*g>0?'z+':'z-')},
+  door=(ls,t,w,dh)=>{const[dx,dz]=ls[0]=='v'?[t*L.c,-t*L.s]:[t*L.s,t*L.c],s_=side(ls);return{s:s_,o:s_[0]=='x'?dz:dx,w,dh}},
+  shell=(u,v,hu,hv,H,doors,o)=>{const[x,z]=W(u,v);return hollow(Object.assign({x,z,hx:sw?hv:hu,hz:sw?hu:hv,H,t:.4,lm:1,doors:doors.map(d=>door(...d))},o))};
+ return{W,box,post,cont,shell}}
+function buildLmObjs(){for(const L of LMK){const{box,post,cont,shell}=lmT(L);L.lm={};
+ if(L.k=='hoguom'){post(0,-6,2.4);box(0,13.2,3.2,2.6,5.5);post(-4.6,17.6,.5);post(4.6,17.6,.5);for(const sd of[-1,1]){post(sd*1.75,19.3,.35);post(sd*1.85,40.6,.4)}post(5,40,1.1);cont('lmdon',2,17.4,.5)}
+ if(L.k=='vanmieu'){const U=16,V=26,t=.3,h=2.4;
+  for(const sd of[-1,1])box(sd*U,0,t,V,h);box(0,-V,U,t,h);for(const sd of[-1,1])box(sd*(U+4.6)/2,V,(U-4.6)/2,t,h);
+  for(const u of[-4.2,-1.4,1.4,4.2])box(u,V,.45,.55,6.2);                       // tam quan: three openings between four piers
+  for(const sd of[-1,1])box(sd*(U+3)/2,14,(U-3)/2,t,h);for(const u of[-2.4,2.4])box(u,14,.4,.5,3.4);   // Đại Trung Môn wall
+  for(const su of[-1,1])for(const sv of[-1,1])box(su*2.2,8+sv*2.2,.6,.6,8.5);   // Khuê Văn Các piers
+  box(0,-1,5.2,5.2,.75);for(const u of[-11.5,-8.5,8.5,11.5])box(u,-1,.55,6.6,1.9);  // Thiên Quang Tỉnh, stele rows
+  box(0,-20,11,4.6,7.5);cont('lmdon',0,-14.6,.5)}
+ if(L.k=='cotco'){box(0,0,7,7,3.2)}
+ if(L.k=='motcot'){box(0,0,6.4,6.4,.75);box(0,9.3,1.3,2.6,.5);cont('lmdon',2.6,8.6,.5)}
+ if(L.k=='thienmu'){box(0,-2,4.6,4.6,.6);post(0,-2,3.6);for(const sd of[-1,1])box(sd*8.5,-1,2,2,5.5);for(const u of[-4.8,-1.6,1.6,4.8])post(u,11,.55);
+  box(0,-11,6,3.2,6);cont('lmdon',7.4,-11,.5)}
+ if(L.k=='thapcham'){box(0,-3,3,3,17);for(const sd of[-1,1])box(sd*7,-3.5,2,2,9.5);for(const u of[-7.5,-2.5,2.5,7.5])for(const v of[9.5,13])post(u,v,.55);cont('lmdon',0,1.4,.5)}
+ if(L.k=='benthanh'){
+  const sh=shell(0,-2,18,11,7,[['v+',0,3.2,4.2],['v-',0,4,3.4],['u+',0,4,3.4],['u-',0,4,3.4],['v+',-11,3,3],['v+',11,3,3]]);L.lm.sh=sh;
+  for(const u of[-2.4,2.4])box(u,10.5,.7,1.5,15);                               // the clock tower over the main gate
+  const r=rng(SEED+881),st=[];
+  for(const v of[-9.2,-4.6,0,4.6])for(const[u0,u1]of[[-15.6,-9.4],[-7.2,-2],[2,7.2],[9.4,15.6]]){box((u0+u1)/2,v,(u1-u0)/2,.85,1.05,{fur:1});st.push([u0,u1,v])}
+  L.lm.st=st;for(const[u0,u1,v]of st)if(r()<.62)cont('stall',(u0+u1)/2+(r()<.5?-1.5:1.5),v+(r()<.5?1.45:-1.45),.55)}
+ if(L.k=='ducba'){
+  const sh=shell(0,-4,8,15,9.5,[['v+',0,3,4.2],['u+',-6,2.2,3.2],['u-',-6,2.2,3.2]]);L.lm.sh=sh;
+  for(const sd of[-1,1])box(sd*5.9,13.6,2.5,2.6,28);box(0,-20.6,5,1.6,8);
+  for(let v=7;v>-12;v-=1.7)for(const sd of[-1,1])box(sd*3.7,v,2.6,.28,.9,{fur:1});
+  box(0,-16.4,2.4,.7,1.1,{fur:1});post(0,26,1.3);cont('lmdon',2.6,-15.6,.5)}
+ if(L.k=='cauvang')for(const u of[-5.5,5.5])post(u,L.cv(u)-4.8,1.9)}}
 // sunken crates in the deep middle of the rivers and off the coast (only a diver opens them) and three chests by the old wreck
 function buildSunkObjs(){const put=(ck,x,z)=>objs.push({t:'cont',ck,x,z,r:.8,max:1,hp:1,gone:0,y:0,sunk:1});
  const on=(rv,k,v)=>{let b=null,bd=1e9;for(const p of rv.line){const d=Math.abs(p[k]-v);if(d<bd){bd=d;b=p}}return b};
