@@ -63,6 +63,21 @@ const boatIdx = i => Number.isInteger(i) && i >= 0 && i < NBOATS ? i : -1;
 function boatPos(b, m) { const x = num(m.x), z = num(m.z); if (x > -200 && x < 2100 && z > -200 && z < 2100) { b.x = x; b.z = z; b.a = num(m.a); } if (typeof m.f === 'number' && isFinite(m.f)) b.f = Math.max(0, Math.min(100, m.f)); if (typeof m.h === 'number' && isFinite(m.h)) b.h = Math.max(0, Math.min(300, m.h)); }
 function freeBoats(p) { let ch = false; for (const b of boats) if (b && b.by === p.id) { b.by = 0; b.t = Date.now(); ch = true; } if (ch) bcast(boatsMsg()); }
 
+/* ---------- military airdrop: one crate a day at a random hour, inside the army base ----------
+   The first player to open it gets the vehicle inside (tank, fighter jet or small plane). */
+const MD_SPOTS = [[1384, 1640], [1352, 1742], [1420, 1702], [1460, 1622], [1372, 1655], [1404, 1652]];
+let md = null, mdPlan = {day: world.day, h: world.time + .5 + Math.random() * Math.max(0, 23 - world.time)};
+const mdMsg = () => md ? JSON.stringify({t: 'md', id: md.id, x: md.x, z: md.z, k: md.k, age: (Date.now() - md.t) / 1000, by: md.by, name: md.byName}) : null;
+function mdTick() {
+  if (mdPlan.day !== world.day) mdPlan = {day: world.day, h: .5 + Math.random() * 23};
+  if (!mdPlan.done && world.time >= mdPlan.h) {
+    mdPlan.done = true;
+    const s = MD_SPOTS[Math.random() * MD_SPOTS.length | 0], q = Math.random();
+    md = {id: world.day, x: s[0] + (Math.random() - .5) * 4, z: s[1] + (Math.random() - .5) * 4, k: q < .4 ? 'plane' : q < .75 ? 'tank' : 'jet', t: Date.now(), by: 0, byName: ''};
+    if (world.players.size) bcast(mdMsg());
+  }
+}
+
 let last = Date.now();
 setInterval(() => {
   const now = Date.now(), dt = Math.min(5, (now - last) / 1000); last = now;
@@ -71,6 +86,7 @@ setInterval(() => {
   world.wxT -= dt;
   if (world.wxT <= 0) { const q = Math.random(); world.wx = q < .42 ? 'clear' : q < .62 ? 'cloudy' : q < .86 ? 'rain' : 'storm'; world.wxT = 50 + Math.random() * 90; }
   if (world.players.size) bcast(worldMsg());
+  mdTick();
   let ch = false;
   for (let i = 0; i < NBOATS; i++) { const b = boats[i]; if (b && !b.by && (!world.players.size || now - b.t > BOAT_IDLE)) { boats[i] = null; ch = true; } }  // tàu bỏ lâu thì về cảng
   if (world.players.size && (ch || boats.some(b => b && b.by))) bcast(boatsMsg());
@@ -185,6 +201,7 @@ wss.on('connection', ws => {
       ws.send(JSON.stringify({t: 'welcome', id: me.id, max: MAX_PLAYERS, partyMax: PARTY_MAX, players: [...world.players.values()].map(pub)}));
       ws.send(worldMsg());
       ws.send(boatsMsg());
+      if (md) ws.send(mdMsg());
       world.players.set(me.id, me);
       bcast(JSON.stringify(Object.assign({t: 'join'}, pub(me))), me);
       if (m.party) partyCmd(me, {t: 'pJoin', code: m.party});
@@ -222,6 +239,13 @@ wss.on('connection', ws => {
       case 'hitZ': case 'dmg': case 'kill': {   // gửi riêng cho một người
         const to = world.players.get(num(m.to));
         if (to) sendTo(to, JSON.stringify(Object.assign({}, m, {from: me.id})));
+        break;
+      }
+      case 'mdOpen': {  // mở hòm thính: ai đến trước được xe
+        if (!md || md.by || md.id !== num(m.id)) { if (md) sendTo(me, mdMsg()); break; }
+        const pp = posOf(me);
+        if (!pp || Math.hypot(pp[0] - md.x, pp[1] - md.z) > 10) break;
+        md.by = me.id; md.byName = me.name; bcast(mdMsg());
         break;
       }
       case 'bClaim': {  // xin lái một chiếc tàu

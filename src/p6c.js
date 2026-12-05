@@ -52,11 +52,11 @@ function updAnims(dt,isN){
   if(an.st=='dead'){an.dt+=dt;g.rotation.z=Math.min(1.5,an.dt*4);if(an.dt>4)g.position.y-=dt*.5;if(an.dt>6){scene.remove(g);return false}return true}
   const pd=dist(an.x,an.z,px,pz);if(pd>170){scene.remove(g);return false}
   let sp=0,dx=0,dz=0;an.t-=dt;an.hitCd-=dt;an.cd-=dt;
-  if(d.agg&&an.st=='wander'&&!P.inCar&&!deadT&&!P.safe&&pd<11)an.st='charge',an.t=8;
+  if(d.agg&&an.st=='wander'&&!P.inCar&&!P.mv&&!deadT&&!P.safe&&pd<11)an.st='charge',an.t=8;
   if(!d.agg&&pd<d.scare&&an.st!='flee'){an.st='flee';an.t=5}
   if(an.st=='flee'){dx=an.x-px;dz=an.z-pz;sp=d.run;if(an.t<=0&&pd>d.scare*2)an.st='wander'}
   else if(an.st=='charge'){dx=P.x-an.x;dz=P.z-an.z;sp=d.run;if(P.inCar||deadT||P.safe||pd>30||an.t<=0)an.st='wander';
-   if(pd<1.7&&an.cd<=0&&!P.safe){an.cd=1.4;S.hp-=9*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;snd(.15,.4,300);if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35});if(P.sit)standUp();an.x-=dx/pd*.8;an.z-=dz/pd*.8}}
+   if(pd<1.7&&an.cd<=0&&!P.safe&&!P.mv){an.cd=1.4;S.hp-=9*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;snd(.15,.4,300);if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35});if(P.sit)standUp();an.x-=dx/pd*.8;an.z-=dz/pd*.8}}
   else{if(an.t<=0){an.t=3+R()*5;if(R()<.6){const a=R()*6.28;an.tx=an.x+Math.sin(a)*8;an.tz=an.z+Math.cos(a)*8}else{an.tx=an.x;an.tz=an.z}}dx=an.tx-an.x;dz=an.tz-an.z;if(Math.hypot(dx,dz)>.5)sp=d.walk}
   const m=Math.hypot(dx,dz);if(m>.01&&sp){dx/=m;dz/=m;an.x+=dx*sp*dt;an.z+=dz*sp*dt;an.a+=angd(Math.atan2(dx,dz),an.a)*Math.min(1,dt*8)}
   an.x=clamp(an.x,4,WS-4);an.z=clamp(an.z,4,WS-4);collide(an,.45);safePush(an,1);carPush(an,.45);netPush(an,.45);
@@ -119,5 +119,5 @@ function fireShotgun(x,y,z,a){let near=null,bd=15;for(const q of allT()){if(q.st
  return aa}
 
 /* ---------- per-frame hook ---------- */
-function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updMil(dt);updFish(dt);updDrop(dt);updTraps(dt)}
+function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updMil(dt);updMV(dt);updFish(dt);updDrop(dt);updTraps(dt)}
 function labelOf(o){if(o.t=='cont')return'Lục '+CONTN[o.ck];if(o.t=='pond')return o.sea?(S.tools.rod?'Câu cá biển':'Nước biển mặn'):S.tools.rod&&S.water>=70?'Câu cá':'Uống nước';return LABEL[o.t]}

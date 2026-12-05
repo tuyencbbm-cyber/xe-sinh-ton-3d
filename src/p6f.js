@@ -30,9 +30,9 @@ LOOT.heli.push(['gatling',.03],['grenade',.15,1,2],['c4',.08,1,1]);
   for(const s of[-1,1]){const l=new T.Mesh(new T.CylinderGeometry(.012,.012,.42,5),d);l.position.set(s*.12,.06,.42);l.rotation.set(.5,0,s*.45);g.add(l)}return fin(g)};
  ITEMG.grenade=()=>{const g=new T.Group(),o=gm('#4c5a34',{metalness:.2,roughness:.6}),k=gm('#9aa0a6');
   const b=new T.Mesh(new T.SphereGeometry(.075,10,8).scale(1,1.25,1),o);b.position.y=.06;g.add(b);RB(.03,.05,.03,0,.16,0,k,g);RB(.015,.12,.03,.035,.11,0,k,g);return g};}
-const XG={mortar:new T.CylinderGeometry(.06,.05,.42,8).rotateX(Math.PI/2),grenade:new T.SphereGeometry(.1,10,8).scale(1,1.25,1),stun:new T.CylinderGeometry(.06,.06,.2,10),
+const XG={mortar:new T.CylinderGeometry(.06,.05,.42,8).rotateX(Math.PI/2),tank:new T.CylinderGeometry(.08,.07,.6,8).rotateX(Math.PI/2),rocket:new T.CylinderGeometry(.09,.09,1.1,8).rotateX(Math.PI/2),grenade:new T.SphereGeometry(.1,10,8).scale(1,1.25,1),stun:new T.CylinderGeometry(.06,.06,.2,10),
  mine:new T.CylinderGeometry(.32,.36,.1,14),c4:new T.BoxGeometry(.34,.16,.22),dot:new T.SphereGeometry(.035,6,5)};
-const XM={mortar:STD('#2e3a2a',{metalness:.4}),grenade:STD('#4c5a34'),stun:STD('#9aa0a6',{metalness:.5}),mine:STD('#4a5236'),c4:STD('#d8cfae'),dot:new T.MeshBasicMaterial({color:'#ff2a1a'}),dotOff:new T.MeshBasicMaterial({color:'#3a0a08'})};
+const XM={mortar:STD('#2e3a2a',{metalness:.4}),tank:STD('#c8a040',{metalness:.6}),rocket:STD('#e8e8e8',{metalness:.3}),grenade:STD('#4c5a34'),stun:STD('#9aa0a6',{metalness:.5}),mine:STD('#4a5236'),c4:STD('#d8cfae'),dot:new T.MeshBasicMaterial({color:'#ff2a1a'}),dotOff:new T.MeshBasicMaterial({color:'#3a0a08'})};
 
 /* explosion effects: one light that is always in the scene, so a blast never recompiles shaders */
 const boomL=new T.PointLight('#ffb050',0,34,1.6);scene.add(boomL);
@@ -55,9 +55,9 @@ function boomFx(x,z,r){const gy=hAt(x,z),wet=gy<WL-.3,y=Math.max(gy,WL),pd=dist(
 // the blast: hurts every zombie, animal and sea creature in range, and the player, the van and boats too
 function boom(x,z,r,dmg){boomFx(x,z,r);netEv({k:'bm',x:r2(x),z:r2(z),r});
  for(const q of allT()){if(q.st=='dead')continue;const d=dist(x,z,q.x,q.z);if(d>r)continue;const a=Math.atan2(q.x-x,q.z-z);hurtZ(q,dmg*(1-d/r*.65),Math.sin(a)*4,Math.cos(a)*4)}
- const cd=dist(x,z,C.x,C.z);if(cd<r+1.5)C.hp-=dmg*.12*(1-cd/(r+1.5))*(S.furn.armor?.6:1);
+ mvBlast(x,z,r,dmg);const cd=dist(x,z,C.x,C.z);if(cd<r+1.5)C.hp-=dmg*.12*(1-cd/(r+1.5))*(S.furn.armor?.6:1);
  for(const B of FLEET){const d=hullD(B,x,z)-B.T.w/2;if(d<r*.7&&(P.boat===B||!B.by||!NET.on))boatHull(B,-Math.round(dmg*.18*(1-Math.max(0,d)/(r*.7))))}
- const pd=dist(x,z,fx(),fz());if(!deadT&&!P.safe&&!P.inCar&&pd<r*.9){const n=Math.round(dmg*.45*(1-pd/r)*(S.tools.jacket?.85:1));S.hp-=n;hurtT=.8;ftext('-'+n,fx(),hAt(fx(),fz())+2,fz(),'#ff5a4a');if(!P.boat&&!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}}
+ const pd=dist(x,z,fx(),fz());if(!deadT&&!P.safe&&!P.inCar&&!P.mv&&pd<r*.9){const n=Math.round(dmg*.45*(1-pd/r)*(S.tools.jacket?.85:1));S.hp-=n;hurtT=.8;ftext('-'+n,fx(),hAt(fx(),fz())+2,fz(),'#ff5a4a');if(!P.boat&&!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}}
 // the flashbang: a white flash, zombies stand dazed
 function flashFx(x,z){const y=Math.max(hAt(x,z),WL)+.4,pd=dist(x,z,fx(),fz());boomL.position.set(x,y+1,z);boomL.intensity=90;boomL.color.set('#ffffff');boomK=.25;
  for(let i=0;i<18;i++){const a=R()*6.28,v=2+R()*6;sp1(x,y,z,Math.cos(a)*v,1+R()*4,Math.sin(a)*v,'#fffbe0',.4,.07)}
@@ -72,8 +72,10 @@ function flashbang(x,z){flashFx(x,z);netEv({k:'fl',x:r2(x),z:r2(z)});let n=0;
 /* throwing and firing */
 const milOK=()=>{if(P.safe){msg('Vùng Xanh: cấm dùng vũ khí ở đây');return false}if(deadT||busy>0||P.act)return false;if(P.inCar){msg('Xuống xe để dùng chất nổ');return false}return true};
 function aimAt(x,z,max,cone){let best=null,bd=max;for(const q of allT()){if(q.st=='dead'||(q.animal&&!q.d.agg))continue;const d=dist(x,z,q.x,q.z);if(d>bd||d<2.5)continue;if(cone&&Math.abs(angd(Math.atan2(q.x-x,q.z-z),P.a))>cone)continue;bd=d;best=q}return best}
-function launch(k,x,y,z,tx,tz,ft){const ty=Math.max(hAt(tx,tz),WL-.3),g=k=='mortar'?18:16,m=new T.Mesh(XG[k],XM[k]);m.castShadow=true;m.position.set(x,y,z);scene.add(m);
- projs.push({k,m,x,y,z,vx:(tx-x)/ft,vz:(tz-z)/ft,vy:(ty-y)/ft+.5*g*ft,g,fuse:XPL[k]?XPL[k].fuse:9,rest:0})}
+// shells that burst on impact: mortar, tank cannon (k 'tank'), jet rockets (k 'rocket'); o = {dmg, r, g, ty}
+const IMPACT=new Set(['mortar','tank','rocket']);
+function launch(k,x,y,z,tx,tz,ft,o={}){const ty=o.ty!=null?o.ty:Math.max(hAt(tx,tz),WL-.3),g=o.g!=null?o.g:k=='mortar'?18:16,m=new T.Mesh(XG[k]||XG.mortar,XM[k]||XM.mortar);m.castShadow=true;m.position.set(x,y,z);scene.add(m);
+ projs.push({k,m,x,y,z,vx:(tx-x)/ft,vz:(tz-z)/ft,vy:(ty-y)/ft+.5*g*ft,g,fuse:XPL[k]?XPL[k].fuse:9,rest:0,dmg:o.dmg||GUNS.mortar.dmg,r:o.r||7,life:ft+1.5})}
 function throwX(k){if(!running||paused||!milOK())return false;if(!(S.inv[k]>0)){msg('Không còn '+ITEMS[k].n.toLowerCase());return false}
  if(P.sit)standUp();const t=aimAt(P.x,P.z,20,1.1),tx=t?t.x:P.x+Math.sin(P.a)*14,tz=t?t.z:P.z+Math.cos(P.a)*14;P.a=Math.atan2(tx-P.x,tz-P.z);S.inv[k]--;
  const go=()=>{const y=(P.boat?P.boat.y+P.boat.T.deck:hAt(P.x,P.z))+1.7,d=dist(P.x,P.z,tx,tz);launch(k,P.x+Math.sin(P.a)*.5,y,P.z+Math.cos(P.a)*.5,tx,tz,.55+d/24);snd(.08,.25,500)};
@@ -113,11 +115,12 @@ function updMil(dt){
  if(!S)return;
  projs=projs.filter(p=>{
   if(!p.rest){p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;const gy=Math.max(hAt(p.x,p.z),WL-.3);
-   if(p.k=='mortar'){p.m.lookAt(p.x+p.vx,p.y+p.vy,p.z+p.vz);if(R()<.7)sp1(p.x,p.y,p.z,0,.3,0,'#9a9a9a',.6,.1,'dust');if(p.y<=gy){scene.remove(p.m);boom(p.x,p.z,7,GUNS.mortar.dmg);return false}}
+   if(IMPACT.has(p.k)){p.m.lookAt(p.x+p.vx,p.y+p.vy,p.z+p.vz);p.life-=dt;if(p.k=='rocket'){sp1(p.x,p.y,p.z,0,0,0,'#ffb040',.15,.12,'dust');if(R()<.8)sp1(p.x,p.y,p.z,0,.4,0,'#c8c8c8',.8,.16,'dust')}else if(R()<.7)sp1(p.x,p.y,p.z,0,.3,0,'#9a9a9a',.6,.1,'dust');
+    if(p.y<=gy||p.life<=0||projHit(p)){scene.remove(p.m);boom(p.x,p.z,p.r,p.dmg);return false}}
    else if(p.y<=gy+.1){if(gy<WL-.25){p.rest=1;p.y=WL-.6;sp1(p.x,WL+.1,p.z,0,2,0,'#e8f4f8',.5,.12)}else if(Math.abs(p.vy)>3){p.vy=-p.vy*.3;p.vx*=.4;p.vz*=.4;p.y=gy+.1;snd(.04,.12,300)}else{p.rest=1;p.y=gy+.1}}
-   p.m.rotation.x+=p.k=='mortar'?0:dt*8}
+   p.m.rotation.x+=IMPACT.has(p.k)?0:dt*8}
   p.m.position.set(p.x,p.y,p.z);p.fuse-=dt;
-  if(p.k!='mortar'&&p.fuse<=0){scene.remove(p.m);if(p.k=='grenade')boom(p.x,p.z,XPL.grenade.r,XPL.grenade.dmg);else flashbang(p.x,p.z);return false}return true});
+  if(!IMPACT.has(p.k)&&p.fuse<=0){scene.remove(p.m);if(p.k=='grenade')boom(p.x,p.z,XPL.grenade.r,XPL.grenade.dmg);else flashbang(p.x,p.z);return false}return true});
  // mines go off under zombies and angry animals (not under the player who set them)
  const tn=performance.now()/1000;let mch=false;
  for(const o of S.mines||[]){const g=mineM.get(o);if(o.arm>0)o.arm-=dt;if(g)g.userData.dot.material=o.arm>0||(tn*2%1)<.5?XM.dot:XM.dotOff;if(o.arm>0)continue;

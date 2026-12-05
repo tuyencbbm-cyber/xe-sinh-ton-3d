@@ -36,6 +36,7 @@ function netMsg(m){
  else if(m.t=='zs')netZs(m.from,m.z);
  else if(m.t=='boats')netBoats(m.b);
  else if(m.t=='bHull')netHull(m);
+ else if(m.t=='md'){if(running&&S&&MD_SPOTS.some(([x,z])=>dist(x,z,+m.x,+m.z)<12)&&MVT[m.k])mdShow(m)}
  else if(m.t=='ev')netEvIn(m);
  else if(m.t=='chat')chatLine(m.name,m.text,m.from==NET.id,m.ch=='p');
  else if(m.t=='info'){msg(m.msg);chatLine(null,m.msg)}
@@ -57,7 +58,8 @@ function netWorld(m){if(!S)return;
  WX.t=999;if(WX.type!=m.wx&&WXT_OK.has(m.wx)){WX.type=m.wx;if(running)msg(m.wx=='storm'?'Giông bão kéo đến! Tìm chỗ trú':WNAME[m.wx])}}
 const WXT_OK=new Set(['clear','cloudy','rain','storm']);
 function netDmg(n,from){if(!running||!S||S.hp<=0||deadT||P.safe)return;
- if(P.inCar){C.hp-=(S.furn.armor?2.5:6)*(hasMod('cage')?.5:1);shake=.15}
+ if(P.mv){if(!P.mv.air)mvHurt(P.mv,P.mv.k=='tank'?2:6);shake=.15}
+ else if(P.inCar){C.hp-=(S.furn.armor?2.5:6)*(hasMod('cage')?.5:1);shake=.15}
  else{S.hp-=n*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)}
 
 /* peers */
@@ -71,7 +73,7 @@ function addPeer(m){if(m.id==NET.id)return;const look=safeLook(m.look);
  const tag=document.createElement('div');tag.className='nt';tag.style.display='none';const nm=document.createElement('b');nm.textContent=m.name||'Bạn';const hb=document.createElement('i');hb.appendChild(document.createElement('u'));tag.append(nm,hb);$('fx').appendChild(tag);
  const p={id:m.id,name:m.name||'Bạn',look,c:null,van:null,tag,s:null,seen:0,x:0,z:0,a:0,cx:0,cz:0,ca:0,init:false,an:''};tag.classList.toggle('pt',inParty(m.id));NET.peers.set(m.id,p);return p}
 function peerVis(p){if(!p.c){p.c=buildLook(p.look,{items:true});p.van=mkVan(p.s&&p.s.vt)}}
-function dropPeer(p){if(p.c){removeChar(p.c);scene.remove(p.van.root)}p.tag.remove()}
+function dropPeer(p){if(p.c){removeChar(p.c);scene.remove(p.van.root)}if(p.mvm){scene.remove(p.mvm.root);p.mvm=null}p.tag.remove()}
 function placeVan(root,x,z,a,L=1){const fa=Math.sin(a),fc=Math.cos(a),hf=hAt(x+fa*1.6*L,z+fc*1.6*L),hb=hAt(x-fa*1.6*L,z-fc*1.6*L),hl=hAt(x+fc,z-fa),hr=hAt(x-fc,z+fa);
  root.position.set(x,(hf+hb+hl+hr)/4,z);_e2.set(Math.atan2(hb-hf,3.2*L),a,Math.atan2(hl-hr,2));root.quaternion.setFromEuler(_e2)}
 function vanPush(e,rad,x,z,a){const f=[Math.sin(a),Math.cos(a)];for(const k of[-1.4,0,1.4]){const cx=x+f[0]*k,cz=z+f[1]*k,d=dist(e.x,e.z,cx,cz),m=1.25+rad;if(d<m&&d>0){e.x=cx+(e.x-cx)/d*m;e.z=cz+(e.z-cz)/d*m}}}
@@ -79,7 +81,7 @@ function netPush(e,rad){if(!NET.on)return;for(const p of NET.peers.values())if(f
 const peerPos=p=>p.s.in?[p.cx,p.cz]:[p.x,p.z];
 function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
  const now=performance.now();
- for(const p of NET.peers.values()){const s=p.s;if(!s||typeof s.x!='number'||now-p.seen>3000){if(p.c){p.c.g.visible=false;p.van.root.visible=false}p.tag.style.display='none';p.init=false;continue}
+ for(const p of NET.peers.values()){const s=p.s;if(!s||typeof s.x!='number'||now-p.seen>3000){if(p.c){p.c.g.visible=false;p.van.root.visible=false}if(p.mvm)p.mvm.root.visible=false;p.tag.style.display='none';p.init=false;continue}
   peerVis(p);const c=p.c;
   const car=Array.isArray(s.car)?s.car:[s.x,s.z,0];
   if(!p.init||dist(p.x,p.z,s.x,s.z)>25){p.x=s.x;p.z=s.z;p.a=s.a}else{p.x+=(s.x-p.x)*k;p.z+=(s.z-p.z)*k;p.a+=angd(s.a,p.a)*k}
@@ -87,14 +89,14 @@ function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
   p.init=true;
   p.van.root.visible=true;placeVan(p.van.root,p.cx,p.cz,p.ca,VT[s.vt]?VT[s.vt].len:1);const vtp=VT[s.vt]?s.vt:'van';if(p.van.type!==vtp){scene.remove(p.van.root);p.van=mkVan(vtp)}vanMods(p.van,s.f|0);
   const pb=peerBoat(p),rb=!!pb;
-  const vis=!s.in;c.g.visible=vis;
+  const pm=peerMV(p,k),vis=!s.in&&!pm;c.g.visible=vis;
   if(vis){if(rb){const[sx,sy,sz]=seatPos(pb,s.bt[4]|0);c.g.position.set(sx,sy,sz)}else c.g.position.set(p.x,Math.max(hAt(p.x,p.z),WL-1.2)+(+s.y||0),p.z);c.g.rotation.y=p.a;
    if(s.an!=p.an){if(p.an=='d'||s.an=='d')c.one=null;if(s.an=='d')oneA(c,'Death_A',{hold:true,dur:1.1});p.an=s.an}
    if(!c.one){const sp=+s.sp||0;if(s.an=='s'||rb)loopA(c,'Sit_Floor_Idle');else if(s.an=='j')loopA(c,'Jump_Idle',1,.12);else if(s.an=='r')loopA(c,'Running_A',clamp(sp/4.6,.8,1.6));else if(s.an=='w')loopA(c,'Walking_A',clamp(sp/2.3,.6,1.7));else loopA(c,'Idle')}
-   const w=['gun','axe','pick','bat','shotgun','rod','smg','rifle','sniper'].includes(s.w)?s.w:'knife';if(c.it[w]&&!c.it[w].visible)showItem(c,w);
+   const w=['gun','axe','pick','bat','shotgun','rod','smg','rifle','sniper','gatling','mortar'].includes(s.w)?s.w:'knife';if(c.it[w]&&!c.it[w].visible)showItem(c,w);
    if(dist(p.x,p.z,ox,oz)<120)updChar(c,dt)}
   const[tx,tz]=peerPos(p),d=dist(tx,tz,ox,oz);
-  _v.set(tx,hAt(tx,tz)+(s.in?4.6:2.25+(+s.y||0)),tz).project(camera);
+  _v.set(tx,Array.isArray(s.mv)?(+s.mv[2]||0)+4.8:hAt(tx,tz)+(s.in?4.6:2.25+(+s.y||0)),tz).project(camera);
   if(_v.z>1||d>140){p.tag.style.display='none'}else{p.tag.style.display='';p.tag.style.transform=`translate(${(_v.x*.5+.5)*W}px,${(-_v.y*.5+.5)*H}px) translate(-50%,-100%)`;p.tag.lastChild.firstChild.style.width=clamp(+s.hp||0,0,100)+'%';p.tag.classList.toggle('dead',s.an=='d')}}}
 function netEvIn(m){const p=NET.peers.get(m.from);if(!p||!p.s||!p.c)return;const ok=n=>typeof n=='number'&&isFinite(n);
  if(m.k=='a'&&CLIP[m.an]&&!/^(Sit|Death)/.test(m.an)&&!p.s.in){if(/Melee/.test(m.an))showItem(p.c,'knife');oneA(p.c,m.an,{dur:clamp(+m.dur||0,0,3)});if(/Melee/.test(m.an)){const d=dist(p.x,p.z,fx(),fz());if(d<30)snd(.09,.16*(1-d/30),1800)}}
@@ -124,7 +126,7 @@ function updRZ(dt){const now=performance.now(),k=Math.min(1,dt*9);let ch=false;
 
 /* per-frame */
 function netState(){const an=deadT||S.hp<=0?'d':P.sit?'s':P.jy>0?'j':P.spd>5.5?'r':P.spd>.3?'w':'i';
- return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:boatNetState()}}
+ return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:boatNetState(),mv:mvNet()}}
 function netFrame(dt){if(!NET.on||!S)return;
  NET.stT-=dt;if(NET.stT<=0){NET.stT=.1;netSend({t:'st',s:netState()})}
  NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:q.uni?2+UNIK.indexOf(q.uni):0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}

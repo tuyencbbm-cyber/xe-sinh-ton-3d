@@ -31,6 +31,13 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Mìn** (Túi đồ → "Đặt mìn"): chôn trước mặt, 2 giây sau sẵn sàng, zombie hoặc thú dữ dẫm phải là nổ. Mìn của bạn không nổ khi bạn đi qua. Tối đa 8 quả
     - **Khối C4** (Túi đồ → "Gắn C4"): gắn xuống đất rồi bấm "Kích nổ C4" (phím X) để nổ cực mạnh 8 m. Tối đa 4 khối, kích nổ cùng lúc
     - Vụ nổ làm bị thương cả bạn nếu đứng gần, làm hỏng xe và tàu ở gần. Cấm dùng trong Vùng Xanh. Mìn và C4 đã đặt được lưu cùng game; người chơi khác thấy và nghe vụ nổ nhưng không bị thương
+  - **Hòm thính quân sự**: mỗi ngày game có đúng 1 hòm, thả vào một giờ ngẫu nhiên, chỉ rơi trong căn cứ quân sự. Máy bay vận tải bay qua, hòm dù từ từ rơi xuống rồi tỏa khói xanh. Bản đồ và dẫn đường chỉ chỗ hòm. Mỗi hòm chứa **một** phương tiện ngẫu nhiên: máy bay nhỏ (40%), xe tăng (35%) hoặc máy bay chiến đấu (25%). Chơi trực tuyến, máy chủ chọn giờ thả và ai mở hòm trước thì được xe; người khác nhận thông báo
+    - Phương tiện thuộc về người mở hòm, được lưu cùng game (mỗi loại giữ 1 chiếc, nhận trùng loại thì thay chiếc cũ). Người chơi khác thấy phương tiện của bạn khi bạn đang lái
+    - **Xe tăng** (kèm 12 đạn pháo): giáp 900, chạy chậm nhưng nghiến nát zombie, xoay tại chỗ được, không lội nước sâu. Tháp pháo xoay theo camera; "Bắn pháo" bắn đạn nổ lan 6,5 m (tự nhắm zombie phía trước). Đạn pháo xe tăng còn lục được ở thùng đạn quân dụng
+    - **Máy bay chiến đấu** (kèm 8 tên lửa và 150 đạn súng máy): cất cánh ở 94 km/h, bay 200 km/h. "Súng máy" tự nhắm zombie phía trước; nút "Tên lửa" phóng vào đám zombie đông nhất. Tên lửa còn lục được ở trực thăng
+    - **Máy bay nhỏ**: không có vũ khí, cất cánh ở 54 km/h, chạy được đường băng ngắn, ít tốn xăng
+    - Lái máy bay: giữ tiến trên một đoạn đường thẳng, đủ tốc độ là tự cất cánh. Trên không: lên = bay cao, xuống = hạ thấp, trái/phải = rẽ, máy bay tự giữ tốc độ. Hạ thấp sát mặt đất là hạ cánh (máy bay tự giảm tốc độ rơi gần đất), đang nghiêng quá thì hạ cánh mạnh và hỏng. Đâm cây, nhà hay rơi xuống nước thì hỏng hoặc nổ; hết xăng thì máy bay lượn xuống
+    - Đổ xăng và sửa bằng can xăng, bộ sửa xe trong túi đồ khi ngồi trong hoặc đứng gần phương tiện. Phương tiện bị phá hủy thì mất
   - Bản đồ có nút "Cảng biển" và "Căn cứ quân sự" để dẫn đường
   - Cầu xây dạng vòm, giữa cầu cao 4 m để ca nô qua được, trụ cầu chừa luồng ở giữa dòng
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới
@@ -85,6 +92,8 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 | G | Ném lựu đạn |
 | H | Ném pháo choáng |
 | X | Kích nổ C4 |
+
+Đang lái xe tăng hoặc máy bay: J = bắn pháo / súng máy, E = phóng tên lửa, F = ra ngoài (máy bay phải hạ cánh và dừng hẳn).
 
 ## Chơi trực tuyến
 
@@ -171,6 +180,7 @@ Cấu trúc:
 - `src/p6d.js` — đội tàu dùng chung: mô hình 3 loại tàu, lái, lên bờ, đi nhờ, súng máy, xăng, giáp tàu, câu cá, đồng bộ qua máy chủ
 - `src/p6e.js` — cá mập và cá voi sát thủ: mô hình, bơi, săn người đang bơi, húc tàu
 - `src/p6f.js` — vũ khí quân dụng: súng máy Gatling, súng cối, lựu đạn, pháo choáng, mìn, C4, vụ nổ
+- `src/p6g.js` — hòm thính quân sự mỗi ngày và phương tiện bên trong: xe tăng, máy bay chiến đấu, máy bay nhỏ (mô hình, lái, bay, vũ khí, đồng bộ)
 - `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, tổ đội
 - `server/server.js` — máy chủ game (trang web + WebSocket)
 - `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động

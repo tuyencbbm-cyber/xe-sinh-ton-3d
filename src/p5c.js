@@ -21,6 +21,8 @@ tap('bCar',()=>toggleCar());tap('bMenu',()=>toggleMenu());tap('bWC',()=>wc());ta
 function toggleCar(){
  if(!running||paused||busy>0||deadT)return;
  if(P.boat){leaveBoat();return}
+ if(P.mv){leaveMV();return}
+ {const nv=!P.inCar&&!(dist(P.x,P.z,C.x,C.z)<4)&&!nearBoat()&&nearMV();if(nv){enterMV(nv);return}}
  {const nb=nearBoat();if(!P.inCar&&nb&&!(dist(P.x,P.z,C.x,C.z)<4)){boardBoat(nb);return}}
  if(P.inCar){if(Math.abs(C.v)>3){msg('Dừng xe lại đã!');return}P.inCar=false;P.x=C.x+Math.cos(C.a)*2.4;P.z=C.z-Math.sin(C.a)*2.4;P.a=C.a;if(comp){comp.x=C.x-Math.cos(C.a)*2.4;comp.z=C.z+Math.sin(C.a)*2.4}snd(.15,.3,500);return}
  if(dist(P.x,P.z,C.x,C.z)>5){msg('Đến gần xe để lên xe');return}
@@ -28,8 +30,8 @@ function toggleCar(){
  P.sit=false;P.act=null;P.jy=0;P.vy=0;pl.one=null;showItem(pl,null);P.inCar=true;snd(.15,.3,500);
 }
 function standUp(){if(!P.sit||P.act=='stand')return;P.act='stand';oneA(pl,'Sit_Floor_StandUp',{dur:.85,onEnd:()=>{P.sit=false;P.act=null}})}
-function toggleSit(){if(!running||paused||P.inCar||P.boat||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
-function jump(){if(!running||paused||P.inCar||P.boat||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
+function toggleSit(){if(!running||paused||P.inCar||P.boat||P.mv||busy>0||deadT||P.jy>0)return;if(P.sit){standUp();return}if(P.act)return;P.sit=true;P.run=false;P.act='sitdown';oneA(pl,'Sit_Floor_Down',{dur:.8,hold:true,onEnd:()=>{pl.one=null;P.act=null}});msg('Ngồi nghỉ: hồi năng lượng'+(nearFire(P.x,P.z)?' nhanh (cạnh lửa trại)':''))}
+function jump(){if(!running||paused||P.inCar||P.boat||P.mv||busy>0||deadT||P.jy>0||P.vy>0)return;if(P.sit){standUp();return}if(P.act)return;if(S.energy<3){msg('Mệt quá, không nhảy nổi');return}
  P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
 function swapW(){if(!running||paused)return;const L=['knife'].concat(GUNK.filter(k=>S.tools[k]));if(L.length<2){msg('Chưa có súng. Mua ở trạm xăng hoặc cửa hàng vũ khí trong Vùng Xanh');return}S.wpn=L[(L.indexOf(curW())+1)%L.length];if(!P.act&&!P.inCar)showItem(pl,handItem());msg('Cầm '+WPN_N[handItem()].toLowerCase());snd(.05,.2,3000)}
 let meleeI=0;
@@ -41,17 +43,19 @@ function toggleRun(){if(!running||paused)return;P.run=!P.run;if(P.run&&P.sit)sta
 
 /* ---------- actions ---------- */
 function target(){
- if(P.inCar||P.boat)return null;let best=null,bd=1e9;
+ if(P.inCar||P.boat||P.mv)return null;let best=null,bd=1e9;
  for(const n of npcs)if(n.c.g.visible){const d=dist(P.x,P.z,n.x,n.z);if(d<2.8&&d<bd){bd=d;best=n}}
  if(best)return best;
  if(AD&&AD.landed&&!AD.open&&dist(P.x,P.z,AD.x,AD.z)<2.8)return AD;
+ if(MD&&MD.landed&&!MD.open&&dist(P.x,P.z,MD.x,MD.z)<3.2)return MD;
  near(P.x,P.z,o=>{if(o.gone||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
-const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',cont:'Lục đồ'};
+const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
  if(P.boat){boatAct();return}
+ if(P.mv){mvAct();return}
  if(P.act=='fish'){stopFish('Thu cần câu');return}
  if(!o||P.act||deadT)return;
  if(P.sit){standUp();return}
@@ -65,6 +69,7 @@ function doAct(o){
  else if(o.t=='wreck'){P.act='loot';oneA(pl,'Interact',{dur:1.1,hitAt:.65,onHit:H('loot'),onEnd:end})}
  else if(o.t=='cont'){P.act='loot';oneA(pl,'Interact',{dur:1,hitAt:.6,onHit:()=>lootCont(o),onEnd:end})}
  else if(o.t=='drop'){P.act='loot';oneA(pl,'Interact',{dur:1.2,hitAt:.6,onHit:openDrop,onEnd:end})}
+ else if(o.t=='mdrop'){P.act='loot';oneA(pl,'Interact',{dur:1.4,hitAt:.7,onHit:mdOpen,onEnd:end})}
  else if(o.t=='pond'&&S.tools.rod&&(S.water>=70||o.sea))startFish(o);
  else if(o.t=='pond'&&o.sea){msg('Nước biển mặn, không uống được. Có cần câu thì câu cá biển được');P.act=null}
  else if(o.t=='pond'){P.act='drink';oneA(pl,'PickUp',{dur:1.1,hitAt:.6,onHit:H('drink'),onEnd:end})}
@@ -103,6 +108,7 @@ function useItem(k){
  const it=ITEMS[k];if(!(S.inv[k]>0))return;
  if(it.place&&XPL[k]){closeMenu();useExpl(k);return}
  if(it.place){if(k=='trap'){if(!placeTrap())return;closeMenu()}else{if(AD&&!AD.open){msg('Đang có một thùng tiếp tế chưa mở');return}closeMenu();spawnDrop(true)}S.inv[k]--;return}
+ {const fm=it.car&&!P.inCar&&!P.boat?(P.mv||nearMV()):null;if(fm){if(mvItem(fm,k,it))S.inv[k]--;return}}
  const fb=it.car&&!P.inCar?(P.boat||nearBoat(3)):null;
  if(fb&&it.car=='hp'){if(fb.h>=fb.T.hp-1){msg('Giáp tàu còn nguyên');return}const n=Math.round(Math.min(fb.T.hp-fb.h,Math.max(45,fb.T.hp*.4)));boatHull(fb,n);snd(.3,.3,500);S.inv[k]--;msg('Đã vá thân tàu: +'+n+' giáp');return}
  else if(fb){if(fb.f>=fb.T.fuel-1){msg('Bình xăng tàu đã đầy');return}fb.f=Math.min(fb.T.fuel,fb.f+20)}
