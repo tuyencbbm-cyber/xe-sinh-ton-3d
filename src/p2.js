@@ -118,6 +118,22 @@ const PIER={z:900,x0:roadEnd(900)-4,x1:coastX(900)+60,hw:3.2,y:.55};
 const PORT={x0:1522,x1:1720,z0:1590,z1:1770,y:.6},BASE={x0:1300,x1:1480,z0:1592,z1:1768,y:.12,gz:1680};
 const inPort=(x,z,m=0)=>x>PORT.x0-m&&x<PORT.x1+m&&z>PORT.z0-m&&z<PORT.z1+m;
 const inBase=(x,z,m=0)=>x>BASE.x0-m&&x<BASE.x1+m&&z>BASE.z0-m&&z<BASE.z1+m;
+// the mine in the south-west corner: a gravel yard below a cluster of steep limestone peaks, with a tunnel into the biggest one.
+// The peaks are only a mesh (p3f.js): the ground under them stays flat and a ring of posts keeps everyone out
+const MINE={x0:36,x1:264,z0:1536,z1:1764,y:.12,gz:1680};
+const inMine=(x,z,m=0)=>x>MINE.x0-m&&x<MINE.x1+m&&z>MINE.z0-m&&z<MINE.z1+m;
+const HPK=[{x:100,z:1680,rx:62,rz:72,h:34},{x:62,z:1608,rx:30,rz:34,h:22},{x:150,z:1740,rx:32,rz:26,h:18},{x:58,z:1744,rx:26,rz:24,h:24}];
+// the tunnel on a 2 m grid: 1 = the open cutting at the mouth, otherwise the height of the roof over that cell
+const TUN=new Map(),TROOMS=[[156,166,1676,1684,1],[114,156,1676,1684,4.4],[82,114,1664,1698,6],[128,136,1684,1712,4],[98,106,1638,1664,4]];
+for(const[x0,x1,z0,z1,k]of TROOMS)for(let j=z0/2;j<z1/2;j++)for(let i=x0/2;i<x1/2;i++)TUN.set(j*1000+i,k);
+const tunK=(x,z)=>TUN.get(Math.floor(z/2)*1000+Math.floor(x/2))||0,inTun=(x,z)=>tunK(x,z)>1;
+// height of the rock above the yard (0 off the peaks); over the tunnel it always leaves room for the roof
+function hillH(x,z){if(x<24||x>190||z<1568||z>1774)return 0;const n=vnoise(x*1.3+300,z*1.3,26)-.5;let h=0;
+ for(const p of HPK){const dx=(x-p.x)/p.rx,dz=(z-p.z)/p.rz,r=Math.sqrt(dx*dx+dz*dz)+n*.2;if(r<1){const t=1-r;h=Math.max(h,p.h*(.62*smooth(0,.1,t)+.38*smooth(.1,.9,t)))}}
+ if(h>0)h*=.86+vnoise(x,z+500,9)*.28;
+ for(const dx of[-2,0,2])for(const dz of[-2,0,2]){const k=tunK(x+dx,z+dz);if(k>1)h=Math.max(h,k+1.8)}
+ return h}
+const inHill=(x,z)=>hillH(x,z)>.8&&!tunK(x,z);
 const onPier=(x,z)=>Math.abs(z-PIER.z)<PIER.hw&&x>PIER.x0&&x<PIER.x1;
 // bridges: every stretch where a road runs over a river. Arched BH m high in the middle so boats pass underneath
 const bridges=[],BH=4,BRL=14;
@@ -146,6 +162,7 @@ function rawH(x,z,walk=true){
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
  if(x>OLD){const s=x-coastX(z);if(s>-48){h=lerp(h,.35,smooth(-48,-14,s));if(s>-14)h=Math.min(h,.35-(s+14)*.05-Math.max(0,s)*.06);h=Math.max(h,-8)}}
  {const k=Math.max(BASE.x0-x,x-BASE.x1,BASE.z0-z,z-BASE.z1,0);if(k<22)h=lerp(BASE.y,h,smooth(0,22,k))}
+ {const k=Math.max(MINE.x0-x,x-MINE.x1,MINE.z0-z,z-MINE.z1,0);if(k<22)h=lerp(MINE.y,h,smooth(0,22,k))}
  {const k=Math.max(PORT.x0-x,PORT.z0-z,z-PORT.z1,0);if(k<18&&x<coastX(z)-6)h=lerp(.45,h,smooth(0,18,k))}
  if(isNew(x,z)||x<0||z<0){const e=riverE(x,z);if(e<12)h=Math.min(h,e<-4?-2.9:e<0?lerp(-2.9,-.6,(e+4)/4):lerp(-.6,h+.01,smooth(0,12,e)))}
  const out=Math.max(-x,-z,z-WS);if(out>0&&!(out==-x&&riverE(x,z)<20)&&!(out==-z&&riverE(x,z)<20))h+=out*.14+vnoise(x,z,70)*out*.1;
@@ -199,6 +216,49 @@ function buildBaseObjs(){const B=BASE,g0=B.gz-8,g1=B.gz+8;
  objs.push({t:'box',x:BL.tank.x,z:BL.tank.z,hx:2,hz:3.6},{t:'box',x:BL.booth.x,z:BL.booth.z,hx:1.6,hz:1.6});
  for(const[x,z]of BL.tents)objs.push({t:'box',x,z,hx:3,hz:4});
  for(const[x,z]of[[1392,1676],[1396,1690],[1440,1690],[1376,1600],[1460,1745],[1404,1720]])objs.push({t:'cont',ck:'mammo',x,z,r:.7,max:1,hp:1,gone:0,y:0})}
+/* ---------- the mine's yard and tunnel: colliders, loot and ore (meshes in p3f.js) ---------- */
+const ML={head:{x:212,z:1590},hoist:{x:242,z:1590,hx:6,hz:5,h:6},office:{x:238,z:1742,hx:9,hz:5,h:4.4},shed:{x:200,z:1740,hx:9,hz:7,h:7},
+ mag:{x:66,z:1552,hx:4,hz:3,h:3},bin:{x:206,z:1680},exc:{x:206,z:1632},dump:{x:226,z:1702},
+ carts:[[176,1680],[226,1680],[128,1680],[100,1680]],piles:[[188,1636,8,5,'coal'],[240,1634,7,4.2,'iron'],[132,1556,6,3.2,'grav']],
+ lamps:[[186,1560],[256,1560],[186,1714],[256,1712],[110,1558]],rail:[86,240],ore:[]};
+function buildMineObjs(){const M=MINE,y=M.y,box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h}),cont=(ck,x,z,r=.7)=>objs.push({t:'cont',ck,x,z,r,max:1,hp:1,gone:0,y:0});
+ // fence round the yard, open at the gate and wherever the rock stands in for it
+ const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/10);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);if(hillH(x,z)>.5)continue;objs.push({t:'box',x,z,hx:x0==x1?.3:L/n/2,hz:x0==x1?L/n/2:.3})}};
+ fence(M.x0,M.z0,M.x1,M.z0);fence(M.x0,M.z1,M.x1,M.z1);fence(M.x0,M.z0,M.x0,M.z1);fence(M.x1,M.z0,M.x1,M.gz-8);fence(M.x1,M.gz+8,M.x1,M.z1);
+ for(const dz of[-9,9])objs.push({t:'post',x:M.x1,z:M.gz+dz,r:.7});
+ // the rock: a ring of posts just inside the foot of the cliffs (the tunnel has its own walls)
+ const IN=(x,z)=>hillH(x,z)>1.5&&!tunK(x,z);
+ for(let z=1569;z<1774;z+=2)for(let x=25;x<190;x+=2){if(!IN(x,z)||(IN(x+2,z)&&IN(x-2,z)&&IN(x,z+2)&&IN(x,z-2)))continue;
+  let nt=false;for(const dx of[-2.5,0,2.5])for(const dz of[-2.5,0,2.5])if(tunK(x+dx,z+dz))nt=true;if(!nt)objs.push({t:'post',x,z,r:1.4,hill:1})}
+ // tunnel walls: one thin box per straight run of cell edges (the open cutting only where the rock is high enough to be a wall)
+ const runs=new Map(),edge=(ax,line,u)=>{const k=ax+':'+line;if(!runs.has(k))runs.set(k,[]);runs.get(k).push(u)};
+ for(const[key,k]of TUN){const i=key%1000,j=(key-i)/1000,x=i*2,z=j*2;
+  for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){if(TUN.has((j+dj)*1000+i+di))continue;if(k==1&&di==1)continue;
+   const ex=di?x+(di>0?2:0):x+1,ez=dj?z+(dj>0?2:0):z+1;if(k==1&&hillH(ex,ez)<1.2)continue;
+   if(di)edge('x'+di,ex,z+1);else edge('z'+dj,ez,x+1)}}
+ for(const[key,us]of runs){const[ax,ls]=key.split(':'),line=+ls,s=+ax.slice(1);us.sort((a,b)=>a-b);let a=us[0],b=a;
+  const flush=()=>{const c=(a+b)/2,hl=(b-a)/2+1;if(ax[0]=='x')box(line+s*.3,c,.3,hl,6);else box(c,line+s*.3,hl,.3,6)};
+  for(let i=1;i<us.length;i++){if(us[i]-b>2.01){flush();a=us[i]}b=us[i]}flush()}
+ for(const z of[1671,1689])objs.push({t:'post',x:98,z,r:1.7});
+ // yard: headframe, hoist house, office, shed, powder magazine, ore bin, machines, piles, lamps
+ for(const dx of[-3,3])for(const dz of[-3,3])objs.push({t:'post',x:ML.head.x+dx,z:ML.head.z+dz,r:.45});box(ML.head.x,ML.head.z,2.4,2.4,1.2);
+ for(const k of['hoist','office','shed','mag']){const o=ML[k];box(o.x,o.z,o.hx,o.hz,o.h)}
+ for(const dx of[-3.6,3.6])for(const dz of[-3.2,3.2])objs.push({t:'post',x:ML.bin.x+dx,z:ML.bin.z+dz,r:.35});
+ box(ML.exc.x,ML.exc.z,2.2,3,3.2);box(ML.dump.x,ML.dump.z,1.7,4.6,3.4);
+ for(const[x,z,r]of ML.piles)objs.push({t:'post',x,z,r:r*.72});
+ for(const[x,z]of ML.lamps)objs.push({t:'post',x,z,r:.35});
+ objs.push({t:'box',x:ML.rail[1]+.6,z:M.gz,hx:.4,hz:1.2,h:1});
+ // loot
+ {const o=ML.office;for(const dx of[-6,-3.5,1])cont(dx<-5?'mfirst':'mlock',o.x+dx,o.z-o.hz-.75,.6)}
+ {const o=ML.shed;for(const dx of[-5,5])cont('mtoolb',o.x+dx,o.z-o.hz-.8)}
+ cont('mboom',ML.mag.x-1.6,ML.mag.z+ML.mag.hz+.8);cont('mboom',103.6,1648);
+ cont('mdump',ML.dump.x-2.6,ML.dump.z+1.5,.6);cont('mtoolb',87,1694.5);
+ for(const[x,z]of ML.carts)cont('mcart',x,z,.85);
+ for(const[x,z]of[[170,1670],[170,1691]])cont('crate',x,z,.8);
+ // ore: iron and gold veins along the tunnel walls, iron at the foot of the cliffs outside
+ const ore=(k,x,z,ry)=>{const o={t:'ore',k,x,z,ry,r:1,sc:.9+((x*7+z*3)%5)*.06,max:k=='gold'?8:6,gone:0,y};o.hp=o.max;ML.ore.push(o);objs.push(o)};
+ for(const[k,x,z]of[['iron',82.9,1671],['gold',82.9,1689],['iron',90,1664.9],['iron',110,1664.9],['gold',88,1697.1],['iron',106,1697.1],['gold',102,1638.9],['iron',132,1711.1],['iron',128.9,1700],['iron',124,1676.9],['iron',146,1683.1]])ore(k,x,z,(x+z)%6.28);
+ for(const a of[-.42,-.18,.24,.5,1.9]){const p=HPK[a>1?1:0],sx=Math.cos(a>1?-1.2:a),sz=Math.sin(a>1?-1.2:a);let d=10;while(d<120&&hillH(p.x+sx*d,p.z+sz*d)>.3)d+=.5;ore('iron',p.x+sx*(d+.6),p.z+sz*(d+.6),a*3)}}
 /* ---------- new lands: forests, beach, boats, fishing spots, bridges ---------- */
 const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
 {const r1=rng(SEED+4242),nearPier=(x,z,m)=>Math.abs(z-PIER.z)<PIER.hw+m&&x>PIER.x0-m;
@@ -211,6 +271,7 @@ const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
   else if(q<.78){const m=ROCKM[r1()*5|0];o={t:'rock',m,r:(m=='rock_A'?1.1:m=='rock_E'?1.3:1)*sc,max:5,sc}}
   else if(q<.94){o={t:'bush',m:'bush',r:.8,max:1,sc}}
   else{if(roadD0(x,z)>60)continue;o={t:'wreck',m:CARM[r1()*5|0],r:2,max:1,sc:1}}
+  if(inMine(x,z,6))continue;   // (after every draw, so the forest elsewhere keeps its place)
   Object.assign(o,{x,z,ry,hp:o.max,gone:0,y:hAt(x,z)});o.i=take(o.m);objs.push(o)}
  // palms and boats on the beach
  for(let k=0;k<400&&palms.length<90;k++){const z=10+r1()*(WS-20),x=coastX(z)-10-r1()*30;if(roadD(x,z)<10||nearPier(x,z,6)||inPort(x,z,10)||dist(x,z,LH.x,LH.z)<9||palms.some(p=>dist(x,z,p.x,p.z)<5))continue;
@@ -230,11 +291,11 @@ const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
  objs.push({t:'post',x:LH.x,z:LH.z,r:3.4});
  // barricades where a road stops at a river bank
  for(const g of RGAP)for(const u of[g.a-1.4,g.b+1.4])objs.push(g.ax?{t:'box',x:g.c,z:u,hx:7.3,hz:.35,h:1.3}:{t:'box',x:u,z:g.c,hx:.35,hz:7.3,h:1.3});
- buildPortObjs();buildBaseObjs()}
+ buildPortObjs();buildBaseObjs();buildMineObjs()}
 const grid=Array.from({length:GN*GN},()=>[]);
 const gAdd=o=>grid[clamp(o.z/CS|0,0,GN-1)*GN+clamp(o.x/CS|0,0,GN-1)].push(o);
 function near(x,z,cb){const ci=x/CS|0,cj=z/CS|0;for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(i<0||j<0||i>=GN||j>=GN)continue;const g=grid[j*GN+i];for(let k=0;k<g.length;k++)cb(g[k])}}
-const solid=o=>o.t=='wreck'||o.t=='box'||o.t=='cont'||o.t=='post'||o.t=='clump'||o.t=='wc'||(!o.gone&&(o.t=='tree'||o.t=='rock'));
+const solid=o=>o.t=='wreck'||o.t=='box'||o.t=='cont'||o.t=='post'||o.t=='clump'||o.t=='wc'||(!o.gone&&(o.t=='tree'||o.t=='rock'||o.t=='ore'));
 function pushOut(e,rad,o){
  if(o.t=='box'){const dx=e.x-o.x,dz=e.z-o.z,px=o.hx+rad-Math.abs(dx),pz=o.hz+rad-Math.abs(dz);if(px>0&&pz>0){if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;return true}return false}
  const m=o.r+rad,d=dist(e.x,e.z,o.x,o.z);if(d<m&&d>0){e.x=o.x+(e.x-o.x)/d*m;e.z=o.z+(e.z-o.z)/d*m;return true}return false}

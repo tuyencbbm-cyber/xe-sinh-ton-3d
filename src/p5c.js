@@ -51,7 +51,7 @@ function target(){
  near(P.x,P.z,o=>{if(o.gone||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
-const LABEL={tree:'Chặt cây',rock:'Đập đá',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ'};
+const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
  if(P.boat){boatAct();return}
@@ -64,7 +64,7 @@ function doAct(o){
  if(o.t=='wc'){wc();return}
  S.energy-=.6;const end=()=>{P.act=null;showItem(pl,null)},H=t=>()=>hit(o,t);
  if(o.t=='tree'){P.act='chop';if(S.tools.axe){showItem(pl,'axe');oneA(pl,'1H_Melee_Attack_Chop',{dur:.75,hitAt:.48,onHit:H('chop'),onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_A',{dur:.7,hitAt:.42,onHit:H('chop'),onEnd:end})}}
- else if(o.t=='rock'){P.act='mine';if(S.tools.pick){showItem(pl,'pick');oneA(pl,'2H_Melee_Attack_Chop',{dur:.95,hitAt:.5,onHit:H('mine'),onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_B',{dur:.8,hitAt:.5,onHit:H('mine'),onEnd:end})}}
+ else if(o.t=='rock'||o.t=='ore'){const h=H(o.t=='ore'?'ore':'mine');P.act='mine';if(S.tools.pick){showItem(pl,'pick');oneA(pl,'2H_Melee_Attack_Chop',{dur:.95,hitAt:.5,onHit:h,onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_B',{dur:.8,hitAt:.5,onHit:h,onEnd:end})}}
  else if(o.t=='bush'){P.act='pick';oneA(pl,'PickUp',{dur:1,hitAt:.5,onHit:H('pick'),onEnd:end})}
  else if(o.t=='wreck'){P.act='loot';oneA(pl,'Interact',{dur:1.1,hitAt:.65,onHit:H('loot'),onEnd:end})}
  else if(o.t=='cont'){P.act='loot';oneA(pl,'Interact',{dur:1,hitAt:.6,onHit:()=>lootCont(o),onEnd:end})}
@@ -83,6 +83,7 @@ function hit(o,type){
  else if(type=='mine'){o.hp-=S.tools.pick?2:1;add('stone',1);snd(.06,.5,2200);snd(.12,.3,500);shake=Math.max(shake,.08);
   chips(o.x+dx*o.r*.8,y+.6*o.sc,o.z+dz*o.r*.8,dx,dz,'#a8aaa4',7);for(let i=0;i<5;i++)sp1(o.x+dx*o.r*.8,y+.6,o.z+dz*o.r*.8,(R()-.5)*5,2+R()*3,(R()-.5)*5,'#ffd27a',.35,.045,'spark');dust(o.x+dx*o.r,y+.3,o.z+dz*o.r,3,'#c8c8c0');ftext('+1 Đá',o.x,y+1.8,o.z,'#d8dce0');
   if(o.hp<=0){o.gone=140;add('stone',2);for(let i=0;i<12;i++){const a=R()*6.28,v=2+R()*4;sp1(o.x,y+.5,o.z,Math.cos(a)*v,2+R()*4,Math.sin(a)*v,R()<.5?'#9a9a94':'#86887f',1.4,.16+R()*.14)}dust(o.x,y+.3,o.z,8,'#bdbdb5',1.5);snd(.4,.6,300);ftext('+2 Đá',o.x,y+1.4,o.z,'#d8dce0')}refresh(o)}
+ else if(type=='ore')mineOre(o,dx,dz);
  else if(type=='pick'){const n=2+(R()*2|0);add('berry',n);o.gone=70;refresh(o);for(let i=0;i<9;i++)sp1(o.x+(R()-.5),y+.8,o.z+(R()-.5),(R()-.5)*2,2+R()*2,(R()-.5)*2,'#c42c5a',.8,.09);leaves(o.x,y+1,o.z,4,'#4a8040',.8);snd(.08,.25,1800);ftext('+'+n+' Quả mọng',o.x,y+1.6,o.z,'#ff8ab0')}
  else if(type=='loot'){o.gone=320;refresh(o);const g=[];const sc=1+(R()*3|0);add('scrap',sc);g.push(sc+' sắt vụn');if(R()<.6){const c=1+(R()*2|0);add('cloth',c);g.push(c+' vải')}if(R()<.5){const a=3+(R()*6|0);add('ammo',a);g.push(a+' đạn')}if(R()<.35){add('can',1);g.push('đồ hộp')}if(R()<.3){add('bottle',1);g.push('chai nước')}const m=5+(R()*20|0);S.money+=m;g.push('$'+m);
   msg('Tìm được: '+g.join(', '));chips(o.x+dx*1.2,y+1,o.z+dz*1.2,dx,dz,'#8a8a8a',6);dust(o.x+dx,y+.8,o.z+dz,4,'#9a8a7a');snd(.25,.4,900);snd(.08,.3,3000);ftext('+'+sc+' Sắt vụn  +$'+m,o.x,y+2,o.z,'#e8e8e8')}

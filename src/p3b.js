@@ -50,8 +50,12 @@ function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b
  msg('Có tiếng động trong '+BNAME[b.k].toLowerCase()+'... cẩn thận!')}
 
 /* loot */
-const CONTN={ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
-const LOOT={ctn:[['cloth',.6,2,4],['can',.5,1,3],['bottle',.5,1,3],['scrap',.5,2,4],['jerry',.25,1,1],['kit',.2,1,1],['money',.4,10,40],['medkit',.1,1,1]],
+const CONTN={mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
+const LOOT={mlock:[['cloth',.6,1,2],['bottle',.5,1,2],['can',.45,1,2],['bandage',.35,1,1],['money',.55,8,30],['flare',.06,1,1]],
+ mfirst:[['bandage',.85,1,2],['medkit',.3,1,1],['bottle',.3,1,1]],mtoolb:[['scrap',.75,2,4],['kit',.35,1,1],['wood',.4,2,3],['trap',.15,1,1],['jerry',.15,1,1]],
+ mcart:[['stone',.9,2,5],['scrap',.55,1,3],['gold',.12,1,1]],mboom:[['grenade',.45,1,2],['mine',.15,1,1],['c4',.12,1,1],['flare',.3,1,1]],
+ mdump:[['jerry',.6,1,1],['scrap',.6,2,3],['kit',.25,1,1],['bottle',.2,1,1]],
+ ctn:[['cloth',.6,2,4],['can',.5,1,3],['bottle',.5,1,3],['scrap',.5,2,4],['jerry',.25,1,1],['kit',.2,1,1],['money',.4,10,40],['medkit',.1,1,1]],
  mammo:[['rammo',.8,10,25],['ammo',.7,8,16],['shell',.5,4,8],['mgammo',.6,30,80]],marms:[['rifle',.35],['sniper',.2],['smg',.3],['rammo',.7,10,20],['medkit',.3,1,1]],
  mlocker:[['cloth',.6,1,3],['bandage',.5,1,2],['ammo',.4,4,10],['money',.5,10,40],['can',.4,1,2]],mtruck:[['jerry',.7,1,2],['kit',.5,1,1],['mgammo',.4,20,50],['scrap',.6,2,4]],
  heli:[['medkit',.7,1,2],['flare',.5,1,2],['sniper',.15],['rammo',.6,10,20],['jerry',.4,1,1]],

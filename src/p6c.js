@@ -39,7 +39,7 @@ function aniMesh(k){const g=new T.Group(),legs=[],B=(w,h,d,c,x,y,z,p=g)=>{const 
   for(let i=0;i<5;i++)B(.06,.16,.14,'#2a201a',0,1.1,.3-i*.16);for(const[x,z]of[[-.18,.4],[.18,.4],[-.18,-.4],[.18,-.4]])leg(x,z,.48,'#3a2c24',.07);void h}
  scene.add(g);return{g,legs}}
 function spawnAni(){const ox=fx(),oz=fz();for(let t=0;t<8;t++){const a=R()*6.28,r=50+R()*45,x=ox+Math.sin(a)*r,z=oz+Math.cos(a)*r;
-  if(x<8||z<8||x>WS-8||z>WS-8||roadD(x,z)<9||hAt(x,z)<WL+.3||inSafe(x,z,12)||inTown(x,z,5)||inStation(x,z,8)||inYard(x,z,6)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+4))continue;
+  if(x<8||z<8||x>WS-8||z>WS-8||roadD(x,z)<9||hAt(x,z)<WL+.3||inSafe(x,z,12)||inTown(x,z,5)||inStation(x,z,8)||inYard(x,z,6)||inMine(x,z,6)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+4))continue;
   const q=R(),k=q<.42?'rabbit':q<.85?'deer':'boar',d=ANI[k],{g,legs}=aniMesh(k),n=k=='rabbit'?1:R()<.5?2:1;
   for(let i=0;i<n;i++){const m=i?aniMesh(k):{g,legs},ax=x+i*2.2,az=z+i*1.5;anims.push({animal:1,k,d,g:m.g,legs:m.legs,x:ax,z:az,y:hAt(ax,az),a:R()*6.28,hp:d.hp,st:'wander',t:R()*3,tx:ax,tz:az,ph:R()*6,cd:0,dt:0,hitCd:0})}return}}
 function hurtA(an,dmg,ax,az){if(an.sea){hurtSea(an,dmg,ax,az);return}if(an.st=='dead')return;an.hp-=dmg;ftext('-'+(dmg|0),an.x,an.y+1.6,an.z,'#ff9a7a');puff(an.x,an.y+.8,an.z,'#7a1a12',5);an.x+=ax*.2;an.z+=az*.2;
@@ -77,7 +77,7 @@ function updFish(dt){if(P.act!='fish')return;if(hurtT>.3){stopFish('Bị tấn c
 
 /* ---------- airdrops ---------- */
 let AD=null;
-function spawnDrop(near){if(AD)removeDrop();const ox=fx(),oz=fz();let x,z;for(let t=0;t<20;t++){const a=R()*6.28,r=near?14+R()*14:70+R()*80;x=clamp(ox+Math.sin(a)*r,15,WS-15);z=clamp(oz+Math.cos(a)*r,15,WS-15);if(!ponds.some(p=>dist(x,z,p.x,p.z)<p.r+4)&&!deep(x,z,0)&&!inStation(x,z,4)&&!inBld(x,z,-2))break}
+function spawnDrop(near){if(AD)removeDrop();const ox=fx(),oz=fz();let x,z;for(let t=0;t<20;t++){const a=R()*6.28,r=near?14+R()*14:70+R()*80;x=clamp(ox+Math.sin(a)*r,15,WS-15);z=clamp(oz+Math.cos(a)*r,15,WS-15);if(!ponds.some(p=>dist(x,z,p.x,p.z)<p.r+4)&&!deep(x,z,0)&&!inStation(x,z,4)&&!inBld(x,z,-2)&&!inMine(x,z,4))break}
  const g=new T.Group(),cr=LIB.crate_big?LIB.crate_big.clone():new T.Mesh(new T.BoxGeometry(.25,.25,.25),STD('#8a6a3a'));cr.scale.setScalar(6);cr.traverse(o=>{if(o.isMesh)o.castShadow=true});g.add(cr);
  const band=new T.Mesh(new T.BoxGeometry(1.62,.18,1.62),STD('#d8402a'));band.position.y=.75;g.add(band);
  const ch=new T.Group();const can=new T.Mesh(new T.SphereGeometry(2.6,12,6,0,Math.PI*2,0,Math.PI/2),new T.MeshStandardMaterial({color:'#ff7a1a',roughness:.8,side:T.DoubleSide}));can.position.y=6;can.scale.y=.6;ch.add(can);
@@ -120,4 +120,4 @@ function fireShotgun(x,y,z,a){let near=null,bd=15;for(const q of allT()){if(q.st
 
 /* ---------- per-frame hook ---------- */
 function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updMil(dt);updMV(dt);updFish(dt);updDrop(dt);updTraps(dt)}
-function labelOf(o){if(o.t=='cont')return'Lục '+CONTN[o.ck];if(o.t=='pond')return o.sea?(S.tools.rod?'Câu cá biển':'Nước biển mặn'):S.tools.rod&&S.water>=70?'Câu cá':'Uống nước';return LABEL[o.t]}
+function labelOf(o){if(o.t=='cont')return'Lục '+CONTN[o.ck];if(o.t=='ore')return o.k=='gold'?'Đào quặng vàng':'Đào quặng sắt';if(o.t=='pond')return o.sea?(S.tools.rod?'Câu cá biển':'Nước biển mặn'):S.tools.rod&&S.water>=70?'Câu cá':'Uống nước';return LABEL[o.t]}

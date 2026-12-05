@@ -29,8 +29,8 @@ function render(dt){
  if(sunUp){sun.position.copy(sDir).multiplyScalar(150);sun.color.setRGB(1,.92-dusk*.25,.82-dusk*.45);sun.intensity=(.25+2.3*Math.min(1,sDir.y*3))*wf}
  else{sun.position.copy(mDir).multiplyScalar(150);sun.color.set('#8fa8ff');sun.intensity=.95*(wf>.7?1:.55)}
  sun.position.add(_v.set(fx(),0,fz()));sun.target.position.set(fx(),0,fz());
- hemi.intensity=(.32+.04*L)+WX.flash*2;const bm=bloodNight();hemi.color.set(da>.4?'#d4e6ff':bm?'#b05050':'#5a6cb0');hemi.groundColor.set(da>.4?'#5a6a3a':'#141a24');
- scene.environmentIntensity=.12+.38*L;
+ hemi.intensity=((.32+.04*L)+WX.flash*2)*(1-.5*tunDark);const bm=bloodNight();hemi.color.set(da>.4?'#d4e6ff':bm?'#b05050':'#5a6cb0');hemi.groundColor.set(da>.4?'#5a6a3a':'#141a24');
+ scene.environmentIntensity=(.12+.38*L)*(1-.6*tunDark);
  cA.copy(FOG.night).lerp(FOG.day,da);if(dusk>0)cA.lerp(FOG.dusk,dusk*.55);if(wf<1)cA.lerp(cB.copy(FOG.grey).multiplyScalar(.2+.8*da),Math.min(1,(1-wf)*1.4));if(bm)cA.lerp(cB.set('#3a0606'),(1-da)*.85);if(WX.flash)cA.lerp(cB.set('#dfe6ff'),WX.flash*.6);
  scene.fog.color.copy(cA);scene.fog.near=da>.5?130*wf:10;scene.fog.far=(90+680*L)*(WX.type=='storm'?.7:1)+(1-da)*40;
  renderer.toneMappingExposure=.82+.04*da+WX.flash*.8;
@@ -42,7 +42,7 @@ function render(dt){
  // glows & light pool
  const nightK=1-L;for(const g of glows)g.material.opacity=Math.min(.95,nightK*1.1);updCoast(dt,nightK);
  const fx0=fx(),fz0=fz(),src=lampSrc.concat(fires.map(f=>({x:f.x,y:f.y+1.2,z:f.z,f:1}))).map(s=>({s,d:dist(s.x,s.z,fx0,fz0)})).filter(o=>o.d<60).sort((a,b)=>a.d-b.d);
- lightPool.forEach((l,i)=>{const o=src[i];if(o){l.position.set(o.s.x,o.s.y,o.s.z);l.intensity=(o.s.f?26:18)*(o.s.f?1:nightK)*(o.s.f?1+Math.sin(now/90+i)*.12:1);l.color.set(o.s.f?'#ff9a40':'#ffc880')}else l.intensity=0});
+ lightPool.forEach((l,i)=>{const o=src[i];if(o){l.position.set(o.s.x,o.s.y,o.s.z);l.intensity=(o.s.f?26:18)*(o.s.f||o.s.tun?1:nightK)*(o.s.f?1+Math.sin(now/90+i)*.12:1);l.color.set(o.s.f?'#ff9a40':'#ffc880')}else l.intensity=0});
  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){if(t.l){scene.remove(t.l);t.l.geometry.dispose()}if(t.s){scene.remove(t.s);glows.splice(glows.indexOf(t.s),1)}tracers.splice(i,1)}else if(t.s)t.s.material.opacity=1}
  // water & wet roads
  waterNM.offset.x+=dt*.02;waterNM.offset.y+=dt*.013;const wet=raining();for(const m of roadMat){m.roughness=wet?.25:.85}
@@ -56,7 +56,7 @@ function render(dt){
  // flashlight
  if(!P.inCar&&nightK>.3){const py=hAt(P.x,P.z);flash.position.set(P.x+Math.sin(P.a)*.3,py+1.6,P.z+Math.cos(P.a)*.3);flash.target.position.set(P.x+Math.sin(P.a)*8,py,P.z+Math.cos(P.a)*8);flash.intensity=nightK*30+(flashT>0?40:0)}else flash.intensity=0;
  // rain
- const rc=raining()?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
+ const rc=raining()&&tunDark<.5?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
  if(rc){const pp=rainPos,wind=WX.type=='storm'?-4:-1.5,cx=camera.position.x,cz=camera.position.z,cy=camera.position.y;for(let i=0;i<rc;i++){const d=drops3[i];d.y-=dt*30;d.x+=wind*dt;if(d.y<-8){d.y=20+R()*4;d.x=(R()-.5)*60;d.z=(R()-.5)*60}const x=cx+d.x,z=cz+d.z,y=cy-6+d.y;pp[i*6]=x;pp[i*6+1]=y;pp[i*6+2]=z;pp[i*6+3]=x+wind*.05;pp[i*6+4]=y+.9;pp[i*6+5]=z}rainGeo.attributes.position.needsUpdate=true;rainGeo.setDrawRange(0,rc*2)}
  updGrass(fx(),fz());updFleet(dt);
  // camera
@@ -64,7 +64,7 @@ function render(dt){
  if(P.boat&&drag.t<=0&&Math.abs(P.boat.v)>1.5)camYaw+=angd(P.boat.a,camYaw)*Math.min(1,dt*1.8);
  if(P.mv&&drag.t<=0&&(P.mv.air||Math.abs(P.mv.v)>1.5))camYaw+=angd(P.mv.a,camYaw)*Math.min(1,dt*(P.mv.air?2.6:2));
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:6;const hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:3.1;
+ const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:6;const hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:3.1;
  if(!curB&&!P.boat&&!(P.mv&&P.mv.air)){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
  const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);

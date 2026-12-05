@@ -26,13 +26,13 @@ function hurtZ(q,dmg,ax,az,by){if(q.animal){hurtA(q,dmg,ax,az);return}if(q.st=='
  if(q.hp<=0)killZ(q,by);else if(q.st=='walk'){q.st='hit';oneA(q.c,'Hit_A',{dur:.42,onEnd:()=>{if(q.st=='hit')q.st='walk'}})}}
 function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1});snd(.3,.35,400);let mn=3+(R()*6|0);
  if(q.sol){mn+=8+(R()*12|0);if(R()<.5)dropAt(q.x+.9,q.z-.6,R()<.5?'rammo':'ammo',4+(R()*5|0));if(R()<.12)dropAt(q.x-.6,q.z+.9,'mgammo',20)}
- if(q.uni=='pol'&&R()<.35)dropAt(q.x+.8,q.z-.5,'ammo',3+(R()*4|0));if(q.uni=='med'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'bandage',1);if(R()<.08)dropAt(q.x-.6,q.z+.8,'medkit',1)}
+ if(q.uni=='pol'&&R()<.35)dropAt(q.x+.8,q.z-.5,'ammo',3+(R()*4|0));if(q.uni=='min'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'scrap',1+(R()*2|0));if(R()<.06)dropAt(q.x-.6,q.z+.8,'gold',1)}if(q.uni=='med'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'bandage',1);if(R()<.08)dropAt(q.x-.6,q.z+.8,'medkit',1)}
  if(q.brute){mn+=30+(R()*30|0);dropAt(q.x,q.z+1,'scrap',3);dropAt(q.x,q.z-1,R()<.5?'medkit':'shell',R()<.5?1:4)}
  if(by)netSend({t:'kill',to:by,n:mn});else{S.kills++;dropAt(q.x,q.z,'money',mn)}if(R()<.3)dropAt(q.x+.9,q.z,R()<.5?'cloth':'scrap',1);if(R()<.2)dropAt(q.x-.9,q.z,'ammo',3)}
 function spawnZ(at,uni){const sol=uni=='sol';
  const ox=fx(),oz=fz();let x,z;if(at){x=at.x;z=at.z}else{const yd=yards.find(y=>dist(y.x,y.z,ox,oz)<160);
  if(yd&&R()<.45){x=yd.x+(R()-.5)*20;z=yd.z-3-R()*12}else{const a=R()*6.28,rr=34+R()*16;x=clamp(ox+Math.sin(a)*rr,5,WS-5);z=clamp(oz+Math.cos(a)*rr,5,WS-5)}}
- const n={x,z};collide(n,.5);x=n.x;z=n.z;if(inSafe(x,z,at?6:30)||hAt(x,z)<WL-.2)return;
+ const n={x,z};collide(n,.5);x=n.x;z=n.z;if(inSafe(x,z,at?6:30)||hAt(x,z)<WL-.2||inHill(x,z))return;
  const brute=!uni&&S.day>=3&&((bloodNight()&&!zs.some(q=>q.brute&&q.st!='dead')&&R()<.4)||R()<.04),sk=!uni&&!brute&&R()<.28+Math.min(.25,S.day*.03),run=!sk&&!brute&&R()<(sol?.35:.15);
  const seed=R()*1e9|0,skT=sk?(R()<.5?1:2):0,c=sk?makeChar(skT==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(uni?uniLook(uni,seed):zLook(seed),{zombie:true});const hp=sol?60+S.day*8:(30+S.day*6+(sk?10:0))*(brute?7:1);if(brute){c.g.scale.setScalar(1.6);if(dist(x,z,ox,oz)<70)msg('Một con zombie khổng lồ vừa trồi lên gần đây!')}
  const q={id:++NET.zid,seed,skT,c,x,z,y:hAt(x,z),a:R()*6,hp,max:hp,sk,run,brute,sol:sol?1:0,uni:uni||0,sp:sol&&!run?2.3+R()*.5+S.day*.05:brute?1.3+S.day*.03:run?4.4+R()*.6:1.6+R()*.6+S.day*.06,cd:0,st:'rise',dt:0};
@@ -77,7 +77,7 @@ function update(dt){
  S.food-=dt*(S.furn.fridge?.12:.16);S.water-=dt*(WX.type=='clear'&&!isN?.27:.22);S.pee+=dt*.2;
  S.energy+=sit?dt*.9:-dt*(.09+(WX.type=='storm'&&!P.inCar?.15:0)+(full?.07:0));
  if(S.food<=0||S.water<=0)S.hp-=dt*1.3;else if(S.food>60&&S.water>60&&S.energy>15&&!full)S.hp+=dt*.35;
- if(WX.type=='storm'&&!P.inCar&&!nearFire(P.x,P.z)&&!S.tools.jacket&&!inBld(P.x,P.z))S.hp-=dt*.3;
+ if(WX.type=='storm'&&!P.inCar&&!nearFire(P.x,P.z)&&!S.tools.jacket&&!inBld(P.x,P.z)&&!inTun(P.x,P.z))S.hp-=dt*.3;
  for(const k of['food','water','energy','hp','pee'])S[k]=clamp(S[k],0,100);
  if(S.pee>=100&&!update.pw){msg('Mót quá rồi! Đi vệ sinh ngay (bụi cây, trạm xăng hoặc toilet trong xe)');update.pw=1;setTimeout(()=>update.pw=0,15000)}
  if(S.furn.tank&&raining())S.tank=Math.min(50,S.tank+dt*(WX.type=='storm'?1:.5));
@@ -162,7 +162,7 @@ function update(dt){
   else{if(dist(n.x,n.z,P.x,P.z)<7&&!P.inCar)n.a+=angd(Math.atan2(P.x-n.x,P.z-n.z),n.a)*Math.min(1,dt*5);n.emo-=dt;if(n.emo<=0&&!c.one){n.emo=5+R()*8;oneA(c,R()<.5?'Interact':'Idle_B',{dur:R()<.5?1.3:2})}if(!c.one)loopA(c,'Idle')}
   if(dist(n.x,n.z,fx(),fz())<90){c.g.position.set(n.x,hAt(n.x,n.z),n.z);c.g.rotation.y=n.a;updChar(c,dt)}}
  // zombies
- updBase(dt);updStaff(dt);zsp-=dt;const storm=WX.type=='storm',cap=Math.min(mobile?16:26,isN?(4+S.day*2)*(bloodNight()?1.8:1):storm?3:0),alive=zs.filter(q=>q.st!='dead').length*(1+.6*nearPeers());
+ updBase(dt);updMine(dt);updStaff(dt);zsp-=dt;const storm=WX.type=='storm',cap=Math.min(mobile?16:26,isN?(4+S.day*2)*(bloodNight()?1.8:1):storm?3:0),alive=zs.filter(q=>q.st!='dead').length*(1+.6*nearPeers());
  if(alive<cap&&zsp<=0){zsp=isN?Math.max(bloodNight()?.5:1,2.6-S.day*.12)*(bloodNight()?.5:1):6;spawnZ()}
  const cs=Math.hypot(C.vx,C.vz);
  for(const q of zs){const c=q.c;
@@ -184,7 +184,7 @@ function update(dt){
   if(P.sit&&tgt=='p'&&d<6&&!sf){standUp();msg('Zombie! Đứng dậy!')}
   collide(q,.4);safePush(q,1);if(!P.inCar)carPush(q,.4);else mvPush(q,.4);
   if(cs>ramMin()&&carHit(q.x,q.z,2.7)){const rk=hasMod('ram')?2:1;q.x+=C.vx*.15*rk;q.z+=C.vz*.15*rk;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
-  if(!isN&&!storm&&!q.sol&&!inBld(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
+  if(!isN&&!storm&&!q.sol&&!inBld(q.x,q.z)&&!inTun(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
   q.y=Math.max(hAt(q.x,q.z),WL-1.3);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
  if(cs>ramMin())for(const q of NET.rzl)if(q.st!='dead'&&q.hitCd<=0&&carHit(q.x,q.z,2.7)){q.hitCd=.5;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
  for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.st=='dead'||b.st=='dead')continue;const d=dist(a.x,a.z,b.x,b.z);if(d<.9&&d>0){const p=(.9-d)/2,nx=(a.x-b.x)/d,nz=(a.z-b.z)/d;a.x+=nx*p;a.z+=nz*p;b.x-=nx*p;b.z-=nz*p}}
@@ -237,6 +237,14 @@ function mmBuild(){
  g.fillStyle='rgba(62,232,106,.2)';g.beginPath();g.arc(SZ.x,SZ.z,SZ.r,0,6.283);g.fill();g.strokeStyle='#3ee86a';g.lineWidth=3;g.setLineDash([7,5]);g.stroke();g.setLineDash([]);
  for(const s of stations){g.fillStyle='#8a8c90';g.fillRect(s.x-27,s.z-22,54,44);g.fillStyle='#d8682a';g.fillRect(s.x-12,s.z-9,24,18)}
  for(const b of blds){g.fillStyle=BCOL[b.k]||b.roof;g.fillRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2)}
+ // the mine: gravel yard, the peaks shaded by height and slope, the tunnel dark, buildings and rails
+ g.fillStyle='#8a8476';g.fillRect(MINE.x0,MINE.z0,MINE.x1-MINE.x0,MINE.z1-MINE.z0);g.fillRect(MINE.x1,MINE.gz-7,300-7.5-MINE.x1,14);
+ for(let z=1568;z<1776;z+=2)for(let x=24;x<192;x+=2){const h=hillH(x+1,z+1);if(h<=.5)continue;const sh=clamp(1+(hillH(x,z)-hillH(x+2,z+2))*.1,.62,1.3),t=clamp(h/28,0,1);
+  g.fillStyle='rgb('+(lerp(158,92,t)*sh|0)+','+(lerp(152,126,t)*sh|0)+','+(lerp(136,74,t)*sh|0)+')';g.fillRect(x,z,2.2,2.2)}
+ g.fillStyle='#2a2622';for(const[key]of TUN){const i=key%1000;g.fillRect(i*2,(key-i)/1000*2,2.1,2.1)}
+ g.fillStyle='#4a3a2a';g.fillRect(ML.rail[0],MINE.gz-1,ML.rail[1]-ML.rail[0],2);
+ for(const k of['hoist','office','shed','mag']){const o=ML[k];g.fillStyle='#7a6a58';g.fillRect(o.x-o.hx,o.z-o.hz,o.hx*2,o.hz*2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(o.x-o.hx,o.z-o.hz,o.hx*2,o.hz*2)}
+ g.fillStyle='#8a4630';g.fillRect(ML.head.x-3.5,ML.head.z-3.5,7,7);for(const[x,z,rr,,k]of ML.piles){g.fillStyle=k=='coal'?'#2a2a2c':k=='iron'?'#8a5236':'#a09a8c';g.beginPath();g.arc(x,z,rr,0,6.283);g.fill()}
  MMBG=c}
 // small pictograms, drawn upright in screen space
 function mmIcon(g,k,x,y,z=1){g.save();g.translate(x,y);g.scale(z,z);g.lineWidth=1.6;g.strokeStyle='rgba(0,0,0,.65)';
@@ -294,6 +302,7 @@ function bigMap(){
  for(const b of blds)if(BCOL[b.k])mmIcon(g,b.k,...M(b.x,b.z),1);
  g.font='bold 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.fillStyle='#fff';
  for(const t of towns){const[a,b]=M((t.x0+t.x1)/2,t.z0);g.strokeText(t.name,a,b-9);g.fillText(t.name,a,b-9)}
+ for(const[n,x,z]of[['⛏ Hầm mỏ',212,1526],['⚓ Cảng biển',1640,1786],['🎖 Căn cứ quân sự',1390,1578]]){const[a,b]=M(x,z);g.strokeText(n,a,b);g.fillText(n,a,b)}
  g.font='italic bold 12px system-ui,sans-serif';g.fillStyle='#bfe6ff';for(const[n,x,z]of WLAB){const[a,b]=M(x,z);g.strokeText(n,a,b);g.fillText(n,a,b)}
  for(const p of NET.peers.values())if(p.init&&inParty(p.id)){mmCar(g,...M(p.cx,p.cz),-p.ca+Math.PI,'#7ce88a',6);if(!p.s.in&&p.s.an!='d'){const[a,b]=M(p.x,p.z);mmDot(g,a,b,5,'#3ee86a');g.font='bold 12px system-ui,sans-serif';g.strokeText(p.name||'',a,b-12);g.fillText(p.name||'',a,b-12)}}
  if(NAV){navDraw(g,M,3);mmIcon(g,'flag',...M(NAV.x,NAV.z),1.3)}
@@ -339,7 +348,7 @@ const nearest=(list,f=o=>o)=>{let b=null,bd=1e9;for(const o of list){const p=f(o
 const BNAMEV={shop:'Tạp hóa',clinic:'Trạm y tế',police:'Đồn công an',garage:'Gara sửa xe'};
 function bldDoor(b){const[x,z]=b.W(0,-b.d/2-2.5);return{x,z}}
 function navTo(k){let p=null,n='';
- if(k=='fuel'){p=Object.assign({ar:34},nearest(stations));n='trạm xăng'}else if(k=='car'){p={x:C.x,z:C.z};n='xe của bạn'}else if(k=='port'){p={x:PORT.x0+8,z:PL.gate.z,ar:30};n='Cảng biển'}else if(k=='base'){p={x:BASE.x1+12,z:BASE.gz,ar:20};n='Căn cứ quân sự'}else if(k=='safe'){p={x:SZ.x,z:SZ.z,ar:SZ.r-6};n=SZ.name}
+ if(k=='fuel'){p=Object.assign({ar:34},nearest(stations));n='trạm xăng'}else if(k=='car'){p={x:C.x,z:C.z};n='xe của bạn'}else if(k=='port'){p={x:PORT.x0+8,z:PL.gate.z,ar:30};n='Cảng biển'}else if(k=='base'){p={x:BASE.x1+12,z:BASE.gz,ar:20};n='Căn cứ quân sự'}else if(k=='mine'){p={x:MINE.x1+12,z:MINE.gz,ar:20};n='Hầm mỏ'}else if(k=='safe'){p={x:SZ.x,z:SZ.z,ar:SZ.r-6};n=SZ.name}
  else if(k=='town'){const t=nearest(towns,t=>({x:(t.x0+t.x1)/2,z:(t.z0+t.z1)/2,t}));if(t){p=Object.assign(t,{ar:45});n=t.t.name}}
  else if(BNAMEV[k]){const b=nearest(blds.filter(b=>b.k==k),b=>Object.assign(bldDoor(b),{b}));if(b){p=b;n=BNAMEV[k]+' '+towns.find(t=>t==b.b.town).name}}
  if(p){setNav(p.x,p.z,n,p.ar);toggleBig(false)}}

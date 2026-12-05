@@ -38,7 +38,14 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Máy bay nhỏ**: không có vũ khí, cất cánh ở 54 km/h, chạy được đường băng ngắn, ít tốn xăng
     - Lái máy bay: giữ tiến trên một đoạn đường thẳng, đủ tốc độ là tự cất cánh. Trên không: lên = bay cao, xuống = hạ thấp, trái/phải = rẽ, máy bay tự giữ tốc độ. Hạ thấp sát mặt đất là hạ cánh (máy bay tự giảm tốc độ rơi gần đất), đang nghiêng quá thì hạ cánh mạnh và hỏng. Đâm cây, nhà hay rơi xuống nước thì hỏng hoặc nổ; hết xăng thì máy bay lượn xuống
     - Đổ xăng và sửa bằng can xăng, bộ sửa chữa trong túi đồ khi ngồi trong hoặc đứng gần phương tiện. Phương tiện bị phá hủy thì mất
-  - Bản đồ có nút "Cảng biển" và "Căn cứ quân sự" để dẫn đường
+  - **Khu hầm mỏ** ở góc tây nam (dưới bên trái bản đồ), đi qua cầu phía tây của Sông Cái rồi theo đường dọc tới cổng:
+    - Cụm núi đá vôi vách dựng đứng, trên đỉnh có cây, không leo lên được. Bãi mỏ rải sỏi có hàng rào lưới thép gai và cổng "KHU HẦM MỎ"
+    - Tháp giếng mỏ có bánh xe tời và cáp nối sang nhà tời, phễu quặng trên đường ray, máy xúc bên đống than, xe ben, đống quặng sắt, đống sỏi, đèn pha, nhà kho, văn phòng mỏ, kho thuốc nổ
+    - **Hầm mỏ đi vào được**: đường ray chạy từ bãi mỏ vào cửa hầm "HẦM MỎ SỐ 1", qua đường lò có vì chống gỗ và đèn treo tới một gian khai thác rộng còn để lại cột đá, thêm hai nhánh lò cụt. Trong hầm tối và mát, camera hạ thấp xuống theo bạn vào trong, không mưa
+    - **Đào quặng**: mạch quặng sắt (lốm đốm nâu đỏ) dọc vách hầm và chân vách núi, đập ra đá và sắt vụn; mạch quặng vàng (lấp lánh vàng) chỉ có sâu trong hầm, đập ra đá và **vàng cục** (bán cho chủ trạm xăng 35$ một cục). Có cuốc đá thì đào nhanh gấp đôi. Mạch cạn thì một lúc sau lộ ra lại
+    - Lục đồ: tủ đồ thợ mỏ, tủ sơ cứu, hòm dụng cụ (sắt vụn, bộ sửa chữa), xe goòng (đá, sắt vụn, đôi khi vàng), xe ben (can xăng), **hòm thuốc nổ** trong kho thuốc nổ và cuối nhánh lò phía bắc (lựu đạn, đôi khi mìn hoặc C4)
+    - **Zombie thợ mỏ** đội mũ bảo hộ có đèn, mặc áo phản quang cam: ban ngày nấp trong hầm tối (không bị nắng đốt khi còn trong hầm), ban đêm ra cả bãi mỏ. Hạ được có thể rơi sắt vụn, hiếm khi rơi vàng cục
+  - Bản đồ có nút "Cảng biển", "Căn cứ quân sự" và "Hầm mỏ" để dẫn đường; bản đồ lớn ghi tên ba khu này
   - Cầu xây dạng vòm, giữa cầu cao 4 m để ca nô qua được, trụ cầu chừa luồng ở giữa dòng
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới
 - Ngày và đêm, trời nắng, mưa, giông có sấm sét
@@ -168,6 +175,7 @@ Cấu trúc:
 - `src/p3c.js` — Vùng Xanh: hàng rào, cổng, cờ, luật cấm giao tranh, quầy vũ khí, bãi xe
 - `src/p3d.js` — vùng đất mới: cầu, cầu tàu, hải đăng, hàng dừa, bãi biển, thuyền
 - `src/p3e.js` — dựng hình cảng biển và căn cứ quân sự
+- `src/p3f.js` — khu hầm mỏ: núi đá vôi, hầm đi vào được, bãi mỏ, mạch quặng, zombie thợ mỏ
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse)
 - `src/p4c.js` — các loại xe nhà di động và đồ độ xe

@@ -81,7 +81,7 @@ function buildLook(L,{zombie=false,items=false}={}){
 function animAcc(c,t){for(const a of c.anim){if(a.t=='bob')a.o.position.y=a.y+Math.sin(t*2.2)*.03;else{a.o.rotation.y=a.ry-a.s*(.25+Math.sin(t*(c.flap||3))*.35)}}}
 /* ---------- zombie uniforms: soldiers in camo, police in uniform and cap, doctors in white coats ---------- */
 // per outfit part, atlas cell "col,row" -> [new colour, flag]; flag s = bare skin, p = cloth that takes the pattern (camo or blood)
-const UNIK=['sol','pol','med'],UNI={
+const UNIK=['sol','pol','med','min'],UNI={
  sol:{o:'Rogue',pat:0,
   Body:{'0,1':['#6b7347','p'],'1,1':['#6b7347','p'],'7,1':['#6b7347','p'],'6,0':['#2c2b26'],'5,0':['#2c2b26'],'3,0':['#4a4a40']},
   Arm:{'0,1':['#6b7347','p'],'1,1':['#6b7347','p'],'5,0':['#6b7347','p'],'5,2':['#262521']},
@@ -93,7 +93,11 @@ const UNIK=['sol','pol','med'],UNI={
  med:{o:'Mage',pat:1,
   Body:{'0,1':['#eef0ec','p'],'3,0':['#e6eae6','p'],'4,0':['#eef0ec','p'],'5,0':['#e2e6e2','p'],'7,1':['#8cb8c8'],'2,2':['#4a7aa8'],'0,2':['#c4c8c4']},
   Arm:{'0,1':['#eef0ec','p'],'4,0':['#e6eae6','p'],'7,2':[0,'s']},
-  Leg:{'7,1':['#7fb2bc'],'3,2':['#b8c4c8']}}};
+  Leg:{'7,1':['#7fb2bc'],'3,2':['#b8c4c8']}},
+ min:{o:'Rogue',pat:1,
+  Body:{'0,1':['#e8742a'],'1,1':['#e8742a'],'7,1':['#e8742a'],'6,0':['#2a2622'],'5,0':['#2a2622'],'3,0':['#d8dcd0']},
+  Arm:{'0,1':['#2c3a50'],'1,1':[0,'s'],'5,0':['#2c3a50'],'5,2':['#3a3632']},
+  Leg:{'7,1':['#2c3a50'],'0,0':['#2c3a50'],'3,2':['#3a2a1c']}}};
 function uniMat(k,o,part,skin,zom){const P=part.replace(/Left|Right/,''),key=['u',k,o,P,zom?'z':skin].join('|');if(TEXC[key])return TEXC[key];
  const spec=UNI[k][P]||{},src=srcMat(o),cv=texCanvas(o),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=new T.Color(zom?'#8fae76':skin),skh={},tc={},mean={};sk.getHSL(skh);
  // each new colour keeps the cell's shading: lightness moves around the new colour as it did around the cell's mean
@@ -150,8 +154,15 @@ function uniAcc(L){const out=[],a=L.ua||{},k=L.uni,grp=()=>new T.Group(),
   else if(a.cap=='nurse'){const g=grp(),w=umat('#f2f2ee'),r=umat('#d02a2a');add(g,ugeo('ncap',()=>new T.BoxGeometry(.56,.17,.32)),w,0,2.16,.12,-.35);add(g,ugeo('ncx',()=>new T.BoxGeometry(.14,.04,.02)),r,0,2.19,.29,-.35);add(g,ugeo('ncy',()=>new T.BoxGeometry(.04,.14,.02)),r,0,2.19,.29,-.35);out.push(['head',g])}
   if(a.stet){const g=grp(),t=umat('#2c2e32',{roughness:.5});for(const s of[-1,1])add(g,ugeo('stT',()=>new T.CylinderGeometry(.018,.018,.32,6)),t,s*.15,1.07,.33,.25,0,s*.3);
    add(g,ugeo('stD',()=>new T.CylinderGeometry(.06,.06,.03,12).rotateX(Math.PI/2)),umat('#c8ccd0',{metalness:.7,roughness:.3}),.1,.92,.37);out.push(['chest',g])}}
+ else if(k=='min'){
+  if(a.hard){const g=grp(),hm=umat(a.hard,{roughness:.45});add(g,ugeo('hhD',()=>new T.SphereGeometry(.6,18,9,0,Math.PI*2,0,Math.PI/2).scale(1,.76,1.05)),hm,0,1.75,.02);
+   add(g,ugeo('hhB',()=>new T.CylinderGeometry(.64,.66,.05,22).scale(1,1,1.1)),hm,0,1.76,.05);add(g,ugeo('hhR',()=>new T.BoxGeometry(.09,.07,1)),hm,0,2.2,.02);
+   if(a.lamp){add(g,ugeo('hlB',()=>new T.CylinderGeometry(.075,.085,.12,12).rotateX(Math.PI/2)),umat('#3a3a3c'),0,1.96,.6);add(g,ugeo('hlL',()=>new T.CircleGeometry(.058,12)),umat('#ffe08a',{emissive:'#ffd060',emissiveIntensity:1.2}),0,1.96,.665)}
+   out.push(['head',g])}
+  if(a.band){const g=grp(),bm=umat('#e4e8dc',{roughness:.35,metalness:.3});for(const y of[.9,1.08])add(g,ugeo('mbnd',()=>new RoundedBoxGeometry(.8,.06,.78,1,.03)),bm,0,y,.02);
+   for(const s of[-1,1])add(g,ugeo('mbst',()=>new T.BoxGeometry(.07,.36,.06)),bm,s*.2,1.02,.39);out.push(['chest',g])}}
  return out}
 // a uniform look for a zombie, all of it from the seed so other players see the same
 function uniLook(k,seed){const L=zLook(seed),r=rng(seed+911);L.uni=k;L.outfit=UNI[k].o;L.outC=null;L.cape='none';L.hat='none';const a=L.ua={};
- if(k=='sol'){a.hel=1;a.vest=r()<.7}else if(k=='pol')a.cap=r()<.9;else{a.mask=r()<.55;a.stet=r()<.5;const c=r();a.cap=c<.3?'sur':L.g=='f'&&c<.65?'nurse':0}
- L.uhat=!!(a.hel||(k=='pol'&&a.cap)||a.cap=='sur');return L}
+ if(k=='sol'){a.hel=1;a.vest=r()<.7}else if(k=='pol')a.cap=r()<.9;else if(k=='min'){a.hard=r()<.92?(r()<.7?'#f2c21e':'#f4f4ee'):0;a.lamp=a.hard&&r()<.8;a.band=r()<.85}else{a.mask=r()<.55;a.stet=r()<.5;const c=r();a.cap=c<.3?'sur':L.g=='f'&&c<.65?'nurse':0}
+ L.uhat=!!(a.hel||a.hard||(k=='pol'&&a.cap)||a.cap=='sur');return L}
