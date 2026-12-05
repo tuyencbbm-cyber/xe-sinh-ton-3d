@@ -59,7 +59,7 @@ function renderMenu(){
   h+=`<div class="stats">${ST.map(([k,n,c])=>mbar(n,S[k],100,c)).join('')}</div><p class="note">Đã hạ ${S.kills} zombie${comp?` · Đồng đội ${comp.name}: ${comp.hp|0}/100 máu`:''}</p>`;
   const w=curW();
   h+=`<h3>Vũ khí</h3><div class="grid"><div class="card ${w=='knife'?'on':''}">${ic(S.tools.bat?'bat':'knife')}<div class="t"><b>${S.tools.bat?'Gậy đinh':'Dao găm'}</b><small>Cận chiến, không cần đạn${S.tools.bat?', đánh mạnh':''}</small></div>${w=='knife'?'<span class="chip y">Đang cầm</span>':'<button class="btn" data-a="wpn:knife">Cầm</button>'}</div>`;
-  for(const k of GUNK){const G=GUNS[k];h+=S.tools[k]?`<div class="card ${w==k?'on':''}">${ic(k)}<div class="t"><b>${G.n}</b><small>Còn ${S.inv[G.am]||0} ${ITEMS[G.am].n.toLowerCase()}</small></div>${w==k?'<span class="chip y">Đang cầm</span>':`<button class="btn" data-a="wpn:${k}">Cầm</button>`}</div>`
+  for(const k of GUNK){const G=GUNS[k];h+=S.tools[k]?`<div class="card ${w==k?'on':''}">${ic(k)}<div class="t"><b>${G.n}</b><small>Băng ${magOf(k)}/${magCap(k)} · dự trữ ${S.inv[G.am]||0} ${ITEMS[G.am].n.toLowerCase()}</small></div>${w==k?'<span class="chip y">Đang cầm</span>':`<button class="btn" data-a="wpn:${k}">Cầm</button>`}</div>`
    :`<div class="card dim">${ic(k)}<div class="t"><b>${G.n}</b><small>Chưa có · ${G.rare?'hiếm, chỉ lục được ở căn cứ quân sự':(k=='gun'||k=='shotgun'?'trạm xăng hoặc ':'')+'Vùng Xanh'}</small></div></div>`}
   h+='</div>';
   const ks=Object.keys(ITEMS).filter(k=>S.inv[k]>0),use=ks.filter(k=>ITEMS[k].v),mat=ks.filter(k=>!ITEMS[k].v);
@@ -86,7 +86,7 @@ function renderMenu(){
  }else if(tab=='arms'){
   if(!P.safe)h+=`<div class="empty">Cửa hàng vũ khí chỉ mở trong Vùng Xanh.<br>Mở bản đồ và bấm "🛡 Vùng xanh" để được dẫn đường.</div>`;
   else{h+=`<p class="note">Lão Hắc bán đủ loại súng và đạn. Trong Vùng Xanh cấm bắn, ra ngoài hẵng dùng.</p><h3>Súng</h3><div class="grid lg">`;
-   for(const g of ARMS)if(GUNS[g.k]){const G=GUNS[g.k],own=S.tools[g.k];h+=`<div class="card col"><div class="hd">${ic(g.k)}<div class="t"><b>${G.n}</b><small>${G.d}</small><small>${G.sg?'Tầm gần 15 m':'Sát thương '+G.dmg+' · tầm '+G.rng+' m'} · ${(1/G.cd).toFixed(1)} phát/giây · ${ITEMS[G.am].n.toLowerCase()}</small></div></div><div class="cf"><span class="q">$${g.p}</span><button class="btn o" data-a="arm:${g.k}" ${!own&&S.money>=g.p?'':'disabled'}>${own?'Đã có':'Mua'}</button></div></div>`}
+   for(const g of ARMS)if(GUNS[g.k]){const G=GUNS[g.k],own=S.tools[g.k];h+=`<div class="card col"><div class="hd">${ic(g.k)}<div class="t"><b>${G.n}</b><small>${G.d}</small><small>${G.sg?'Tầm gần 15 m':'Sát thương '+G.dmg+' · tầm '+G.rng+' m'} · ${(1/G.cd).toFixed(1)} phát/giây · ${ITEMS[G.am].n.toLowerCase()}</small><small>Băng ${magCap(g.k)} viên · nạp ${String(MAGS[g.k][1]).replace('.',',')} giây${MAGS[g.k][2]?' mỗi viên':''}</small></div></div><div class="cf"><span class="q">$${g.p}</span><button class="btn o" data-a="arm:${g.k}" ${!own&&S.money>=g.p?'':'disabled'}>${own?'Đã có':'Mua'}</button></div></div>`}
    h+=`</div><h3>Đạn</h3><div class="grid">`;
    for(const g of ARMS)if(!GUNS[g.k])h+=`<div class="card">${ic(g.k)}<div class="t"><b>${g.n}</b><small>$${g.p} · đang có ${S.inv[g.k]||0}</small></div><button class="btn" data-a="arm:${g.k}" ${S.money>=g.p?'':'disabled'}>Mua</button></div>`;
    h+='</div>'}

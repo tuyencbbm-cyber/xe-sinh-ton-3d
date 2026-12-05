@@ -64,6 +64,17 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Ngày và đêm, trời nắng, mưa, giông có sấm sét
 - Zombie và bộ xương xuất hiện ban đêm, cháy dưới nắng
 - Vũ khí: dao găm (có sẵn từ đầu), gậy đinh (tự chế), súng lục, tiểu liên (bắn liên thanh), súng săn (bắn tỏa), súng trường (tự động, bắn xa) và súng bắn tỉa (một phát hạ gục, tầm 75 m). Súng lục và súng săn có ở trạm xăng, đủ loại súng và đạn ở cửa hàng vũ khí trong Vùng Xanh; thỉnh thoảng nhặt được trong đồn công an hoặc thùng tiếp tế. Đạn súng trường và đạn súng máy chế được bằng bàn thợ
+- **Băng đạn và thay đạn**: mỗi súng có băng đạn riêng, hết băng phải nạp mới bắn tiếp. Bắn hết băng là tự nạp; muốn nạp sớm thì bấm nút **Nạp đạn** (cạnh nút đổi vũ khí) hoặc phím **R**. Nạp khi băng đã cạn lâu hơn 25% vì phải lên đạn lại. Đạn trong băng lấy từ túi; số trên màn hình là "trong băng/dự trữ". Đổi vũ khí hoặc xuống nước thì bỏ dở việc nạp.
+
+  | Súng | Băng | Nạp (còn đạn / hết đạn) |
+  |---|---|---|
+  | Súng lục | 12 | 1,3 / 1,6 giây |
+  | Tiểu liên | 30 | 1,8 / 2,3 giây |
+  | Súng săn | 6 | 0,5 giây mỗi viên, nạp từng viên; bắn được ngay khi đã có 1 viên |
+  | Súng trường | 30 | 2,1 / 2,6 giây |
+  | Súng bắn tỉa | 5 | 2,6 / 3,3 giây |
+  | Súng máy Gatling | 150 (dây đạn) | 4,2 / 5,3 giây |
+  | Súng cối | 1 | 1,6 / 2 giây mỗi quả |
 - 4 loại xe nhà di động, mua ở đại lý xe trong Vùng Xanh: Xe Nhà Cổ Điển (xe khởi đầu), Xe Bán Tải Cắm Trại (nhanh, tiết kiệm xăng), Xe Nhà Địa Hình 4x4 (bánh lớn, chạy rừng nhanh, có giá nóc), Xe Buýt Nhà Di Động (chậm nhưng cực trâu, bình xăng lớn). Xe đã mua được giữ ở đại lý, đổi lại miễn phí; nội thất và đồ độ đi theo xe mới
 - Độ xe ở đại lý: cản trước húc zombie (húc mạnh gấp 2,5 lần, chạy chậm cũng húc được, xe không trầy), súng máy trên nóc (ngồi trong xe giữ nút Bắn, nòng tự xoay nhắm zombie gần nhất), lưới thép cửa sổ (zombie cào yếu một nửa), động cơ tăng áp (+20% tốc độ), bình xăng phụ (+30 lít). Đồ độ hiện trên xe, người chơi khác cũng thấy
 - Động vật hoang dã ban ngày: hươu và thỏ bỏ chạy khi thấy người, lợn rừng hung dữ lao vào húc. Săn để lấy thịt và da thú
@@ -109,6 +120,8 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 | I hoặc Tab | Túi đồ |
 | Kéo chuột | Xoay camera (kéo ngang), nghiêng camera (kéo dọc) |
 | Enter hoặc T | Chat (khi chơi trực tuyến) |
+| R | Nạp đạn |
+| Caps Lock | Bật / tắt chạy |
 | G | Ném lựu đạn |
 | H | Ném pháo choáng |
 | X | Kích nổ C4 |

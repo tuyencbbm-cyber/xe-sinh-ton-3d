@@ -11,6 +11,29 @@ const GUNS={gun:{n:'Súng lục',am:'ammo',cd:.32,dmg:34,rng:32,acc:.8,sv:[.14,.
 const GUNK=['gun','smg','shotgun','rifle','sniper'];
 const WPN_N={knife:'Dao găm',bat:'Gậy đinh'};for(const k in GUNS)WPN_N[k]=GUNS[k].n;
 function giveGun(k){if(!GUNS[k]||S.tools[k])return false;S.tools[k]=1;add(GUNS[k].am,GUNS[k].gift);return true}
+/* magazines and reloading. [rounds a magazine holds, seconds to reload, 1 = loads shell by shell].
+   Times follow the usual shooter feel: a pistol is quick, rifles take a couple of seconds, a bolt-action sniper and
+   the Gatling's belt are slow; reloading an empty gun takes 25% longer (the slide or bolt must be worked too), and the
+   pump shotgun takes its shells one at a time, so a shot can cut the reload short once a shell is in.
+   Rounds in a magazine are taken out of the bag when it is loaded (S.mag[gun]); what stays in the bag is the reserve. */
+const MAGS={gun:[12,1.3],smg:[30,1.8],shotgun:[6,.5,1],rifle:[30,2.1],sniper:[5,2.6],gatling:[150,4.2],mortar:[1,1.6]};
+const RLD={w:null,t:0,T:0};
+const magCap=w=>(MAGS[w]||[1])[0];
+// first look at a gun's magazine (a new gun, or a save from before magazines) loads it straight from the bag
+function magOf(w){S.mag=S.mag||{};if(S.mag[w]==null){const am=GUNS[w].am,n=Math.min(magCap(w),S.inv[am]||0);S.mag[w]=n;S.inv[am]=(S.inv[am]||0)-n}return S.mag[w]}
+function startReload(w,quiet){w=w||curW();const G=GUNS[w];if(!G||!S.tools[w])return false;if(RLD.w===w)return false;
+ const M=MAGS[w],m=magOf(w);if(m>=M[0]){if(!quiet)msg('Băng đạn đang đầy');return false}
+ if(!(S.inv[G.am]>0)){if(!quiet)msg('Hết '+ITEMS[G.am].n.toLowerCase()+' dự trữ');return false}
+ if(P.swim){if(!quiet)msg('Đang bơi, không nạp đạn được');return false}
+ RLD.w=w;RLD.T=RLD.t=M[2]?M[1]+.3:M[1]*(m==0?1.25:1);snd(.05,.3,700);snd(.03,.2,2400);return true}
+function stopReload(){if(!RLD.w)return;const g=pl&&pl.it&&pl.it[RLD.w];if(g&&g.userData.r0!=null){g.rotation.x=g.userData.r0;g.rotation.z=g.userData.z0}RLD.w=null}
+function updReload(dt){const w=RLD.w;if(!w)return;if(curW()!==w||P.swim||deadT||!S.tools[w]){stopReload();return}
+ const g=pl&&pl.it&&pl.it[w];if(g){if(g.userData.r0==null){g.userData.r0=g.rotation.x;g.userData.z0=g.rotation.z}const k=Math.sin(Math.PI*clamp(1-RLD.t/RLD.T,0,1));g.rotation.x=g.userData.r0+k*.8;g.rotation.z=g.userData.z0+k*.35}
+ gunT=Math.max(gunT,.6);RLD.t-=dt;if(RLD.t>0)return;
+ const G=GUNS[w],M=MAGS[w],n=Math.min(M[2]?1:M[0]-magOf(w),S.inv[G.am]||0);S.mag[w]+=n;S.inv[G.am]-=n;
+ if(M[2]&&S.mag[w]<M[0]&&S.inv[G.am]>0){RLD.t=RLD.T=M[1];snd(.04,.3,1300)}else{stopReload();snd(.05,.35,1600);snd(.03,.25,3200)}}
+// how much is ready to fire / left in the bag, for the HUD
+const ammoTxt=w=>`${magOf(w)}/${S.inv[GUNS[w].am]||0}`;
 const compass=(dx,dz)=>['Bắc','Đông Bắc','Đông','Đông Nam','Nam','Tây Nam','Tây','Tây Bắc'][Math.round(((Math.atan2(dx,-dz)+6.2832)%6.2832)/.7854)%8];
 
 /* extra hand items */

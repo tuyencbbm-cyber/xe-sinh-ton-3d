@@ -1,7 +1,7 @@
 
 /* ---------- input ---------- */
 const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,y:0,t:0};
-addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
+addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR'&&!paused)startReload();if(e.code=='CapsLock')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
 const jz=$('jz'),jb=$('joy'),kn=$('knob');
 function joyHome(){jb.style.left='96px';jb.style.top=(jz.clientHeight-96)+'px';kn.style.transform=''}
@@ -15,6 +15,7 @@ const dend=e=>{if(e.pointerId===drag.id)drag.id=null};cv.addEventListener('point
 function hold(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();au();inp[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>inp[k]=0))}
 hold($('bShoot'),'shoot');hold($('bAct'),'act');
 const tap=(id,f)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();au();f()});
+tap('bRel',()=>{if(running&&!paused)startReload()});
 tap('bCar',()=>toggleCar());tap('bMenu',()=>toggleMenu());tap('bWC',()=>wc());tap('bRun',()=>toggleRun());tap('bSit',()=>toggleSit());tap('bJump',()=>jump());tap('bWpn',()=>swapW());
 
 /* ---------- car & stances ---------- */
@@ -166,7 +167,7 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b
    landscape and a portrait screen. A moved button stays inside its own group (so its look is unchanged) but is placed
    from that group's bottom edge, and from its right edge (left edge for the left group), which do not move when other
    buttons of the group appear or hide. */
-var CTRL=['bShoot','bAct','bJump','bCar','bMenu','bWC','bRun','bSit','bWpn','bChat','bNade','bStun','bDet'];
+var CTRL=['bShoot','bAct','bJump','bCar','bMenu','bWC','bRun','bSit','bWpn','bRel','bChat','bNade','bStun','bDet'];
 var BLAY={},edSel=null,edDrag=null,editing=false;
 const blKey=()=>'xs4_btn_'+(W>H?'land':'port');
 function applyBtns(){try{BLAY=JSON.parse(store.get(blKey())||'{}')||{}}catch(e){BLAY={}}for(const id of CTRL)placeBtn(id)}
