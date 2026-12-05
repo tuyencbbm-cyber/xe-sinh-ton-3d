@@ -64,6 +64,7 @@ body:not(.land) #bJump{right:150px;bottom:96px}
 #lpad button{width:58px;height:58px;border:0;border-radius:50%;font-weight:900;font-size:13px;background:rgba(40,48,58,.85);box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none;border:2px solid rgba(255,255,255,.18)}
 #xpad{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 262px);display:flex;gap:8px}
 #xpad button{height:42px;padding:0 13px;border-radius:21px;border:2px solid rgba(255,255,255,.2);font-weight:900;font-size:12px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
+body.land #xpad{right:calc(max(12px,env(safe-area-inset-right)) + 158px);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 92px);flex-direction:column-reverse;align-items:flex-end}
 #bNade{background:#4c5a34}#bStun{background:#6a7480}#bDet{background:#c8371f}
 #lpad button.on{background:#e0a526;color:#231a05;border-color:#fff3c0}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}

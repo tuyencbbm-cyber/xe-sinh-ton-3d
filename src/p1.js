@@ -36,7 +36,7 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(58,1,.1,1600);
 scene.fog=new T.Fog('#c8dcea',60,420);
 let composer=null,bloom=null,W=innerWidth,H=innerHeight,ROT=false;
 function setupPost(){if(composer){composer.dispose();composer=null;bloom=null}
- if(QL[qual].bloom){composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));bloom=new UnrealBloomPass(new T.Vector2(W/2,H/2),.32,.55,.86);composer.addPass(bloom);composer.addPass(new OutputPass())}}
+ if(QL[qual].bloom){composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));bloom=new UnrealBloomPass(new T.Vector2(W/2,H/2),.2,.45,.92);composer.addPass(bloom);composer.addPass(new OutputPass())}}
 const baseFov=()=>W<H?74:56;
 function layout(){
  const iw=innerWidth,ih=innerHeight;ROT=land&&ih>iw*1.05;

@@ -78,7 +78,7 @@ function render(dt){
  const fv=baseFov()+(P.running&&!P.inCar?6:0);if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
  sky.position.copy(camera.position);
  updText(dt);tbar();uwView(da);updInst();farCull(dt);
- if(bloom){bloom.strength=.22+nightK*.55;composer.render()}else renderer.render(scene,camera);
+ if(bloom){bloom.strength=.07+nightK*.4;composer.render()}else renderer.render(scene,camera);
  $('hurt').style.opacity=hurtT>0?hurtT:0;
 }
 
