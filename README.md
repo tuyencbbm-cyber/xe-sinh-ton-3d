@@ -95,6 +95,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   | Súng máy Gatling | 150 (dây đạn) | 4,2 / 5,3 giây |
   | Súng cối | 1 | 1,6 / 2 giây mỗi quả |
 - 4 loại xe nhà di động, mua ở đại lý xe trong Vùng Xanh: Xe Nhà Cổ Điển (xe khởi đầu), Xe Bán Tải Cắm Trại (nhanh, tiết kiệm xăng), Xe Nhà Địa Hình 4x4 (bánh lớn, chạy rừng nhanh, có giá nóc), Xe Buýt Nhà Di Động (chậm nhưng cực trâu, bình xăng lớn). Xe đã mua được giữ ở đại lý, đổi lại miễn phí; nội thất và đồ độ đi theo xe mới
+  - Mỗi xe được dựng hình theo xe thật: Xe Nhà Cổ Điển là motorhome hạng C (cabin xe tải, khoang ngủ nhô trên đầu cabin, cửa khoang phía lề phải, mái hiên, điều hòa và cửa sổ trời trên nóc, thang sau, bánh đôi sau); Xe Bán Tải Cắm Trại là bán tải cabin kép có nắp thùng cao kèm lều nóc vỏ cứng; Xe Nhà Địa Hình 4x4 là xe tải thám hiểm cabin trước, ống thở, tời, khung gầm lộ, thùng sống, hộc đồ, tấm thoát lầy, bánh dự phòng sau cửa và giá nóc chở can xăng; Xe Buýt Nhà Di Động là xe buýt trường học mũi dài cải tạo (mái trắng, cửa sổ kéo, cửa gấp, cửa thoát hiểm sau, đèn tròn, biển chữ). Kính và chrome có phản chiếu bầu trời, đèn pha, đèn hậu, cửa sổ sáng ban đêm, bánh xe quay và bẻ lái theo tay lái, có biển số. Đồ độ (khung húc, súng máy, lưới cửa sổ, ống xả turbo, bình xăng phụ, tấm pin mặt trời, giáp, đèn LED) gắn khớp với từng dáng xe
 - Độ xe ở đại lý: cản trước húc zombie (húc mạnh gấp 2,5 lần, chạy chậm cũng húc được, xe không trầy), súng máy trên nóc (ngồi trong xe giữ nút Bắn, nòng tự xoay nhắm zombie gần nhất), lưới thép cửa sổ (zombie cào yếu một nửa), động cơ tăng áp (+20% tốc độ), bình xăng phụ (+30 lít). Đồ độ hiện trên xe, người chơi khác cũng thấy
 - Động vật hoang dã ban ngày: hươu và thỏ bỏ chạy khi thấy người, lợn rừng hung dữ lao vào húc. Săn để lấy thịt và da thú
 - Câu cá ở ao hồ bằng cần câu tự chế; nướng thịt và cá trên lửa trại (ăn sống dễ đau bụng)
@@ -289,6 +290,7 @@ Cấu trúc:
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse)
 - `src/p4c.js` — các loại xe nhà di động và đồ độ xe
+- `src/p4v.js` — dựng hình 3D các xe nhà di động (thân xe, kính, bánh xe, đồ độ)
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ
 - `src/p5b.js` — trạng thái game, lưu/tải, âm thanh, hiệu ứng
 - `src/p5c.js` — điều khiển, hành động, chiến đấu, hội thoại, chế độ tự sắp xếp nút bấm

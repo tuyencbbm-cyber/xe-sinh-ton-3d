@@ -30,7 +30,7 @@ function render(dt){
  else{sun.position.copy(mDir).multiplyScalar(150);sun.color.set('#8fa8ff');sun.intensity=.95*(wf>.7?1:.55)}
  sun.position.add(_v.set(fx(),0,fz()));sun.target.position.set(fx(),0,fz());
  hemi.intensity=((.32+.04*L)+WX.flash*2)*(1-.5*tunDark);const bm=bloodNight();hemi.color.set(da>.4?'#d4e6ff':bm?'#b05050':'#5a6cb0');hemi.groundColor.set(da>.4?'#5a6a3a':'#141a24');
- scene.environmentIntensity=(.12+.38*L)*(1-.6*tunDark);
+ scene.environmentIntensity=(.12+.38*L)*(1-.6*tunDark);vReflUpd(scene.environment,scene.environmentIntensity);
  cA.copy(FOG.night).lerp(FOG.day,da);if(dusk>0)cA.lerp(FOG.dusk,dusk*.55);if(wf<1)cA.lerp(cB.copy(FOG.grey).multiplyScalar(.2+.8*da),Math.min(1,(1-wf)*1.4));if(bm)cA.lerp(cB.set('#3a0606'),(1-da)*.85);if(WX.flash)cA.lerp(cB.set('#dfe6ff'),WX.flash*.6);
  scene.fog.color.copy(cA);scene.fog.near=da>.5?130*wf:10;scene.fog.far=Math.min(QL[qual].vd,(90+680*L)*(WX.type=='storm'?.7:1)+(1-da)*40);
  renderer.toneMappingExposure=.82+.04*da+WX.flash*.8;
@@ -49,9 +49,9 @@ function render(dt){
  // vehicle
  {const fa=Math.sin(C.a),fc=Math.cos(C.a),VL=vt().len,hf=hAt(C.x+fa*1.6*VL,C.z+fc*1.6*VL),hb=hAt(C.x-fa*1.6*VL,C.z-fc*1.6*VL),hl=hAt(C.x+fc*1,C.z-fa*1),hr=hAt(C.x-fc*1,C.z+fa*1);
   VH.root.position.set(C.x,(hf+hb+hl+hr)/4,C.z);_e2.set(Math.atan2(hb-hf,3.2*VL),C.a,Math.atan2(hl-hr,2));VH.root.quaternion.setFromEuler(_e2);
-  VH.spin+=C.v*dt/(.44*vt().wh);VH.wheels.forEach((w,i)=>{w.rotation.x=VH.spin;w.rotation.y=i<2?(P.inCar?(C.st||0)*.42:0):0});
+  VH.spin+=C.v*dt/VH.wr;VH.wheels.forEach((w,i)=>{w.rotation.x=VH.spin;w.rotation.y=i<2?(P.inCar?(C.st||0)*.42:0):0});
   vanMods(VH,vanBits());if(!(P.inCar&&inp.shoot&&hasMod('mg'))){mgYaw*=Math.max(0,1-dt*1.5);VH.M.yaw.rotation.y=mgYaw}VH.LED.emissiveIntensity=S.furn.lights?2+nightK*3:0;
-  VH.GL.emissiveIntensity=nightK*(P.inCar||Object.keys(S.furn).length?1.4:.2);VH.head.emissiveIntensity=P.inCar?.4+nightK*3:.1;
+  VH.GL.emissiveIntensity=nightK*(P.inCar||Object.keys(S.furn).length?1.4:.2);VH.head.emissiveIntensity=P.inCar?.4+nightK*3:.1;VH.tail.emissiveIntensity=P.inCar?.15+nightK*1.6:.05;
   VH.spot.intensity=P.inCar?nightK*(S.furn.lights?90:55):0;VH.spot.distance=S.furn.lights?70:45;VH.marker.visible=!P.inCar;VH.marker.position.y=4.8+Math.sin(now/300)*.25}
  // flashlight
  if(!P.inCar&&nightK>.3){const py=hAt(P.x,P.z);flash.position.set(P.x+Math.sin(P.a)*.3,py+1.6,P.z+Math.cos(P.a)*.3);flash.target.position.set(P.x+Math.sin(P.a)*8,py,P.z+Math.cos(P.a)*8);flash.intensity=nightK*30+(flashT>0?40:0)}else flash.intensity=0;
