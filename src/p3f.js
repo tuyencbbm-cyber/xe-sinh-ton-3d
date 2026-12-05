@@ -34,7 +34,7 @@ function buildMine(){
   // trees on the gentler tops
   const spots=[];for(let k=0;k<900&&spots.length<46;k++){const x=X0+4+r()*(NX*2-8),z=Z0+4+r()*(NZ*2-8),h=hillH(x,z),s=Math.hypot(hillH(x+1.5,z)-hillH(x-1.5,z),hillH(x,z+1.5)-hillH(x,z-1.5))/3;
    if(h>7&&s<.55&&!spots.some(p=>dist(x,z,p[0],p[1])<6))spots.push([x,z,my-.5+h])}
-  const pines=spots.filter((p,i)=>i%3!=0),broad=spots.filter((p,i)=>i%3==0),IP=new Inst('pine_yellow',pines.length,{scale:1.2}),IB=new Inst('tree_B',broad.length,{scale:5.5});
+  const pines=spots.filter((p,i)=>i%3!=0),broad=spots.filter((p,i)=>i%3==0),IP=new Inst('pine_yellow',pines.length,{scale:1.2,cull:1e9}),IB=new Inst('tree_B',broad.length,{scale:5.5,cull:1e9});
   pines.forEach((p,i)=>IP.set(i,p[0],p[2],p[1],r()*6.28,.8+r()*.5));broad.forEach((p,i)=>IB.set(i,p[0],p[2],p[1],r()*6.28,.7+r()*.4))}
 
  /* ===== the tunnel: walls, roof, floor, timber sets, lamps ===== */
@@ -82,7 +82,7 @@ function buildMine(){
   // a lumpy shape: push each corner in or out by a fixed amount per direction (the same for faces that share it)
   for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=.78+hash(Math.round(x*50)+200,Math.round(y*50)*31+Math.round(z*50))*.42;p.setXYZ(i,x*f*1.15,y*f*.85,z*f)}
   g.setAttribute('color',new T.BufferAttribute(cl,3));g.computeVertexNormals();
-  const L=ML.ore.filter(o=>o.k==k);OREI[k]=new Inst([{geo:g,mat:new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:k=='gold'?.35:.15,flatShading:true})}],L.length);
+  const L=ML.ore.filter(o=>o.k==k);OREI[k]=new Inst([{geo:g,mat:new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:k=='gold'?.35:.15,flatShading:true})}],L.length,{cull:150});
   L.forEach((o,i)=>{o.i=i;refresh(o)})}
 
  /* ===== the yard ===== */
@@ -158,7 +158,7 @@ function buildMine(){
  for(const[x,z]of[[170,1670],[170,1691]]){for(let k=0;k<6;k++)add(new T.CylinderGeometry(.18,.18,3.2,8).rotateX(Math.PI/2).translate(x+1.4+(k%3)*.4,my+.2+(k/3|0)*.36,z),wood);B(1,.8,.8,x,my+.4,z,'#8a6a46')}
  // floodlights
  for(const[x,z]of ML.lamps){CYL(.12,.16,11,x,my+5.5,z,'#4a4e54',6);B(2.4,.16,.16,x,my+11,z,'#3a3e44');for(const dx of[-.9,0,.9]){B(.5,.4,.3,x+dx,my+10.75,z,'#2a2c30');glow(x+dx,my+10.5,z,3.2)}}
- const all=pmesh(P);scene.add(all)}
+ for(const m of pmeshes(P))scene.add(m)}
 
 /* ore veins: hits give stone, iron gives scrap, gold now and then a gold nugget; a worked-out vein shows again later */
 function mineOre(o,dx,dz){const gd=o.k=='gold',d=S.tools.pick?2:1,y=o.y||0;o.hp-=d;add('stone',1);const g=['+1 Đá'];

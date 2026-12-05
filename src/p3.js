@@ -12,14 +12,64 @@ vec4 wp0=vec4(0.);
 float sw=sin(uTime*1.7+wp0.x*.21+wp0.z*.17)*${amp.toFixed(3)}*max(position.y,0.);
 transformed.x+=sw;transformed.z+=sw*.6;`)};m.customProgramCacheKey=()=>'wind'+amp;return m}
 function partsOf(name){const root=LIB[name];root.updateMatrixWorld(true);const out=[];root.traverse(o=>{if(o.isMesh)out.push({geo:o.geometry,mat:o.material,m:o.matrixWorld.clone()})});return out}
+/* instanced props. With a cull radius (cull) only the instances near the camera are handed to the GPU, and the
+   shadow pass gets a second copy holding just those that can throw a shadow into the sun's shadow box: before this
+   every tree, bush and berry on the map was drawn each frame, twice */
+const CULLED=[],shL=new T.Vector3();let shX=1e9,shZ=1e9,shE=0;
+const upR=(a,s,n)=>{a.addUpdateRange(s,n);a.needsUpdate=true};
 class Inst{
- constructor(src,n,{scale=1,cast=true,recv=true,lift=0,mat=null,colors=false}={}){this.n=Math.max(1,n);this.base=scale;this.lift=lift;
+ constructor(src,n,{scale=1,cast=true,recv=true,lift=0,mat=null,colors=false,cull=0}={}){this.n=Math.max(1,n);this.base=scale;this.lift=lift;this.cull=cull;
   const parts=typeof src=='string'?partsOf(src):src;
-  this.parts=parts.map(p=>{const im=new T.InstancedMesh(p.geo,mat?mat(p.mat):p.mat,this.n);im.castShadow=cast;im.receiveShadow=recv;im.frustumCulled=false;for(let i=0;i<this.n;i++)im.setMatrixAt(i,ZERO);if(colors){_c.set('#fff');for(let i=0;i<this.n;i++)im.setColorAt(i,_c)}scene.add(im);return{im,m:p.m||new T.Matrix4()}})}
- set(i,x,y,z,ry=0,s=1,rx=0,rz=0,sy=1){_e.set(rx,ry,rz);_q.setFromEuler(_e);const k=s*this.base;_p.set(x,y+this.lift*k,z);_s.set(k,k*sy,k);_m.compose(_p,_q,_s);for(const p of this.parts){_m2.multiplyMatrices(_m,p.m);p.im.setMatrixAt(i,_m2);p.im.instanceMatrix.needsUpdate=true}}
- hide(i){for(const p of this.parts){p.im.setMatrixAt(i,ZERO);p.im.instanceMatrix.needsUpdate=true}}
- color(i,c){_c.set(c);for(const p of this.parts){p.im.setColorAt(i,_c);p.im.instanceColor.needsUpdate=true}}
+  this.parts=parts.map(p=>{const mt=mat?mat(p.mat):p.mat,im=new T.InstancedMesh(p.geo,mt,this.n);im.castShadow=cast&&!cull;im.receiveShadow=recv;im.frustumCulled=false;for(let i=0;i<this.n;i++)im.setMatrixAt(i,ZERO);if(colors){_c.set('#fff');for(let i=0;i<this.n;i++)im.setColorAt(i,_c)}scene.add(im);
+   const o={im,m:p.m||new T.Matrix4()};
+   if(cull){im.count=0;o.M=new Float32Array(this.n*16);if(colors)o.C=new Float32Array(this.n*3).fill(1);
+    // shadow-only copy: it draws nothing in the main pass (count 0) and its casters in the shadow pass
+    if(cast){const sh=new T.InstancedMesh(p.geo,mt,this.n);sh.castShadow=true;sh.receiveShadow=false;sh.frustumCulled=false;sh.count=sh.k=0;sh.onBeforeShadow=()=>{sh.count=sh.k};sh.onAfterShadow=()=>{sh.count=0};scene.add(sh);o.sh=sh}}
+   return o});
+  if(cull){const N=this.n;let R=0;for(const p of this.parts){const g=p.im.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_v.copy(g.boundingSphere.center).applyMatrix4(p.m);R=Math.max(R,_v.length()+g.boundingSphere.radius*p.m.getMaxScaleOnAxis())}
+   // per instance: x, y, z and its radius; on: shown; sl/ss: its slot in the main and the shadow copy (-1: not there)
+   this.R=R*scale;this.P=new Float32Array(N*4);this.on=new Uint8Array(N);this.sl=new Int32Array(N).fill(-1);this.ss=new Int32Array(N).fill(-1);this.cx=this.cz=1e9;this.cr=0;this.dirty=this.sdirty=true;this.shad=cast;CULLED.push(this)}}
+ set(i,x,y,z,ry=0,s=1,rx=0,rz=0,sy=1){_e.set(rx,ry,rz);_q.setFromEuler(_e);const k=s*this.base;_p.set(x,y+this.lift*k,z);_s.set(k,k*sy,k);_m.compose(_p,_q,_s);
+  if(this.cull){const P=this.P,j=i*4,a=this.sl[i],b=this.ss[i];P[j]=x;P[j+1]=_p.y;P[j+2]=z;P[j+3]=this.R*s*Math.max(1,sy);this.on[i]=1;
+   for(const p of this.parts){_m2.multiplyMatrices(_m,p.m);_m2.toArray(p.M,i*16);if(a>=0){_m2.toArray(p.im.instanceMatrix.array,a*16);upR(p.im.instanceMatrix,a*16,16)}if(b>=0&&p.sh){_m2.toArray(p.sh.instanceMatrix.array,b*16);upR(p.sh.instanceMatrix,b*16,16)}}
+   if(a<0){const dx=x-this.cx,dz=z-this.cz,rr=this.cr+P[j+3];if(dx*dx+dz*dz<rr*rr)this.dirty=true}
+   if(b<0&&this.shad&&Math.hypot(x-shX,z-shZ)<300)this.sdirty=true;return}
+  for(const p of this.parts){_m2.multiplyMatrices(_m,p.m);p.im.setMatrixAt(i,_m2);p.im.instanceMatrix.needsUpdate=true}}
+ hide(i){if(this.cull){if(!this.on[i])return;this.on[i]=0;const a=this.sl[i],b=this.ss[i];for(const p of this.parts){if(a>=0){ZERO.toArray(p.im.instanceMatrix.array,a*16);upR(p.im.instanceMatrix,a*16,16)}if(b>=0&&p.sh){ZERO.toArray(p.sh.instanceMatrix.array,b*16);upR(p.sh.instanceMatrix,b*16,16)}}return}
+  for(const p of this.parts){p.im.setMatrixAt(i,ZERO);p.im.instanceMatrix.needsUpdate=true}}
+ color(i,c){_c.set(c);if(this.cull){const a=this.sl[i];for(const p of this.parts){if(p.C)_c.toArray(p.C,i*3);if(a>=0&&p.im.instanceColor){_c.toArray(p.im.instanceColor.array,a*3);upR(p.im.instanceColor,a*3,3)}}return}
+  for(const p of this.parts){p.im.setColorAt(i,_c);p.im.instanceColor.needsUpdate=true}}
+ // the main copy: every shown instance within r of (cx,cz)
+ build(cx,cz,r){this.cx=cx;this.cz=cz;this.cr=r;this.dirty=false;const P=this.P,on=this.on,sl=this.sl;let k=0;
+  for(let i=0;i<this.n;i++){sl[i]=-1;if(!on[i])continue;const j=i*4,dx=P[j]-cx,dz=P[j+2]-cz,rr=r+P[j+3];if(dx*dx+dz*dz>rr*rr)continue;sl[i]=k;
+   for(const p of this.parts){const d=p.im.instanceMatrix.array,M=p.M,o=i*16,w=k*16;for(let q=0;q<16;q++)d[w+q]=M[o+q];if(p.C){const dc=p.im.instanceColor.array,C=p.C;dc[k*3]=C[i*3];dc[k*3+1]=C[i*3+1];dc[k*3+2]=C[i*3+2]}}k++}
+  for(const p of this.parts){p.im.count=k;const a=p.im.instanceMatrix;a.clearUpdateRanges();upR(a,0,Math.max(16,k*16));if(p.C){const c=p.im.instanceColor;c.clearUpdateRanges();upR(c,0,Math.max(3,k*3))}}}
+ // the shadow copy: every shown instance near the shadow camera's axis (through (cx,0,cz) along L), as far as the box reaches
+ buildSh(cx,cz,L,R0){this.sdirty=false;const P=this.P,on=this.on,ss=this.ss;let k=0;
+  for(let i=0;i<this.n;i++){ss[i]=-1;if(!on[i])continue;const j=i*4,r=P[j+3],vx=P[j]-cx,vy=P[j+1],vz=P[j+2]-cz,t=vx*L.x+vy*L.y+vz*L.z,rr=R0+r;
+   if(t>150+r||t<-250-r||vx*vx+vy*vy+vz*vz-t*t>rr*rr)continue;ss[i]=k;
+   for(const p of this.parts)if(p.sh){const d=p.sh.instanceMatrix.array,M=p.M,o=i*16,w=k*16;for(let q=0;q<16;q++)d[w+q]=M[o+q]}k++}
+  for(const p of this.parts)if(p.sh){p.sh.k=k;const a=p.sh.instanceMatrix;a.clearUpdateRanges();upR(a,0,Math.max(16,k*16))}}
 }
+// once a frame, before drawing: the main copies follow the camera (radius: their own, at most a bit past the fog),
+// the shadow copies follow the sun's shadow box (moved 2.5 m, or the light turned about 0.75 degrees)
+function updInst(){const q=QL[qual],vr=scene.fog.far*1.4,cx=camera.position.x,cz=camera.position.z,sh=q.sh>0&&sun.castShadow;let shM=false;
+ if(sh){const t=sun.target.position;_v.copy(sun.position).sub(t).normalize();if(Math.hypot(t.x-shX,t.z-shZ)>2.5||_v.dot(shL)<.99991||shE!=q.ext){shX=t.x;shZ=t.z;shL.copy(_v);shE=q.ext;shM=true}}
+ const R0=q.ext*1.415+6;
+ for(const I of CULLED){const r=Math.min(I.cull,vr);if(I.dirty||Math.abs(r*1.06-I.cr)>r*.06||Math.hypot(cx-I.cx,cz-I.cz)>r*.06)I.build(cx,cz,r*1.06);
+  if(sh&&I.shad&&(shM||I.sdirty))I.buildSh(shX,shZ,shL,R0)}}
+// meshes and glows past the fog, and characters past QL.cr, go off the camera's layer (layer 1, which nothing looks at): they then skip the frustum test, the draw
+// and the shadow pass. The whole scene is looked at every 0.4 s (or at once after a jump), so new things are picked up
+// (also at once when the fog lifts, e.g. coming up from a dive, or the quality changes)
+let farT=0,farX=1e9,farZ=1e9,farV=0,farC=0;const _sp=new T.Sphere();
+function farCull(dt){const cx=camera.position.x,cz=camera.position.z,vr=scene.fog.far*1.4+20,cr=QL[qual].cr;farT-=dt;
+ if(farT>0&&Math.hypot(cx-farX,cz-farZ)<25&&vr<farV*1.1&&cr==farC)return;farT=.4;farX=cx;farZ=cz;farV=vr;farC=cr;
+ // a character (its root carries userData.chr) goes as one, with what it wears and holds
+ const walk=o=>{if(o.userData.chr){const e=o.matrixWorld.elements,m=Math.hypot(e[12]-cx,e[14]-cz)>cr?2:1;o.traverse(q=>{if(q.isMesh)q.layers.mask=m});return}
+  // what the fog does not hide (the moon, clouds: material.fog false) is never cut by distance either
+  if(((o.isMesh&&!o.isInstancedMesh)||o.isSprite)&&o.material.fog!==false){const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_sp.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);o.layers.mask=Math.hypot(_sp.center.x-cx,_sp.center.z-cz)-_sp.radius>vr?2:1}
+  for(const c of o.children)walk(c)};
+ walk(scene)}
 function place(name,x,z,{s=1,ry=0,y=null,cast=true,recv=true,lift=true}={}){const o=LIB[name].clone();o.scale.setScalar(s);o.rotation.y=ry;o.position.set(x,(y==null?hAt(x,z):y)+(lift?-META[name].box.min.y*s:0),z);o.traverse(q=>{if(q.isMesh){q.castShadow=cast;q.receiveShadow=recv}});scene.add(o);return o}
 function txtTex(t,bg,fg,w=256,h=64,fs=34){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`900 ${fs}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,200,1)');gr.addColorStop(.25,'rgba(255,200,120,.55)');gr.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
@@ -32,7 +82,8 @@ function buildWorld(){
  // lights & sky
  hemi=new T.HemisphereLight('#d6e8ff','#5a6a3a',.35);sun=new T.DirectionalLight('#fff4e0',2.6);scene.add(hemi,sun,sun.target);
  sun.castShadow=true;sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;sun.shadow.camera.near=1;sun.shadow.camera.far=400;
- sky=new Sky();sky.scale.setScalar(1200);scene.add(sky);
+ // the sky goes after everything solid: it sits at the far plane, so only the pixels nothing covers pay for its shader
+ sky=new Sky();sky.scale.setScalar(1200);sky.renderOrder=1;scene.add(sky);
  envSky=new Sky();envSky.scale.setScalar(100);const es=new T.Scene();es.add(envSky);envSky.userData.scene=es;
  pmrem=new T.PMREMGenerator(renderer);
  flash=new T.SpotLight('#ffe8c0',0,26,.55,.5,1.2);scene.add(flash,flash.target);
@@ -68,19 +119,19 @@ function buildWorld(){
  for(const[x0,x1,z0,z1]of[[OLD-10,WS+900,-900,WS+900],[-900,OLD-10,OLD-10,WS+900]]){const m=new T.Mesh(new T.PlaneGeometry(x1-x0,z1-z0).rotateX(-Math.PI/2),WM);m.position.set((x0+x1)/2,WL,(z0+z1)/2);m.receiveShadow=true;scene.add(m);
   const u=new T.Mesh(m.geometry,UWM);u.position.copy(m.position);u.visible=false;scene.add(u);uwSheets.push(u)}
  for(const p of ponds){const m=new T.Mesh(new T.CircleGeometry(p.r+2.2,40).rotateX(-Math.PI/2),WM);m.position.set(p.x,-.32,p.z);m.receiveShadow=true;scene.add(m)}
- const lily=new Inst('lily_A',ponds.length*4,{scale:6,cast:false});let li=0;for(const p of ponds)for(let k=0;k<4;k++){const a=k*1.7+p.x,r=p.r*(.3+hash(k,p.x|0)*.55);lily.set(li++,p.x+Math.cos(a)*r,-.3,p.z+Math.sin(a)*r,a,1+hash(p.z|0,k)*.6)}
+ const lily=new Inst('lily_A',ponds.length*4,{scale:6,cast:false,cull:150});let li=0;for(const p of ponds)for(let k=0;k<4;k++){const a=k*1.7+p.x,r=p.r*(.3+hash(k,p.x|0)*.55);lily.set(li++,p.x+Math.cos(a)*r,-.3,p.z+Math.sin(a)*r,a,1+hash(p.z|0,k)*.6)}
  // trees, stumps, rocks, wrecks
  const TS={tree_A:5.5,tree_B:5.5,pine_orange:1,pine_yellow:1.2},TW={};
- for(const m in TS){TREES[m]=new Inst(m,CNT[m]||0,{scale:TS[m],mat:s=>TW[s.uuid]||(TW[s.uuid]=windMat(s,m[0]=='p'?.006:.035))})}
- STUMP=new Inst('stump_A',objs.filter(o=>o.t=='tree').length,{scale:5});
- for(const m of ROCKM)ROCKS[m]=new Inst(m,CNT[m]||0,{scale:m=='rock_E'?5:6});
- for(const m of CARM)WRECK[m]=new Inst(m,CNT[m]||0,{scale:5,lift:-META[m].box.min.y,colors:true});
- iClump=new Inst('trees_cluster',deco.length,{scale:1,mat:s=>windMat(s,.02)});deco.forEach((d,i)=>iClump.set(i,d.x,d.y-.3,d.z,d.ry,d.s));
+ for(const m in TS){TREES[m]=new Inst(m,CNT[m]||0,{scale:TS[m],cull:1e9,mat:s=>TW[s.uuid]||(TW[s.uuid]=windMat(s,m[0]=='p'?.006:.035))})}
+ STUMP=new Inst('stump_A',objs.filter(o=>o.t=='tree').length,{scale:5,cull:180});
+ for(const m of ROCKM)ROCKS[m]=new Inst(m,CNT[m]||0,{scale:m=='rock_E'?5:6,cull:240});
+ for(const m of CARM)WRECK[m]=new Inst(m,CNT[m]||0,{scale:5,lift:-META[m].box.min.y,colors:true,cull:320});
+ iClump=new Inst('trees_cluster',deco.length,{scale:1,cull:1e9,mat:s=>windMat(s,.02)});deco.forEach((d,i)=>iClump.set(i,d.x,d.y-.3,d.z,d.ry,d.s));
  // berry bush (procedural)
  {const bp=[];const add=(r,x,y,z,c)=>bp.push({g:new T.IcosahedronGeometry(r,1),c,p:[x,y,z]});add(.8,0,.55,0,'#3f7a38');add(.6,.5,.45,.25,'#4c8a40');add(.58,-.45,.42,-.22,'#36702f');add(.5,.1,.95,-.1,'#4f9243');add(.45,-.2,.4,.5,'#3d7634');
   const geos=bp.map(b=>{const g=b.g.index?b.g.toNonIndexed():b.g;g.translate(...b.p);const n=g.attributes.position.count,c=new T.Color(b.c),a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g});
-  iBush=new Inst([{geo:mergeGeometries(geos),mat:null}],CNT.bush||0,{mat:()=>windMat(new T.MeshStandardMaterial({vertexColors:true,roughness:.85,flatShading:true}),.04)});
-  iBerry=new Inst([{geo:new T.SphereGeometry(.12,8,6),mat:null}],(CNT.bush||0)*6,{cast:false,mat:()=>STD('#c42c5a',{roughness:.35})})}
+  iBush=new Inst([{geo:mergeGeometries(geos),mat:null}],CNT.bush||0,{cull:150,mat:()=>windMat(new T.MeshStandardMaterial({vertexColors:true,roughness:.85,flatShading:true}),.04)});
+  iBerry=new Inst([{geo:new T.SphereGeometry(.12,8,6),mat:null}],(CNT.bush||0)*6,{cast:false,cull:50,mat:()=>STD('#c42c5a',{roughness:.35})})}
  for(const o of objs)refresh(o);
  // clouds
  for(const k of['cloud_big','cloud_small']){const mt=src=>{const m=src.clone();m.fog=false;m.transparent=true;m.opacity=.95;cloudMats.push(m);return m};iCloud.push(new Inst(k,14,{scale:1,cast:false,recv:false,mat:mt}))}

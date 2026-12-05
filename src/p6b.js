@@ -138,7 +138,7 @@ function tpTo(id){const p=NET.peers.get(id);if(!inParty(id)){msg('Chỉ đến c
  const[x,z]=peerPos(p),a=p.s.in?p.ca:p.a,sx=Math.cos(a)*5,sz=-Math.sin(a)*5;
  C.x=clamp(x+sx,4,WS-4);C.z=clamp(z+sz,4,WS-4);C.a=a;C.v=C.vx=C.vz=0;collide(C,1.3);
  if(P.inCar){P.x=C.x;P.z=C.z}else{P.x=clamp(x-sx*.5,3,WS-3);P.z=clamp(z-sz*.5,3,WS-3);collide(P,.45)}
- P.sit=false;P.act=null;pl.one=null;grassC.x=1e9;camYaw=P.inCar?C.a:P.a;camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);
+ P.sit=false;P.act=null;pl.one=null;grassC.x=1e9;camYaw=P.inCar?C.a:P.a;camPit=0;camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);
  if(comp){comp.x=P.x+1.5;comp.z=P.z+1.5}closeMenu();msg('Đã đến chỗ '+p.name)}
 function inviteLink(){const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('doi',NET.party?NET.party.code:'');if(NET.want&&NET.want.srv)u.searchParams.set('mc',NET.want.srv);return u.toString()}
 async function copyInvite(){if(!NET.party){netSend({t:'pNew'});msg('Đang lập tổ đội, bấm Chép lời mời lần nữa');return}const t=inviteLink();try{await navigator.clipboard.writeText(t);msg('Đã chép đường dẫn mời vào tổ đội. Gửi cho bạn bè nhé!')}catch(e){msg('Đường dẫn mời: '+t)}}

@@ -90,6 +90,10 @@ const PMAT=new T.MeshStandardMaterial({vertexColors:true,roughness:.7});
 const GOODS=['#d84a3a','#f0c040','#3a8ad8','#4ab06a','#f08a3a','#e8e4da','#8a5ad0','#e05a8a'];
 function pmesh(parts){const gs=parts.map(([g,c])=>{g=g.index?g.toNonIndexed():g;if(g.attributes.uv)g.deleteAttribute('uv');const n=g.attributes.position.count,a=new Float32Array(n*3),col=new T.Color(c);for(let i=0;i<n;i++)a.set([col.r,col.g,col.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));return g});
  const m=new T.Mesh(mergeGeometries(gs),PMAT);m.castShadow=true;m.receiveShadow=true;return m}
+// the same in pieces of about cs metres, for things spread over a big area (the port and base, the mine, the
+// roundabouts): each piece is then culled on its own (out of view, out of the sun's shadow box, past the fog)
+// instead of the whole lot being drawn twice a frame wherever you stand
+function pmeshes(parts,cs=96){const G=new Map();for(const p of parts){const g=p[0];g.computeBoundingBox();const b=g.boundingBox,k=Math.floor((b.min.x+b.max.x)/2/cs)*4096+Math.floor((b.min.z+b.max.z)/2/cs);let L=G.get(k);if(!L)G.set(k,L=[]);L.push(p)}return[...G.values()].map(pmesh)}
 const bx=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z);
 const cy=(r,h,x,y,z,rx=0,rz=0,s=8)=>new T.CylinderGeometry(r,r,h,s).rotateX(rx).rotateZ(rz).translate(x,y,z);
 function goodsRow(P,L,y,z,dep,rr){for(let x=-L/2+.15;x<L/2-.1;){const w=.14+rr()*.18,h=.16+rr()*.24;P.push([bx(w,h,dep*.8,x+w/2,y+h/2,z),GOODS[rr()*GOODS.length|0]]);x+=w+.03}}

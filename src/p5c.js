@@ -1,6 +1,6 @@
 
 /* ---------- input ---------- */
-const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,t:0};
+const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,y:0,t:0};
 addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
 const jz=$('jz'),jb=$('joy'),kn=$('knob');
@@ -9,8 +9,8 @@ jz.addEventListener('pointerdown',e=>{au();const[x,y]=toApp(e);joy.on=true;joy.i
 jz.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;const[x,y]=toApp(e);let dx=x-joy.ox,dy=y-joy.oy;const m=Math.hypot(dx,dy),mx=52;if(m>mx){dx*=mx/m;dy*=mx/m}joy.x=dx/mx;joy.y=dy/mx;kn.style.transform=`translate(${dx}px,${dy}px)`});
 const jend=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;joyHome()};
 jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
-cv.addEventListener('pointerdown',e=>{au();drag.id=e.pointerId;drag.x=toApp(e)[0];try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const x=toApp(e)[0];camYaw-=(x-drag.x)*.008;drag.x=x;drag.t=1.5});
+cv.addEventListener('pointerdown',e=>{au();drag.id=e.pointerId;[drag.x,drag.y]=toApp(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const[x,y]=toApp(e);camYaw-=(x-drag.x)*.008;camPit=clamp(camPit+(y-drag.y)*.006,-.55,.9);drag.x=x;drag.y=y;drag.t=1.5});
 const dend=e=>{if(e.pointerId===drag.id)drag.id=null};cv.addEventListener('pointerup',dend);cv.addEventListener('pointercancel',dend);
 function hold(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();au();inp[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>inp[k]=0))}
 hold($('bShoot'),'shoot');hold($('bAct'),'act');

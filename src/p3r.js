@@ -63,7 +63,7 @@ function roundabouts(){const P_=[],put=(g,c)=>P_.push([g,c]);
   else{put(bx(4.2,.6,4.2,g.x,y+.55,g.z),'#b8b2a4');put(bx(.5,5.2,.5,g.x,y+3.45,g.z),'#3a4a5c');put(new T.TorusGeometry(.55,.14,8,18).translate(g.x,y+6.6,g.z),'#3a4a5c');
    put(bx(3,.32,.32,g.x,y+5.4,g.z),'#3a4a5c');put(new T.TorusGeometry(1.6,.2,8,20,Math.PI).rotateZ(Math.PI).translate(g.x,y+2.6,g.z),'#3a4a5c');
    for(const s of[-1,1])put(new T.ConeGeometry(.42,.8,4).rotateZ(-s*.6).translate(g.x+s*1.62,y+2.75,g.z),'#3a4a5c')}}
- const m=pmesh(P_);m.castShadow=true;scene.add(m)}
+ for(const m of pmeshes(P_))scene.add(m)}
 // a striped barricade with a "dead end" board where a road stops at a river bank (its bridge is gone); all of them in two meshes
 function roadBlocks(){const E=roadEnds();if(!E.length)return;const P_=[],S_=[],M_=new T.Matrix4();
  for(const e of E){M_.makeRotationY(Math.atan2(e.dx,e.dz)).setPosition(e.x,hAt(e.x,e.z),e.z);const put=(geo,c)=>P_.push([geo.applyMatrix4(M_),c]),nb=Math.max(3,Math.round(e.w*2/1.6)),half=nb*.8;
@@ -71,5 +71,5 @@ function roadBlocks(){const E=roadEnds();if(!E.length)return;const P_=[],S_=[],M
   for(let i=0;i<nb;i++)for(const[yy,o]of[[1.05,0],[.55,1]])put(new T.BoxGeometry(1.6,.34,.1).translate(-half+.8+i*1.6,yy,0),(i+o)%2?'#f2f0ea':'#d23a2c');
   put(new T.BoxGeometry(.12,.5,.12).translate(0,1.45,0),'#55585c');put(new T.BoxGeometry(2.7,.74,.06).translate(0,1.62,0),'#3e4044');
   for(const s of[1,-1])S_.push(new T.PlaneGeometry(2.56,.62).rotateY(s>0?0:Math.PI).translate(0,1.62,s*.035).applyMatrix4(M_))}
- const m=pmesh(P_);scene.add(m);
+ for(const m of pmeshes(P_))scene.add(m);
  const sg=new T.Mesh(mergeGeometries(S_),new T.MeshStandardMaterial({map:txtTex('ĐƯỜNG CỤT','#c8302a','#ffffff',256,64,38),roughness:.7}));sg.receiveShadow=true;scene.add(sg)}

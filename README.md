@@ -91,7 +91,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 
 ## Cách chơi
 
-**Điện thoại:** game tự xoay ngang. Kéo nửa trái màn hình để đi hoặc lái xe (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera. Các nút: Chém/Bắn, Nhảy, Hành động, Lên xe, Túi đồ, Chạy, Ngồi, đổi Dao/Súng.
+**Điện thoại:** game tự xoay ngang. Kéo nửa trái màn hình để đi hoặc lái xe (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera: vuốt ngang để xoay quanh nhân vật, vuốt dọc để nghiêng camera (vuốt xuống nhìn từ trên cao, vuốt lên hạ thấp nhìn ra xa). Khi lái xe, đi thuyền hay bay, camera tự nghiêng về như cũ. Các nút: Chém/Bắn, Nhảy, Hành động, Lên xe, Túi đồ, Chạy, Ngồi, đổi Dao/Súng.
 
 **Máy tính:**
 
@@ -107,13 +107,24 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 | C | Ngồi |
 | V | Đi vệ sinh |
 | I hoặc Tab | Túi đồ |
-| Kéo chuột | Xoay camera |
+| Kéo chuột | Xoay camera (kéo ngang), nghiêng camera (kéo dọc) |
 | Enter hoặc T | Chat (khi chơi trực tuyến) |
 | G | Ném lựu đạn |
 | H | Ném pháo choáng |
 | X | Kích nổ C4 |
 
 Đang lái xe tăng hoặc máy bay: J = bắn pháo / súng máy, E = phóng tên lửa, F = ra ngoài (máy bay phải hạ cánh và dừng hẳn).
+
+**Máy nóng hoặc giật:** mở **Túi đồ → Cài đặt**.
+
+- **Số khung hình mỗi giây**: điện thoại mặc định 30 hình/giây (mát máy, đỡ tốn pin), máy tính mặc định 60. Máy khỏe muốn mượt hơn thì chọn 60.
+- **Hiện số khung hình**: bật để xem FPS và thời gian xử lý mỗi khung (ms) ngay dưới bản đồ nhỏ. Điện thoại chạy ổn định quanh 30 là tốt.
+- **Chất lượng đồ họa**: điện thoại mặc định Trung bình (có bóng đổ, nhìn xa khoảng 460 m). Mức Thấp tắt bóng đổ và cỏ, nhìn xa khoảng 320 m, chỉ thắp 1 đèn quanh bạn. Mức Cao trên điện thoại nhìn xa khoảng 640 m.
+- Để đỡ nặng máy, game chỉ vẽ những gì ở gần:
+  - Quả mọng trong 50 m, bụi cây 150 m, gốc cây 180 m, đá 240 m, xác xe 320 m. Cây và cụm cây vẽ tới hết tầm nhìn.
+  - Bóng đổ chỉ vẽ cho vật ở quanh bạn.
+  - Không vẽ vật đã chìm hẳn trong sương mù, cũng không vẽ người và zombie ở xa: trên điện thoại quá 150 m (mức Trung bình), 110 m (Thấp), 200 m (Cao).
+  - Không vẽ người hay vật đang ở sau lưng camera.
 
 ## Chơi trực tuyến
 
@@ -184,7 +195,7 @@ Cấu trúc:
 - `src/p1.js` — khởi tạo, đồ họa, tải tài nguyên
 - `src/p2.js` — bản đồ, địa hình, va chạm
 - `src/p2r.js` — mạng đường: các tuyến đường, bo cua, vòng xuyến, ngã rẽ, tìm đường để dẫn đường
-- `src/p3.js` — dựng thế giới (cây, đá, nước, mây, mưa, cỏ)
+- `src/p3.js` — dựng thế giới (cây, đá, nước, mây, mưa, cỏ); chỉ đưa cây, đá, bụi ở gần cho card đồ họa vẽ, bóng đổ chỉ quanh người chơi, ẩn vật sau sương mù và nhân vật ở xa
 - `src/p3r.js` — dựng hình đường: mặt đường theo cấp, vạch kẻ, bó vỉa, giao lộ, đảo vòng xuyến, rào đường cụt
 - `src/p3b.js` — khu phố: dựng nhà, nội thất, lục đồ
 - `src/p3c.js` — Vùng Xanh: hàng rào, cổng, cờ, luật cấm giao tranh, quầy vũ khí, bãi xe
@@ -207,7 +218,7 @@ Cấu trúc:
 - `src/p6h.js` — bơi và lặn: tư thế bơi dựng trên xương nhân vật, dưỡng khí, chết đuối, cảnh dưới nước, gợn sóng và bọt khí, thùng hàng chìm, xác tàu đắm
 - `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, tổ đội
 - `server/server.js` — máy chủ game (trang web + WebSocket)
-- `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động
+- `src/p7.js` — vẽ khung hình, giới hạn số khung hình mỗi giây, camera, màn hình tạo nhân vật, khởi động
 
 ## Ghi công
 

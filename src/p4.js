@@ -49,10 +49,14 @@ function buildItems(){
  ITEMG.knife=()=>{let g;if(LIB.dagger){g=LIB.dagger.clone()}else{g=new T.Group();const h=new T.Mesh(new T.CylinderGeometry(.04,.045,.2,8),STD('#5a3a22'));h.position.y=.02;g.add(h);const b=new T.Mesh(new T.BoxGeometry(.02,.32,.07),STD('#c9ced4',{metalness:.6,roughness:.3}));b.position.y=.3;g.add(b)}g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g};
  ITEMG.gun=()=>{const g=new T.Group();const body=new T.Mesh(new RoundedBoxGeometry(.13,.15,.5,2,.03),STD('#33363c',{metalness:.5,roughness:.35}));body.position.set(0,.16,.12);g.add(body);const sl=new T.Mesh(new RoundedBoxGeometry(.11,.06,.46,2,.02),STD('#4a4e56',{metalness:.6,roughness:.3}));sl.position.set(0,.25,.13);g.add(sl);const gr=new T.Mesh(new RoundedBoxGeometry(.11,.3,.14,2,.03),STD('#6a4630'));gr.position.set(0,0,-.04);gr.rotation.x=-.25;g.add(gr);g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.rotation.y=2.04;/* hand slot: +x points forward in the aim pose */return g};
 }
+// skinned parts are culled like anything else, with one sphere around the rig (its units, feet at 0) wide enough for
+// any pose: standing, arms up, lying dead, swimming. Characters off screen then cost neither a draw nor a skeleton update
+const CHSPH=new T.Sphere(new T.Vector3(0,1,0),2.7);
+function skinCull(m){m.boundingSphere=CHSPH.clone();m.frustumCulled=true}
 function makeChar(type,{hat=true,zombie=false,items=false}={}){
  const m=SU.clone(CHR[type]);m.scale.setScalar(CS_);
- m.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false;if(!hat&&/Hat|Helmet|Hood_?$|_Hood$/.test(o.name))o.visible=false;if(/Eyes/.test(o.name)){o.material=o.material.clone();o.material.emissive=new T.Color('#ff5a2a');o.material.emissiveIntensity=2.5}}});
- const g=new T.Group();g.add(m);scene.add(g);
+ m.traverse(o=>{if(o.isMesh){o.castShadow=true;if(o.isSkinnedMesh)skinCull(o);if(!hat&&/Hat|Helmet|Hood_?$|_Hood$/.test(o.name))o.visible=false;if(/Eyes/.test(o.name)){o.material=o.material.clone();o.material.emissive=new T.Color('#ff5a2a');o.material.emissiveIntensity=2.5}}});
+ const g=new T.Group();g.add(m);g.userData.chr=1;scene.add(g);
  const c={g,m,mixer:new T.AnimationMixer(m),acts:{},cur:null,curA:null,one:null,hand:m.getObjectByName('handslotr'),it:{}};
  if(items&&c.hand){for(const k of['axe','pick','gun','knife']){const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}addHandItems(c)}
  return c;

@@ -10,7 +10,7 @@ function skyParams(){const t=S?S.time:10,da=S?dayAmt():1,wf=WX?(WX.type=='storm'
 function setSky(u,p){const w=WX?WX.type:'clear';u.turbidity.value=w=='storm'?18:w=='rain'?12:w=='cloudy'?7:2.2;u.rayleigh.value=w=='clear'?2.1:.8;u.mieCoefficient.value=w=='clear'?.004:.012;u.mieDirectionalG.value=.82;u.sunPosition.value.copy(sDir)}
 function updEnv(p,force){const key=(Math.round(p.t*4)/4)+(WX?WX.type:'');envT-=1;if(!force&&(key==envKey||envT>0))return;envKey=key;envT=20;
  setSky(envSky.material.uniforms,p);const rt=pmrem.fromScene(envSky.userData.scene,0,.1,1000);if(envRT)envRT.dispose();envRT=rt;scene.environment=rt.texture}
-function applyQual(){const q=QL[qual];renderer.shadowMap.enabled=q.sh>0;sun.castShadow=q.sh>0;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
+function applyQual(){const q=QL[qual];renderer.shadowMap.enabled=q.sh>0;sun.castShadow=q.sh>0;lightPool.forEach((l,i)=>l.visible=i<q.pl);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
  if(q.sh){sun.shadow.mapSize.set(q.sh,q.sh);const c=sun.shadow.camera;c.left=c.bottom=-q.ext;c.right=c.top=q.ext;c.updateProjectionMatrix()}
  scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)});grassC.x=1e9;setupPost();layout()}
 const FLC=['#ffffff','#f2a0c0','#ffe070','#c8a8ff','#ff9a7a'];
@@ -32,7 +32,7 @@ function render(dt){
  hemi.intensity=((.32+.04*L)+WX.flash*2)*(1-.5*tunDark);const bm=bloodNight();hemi.color.set(da>.4?'#d4e6ff':bm?'#b05050':'#5a6cb0');hemi.groundColor.set(da>.4?'#5a6a3a':'#141a24');
  scene.environmentIntensity=(.12+.38*L)*(1-.6*tunDark);
  cA.copy(FOG.night).lerp(FOG.day,da);if(dusk>0)cA.lerp(FOG.dusk,dusk*.55);if(wf<1)cA.lerp(cB.copy(FOG.grey).multiplyScalar(.2+.8*da),Math.min(1,(1-wf)*1.4));if(bm)cA.lerp(cB.set('#3a0606'),(1-da)*.85);if(WX.flash)cA.lerp(cB.set('#dfe6ff'),WX.flash*.6);
- scene.fog.color.copy(cA);scene.fog.near=da>.5?130*wf:10;scene.fog.far=(90+680*L)*(WX.type=='storm'?.7:1)+(1-da)*40;
+ scene.fog.color.copy(cA);scene.fog.near=da>.5?130*wf:10;scene.fog.far=Math.min(QL[qual].vd,(90+680*L)*(WX.type=='storm'?.7:1)+(1-da)*40);
  renderer.toneMappingExposure=.82+.04*da+WX.flash*.8;
  stars.material.opacity=(1-da)*(WX.type=='clear'?1:WX.type=='cloudy'?.3:0);stars.position.copy(camera.position);
  moon.visible=!sunUp||da<.6;moon.position.copy(mDir).multiplyScalar(800).add(camera.position);moon.material.opacity=(1-da)*(wf>.7?1:.25);moon.material.color.set(bm?'#ff5a40':'#ffffff');moon.scale.setScalar(bm?150:90);
@@ -40,10 +40,10 @@ function render(dt){
  const ncl=WX.type=='clear'?10:WX.type=='cloudy'?20:28,cb=(.25+.75*Math.max(da,.05))*(WX.type=='storm'?.45:WX.type=='rain'?.65:1);for(const m of cloudMats)m.color.setScalar(cb);
  for(const c of clouds){c.x+=dt*(WX.type=='storm'?7:2.2);if(c.x>1500)c.x=-300;const I=iCloud[c.k],k=clouds.indexOf(c);k<ncl?I.set(c.i,c.x,c.y,c.z,c.ry,c.s,0,0,WX.type=='clear'?1:1.3):I.hide(c.i)}
  // glows & light pool
- const nightK=1-L;for(const g of glows)g.material.opacity=Math.min(.95,nightK*1.1);updCoast(dt,nightK);
+ const nightK=1-L,gv=nightK>.01;for(const g of glows){g.material.opacity=Math.min(.95,nightK*1.1);g.visible=gv}updCoast(dt,nightK);
  const fx0=fx(),fz0=fz(),src=lampSrc.concat(fires.map(f=>({x:f.x,y:f.y+1.2,z:f.z,f:1}))).map(s=>({s,d:dist(s.x,s.z,fx0,fz0)})).filter(o=>o.d<60).sort((a,b)=>a.d-b.d);
  lightPool.forEach((l,i)=>{const o=src[i];if(o){l.position.set(o.s.x,o.s.y,o.s.z);l.intensity=(o.s.f?26:18)*(o.s.f||o.s.tun?1:nightK)*(o.s.f?1+Math.sin(now/90+i)*.12:1);l.color.set(o.s.f?'#ff9a40':'#ffc880')}else l.intensity=0});
- for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){if(t.l){scene.remove(t.l);t.l.geometry.dispose()}if(t.s){scene.remove(t.s);glows.splice(glows.indexOf(t.s),1)}tracers.splice(i,1)}else if(t.s)t.s.material.opacity=1}
+ for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.t-=dt;if(t.t<=0){if(t.l){scene.remove(t.l);t.l.geometry.dispose()}if(t.s){scene.remove(t.s);glows.splice(glows.indexOf(t.s),1)}tracers.splice(i,1)}else if(t.s){t.s.material.opacity=1;t.s.visible=true}}
  // water & wet roads
  waterNM.offset.x+=dt*.02;waterNM.offset.y+=dt*.013;const wet=raining();for(const m of roadMat){m.roughness=wet?.25:.85}
  // vehicle
@@ -64,16 +64,20 @@ function render(dt){
  if(P.boat&&drag.t<=0&&Math.abs(P.boat.v)>1.5)camYaw+=angd(P.boat.a,camYaw)*Math.min(1,dt*1.8);
  if(P.mv&&drag.t<=0&&(P.mv.air||Math.abs(P.mv.v)>1.5))camYaw+=angd(P.mv.a,camYaw)*Math.min(1,dt*(P.mv.air?2.6:2));
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;const hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
+ const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;let hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
+ const lk=P.mv?2.4:P.inCar?1.9:swD?.2:1.35;
+ // vertical drag tilts the camera around the player: same distance, higher or lower angle; vehicles ease it back while moving
+ if((P.inCar&&Math.abs(C.v)>1.5||P.boat&&Math.abs(P.boat.v)>1.5||P.mv&&(P.mv.air||Math.abs(P.mv.v)>1.5))&&drag.t<=0)camPit+=(0-camPit)*Math.min(1,dt*1.5);
+ if(Math.abs(camPit)>.002&&!curB){const h0=hh-lk,rr=Math.hypot(dd,h0),el=clamp(Math.atan2(h0,dd)+camPit,tunC||swD?-.15:-.25,1.3);dd=rr*Math.cos(el);hh=lk+rr*Math.sin(el)}
  if(!curB&&!P.boat&&!(P.mv&&P.mv.air)){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
  const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
- camera.lookAt(fx(),gy+(P.mv?2.4:P.inCar?1.9:swD?.2:1.35),fz());
+ camera.lookAt(fx(),gy+lk,fz());
  const fv=baseFov()+(P.running&&!P.inCar?6:0);if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
  sky.position.copy(camera.position);
- updText(dt);tbar();uwView(da);
+ updText(dt);tbar();uwView(da);updInst();farCull(dt);
  if(bloom){bloom.strength=.22+nightK*.55;composer.render()}else renderer.render(scene,camera);
  $('hurt').style.opacity=hurtT>0?hurtT:0;
 }
@@ -92,17 +96,23 @@ function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&l
  for(const b of $('ptab').children)b.classList.toggle('on',b.dataset.t==pTab);for(const b of $('pg').children)b.classList.toggle('on',b.dataset.g==look.g)}
 function pvBuild(cheer){clearTimeout(pvT);pvT=setTimeout(()=>{const rot=pvC?pvC.g.rotation.y:.35;if(pvC){pv.remove(pvC.g);pvC.mixer.stopAllAction()}pvC=buildLook(look);pv.add(pvC.g);pvC.g.rotation.y=rot;pvC.flap=2.2;if(cheer)oneA(pvC,'Cheer',{dur:1.6})},20)}
 function showPick(){$('start').classList.add('hide');$('over').classList.add('hide');$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
-function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
+function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;camPit=0;joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
  if(NET.want){if(NET.ws&&NET.on)netSend({t:'look',name:S.char.name,look:S.char});else netConnect()}
  msg(P.inCar?'Chào mừng trở lại, '+S.char.name+'!':'Trạm xăng ngay cạnh. Nói chuyện với chủ tiệm để mua bán.');tryLandscape()}
 function gameOver(){running=false;document.body.classList.add('off');store.del('xesinhton4');$('bLoad').classList.add('hide');$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}
-let last=0;
-function loop(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
+let last=0,rafT=0,frAcc=0;
+function loop(t){requestAnimationFrame(loop);
+ // frame cap: skip screen refreshes until a frame's worth of time has gathered (30 a second on a 60, 90 or 120 Hz screen)
+ const iv=1000/fpsCap;frAcc+=Math.min(t-rafT,100);rafT=t;if(frAcc<iv-1.5)return;frAcc=Math.max(0,Math.min(frAcc-iv,iv));
+ const dt=Math.min(.05,(t-last)/1000||0);last=t;const w0=performance.now();
  if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);updTowns(dt);updNav(dt);drawCompass(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
  else if(picking&&pvC){pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
   const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);
   pvCam.aspect=W/H;pvCam.position.set(0,ty+lerp(.35,.12,pvF),dd);pvCam.lookAt(0,ty-(W<H?lerp(.55,.25,pvF):0),0);if(W>H)pvCam.setViewOffset(W,H,W*.21,0,W,H);else pvCam.clearViewOffset();pvCam.updateProjectionMatrix();renderer.render(pv,pvCam)}
- requestAnimationFrame(loop)}
+ fpsTick(t,w0)}
+// on-screen counter (Cài đặt → Hiện số khung hình): frames drawn a second, and the game's own work per frame in ms (the graphics chip's time is not in it)
+let fpsN=0,fpsW=0,fpsT0=0;
+function fpsTick(t,w0){if(!fpsShow)return;fpsN++;fpsW+=performance.now()-w0;if(t-fpsT0>=500){const e=$('fpsI');e.classList.remove('hide');e.textContent=`${Math.round(fpsN*1000/(t-fpsT0))} FPS · ${(fpsW/fpsN).toFixed(1)} ms`;fpsN=fpsW=0;fpsT0=t}}
 $('pg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g==look.g)return;look=Object.assign({},LOOKDEF[b.dataset.g]);const n=$('pname');if(n.value=='Minh'||n.value=='Lan')n.value=look.g=='f'?'Lan':'Minh';pkRows();pvBuild(true)});
 $('ptab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;pTab=b.dataset.t;pkRows()});
 $('pkRows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;

@@ -39,6 +39,6 @@ function buildCoast(){
   return L};
  for(const b of boats){const L=boat(b);if(b.fl){const m=pmesh(L);m.position.set(b.x,b.y,b.z);m.rotation.y=b.ry;scene.add(m);FBOATS.push({m,b});continue}
   for(const[g,c]of L)add(g.rotateZ(.08).rotateY(b.ry).translate(b.x,b.y+.05,b.z),c)}
- const all=pmesh(P);scene.add(all)}
+ for(const m of pmeshes(P))scene.add(m)}
 function updCoast(dt,nk){if(!LHB)return;const t=performance.now()/1000;LHB.beam.rotation.y=t*.6;LHB.bm.opacity=nk*.22;LHB.lm.material.emissiveIntensity=.3+nk*2.5;LHB.g.material.opacity=nk;
  for(const f of FBOATS){f.m.position.y=f.b.y+Math.sin(t*1.3+f.b.x)*.08;f.m.rotation.z=Math.sin(t*1.1+f.b.z)*.05}}

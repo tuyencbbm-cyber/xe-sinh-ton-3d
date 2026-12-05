@@ -23,8 +23,12 @@ const mobile=matchMedia('(pointer:coarse)').matches;
 const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 
 /* ---------- renderer, layout, quality ---------- */
-const QL={hi:{pr:mobile?1.6:2,sh:2048,ext:38,gr:40,bloom:1},mid:{pr:mobile?1.25:1.5,sh:1024,ext:28,gr:28,bloom:0},lo:{pr:1,sh:0,ext:0,gr:0,bloom:0}};
+// vd: how far the fog lets you see at most (m); pl: lamp lights near the player (each one costs every pixel some work);
+// cr: characters further than this are not drawn
+const QL={hi:{pr:mobile?1.6:2,sh:2048,ext:38,gr:40,bloom:1,vd:mobile?640:1e4,pl:4,cr:mobile?200:300},mid:{pr:mobile?1.25:1.5,sh:1024,ext:28,gr:28,bloom:0,vd:mobile?460:1e4,pl:mobile?2:4,cr:mobile?150:240},lo:{pr:1,sh:0,ext:0,gr:0,bloom:0,vd:mobile?320:520,pl:1,cr:mobile?110:170}};
 let qual=QL[store.get('xs4_q')]?store.get('xs4_q'):(mobile?'mid':'hi'),land=store.get('xs4_land')!=='0';
+// frames a second at most: a phone that redraws 60 to 120 times a second for nothing runs hot and flat
+let fpsCap=+store.get('xs4_fps')||(mobile?30:60),fpsShow=store.get('xs4_fpsv')=='1';
 const app=$('app'),cv=$('c');
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.type=T.PCFSoftShadowMap;

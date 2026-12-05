@@ -1,6 +1,6 @@
 
 /* ---------- state ---------- */
-let S,P,C,zs=[],drops=[],fires=[],comp=null,WX,pl=null,npcs=[],running=false,paused=false,tab='inv',camYaw=0,busy=0,busy0=1,wcKind='';
+let S,P,C,zs=[],drops=[],fires=[],comp=null,WX,pl=null,npcs=[],running=false,paused=false,tab='inv',camYaw=0,camPit=0,busy=0,busy0=1,wcKind='';
 let curTg=null,shotCd=0,actCd=0,zsp=0,flashT=0,hurtT=0,shake=0,hudT=0,mmT=0,saveT=0,aimT=0,gunT=0,deadT=0;
 function mkNpcs(){for(const n of npcs)removeChar(n.c);npcs=[];const r=rng(77),pk=a=>a[r()*a.length|0];
  stations.forEach((s,i)=>{const look=randLook(r()<.5?'m':'f',r,false),c=buildLook(look);npcs.push({name:KEEPN[i],kind:'keep',look,x:s.x+9,z:s.z+1.8,a:Math.PI,c,q:null,emo:3+r()*5})});

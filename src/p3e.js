@@ -79,4 +79,4 @@ function buildPortBase(){
  for(const[x,z]of BL.tents){const y=my+.16;add(new T.CylinderGeometry(3.4,3.4,8,3).rotateX(Math.PI/2).rotateZ(Math.PI).scale(1,.75,1).translate(x,y+1.7,z),'#6a7448');B(1.4,1.8,.06,x,y+.9,z+4.02,'#3a3a2a')}
  for(const o of objs)if(o.t=='cont'&&(o.ck=='mammo'||o.ck=='marms')){const y=hAt(o.x,o.z),lg=o.ck=='marms';B(lg?1.7:1.1,.65,lg?.6:.75,o.x,y+.33,o.z,lg?'#3e4a2e':'#55603c');B(lg?1.72:1.12,.12,lg?.62:.77,o.x,y+.45,o.z,'#c8a83a')}
  for(const[x,z]of[[1380,1605],[1470,1640],[1360,1690],[1470,1745],[1330,1760]]){CYL(.1,.14,9,x,my+4.5,z,'#4a4e54',6);B(1.6,.5,.5,x,my+9,z,'#3a3e44');glow(x,my+8.8,z,4.5)}
- const all=pmesh(P);all.castShadow=true;all.receiveShadow=true;scene.add(all)}
+ for(const m of pmeshes(P))scene.add(m)}
