@@ -42,7 +42,7 @@ function spawnAni(){const ox=fx(),oz=fz();for(let t=0;t<8;t++){const a=R()*6.28,
   if(x<8||z<8||x>WS-8||z>WS-8||roadD(x,z)<9||hAt(x,z)<WL+.3||inSafe(x,z,12)||inTown(x,z,5)||inStation(x,z,8)||inYard(x,z,6)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+4))continue;
   const q=R(),k=q<.42?'rabbit':q<.85?'deer':'boar',d=ANI[k],{g,legs}=aniMesh(k),n=k=='rabbit'?1:R()<.5?2:1;
   for(let i=0;i<n;i++){const m=i?aniMesh(k):{g,legs},ax=x+i*2.2,az=z+i*1.5;anims.push({animal:1,k,d,g:m.g,legs:m.legs,x:ax,z:az,y:hAt(ax,az),a:R()*6.28,hp:d.hp,st:'wander',t:R()*3,tx:ax,tz:az,ph:R()*6,cd:0,dt:0,hitCd:0})}return}}
-function hurtA(an,dmg,ax,az){if(an.st=='dead')return;an.hp-=dmg;ftext('-'+(dmg|0),an.x,an.y+1.6,an.z,'#ff9a7a');puff(an.x,an.y+.8,an.z,'#7a1a12',5);an.x+=ax*.2;an.z+=az*.2;
+function hurtA(an,dmg,ax,az){if(an.sea){hurtSea(an,dmg,ax,az);return}if(an.st=='dead')return;an.hp-=dmg;ftext('-'+(dmg|0),an.x,an.y+1.6,an.z,'#ff9a7a');puff(an.x,an.y+.8,an.z,'#7a1a12',5);an.x+=ax*.2;an.z+=az*.2;
  if(an.hp<=0){an.st='dead';an.dt=0;snd(.25,.3,600);const d=an.d,mn=d.meat[0]+(R()*(d.meat[1]-d.meat[0]+1)|0),hd=d.hide[0]+(R()*(d.hide[1]-d.hide[0]+1)|0);dropAt(an.x+.6,an.z,'meat',mn);if(hd)dropAt(an.x-.6,an.z,'hide',hd);return}
  an.st=an.d.agg&&an.hp>an.d.hp*.3?'charge':'flee';an.t=6}
 function updAnims(dt,isN){
@@ -65,7 +65,7 @@ function updAnims(dt,isN){
   g.position.set(an.x,an.y+hop,an.z);g.rotation.y=an.a;an.legs.forEach((l,i)=>{l.rotation.x=sp?Math.sin(an.ph+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*.7:0});
   return true})}
 function clearAnims(){for(const a of anims)scene.remove(a.g);anims=[]}
-const allT=()=>allZ().concat(anims);
+const allT=()=>allZ().concat(anims,seas);
 
 /* ---------- fishing ---------- */
 function startFish(o){P.act='fish';P.fishT=4+R()*6;P.a=Math.atan2(o.x-P.x,o.z-P.z);showItem(pl,'rod');pl.one=null;snd(.12,.2,900);msg('Thả câu... chờ cá cắn (bấm Hành động để thu cần)')}
@@ -119,5 +119,5 @@ function fireShotgun(x,y,z,a){let near=null,bd=15;for(const q of allT()){if(q.st
  return aa}
 
 /* ---------- per-frame hook ---------- */
-function updExtra(dt,isN){updAnims(dt,isN);updFish(dt);updDrop(dt);updTraps(dt)}
+function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updFish(dt);updDrop(dt);updTraps(dt)}
 function labelOf(o){if(o.t=='cont')return'Lục '+CONTN[o.ck];if(o.t=='pond')return o.sea?(S.tools.rod?'Câu cá biển':'Nước biển mặn'):S.tools.rod&&S.water>=70?'Câu cá':'Uống nước';return LABEL[o.t]}

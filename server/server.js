@@ -58,9 +58,9 @@ function relay(from, s, r) { for (const p of world.players.values()) if (p !== f
    Chỉ nhớ trong lúc máy chủ chạy (không lưu). null = đang neo ở cảng. by = id người đang lái. */
 const NBOATS = 7, BOAT_IDLE = 20 * 60 * 1000;
 const boats = new Array(NBOATS).fill(null);
-const boatsMsg = () => JSON.stringify({t: 'boats', b: boats.map(b => b ? [b.x, b.z, b.a, b.f, b.by] : null)});
+const boatsMsg = () => JSON.stringify({t: 'boats', b: boats.map(b => b ? [b.x, b.z, b.a, b.f, b.by, b.h] : null)});
 const boatIdx = i => Number.isInteger(i) && i >= 0 && i < NBOATS ? i : -1;
-function boatPos(b, m) { const x = num(m.x), z = num(m.z); if (x > -200 && x < 2100 && z > -200 && z < 2100) { b.x = x; b.z = z; b.a = num(m.a); } if (typeof m.f === 'number' && isFinite(m.f)) b.f = Math.max(0, Math.min(100, m.f)); }
+function boatPos(b, m) { const x = num(m.x), z = num(m.z); if (x > -200 && x < 2100 && z > -200 && z < 2100) { b.x = x; b.z = z; b.a = num(m.a); } if (typeof m.f === 'number' && isFinite(m.f)) b.f = Math.max(0, Math.min(100, m.f)); if (typeof m.h === 'number' && isFinite(m.h)) b.h = Math.max(0, Math.min(300, m.h)); }
 function freeBoats(p) { let ch = false; for (const b of boats) if (b && b.by === p.id) { b.by = 0; b.t = Date.now(); ch = true; } if (ch) bcast(boatsMsg()); }
 
 let last = Date.now();
@@ -194,7 +194,7 @@ wss.on('connection', ws => {
       case 'st': {  // trạng thái người chơi: gửi cho người ở gần và đồng đội
         me.st = m.s && typeof m.s === 'object' ? m.s : null;
         const bt = me.st && Array.isArray(me.st.bt) ? me.st.bt : null, bi = bt ? boatIdx(bt[0]) : -1;
-        if (bi >= 0 && bt[4] === 0 && boats[bi] && boats[bi].by === me.id) boatPos(boats[bi], {x: bt[1], z: bt[2], a: bt[3], f: bt[5]});
+        if (bi >= 0 && bt[4] === 0 && boats[bi] && boats[bi].by === me.id) boatPos(boats[bi], {x: bt[1], z: bt[2], a: bt[3], f: bt[5], h: bt[6]});
         relay(me, JSON.stringify({t: 'st', id: me.id, s: me.st}), 300);
         break;
       }
@@ -228,7 +228,7 @@ wss.on('connection', ws => {
         const i = boatIdx(m.i); if (i < 0) break;
         const b = boats[i];
         if (b && b.by && b.by !== me.id && world.players.has(b.by)) { sendTo(me, boatsMsg()); break; }
-        boats[i] = Object.assign(b || {x: null, z: null, a: null, f: null}, {by: me.id, t: Date.now()});
+        boats[i] = Object.assign(b || {x: null, z: null, a: null, f: null, h: null}, {by: me.id, t: Date.now()});
         bcast(boatsMsg());
         break;
       }
@@ -237,6 +237,15 @@ wss.on('connection', ws => {
         const b = boats[i]; if (!b || b.by !== me.id) break;
         b.by = 0; b.t = Date.now(); boatPos(b, m);
         bcast(boatsMsg());
+        break;
+      }
+      case 'bHull': {   // giáp tàu: cá mập húc khi mình ngồi sau, hoặc vá tàu người khác đang lái
+        const i = boatIdx(m.i), d = num(m.d); if (i < 0 || !d || d < -60 || d > 150) break;
+        const now = Date.now(); if (now - (me.hullT || 0) < 250) break; me.hullT = now;
+        const b = boats[i] || (boats[i] = {x: null, z: null, a: null, f: null, h: null, by: 0, t: now});
+        const drv = b.by && b.by !== me.id ? world.players.get(b.by) : null;
+        if (drv) sendTo(drv, JSON.stringify({t: 'bHull', i, d}));
+        else if (!b.by && typeof m.h === 'number' && isFinite(m.h)) { b.h = Math.max(0, Math.min(300, m.h)); bcast(boatsMsg()); }
         break;
       }
       case 'pNew': case 'pInv': case 'pAcc': case 'pDec': case 'pJoin': case 'pLeave': case 'pKick': case 'pLead':

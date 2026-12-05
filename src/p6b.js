@@ -35,6 +35,7 @@ function netMsg(m){
  else if(m.t=='st'){const p=NET.peers.get(m.id);if(p){p.s=m.s;p.seen=performance.now()}}
  else if(m.t=='zs')netZs(m.from,m.z);
  else if(m.t=='boats')netBoats(m.b);
+ else if(m.t=='bHull')netHull(m);
  else if(m.t=='ev')netEvIn(m);
  else if(m.t=='chat')chatLine(m.name,m.text,m.from==NET.id,m.ch=='p');
  else if(m.t=='info'){msg(m.msg);chatLine(null,m.msg)}

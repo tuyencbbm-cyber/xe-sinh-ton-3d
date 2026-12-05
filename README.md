@@ -14,6 +14,12 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Câu cá ven sông, ven biển và ở đầu cầu tàu. Nước biển mặn, không uống được
   - **Cảng biển** ở góc đông nam bờ biển: bến cảng bê tông, kho hàng, chồng container (lục được), 2 cần cẩu, văn phòng cảng, cây "Xăng tàu" (đổ xăng cho tàu $0.5/lít)
   - **Đội tàu dùng chung cho cả bản đồ**, neo ở cảng: 1 **tàu tuần tra quân sự** (có súng máy, dùng đạn súng trường), 2 **tàu lớn** (chở nhiều người, bình xăng to) và 4 **ca nô** nhỏ (nhanh). Đến gần bấm "Lên tàu", lái như lái xe; sát bờ hoặc cảng bấm "Lên bờ". Tàu đã có người lái thì bấm "Đi nhờ tàu" để ngồi ghế khách; tài xế rời đi thì khách tự cầm lái. Tàu quân sự và tàu lớn cao, không qua gầm cầu được, chỉ ca nô mới vào sông. Dùng can xăng khi ngồi trên hoặc đứng gần tàu, có cần câu thì câu cá ngay trên tàu. Trên tàu chỉ bắn súng được
+  - **Giáp tàu**: lên tàu thì thanh "Thân xe" đổi thành "Giáp tàu". Tàu quân sự 200 giáp và vỏ dày nhất, tàu lớn 130, ca nô 70 và mỏng nhất. Giáp dưới 35% thì tàu bốc khói, chạy chậm và nằm thấp xuống nước; hết giáp thì tàu chết máy. Vá tàu bằng **bộ sửa xe** (ngồi trên hoặc đứng gần tàu), hoặc chạy về cây "Xăng tàu" ở cảng bấm "Sửa tàu" ($0.4 mỗi điểm giáp). Giáp đi theo con tàu: người lái giữ số liệu, khách ngồi sau cũng thấy và vá được
+  - **Cá mập và cá voi sát thủ** sống ở vùng biển sâu, từ khoảng 20 m ngoài bờ trở ra (trong cảng không có). Thấy vây nhô lên mặt nước là phải cẩn thận:
+    - Đang bơi ở chỗ sâu thì chúng lao tới cắn hoặc húc: cá mập -15 máu, cá voi sát thủ -26 máu (áo khoác da giảm một ít). Bơi vào chỗ nước nông sát bờ là an toàn, chúng không vào được
+    - Đang ngồi trên tàu thì chúng bám theo, lượn quanh rồi húc vào thân tàu làm mất giáp: cá mập -10, cá voi sát thủ -24 (nhân theo độ dày vỏ: ca nô mất nhiều nhất, tàu quân sự ít nhất)
+    - Bắn hoặc chém được chúng; bị thương nặng thì chúng bỏ chạy. Hạ được thì cá và thịt nổi trên mặt nước, chạy tàu qua là nhặt được. Cá voi sát thủ thỉnh thoảng nổi lên phun nước. Bản đồ nhỏ hiện chúng bằng chấm xanh dương
+    - Giống thú rừng, mỗi người chơi thấy cá của riêng mình (không đồng bộ qua máy chủ); riêng giáp tàu bị húc thì đồng bộ cho mọi người trên tàu
   - Vị trí tàu không được lưu: tải lại game thì tàu về cảng. Chơi trực tuyến, máy chủ giữ vị trí tàu khi đang chạy, mọi người thấy cùng một đội tàu; tàu bỏ không 20 phút hoặc khi không còn ai thì tự về cảng
   - **Căn cứ quân sự** phía tây cảng: tường rào thép gai, cổng có barie, 4 tháp canh đèn pha, doanh trại, sở chỉ huy cắm cờ, nhà xe, bãi trực thăng, xe tải, xe tăng, lều bạt. **Lính zombie** mặc quân phục rằn ri, đội mũ chiến đấu, nhiều con mặc áo giáp có túi đạn, canh gác ngày đêm (không sợ nắng, đánh đau hơn, rơi nhiều đạn). Hòm vũ khí, thùng đạn, tủ đồ lính, xe tải và trực thăng có đồ quân dụng: súng trường, súng bắn tỉa, tiểu liên, đạn, hộp cứu thương
   - Bản đồ có nút "Cảng biển" và "Căn cứ quân sự" để dẫn đường
@@ -150,7 +156,8 @@ Cấu trúc:
 - `src/p5d.js` — menu túi đồ, chế tạo, nhà xe, cửa hàng, cài đặt
 - `src/p6.js` — thời tiết, vật lý xe, zombie, vòng lặp cập nhật, HUD
 - `src/p6c.js` — động vật, câu cá, thùng tiếp tế, trăng máu, bẫy, súng săn
-- `src/p6d.js` — đội tàu dùng chung: mô hình 3 loại tàu, lái, lên bờ, đi nhờ, súng máy, xăng, câu cá, đồng bộ qua máy chủ
+- `src/p6d.js` — đội tàu dùng chung: mô hình 3 loại tàu, lái, lên bờ, đi nhờ, súng máy, xăng, giáp tàu, câu cá, đồng bộ qua máy chủ
+- `src/p6e.js` — cá mập và cá voi sát thủ: mô hình, bơi, săn người đang bơi, húc tàu
 - `src/p6b.js` — chơi trực tuyến: kết nối, người chơi khác, zombie chung, chat, tổ đội
 - `server/server.js` — máy chủ game (trang web + WebSocket)
 - `src/p7.js` — vẽ khung hình, camera, màn hình tạo nhân vật, khởi động

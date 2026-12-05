@@ -49,7 +49,7 @@ function updStaff(dt){staffT-=dt;if(staffT>0||deadT)return;staffT=1.5;const x=fx
  if(zs.filter(q=>q.st!='dead').length>(mobile?14:20))return;
  for(const b of blds){if(b.k!='police'&&b.k!='clinic')continue;const d=dist(x,z,b.x,b.z);if(d>45||d<10||(b.staff||0)>now)continue;b.staff=now+300;
   const n=1+(R()<.6?1:0)+(R()<.25?1:0);for(let i=0;i<n;i++){const[px,pz]=b.W((R()-.5)*(b.w-4),(R()-.5)*(b.d-4));spawnZ({x:px,z:pz},b.k=='police'?'pol':'med')}break}}
-function dropAt(x,z,k,n){let m;if(k=='money'){m=LIB.coin.clone();m.scale.setScalar(2.4)}else{m=LIB.crate_small.clone();m.scale.setScalar(4)}m.traverse(o=>{if(o.isMesh)o.castShadow=true});const y=hAt(x,z);m.position.set(x,y+.5,z);scene.add(m);drops.push({x,z,y,k,n,l:120,m})}
+function dropAt(x,z,k,n){let m;if(k=='money'){m=LIB.coin.clone();m.scale.setScalar(2.4)}else{m=LIB.crate_small.clone();m.scale.setScalar(4)}m.traverse(o=>{if(o.isMesh)o.castShadow=true});const y=Math.max(hAt(x,z),WL-.25);m.position.set(x,y+.5,z);scene.add(m);drops.push({x,z,y,k,n,l:120,m})}
 const tracers=[];
 function shootFx(x1,y1,z1,x2,y2,z2){const g=new T.BufferGeometry().setFromPoints([new T.Vector3(x1,y1,z1),new T.Vector3(x2,y2,z2)]);const l=new T.Line(g,new T.LineBasicMaterial({color:'#fff0b0',transparent:true}));scene.add(l);tracers.push({l,t:.07});const s=glow(x1,y1,z1,1.6,'#ffd080',false);s.material.opacity=1;tracers.push({s,t:.06})}
 function shootFrom(c,x,y,z,a,rng,dmg,acc){let tz=null,bd=rng;for(const q of(c===pl?allT():allZ())){if(q.st=='dead')continue;const d=dist(x,z,q.x,q.z);if(d<bd){bd=d;tz=q}}
@@ -189,7 +189,7 @@ function update(dt){
  // world bits
  updExtra(dt,isN);updParts(dt);updFalls(dt);
  const tn=performance.now()/1000;
- drops=drops.filter(o=>{o.l-=dt;o.m.rotation.y+=dt*3;o.m.position.y=o.y+.5+Math.sin(tn*3+o.x)*.12;if(dist(o.x,o.z,fx(),fz())<(P.inCar?3.2:1.7)){if(o.k=='money')S.money+=o.n;else add(o.k,o.n);ftext(o.k=='money'?'+$'+o.n:'+'+o.n+' '+ITEMS[o.k].n,o.x,o.y+1.4,o.z,o.k=='money'?'#ffd84a':'#e8e8e8');snd(.05,.15,3000);scene.remove(o.m);return false}if(o.l<=0){scene.remove(o.m);return false}return true});
+ drops=drops.filter(o=>{o.l-=dt;o.m.rotation.y+=dt*3;o.m.position.y=o.y+.5+Math.sin(tn*3+o.x)*.12;if(dist(o.x,o.z,fx(),fz())<(P.inCar?3.2:P.boat?3.6:1.7)){if(o.k=='money')S.money+=o.n;else add(o.k,o.n);ftext(o.k=='money'?'+$'+o.n:'+'+o.n+' '+ITEMS[o.k].n,o.x,o.y+1.4,o.z,o.k=='money'?'#ffd84a':'#e8e8e8');snd(.05,.15,3000);scene.remove(o.m);return false}if(o.l<=0){scene.remove(o.m);return false}return true});
  for(const f of fires){f.life-=dt;f.fl.scale.set(1+Math.sin(tn*12+f.x)*.15,1+Math.sin(tn*9)*.2,1);if(R()<dt*6)sp1(f.x+(R()-.5)*.3,f.y+1,f.z+(R()-.5)*.3,(R()-.5)*.3,.6,(R()-.5)*.3,'#6a6a6a',1.4,.18,'dust')}
  fires=fires.filter(f=>{if(f.life>0)return true;scene.remove(f.m);scene.remove(f.gl);glows.splice(glows.indexOf(f.gl),1);return false});
  for(const o of objs){if(o.gone>0){o.gone-=dt;if(o.gone<=0){o.gone=0;o.hp=o.max;refresh(o)}}if(o.shk){o.shk=Math.max(0,o.shk-dt);refresh(o)}}
@@ -200,7 +200,7 @@ function update(dt){
 }
 function bar(id,v,mx){$(id).firstElementChild.style.width=clamp(v/mx*100,0,100)+'%'}
 function hud(tg){
- bar('bhp',S.hp,100);bar('bfood',S.food,100);bar('bwater',S.water,100);bar('ben',S.energy,100);bar('bpee',S.pee,100);bar('bfuel',P.boat?P.boat.f:C.fuel,P.boat?P.boat.T.fuel:fuelMax());bar('bcar',Math.max(0,C.hp),carMax());
+ bar('bhp',S.hp,100);bar('bfood',S.food,100);bar('bwater',S.water,100);bar('ben',S.energy,100);bar('bpee',S.pee,100);bar('bfuel',P.boat?P.boat.f:C.fuel,P.boat?P.boat.T.fuel:fuelMax());bar('bcar',P.boat?P.boat.h:Math.max(0,C.hp),P.boat?P.boat.T.hp:carMax());{const l=P.boat?'Giáp tàu':'Thân xe';const e=$('bcar').lastElementChild;if(e.textContent!=l)e.textContent=l}
  $('bpee').style.setProperty('--c',S.pee>=80?'#e0483a':'#c9a227');
  $('info').innerHTML=`Ngày ${S.day} · ${fmtT(S.time)}<br>${WNAME[WX.type]}<br><b>$${S.money}</b> · ${(P.inCar&&hasMod('mg'))||boatMG()?'Súng máy '+(S.inv.mgammo||0):GUNS[curW()]?GUNS[curW()].n+' '+(S.inv[GUNS[curW()].am]||0):WPN_N[handItem()]}${bloodNight()?'<br><b style="color:#ff5a4a">Trăng máu</b>':''}${comp?`<br>${comp.name}: ${comp.hp|0} máu`:''}${NET.on?`<br><b>Online ${NET.count}</b>${NET.party?' · Tổ đội '+NET.party.members.length+'/'+NET.pmax:''}`:NET.want?'<br>Đang kết nối…':''}`;
  const ba=$('bAct');ba.textContent=P.inCar?'Nhà xe':P.act=='fish'?'Thu cần':P.boat?boatActLabel():tg?(tg.kind?'Nói chuyện':labelOf(tg)):'Hành động';ba.classList.toggle('off',!P.inCar&&!tg&&P.act!='fish'&&!(P.boat&&boatActLabel()!='Hành động'));
@@ -264,6 +264,7 @@ function minimap(){
  for(const t of towns){const x=(t.x0+t.x1)/2,z=(t.z0+t.z1)/2;if(inV(x,z,60)){const[a,b]=M(x,z);g.strokeText(t.name,a,b-14);g.fillText(t.name,a,b-14)}}
  for(const t of S.traps||[])if(inV(t.x,t.z)){const[a,b]=M(t.x,t.z);g.fillStyle='#c8ced4';g.fillRect(a-2,b-2,4,4)}
  for(const a of anims)if(a.st!='dead'&&inV(a.x,a.z))mmDot(g,...M(a.x,a.z),2.2,'#e8c88a');
+ for(const a of seas)if(a.st!='dead'&&inV(a.x,a.z))mmDot(g,...M(a.x,a.z),a.k=='orca'?3.2:2.4,'#4ab0ff');
  for(const n of npcs)if(n.c.g.visible&&inV(n.x,n.z))mmDot(g,...M(n.x,n.z),3,'#ffffff');
  for(const q of allZ())if(q.st!='dead'&&inV(q.x,q.z))mmDot(g,...M(q.x,q.z),q.brute?4.2:3,q.brute?'#b01a10':'#ff4a3a');
  for(const p of NET.peers.values())if(p.init){const pt=inParty(p.id);if(inV(p.cx,p.cz))mmCar(g,...M(p.cx,p.cz),ang(p.ca),pt?'#7ce88a':'#c8c2b2',5);if(!p.s.in&&p.s.an!='d'&&inV(p.x,p.z))mmDot(g,...M(p.x,p.z),pt?4.5:3.5,pt?'#3ee86a':'#ffd23a')}

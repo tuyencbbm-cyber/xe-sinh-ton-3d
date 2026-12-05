@@ -1,16 +1,16 @@
 /* ---------- the fleet: the whole map has just 7 boats, all moored at the sea port (1 military patrol boat, 2 big boats, 4 speedboats).
    Online they are shared: the server says who drives each one; others may ride along as passengers. Positions are not saved. ---------- */
 const BT={
- mil:{n:'Tàu tuần tra quân sự',len:13,w:3.6,spd:17,acc:4.2,turn:.85,fuel:80,eco:1.5,tall:1,draft:1.1,deck:1.2,mg:1,cam:[14,6.5],
+ mil:{n:'Tàu tuần tra quân sự',hp:200,arm:.7,len:13,w:3.6,spd:17,acc:4.2,turn:.85,fuel:80,eco:1.5,tall:1,draft:1.1,deck:1.2,mg:1,cam:[14,6.5],
   seats:[[0,1.2,-1.3],[-1,1.2,-4],[1,1.2,-4],[0,1.2,-5.2]]},
- big:{n:'Tàu lớn',len:11,w:3.8,spd:11,acc:2.6,turn:.7,fuel:70,eco:1.3,tall:1,draft:1.1,deck:1.3,cam:[14,6.5],
+ big:{n:'Tàu lớn',hp:130,arm:.9,len:11,w:3.8,spd:11,acc:2.6,turn:.7,fuel:70,eco:1.3,tall:1,draft:1.1,deck:1.3,cam:[14,6.5],
   seats:[[0,1.3,-1.5],[-1.1,1.3,-4.2],[1.1,1.3,-4.2],[0,1.3,-4.6],[-1.1,1.3,2.3],[1.1,1.3,2.3],[-1.1,1.3,3.7],[1.1,1.3,3.7]]},
- cano:{n:'Ca nô',len:5,w:2,spd:15,acc:5,turn:1.3,fuel:30,eco:1,draft:.55,deck:.62,cam:[9,4.2],seats:[[0,.62,-.75],[0,.62,1.7]]}};
+ cano:{n:'Ca nô',hp:70,arm:1.1,len:5,w:2,spd:15,acc:5,turn:1.3,fuel:30,eco:1,draft:.55,deck:.62,cam:[9,4.2],seats:[[0,.62,-.75],[0,.62,1.7]]}};
 // moored stern-to along the quay, bows pointing out to sea
 const FLEET=[['mil','#6a7078',1752],['big','#2a6a9a',1740],['big','#c8402e',1728],['cano','#c8402e',1716],['cano','#e8b830',1710],['cano','#3a8a5a',1704],['cano','#2a6a9a',1698]]
- .map(([k,col,z],i)=>{const T_=BT[k];return{i,k,T:T_,col,home:[PORT.x1+2.4+T_.len/2,z,Math.PI/2],x:0,z:0,a:0,f:T_.fuel,v:0,vx:0,vz:0,st:0,by:0,y:WL,root:null,tur:null,muz:null,tx:0,tz:0,ta:0}});
+ .map(([k,col,z],i)=>{const T_=BT[k];return{i,k,T:T_,col,home:[PORT.x1+2.4+T_.len/2,z,Math.PI/2],x:0,z:0,a:0,f:T_.fuel,h:T_.hp,v:0,vx:0,vz:0,st:0,by:0,y:WL,root:null,tur:null,muz:null,tx:0,tz:0,ta:0}});
 const meId=()=>NET.on?NET.id:-1;
-function boatHomeSet(B){[B.x,B.z,B.a]=B.home;B.tx=B.x;B.tz=B.z;B.ta=B.a;B.f=B.T.fuel;B.v=B.vx=B.vz=0}
+function boatHomeSet(B){[B.x,B.z,B.a]=B.home;B.tx=B.x;B.tz=B.z;B.ta=B.a;B.f=B.T.fuel;B.h=B.T.hp;B.v=B.vx=B.vz=0}
 /* models: forward is +z, the hull's waterline near y=0 */
 function canoModel(col){const L=[],a=(g,c)=>L.push([g,c]);
  a(new T.BoxGeometry(2,.8,4.2).translate(0,.25,-.3),'#f2f0ea');
@@ -45,7 +45,7 @@ function fleetModel(B){const g=new T.Group(),m=pmesh(B.k=='cano'?canoModel(B.col
   const nb=new T.MeshBasicMaterial({map:txtTex('TQ-01','#6a7078','#f4efe4',256,96,60),side:T.DoubleSide});for(const s of[-1,1]){const n=new T.Mesh(new T.PlaneGeometry(1.6,.6),nb);n.position.set(s*1.82,.65,1.8);n.rotation.y=s*Math.PI/2;g.add(n)}}
  return g}
 function initFleet(){const me=meId();for(const B of FLEET){if(!B.root){B.root=fleetModel(B);scene.add(B.root);boatHomeSet(B)}
-  if(!B.by||B.by===me){if(B.by===me&&NET.on)netSend({t:'bFree',i:B.i,x:r2(B.x),z:r2(B.z),a:r2(B.a),f:Math.round(B.f)});B.by=0;if(!NET.on)boatHomeSet(B)}}P.boat=null;P.seat=0}
+  if(!B.by||B.by===me){if(B.by===me&&NET.on)netSend({t:'bFree',i:B.i,x:r2(B.x),z:r2(B.z),a:r2(B.a),f:Math.round(B.f),h:Math.round(B.h)});B.by=0;if(!NET.on)boatHomeSet(B)}}P.boat=null;P.seat=0}
 const seatPos=(B,s)=>{const q=B.T.seats[s]||B.T.seats[0],c=Math.cos(B.a),n=Math.sin(B.a);return[B.x+q[0]*c+q[2]*n,B.y+q[1],B.z-q[0]*n+q[2]*c]};
 // distance from a point to a boat's centre line
 function hullD(B,x,z){const h=B.T.len/2-.4,fx=Math.sin(B.a),fz=Math.cos(B.a),t=clamp((x-B.x)*fx+(z-B.z)*fz,-h,h);return dist(x,z,B.x+fx*t,B.z+fz*t)}
@@ -56,8 +56,10 @@ function boatBlocked(B,x,z){const T_=B.T;if(lowH(x,z)>WL-T_.draft)return 'shallo
  for(const p of BPIERS)if(dist(x,z,p.x,p.z)<p.r+T_.w/2)return 'hit';for(const f of FBOATS)if(dist(x,z,f.b.x,f.b.z)<2+T_.w/2)return 'hit';
  for(const o of FLEET)if(o!==B&&hullD(o,x,z)<o.T.w/2+T_.w/2-.3)return 'hit';return null}
 const WHY={shallow:'Nước cạn! Tàu không vào được. Sát bờ thì bấm "Lên bờ"',bridge:'Tàu quá cao, không chui qua gầm cầu được. Chỉ ca nô đi được trên sông'};
-function boatPhys(B,dt,th,st){const T_=B.T;if(B.f<=0)th=0;
- if(th)B.v+=th*(th>0?T_.acc:T_.acc*.8)*dt;B.v-=B.v*(th?.22:.6)*dt;if(B.v>T_.spd)B.v=T_.spd;if(B.v<-4)B.v=-4;
+function boatPhys(B,dt,th,st){const T_=B.T;if(B.f<=0||B.h<=0)th=0;
+ if(B.h<=0&&!boatPhys.nh){boatPhys.nh=1;msg('Tàu thủng nặng, chết máy! Dùng bộ sửa xe (Túi đồ) để vá, hoặc bơi vào bờ');setTimeout(()=>boatPhys.nh=0,6000)}
+ const vmax=T_.spd*(B.h<T_.hp*.35?.55+.45*B.h/(T_.hp*.35):1);
+ if(th)B.v+=th*(th>0?T_.acc:T_.acc*.8)*dt;B.v-=B.v*(th?.22:.6)*dt;if(B.v>vmax)B.v=vmax;if(B.v<-4)B.v=-4;
  B.a+=st*dt*T_.turn*clamp((Math.abs(B.v)+1.2)/6,0,1)*(B.v<-.3?-1:1);B.st=st;
  const fx=Math.sin(B.a),fz=Math.cos(B.a),g=Math.min(1,(B.k=='cano'?2.4:1.6)*dt);B.vx+=(fx*B.v-B.vx)*g;B.vz+=(fz*B.v-B.vz)*g;
  const ox=B.x,oz=B.z;B.x=clamp(B.x+B.vx*dt,3,WS+120);B.z=clamp(B.z+B.vz*dt,3,WS-3);
@@ -86,16 +88,18 @@ function leaveBoat(){const B=P.boat;if(!B)return;if(P.seat==0&&Math.abs(B.v)>3){
  pts.sort((p,q)=>p[0]-q[0]);
  for(const[,x,z]of pts){
   if(bridgeZone(x,z)||hAt(x,z)<WL+.05)continue;const e={x,z};let bad=false;near(x,z,o=>{if(!bad&&solid(o)&&pushOut(e,.45,o))bad=true});if(bad)continue;
-  if(P.seat==0){B.by=0;B.v=B.vx=B.vz=0;if(NET.on)netSend({t:'bFree',i:B.i,x:r2(B.x),z:r2(B.z),a:r2(B.a),f:Math.round(B.f)})}
+  if(P.seat==0){B.by=0;B.v=B.vx=B.vz=0;if(NET.on)netSend({t:'bFree',i:B.i,x:r2(B.x),z:r2(B.z),a:r2(B.a),f:Math.round(B.f),h:Math.round(B.h)})}
   P.boat=null;P.seat=0;P.x=x;P.z=z;P.a=Math.atan2(x-B.x,z-B.z);snd(.15,.3,500);return}
  msg('Xa bờ quá! Lái sát bờ hoặc cảng rồi lên bờ')}
 const atPump=B=>!!B&&dist(B.x,B.z,PL.pump.x+6,PL.pump.z)<B.T.len/2+14;
 function boatAct(){const B=P.boat;if(P.act=='fish'){stopFish('Thu cần câu');return}if(P.act)return;
  if(P.seat==0&&atPump(B)&&B.f<B.T.fuel-1){const need=B.T.fuel-B.f,cost=Math.ceil(need*.5);if(S.money<=0){msg('Không đủ tiền đổ xăng tàu ($'+cost+')');return}
   const pay=Math.min(cost,S.money),add=Math.min(need,pay/.5);S.money-=pay;B.f+=add;snd(.3,.3,600);msg('Đổ '+Math.round(add)+' lít xăng tàu: -$'+pay);return}
+ if(P.seat==0&&atPump(B)&&B.h<B.T.hp-1){const need=B.T.hp-B.h,cost=Math.ceil(need*.4);if(S.money<=0){msg('Không đủ tiền sửa tàu ($'+cost+')');return}
+  const pay=Math.min(cost,S.money),add=Math.min(need,pay/.4);S.money-=pay;B.h+=add;snd(.3,.3,500);msg('Sửa tàu: +'+Math.round(add)+' giáp, -$'+pay);return}
  if(!S.tools.rod){msg('Cần có cần câu để câu cá từ tàu');return}if(Math.abs(B.v)>2){msg('Dừng tàu lại rồi mới câu');return}
  const a=B.a+Math.PI/2;startFish({x:P.x+Math.sin(a)*(B.T.w/2+2),z:P.z+Math.cos(a)*(B.T.w/2+2)})}
-const boatActLabel=()=>{const B=P.boat;return P.seat==0&&atPump(B)&&B.f<B.T.fuel-1?'Đổ xăng tàu':S.tools.rod?'Câu cá':'Hành động'};
+const boatActLabel=()=>{const B=P.boat;return P.seat==0&&atPump(B)&&B.f<B.T.fuel-1?'Đổ xăng tàu':P.seat==0&&atPump(B)&&B.h<B.T.hp-1?'Sửa tàu':S.tools.rod?'Câu cá':'Hành động'};
 // the patrol boat's machine gun
 const _bmz=new T.Vector3();let bmgYaw=0;
 function fireBoatMG(){const B=P.boat;if(!(S.inv.mgammo>0)){msg('Hết đạn súng máy! Lục ở căn cứ quân sự, mua ở Vùng Xanh hoặc chế bằng bàn thợ');shotCd=1;return}
@@ -106,14 +110,15 @@ function fireBoatMG(){const B=P.boat;if(!(S.inv.mgammo>0)){msg('Hết đạn sú
  netEv({k:'s',p:0,x1:r2(_bmz.x),y1:r2(_bmz.y),z1:r2(_bmz.z),x2:r2(ex),y2:r2(ey),z2:r2(ez)});
  S.inv.mgammo--;shotCd=.11;flashT=.04;snd(.08,.42,1900);shake=Math.max(shake,.05)}
 const boatMG=()=>!!(P.boat&&P.seat==0&&P.boat.T.mg);
-function placeBoat(B,t){const r=B.root;r.position.set(B.x,WL-.12+Math.sin(t*1.6+B.x*.3)*.05*(B.k=='cano'?1:.6),B.z);r.rotation.set(0,B.a,0);
- r.rotateX(-clamp(B.v*.012,-.05,.14)+Math.sin(t*1.3+B.z)*.012);r.rotateZ(Math.sin(t*1.1+B.x)*.02-B.st*.05);B.y=r.position.y}
+function placeBoat(B,t){const r=B.root,wr=B.h<=0?1:B.h<B.T.hp*.35?.35:0;r.position.set(B.x,WL-.12-wr*.4+Math.sin(t*1.6+B.x*.3)*.05*(B.k=='cano'?1:.6),B.z);r.rotation.set(0,B.a,0);
+ r.rotateX(-clamp(B.v*.012,-.05,.14)+Math.sin(t*1.3+B.z)*.012-wr*.05);r.rotateZ(Math.sin(t*1.1+B.x)*.02-B.st*.05+wr*.09);B.y=r.position.y}
 function updFleet(dt){const t=performance.now()/1000,me=meId(),k=Math.min(1,dt*8);
  if(NET.bPend&&performance.now()-NET.bPend.t>4000){NET.bPend=null;msg('Không lên được tàu, thử lại nhé')}
  for(const B of FLEET){if(!B.root)continue;
   if(B.by&&B.by!==me){const ox=B.x,oz=B.z;B.x+=(B.tx-B.x)*k;B.z+=(B.tz-B.z)*k;B.a+=angd(B.ta,B.a)*k;B.v=dt>0?Math.hypot(B.x-ox,B.z-oz)/dt:0;B.st=0}
   else if(!(P.boat===B&&P.seat==0)){B.v-=B.v*Math.min(1,dt*1.5);B.vx-=B.vx*Math.min(1,dt*1.5);B.vz-=B.vz*Math.min(1,dt*1.5);B.st=0}
   placeBoat(B,t);
+  if(B.h<B.T.hp*.35&&R()<dt*(B.h<=0?5:2.5)){const h=B.T.len/2-1,bx=B.x-Math.sin(B.a)*h,bz=B.z-Math.cos(B.a)*h;sp1(bx,B.y+1.2,bz,(R()-.5)*.5,1+R(),(R()-.5)*.5,B.h<=0?'#3a3a3a':'#6a6a6a',1.3,.1,'dust')}
   if(Math.abs(B.v)>3&&R()<dt*Math.abs(B.v)*1.6){const h=B.T.len/2+.4,bx=B.x-Math.sin(B.a)*h,bz=B.z-Math.cos(B.a)*h;sp1(bx+(R()-.5)*B.T.w*.6,WL,bz+(R()-.5)*B.T.w*.6,(R()-.5)*1.5,1+R()*1.5,(R()-.5)*1.5,'#e8f4f8',.6,.09)}}
  // a passenger whose driver stepped off takes the wheel
  const B=P.boat;if(B&&P.seat>0&&!B.by){if(!NET.on){P.seat=0;B.by=me}else if(!NET.bPend){netSend({t:'bClaim',i:B.i});NET.bPend={i:B.i,t:performance.now(),take:1}}}}
@@ -122,12 +127,24 @@ function netBoats(list){if(!Array.isArray(list))return;const me=meId();
  FLEET.forEach((B,i)=>{const d=list[i],by=Array.isArray(d)?(d[4]|0):0;
   if(P.boat===B&&P.seat==0&&by!==me&&!NET.bPend){if(by)P.seat=1;else{netSend({t:'bClaim',i});NET.bPend={i,t:performance.now(),take:1}}}
   B.by=by;if(by===me)return;
-  if(Array.isArray(d)&&[d[0],d[1],d[2]].every(n=>typeof n=='number'&&isFinite(n))){B.tx=d[0];B.tz=d[1];B.ta=d[2];if(typeof d[3]=='number')B.f=clamp(d[3],0,B.T.fuel);if(!by&&P.boat!==B){B.x=B.tx;B.z=B.tz;B.a=B.ta}}
-  else if(!by&&P.boat!==B)boatHomeSet(B)});
+  if(Array.isArray(d)&&[d[0],d[1],d[2]].every(n=>typeof n=='number'&&isFinite(n))){B.tx=d[0];B.tz=d[1];B.ta=d[2];if(typeof d[3]=='number')B.f=clamp(d[3],0,B.T.fuel);if(typeof d[5]=='number')B.h=clamp(d[5],0,B.T.hp);if(!by&&P.boat!==B){B.x=B.tx;B.z=B.tz;B.a=B.ta}}
+  else if(!by&&P.boat!==B){boatHomeSet(B);if(Array.isArray(d)&&typeof d[5]=='number')B.h=clamp(d[5],0,B.T.hp)}});
  const pd=NET.bPend;if(pd){const B=FLEET[pd.i];if(B&&B.by===me){NET.bPend=null;if(P.boat===B)P.seat=0;else sit(B,0)}else if(B&&B.by){NET.bPend=null;if(!pd.take)boardBoat(B)}}}
 // a peer driving a boat moves it between the server's updates
 function peerBoat(p){const b=p.s&&p.s.bt;if(!Array.isArray(b))return null;const B=FLEET[b[0]|0];if(!B||![b[1],b[2],b[3]].every(n=>typeof n=='number'&&isFinite(n)))return null;
- if((b[4]|0)==0&&B.by===p.id){B.tx=b[1];B.tz=b[2];B.ta=b[3];if(typeof b[5]=='number')B.f=clamp(b[5],0,B.T.fuel)}return B}
-const boatNetState=()=>P.boat?[P.boat.i,r2(P.boat.x),r2(P.boat.z),r2(P.boat.a),P.seat|0,Math.round(P.boat.f)]:0;
+ if((b[4]|0)==0&&B.by===p.id){B.tx=b[1];B.tz=b[2];B.ta=b[3];if(typeof b[5]=='number')B.f=clamp(b[5],0,B.T.fuel);if(typeof b[6]=='number')B.h=clamp(b[6],0,B.T.hp)}return B}
+const boatNetState=()=>P.boat?[P.boat.i,r2(P.boat.x),r2(P.boat.z),r2(P.boat.a),P.seat|0,Math.round(P.boat.f),Math.round(P.boat.h)]:0;
+// the boat's armour: whoever drives it keeps the number; a passenger, or someone fixing a boat nobody drives, asks through the server
+const boatMine=B=>!NET.on||B.by===meId();
+function boatHull(B,d){if(boatMine(B))B.h=clamp(B.h+d,0,B.T.hp);else{if(d>0||!B.by)B.h=clamp(B.h+d,0,B.T.hp);netSend({t:'bHull',i:B.i,d:Math.round(d),h:Math.round(B.h)})}}
+// a shark or killer whale rams the hull: armour lost, the boat is shoved
+function boatHit(B,n,ax,az,who){n=Math.max(1,Math.round(n*B.T.arm));const was=B.h;boatHull(B,-n);
+ if(boatMine(B)){const k=B.k=='cano'?3:B.k=='big'?1.6:1.2;B.vx+=ax*k*n/10;B.vz+=az*k*n/10;B.a+=(R()-.5)*.012*n/B.T.arm}
+ shake=Math.max(shake,B.k=='cano'?.45:.3);snd(.35,.55,130);ftext('-'+n+' giáp',B.x,B.y+2.2,B.z,'#ffb04a');
+ for(let i=0;i<14;i++)sp1(B.x-ax*B.T.w*.5+(R()-.5),WL+.1,B.z-az*B.T.w*.5+(R()-.5),(R()-.5)*3,2+R()*3,(R()-.5)*3,'#e8f4f8',.8,.12);
+ if(boatMine(B)&&was>0&&B.h<=0)msg('Tàu thủng nặng, chết máy! Dùng bộ sửa xe (Túi đồ) để vá, hoặc bơi vào bờ');else msg(who+' húc tàu! -'+n+' giáp');}
+// the server passes on what a passenger's sea creatures did, or a repair
+function netHull(m){const B=FLEET[m.i|0];if(!B||typeof m.d!='number'||!isFinite(m.d)||!boatMine(B))return;const was=B.h;B.h=clamp(B.h+m.d,0,B.T.hp);
+ if(m.d<0&&P.boat===B){shake=Math.max(shake,.3);snd(.3,.5,140);if(was>0&&B.h<=0)msg('Tàu thủng nặng, chết máy! Dùng bộ sửa xe (Túi đồ) để vá, hoặc bơi vào bờ')}}
 // connection lost: boats others were driving stop where they are; the one I drive stays mine
 function fleetOffline(){for(const B of FLEET){if(P.boat===B&&(P.seat==0||!B.by||B.by!==-1)){B.by=-1;P.seat=0}else if(B.by)B.by=0}NET.bPend=null}

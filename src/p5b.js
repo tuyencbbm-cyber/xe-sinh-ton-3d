@@ -20,7 +20,7 @@ function reset(cd){
  for(const f of fires)if(f.m)scene.remove(f.m);for(const f of fires)makeFire(f);
  if(comp){removeChar(comp.c);comp=null}
  if(cd){const look=cd.look||randLook('m');const c=buildLook(look,{items:true});showItem(c,'gun');comp={name:cd.name,look,hp:cd.hp,x:P.x+2,z:P.z+2,a:0,cd:0,c}}
- clearAnims();removeDrop();buildTraps();initFleet();
+ clearAnims();clearSea();removeDrop();buildTraps();initFleet();
  WX={type:'clear',t:90,flash:0,bolt:6};busy=0;P.act=null;P.sit=false;deadT=0;camYaw=P.inCar?C.a:P.a;buildPlayer();
  for(const o of objs)if(o.max){o.hp=o.max;o.gone=0;refresh(o)}
 }

@@ -102,9 +102,10 @@ function wc(){
 function useItem(k){
  const it=ITEMS[k];if(!(S.inv[k]>0))return;
  if(it.place){if(k=='trap'){if(!placeTrap())return;closeMenu()}else{if(AD&&!AD.open){msg('Đang có một thùng tiếp tế chưa mở');return}closeMenu();spawnDrop(true)}S.inv[k]--;return}
- const fb=it.car=='fuel'&&!P.inCar?(P.boat||nearBoat(3)):null;
- if(fb){if(fb.f>=fb.T.fuel-1){msg('Bình xăng tàu đã đầy');return}fb.f=Math.min(fb.T.fuel,fb.f+20)}
- else if(it.car){if(!nearCar()){msg(it.car=='fuel'?'Phải ở gần xe hoặc thuyền':'Phải ở gần xe');return}if(it.car=='fuel')C.fuel=Math.min(fuelMax(),C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
+ const fb=it.car&&!P.inCar?(P.boat||nearBoat(3)):null;
+ if(fb&&it.car=='hp'){if(fb.h>=fb.T.hp-1){msg('Giáp tàu còn nguyên');return}const n=Math.round(Math.min(fb.T.hp-fb.h,Math.max(45,fb.T.hp*.4)));boatHull(fb,n);snd(.3,.3,500);S.inv[k]--;msg('Đã vá thân tàu: +'+n+' giáp');return}
+ else if(fb){if(fb.f>=fb.T.fuel-1){msg('Bình xăng tàu đã đầy');return}fb.f=Math.min(fb.T.fuel,fb.f+20)}
+ else if(it.car){if(!nearCar()){msg('Phải ở gần xe hoặc thuyền');return}if(it.car=='fuel')C.fuel=Math.min(fuelMax(),C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
  else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
  S.inv[k]--;msg(it.raw?'Đau bụng quá! Lần sau nên nướng chín trên lửa trại':it.v+': '+it.n);if(it.raw){hurtT=.3}
 }
