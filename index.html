@@ -61,6 +61,9 @@ body:not(.land) #bJump{right:150px;bottom:96px}
 #pad button.off,#lpad button.off{opacity:.45}
 #lpad{position:fixed;left:182px;bottom:22px;display:flex;gap:10px}
 #lpad button{width:58px;height:58px;border:0;border-radius:50%;font-weight:900;font-size:13px;background:rgba(40,48,58,.85);box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none;border:2px solid rgba(255,255,255,.18)}
+#xpad{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(max(16px,env(safe-area-inset-bottom)) + 262px);display:flex;gap:8px}
+#xpad button{height:42px;padding:0 13px;border-radius:21px;border:2px solid rgba(255,255,255,.2);font-weight:900;font-size:12px;color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.35);touch-action:none}
+#bNade{background:#4c5a34}#bStun{background:#6a7480}#bDet{background:#c8371f}
 #lpad button.on{background:#e0a526;color:#231a05;border-color:#fff3c0}
 #fx{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .ft{position:absolute;left:0;top:0;font-weight:900;font-size:16px;white-space:nowrap;text-shadow:0 2px 3px rgba(0,0,0,.8),0 0 1px #000}
@@ -243,6 +246,7 @@ body.short .tabs3 button{padding:6px 8px}
 <div id="jz"><div id="joy"><div id="knob"></div></div></div>
 <div id="fx"></div><div id="tbar" class="hide"><i></i></div>
 <div id="lpad"><button id="bRun">Chạy</button><button id="bSit">Ngồi</button><button id="bWpn" class="hide">Dao</button><button id="bChat" class="hide">Chat</button></div>
+<div id="xpad"><button id="bNade" class="hide">Lựu đạn</button><button id="bStun" class="hide">Choáng</button><button id="bDet" class="hide">Kích nổ C4</button></div>
 <div id="chat" aria-live="polite"></div>
 <div id="pInv" class="hide" role="alertdialog" aria-live="assertive"><b id="pInvT"></b><div><button class="btn" id="pInvN">Từ chối</button><button class="btn o" id="pInvY">Vào tổ đội</button></div></div>
 <form id="chatF" class="hide"><button type="button" id="chatCh" class="btn">Tất cả</button><input id="chatIn" maxlength="120" autocomplete="off" placeholder="Nhắn cho mọi người…" aria-label="Tin nhắn"><button class="btn o">Gửi</button></form>

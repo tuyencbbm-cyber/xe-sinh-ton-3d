@@ -74,7 +74,7 @@ const LOOT={ctn:[['cloth',.6,2,4],['can',.5,1,3],['bottle',.5,1,3],['scrap',.5,2
  crate:[['scrap',.8,1,3],['wood',.5,2,4],['jerry',.2,1,1],['kit',.15,1,1],['trap',.1,1,1]],tools:[['kit',.55,1,1],['scrap',.6,2,3],['jerry',.35,1,1],['ammo',.15,3,6]]};
 function lootCont(o){if(o.gone)return;o.gone=600+R()*300;const g=[];
  for(const[k,p,a=1,b=1]of LOOT[o.ck]||[]){if(R()>p)continue;const n=a+(R()*(b-a+1)|0);
-  if(k=='money'){S.money+=n;g.push('$'+n)}else if(GUNS[k]){if(!giveGun(k))continue;g.push(GUNS[k].n.toUpperCase())}else{add(k,n);g.push(n+' '+ITEMS[k].n.toLowerCase())}}
+  if(k=='money'){S.money+=n;g.push('$'+n)}else if(GUNS[k]){if(!giveGun(k)){if(!GUNS[k].rare)continue;const a2=GUNS[k].am,n2=a2=='mshell'?3:60;add(a2,n2);g.push(n2+' '+ITEMS[a2].n.toLowerCase());continue}g.push(GUNS[k].n.toUpperCase())}else{add(k,n);g.push(n+' '+ITEMS[k].n.toLowerCase())}}
  const y=hAt(o.x,o.z);snd(.2,.35,900);dust(o.x,y+.8,o.z,3,'#b0a090',.6);
  if(g.length){msg('Lục '+CONTN[o.ck]+': '+g.join(', '));ftext(g[0],o.x,y+2,o.z,g[0][0]=='$'?'#ffd84a':'#e8e8e8')}else msg(CONTN[o.ck][0].toUpperCase()+CONTN[o.ck].slice(1)+' trống trơn, ai đó lục trước rồi');
  if(night()&&R()<.1){spawnZ();msg('Tiếng lục lọi đã đánh thức xác sống gần đây!')}}

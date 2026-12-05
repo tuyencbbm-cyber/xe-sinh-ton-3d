@@ -98,6 +98,8 @@ function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
   if(_v.z>1||d>140){p.tag.style.display='none'}else{p.tag.style.display='';p.tag.style.transform=`translate(${(_v.x*.5+.5)*W}px,${(-_v.y*.5+.5)*H}px) translate(-50%,-100%)`;p.tag.lastChild.firstChild.style.width=clamp(+s.hp||0,0,100)+'%';p.tag.classList.toggle('dead',s.an=='d')}}}
 function netEvIn(m){const p=NET.peers.get(m.from);if(!p||!p.s||!p.c)return;const ok=n=>typeof n=='number'&&isFinite(n);
  if(m.k=='a'&&CLIP[m.an]&&!/^(Sit|Death)/.test(m.an)&&!p.s.in){if(/Melee/.test(m.an))showItem(p.c,'knife');oneA(p.c,m.an,{dur:clamp(+m.dur||0,0,3)});if(/Melee/.test(m.an)){const d=dist(p.x,p.z,fx(),fz());if(d<30)snd(.09,.16*(1-d/30),1800)}}
+ else if(m.k=='bm'&&ok(m.x)&&ok(m.z)&&ok(m.r))boomFx(m.x,m.z,clamp(m.r,2,9));
+ else if(m.k=='fl'&&ok(m.x)&&ok(m.z))flashFx(m.x,m.z);
  else if(m.k=='s'&&[m.x1,m.y1,m.z1,m.x2,m.y2,m.z2].every(ok)){shootFx(m.x1,m.y1,m.z1,m.x2,m.y2,m.z2);if(m.p&&!p.s.in){showItem(p.c,'gun');shootAnim(p.c)}const d=dist(m.x1,m.z1,fx(),fz());if(d<60)snd(.14,.5*(1-d/60),2600)}}
 
 /* zombies owned by others */

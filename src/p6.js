@@ -108,7 +108,7 @@ function update(dt){
   if(P.run&&S.energy<=5){P.run=false;msg('Mệt quá, không chạy nổi nữa')}
   if(m>.7){P.hold=(P.hold||0)+dt;P.rel=0}else if((P.rel=(P.rel||0)+dt)>.25)P.hold=0;
   const wantRun=(P.run||K.ShiftLeft||K.ShiftRight||P.hold>=2)&&m>.5&&S.energy>5&&!full;P.running=wantRun&&m>.15;
-  const sp=(S.energy<=0?2.2:wantRun?7.2:3.7)*(raining()?.92:1)*(full?.75:1)*(P.swim?.5:P.wade?.75:1);
+  const sp=(S.energy<=0?2.2:wantRun?7.2:3.7)*(raining()?.92:1)*(full?.75:1)*(P.swim?.5:P.wade?.75:1)*(curW()=='gatling'&&!P.boat?.8:1);
   if(P.running){S.energy-=dt*.7;S.water-=dt*.07;update.rd=(update.rd||0)-dt;if(update.rd<=0){update.rd=.12;dust(P.x-Math.sin(P.a)*.3,hAt(P.x,P.z)+.05,P.z-Math.cos(P.a)*.3,1,'#b8a888',.3)}}
   if(P.sit){S.energy+=dt*(nearFire(P.x,P.z)?2.2:1.3);if(S.food>30&&S.water>30)S.hp+=dt*.4}
   P.spd=m>.15?sp*m:0;
@@ -130,7 +130,7 @@ function update(dt){
  if(inp.shoot&&shotCd<=0&&busy<=0&&!P.act&&!P.sit&&!deadT&&gunW&&!P.safe&&!mgOn){
   const w=curW(),G=GUNS[w],ak=G.am;
   if(!(S.inv[ak]>0)){msg('Hết '+ITEMS[ak].n.toLowerCase()+'! Mua ở trạm xăng, Vùng Xanh, chế bằng bàn thợ, hoặc đổi vũ khí');shotCd=.8}
-  else{const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25);const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:P.a,G.rng,G.dmg,G.acc);
+  else{const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25);const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:P.a):G.mo?fireMortar(fx(),y,fz(),P.inCar?C.a:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:P.a,G.rng,G.dmg,G.acc);
    if(!P.inCar){P.a=a;aimT=.45;showItem(pl,w);gunT=1.6;shootAnim(pl)}S.inv[ak]--;shotCd=G.cd;flashT=G.fl;snd(...G.sv);shake=Math.max(shake,G.sh)}
  }
  if(!P.act&&!P.inCar){const w=handItem();if(pl.it[w]&&!pl.it[w].visible)showItem(pl,w)}
@@ -166,6 +166,7 @@ function update(dt){
  for(const q of zs){const c=q.c;
   if(q.st=='dead'){q.dt+=dt;if(q.dt>2.4)q.sink=(q.sink||0)+dt*.7;c.g.position.set(q.x,q.y-(q.sink||0),q.z);updChar(c,dt);continue}
   if(q.st=='rise'){updChar(c,dt);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;continue}
+  if(q.stun>0){q.stun-=dt;if(!c.one)loopA(c,'Idle',.5);if(R()<dt*4)sp1(q.x+(R()-.5)*.5,q.y+2.1,q.z+(R()-.5)*.5,0,.5,0,'#fff3a0',.6,.06);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt);continue}
   let tx=P.inCar?C.x:P.x,tz=P.inCar?C.z:P.z,tgt='p';
   if(comp&&!P.inCar&&dist(q.x,q.z,comp.x,comp.z)<dist(q.x,q.z,tx,tz)){tx=comp.x;tz=comp.z;tgt='c'}
   const zp=zPeer(q.x,q.z);if(zp&&zp[3]<dist(q.x,q.z,tx,tz)){tx=zp[1];tz=zp[2];tgt='r';q.rp=zp[0]}

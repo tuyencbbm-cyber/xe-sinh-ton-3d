@@ -46,7 +46,7 @@ const ic=k=>`<div class="ic">${SVGI[k]||ICO[k]||'📦'}</div>`;
 const TABN={inv:'Túi đồ',craft:'Chế tạo',van:'Nhà xe',shop:'Cửa hàng',arms:'Vũ khí · Vùng Xanh',cars:'Đại lý xe · Vùng Xanh',set:'Cài đặt'};
 const ST=[['hp','Máu','#e5484d'],['food','No bụng','#e8932b'],['water','Nước','#3d9be0'],['energy','Năng lượng','#9b7be0'],['pee','Buồn vệ sinh','#d8b93a']];
 const mbar=(n,v,mx,c)=>`<div class="stat"><b>${n}<span>${v|0}${mx!=100?'/'+mx:''}</span></b><i><u style="width:${clamp(v/mx*100,0,100)}%;background:${c}"></u></i></div>`;
-function effTxt(it){if(it.place)return it===ITEMS.trap?'Đặt xuống đất, đâm zombie 6 lần':'Gọi thùng tiếp tế thả dù gần bạn';return it.u?Object.entries(it.u).filter(([a])=>a!='pee').map(([a,b])=>(b>0?'+':'')+b+' '+({food:'no',water:'nước',energy:'năng lượng',hp:'máu'})[a]).join(', '):it.car=='fuel'?'+20 lít xăng (gần xe)':it.car?'+45 thân xe (gần xe)':'Nguyên liệu'}
+function effTxt(it){if(it.place)return it.x||(it===ITEMS.trap?'Đặt xuống đất, đâm zombie 6 lần':'Gọi thùng tiếp tế thả dù gần bạn');return it.u?Object.entries(it.u).filter(([a])=>a!='pee').map(([a,b])=>(b>0?'+':'')+b+' '+({food:'no',water:'nước',energy:'năng lượng',hp:'máu'})[a]).join(', '):it.car=='fuel'?'+20 lít xăng (gần xe)':it.car?'+45 thân xe (gần xe)':'Nguyên liệu'}
 function renderMenu(){
  if(!P.safe&&(tab=='arms'||tab=='cars'))tab='inv';
  for(const b of document.querySelectorAll('#tabs [data-tab]')){b.classList.toggle('on',b.dataset.tab==tab);if(b.dataset.tab=='arms'||b.dataset.tab=='cars')b.classList.toggle('hide',!P.safe)}
@@ -57,7 +57,7 @@ function renderMenu(){
   const w=curW();
   h+=`<h3>Vũ khí</h3><div class="grid"><div class="card ${w=='knife'?'on':''}">${ic(S.tools.bat?'bat':'knife')}<div class="t"><b>${S.tools.bat?'Gậy đinh':'Dao găm'}</b><small>Cận chiến, không cần đạn${S.tools.bat?', đánh mạnh':''}</small></div>${w=='knife'?'<span class="chip y">Đang cầm</span>':'<button class="btn" data-a="wpn:knife">Cầm</button>'}</div>`;
   for(const k of GUNK){const G=GUNS[k];h+=S.tools[k]?`<div class="card ${w==k?'on':''}">${ic(k)}<div class="t"><b>${G.n}</b><small>Còn ${S.inv[G.am]||0} ${ITEMS[G.am].n.toLowerCase()}</small></div>${w==k?'<span class="chip y">Đang cầm</span>':`<button class="btn" data-a="wpn:${k}">Cầm</button>`}</div>`
-   :`<div class="card dim">${ic(k)}<div class="t"><b>${G.n}</b><small>Chưa có · ${k=='gun'||k=='shotgun'?'trạm xăng hoặc ':''}Vùng Xanh</small></div></div>`}
+   :`<div class="card dim">${ic(k)}<div class="t"><b>${G.n}</b><small>Chưa có · ${G.rare?'hiếm, chỉ lục được ở căn cứ quân sự':(k=='gun'||k=='shotgun'?'trạm xăng hoặc ':'')+'Vùng Xanh'}</small></div></div>`}
   h+='</div>';
   const ks=Object.keys(ITEMS).filter(k=>S.inv[k]>0),use=ks.filter(k=>ITEMS[k].v),mat=ks.filter(k=>!ITEMS[k].v);
   h+='<h3>Đồ dùng</h3>';

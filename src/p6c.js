@@ -24,7 +24,7 @@ function buildItems2(){
  ITEMG.sniper=()=>{const g=new T.Group(),m=gm(0,'#3a4a34',{metalness:.3}),k=gm(0,'#16181c');RB(.09,.12,.55,0,.19,.2,m,g);CY(.022,1,0,.21,.95,k,g);CY(.045,.42,0,.33,.2,k,g);RB(.03,.08,.03,0,.27,.08,k,g);RB(.03,.08,.03,0,.27,.32,k,g);RB(.08,.16,.46,0,.14,-.25,m,g,-.1);RB(.06,.15,.08,0,.06,.04,k,g,-.3);for(const s of[-1,1]){const b=RB(.015,.25,.015,s*.05,.08,.68,k,g);b.rotation.z=s*.35}return fin(g)};
  ITEMG.shotgun=()=>{const g=new T.Group();const b=new T.Mesh(new T.CylinderGeometry(.035,.035,.95,8),STD('#2e3136',{metalness:.6,roughness:.3}));b.rotation.x=Math.PI/2;b.position.set(0,.2,.45);g.add(b);const p=new T.Mesh(new RoundedBoxGeometry(.1,.12,.32,2,.03),STD('#6a4630'));p.position.set(0,.16,.25);g.add(p);const s=new T.Mesh(new RoundedBoxGeometry(.09,.16,.4,2,.03),STD('#6a4630'));s.position.set(0,.08,-.15);s.rotation.x=-.2;g.add(s);g.traverse(o=>{if(o.isMesh)o.castShadow=true});g.rotation.set(-.35,1.89,0,"YXZ");/* hand slot: +x points forward in the aim pose */return g};
 }
-function addHandItems(c){if(!c.hand)return;for(const k of['rod','bat','shotgun','smg','rifle','sniper']){if(c.it[k]||!ITEMG[k])continue;const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}}
+function addHandItems(c){if(!c.hand)return;for(const k of['rod','bat','shotgun','smg','rifle','sniper','gatling','mortar','grenade']){if(c.it[k]||!ITEMG[k])continue;const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}}
 
 /* ---------- wildlife ---------- */
 const ANI={deer:{n:'Hươu',hp:40,run:8.6,walk:1.4,scare:17,meat:[2,3],hide:[1,2]},rabbit:{n:'Thỏ',hp:10,run:7.2,walk:1.1,scare:9,meat:[1,1],hide:[0,1]},boar:{n:'Lợn rừng',hp:75,run:6.4,walk:1.2,scare:0,agg:1,meat:[3,4],hide:[1,2]}};
@@ -119,5 +119,5 @@ function fireShotgun(x,y,z,a){let near=null,bd=15;for(const q of allT()){if(q.st
  return aa}
 
 /* ---------- per-frame hook ---------- */
-function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updFish(dt);updDrop(dt);updTraps(dt)}
+function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updMil(dt);updFish(dt);updDrop(dt);updTraps(dt)}
 function labelOf(o){if(o.t=='cont')return'Lục '+CONTN[o.ck];if(o.t=='pond')return o.sea?(S.tools.rod?'Câu cá biển':'Nước biển mặn'):S.tools.rod&&S.water>=70?'Câu cá':'Uống nước';return LABEL[o.t]}
