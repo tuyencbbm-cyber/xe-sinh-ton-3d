@@ -126,6 +126,17 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Không vẽ vật đã chìm hẳn trong sương mù, cũng không vẽ người và zombie ở xa: trên điện thoại quá 150 m (mức Trung bình), 110 m (Thấp), 200 m (Cao).
   - Không vẽ người hay vật đang ở sau lưng camera.
 
+## Chạy thử
+
+Nút **Chạy thử** ở màn hình chính vào thẳng game (chơi một mình) với một nhân vật có sẵn toàn bộ đồ, để thử nhanh mọi thứ:
+
+- Mọi vật phẩm (đồ ăn, nước, thuốc, nguyên liệu, đạn các loại, lựu đạn, pháo choáng, mìn, C4, bẫy, pháo sáng, can xăng, bộ sửa chữa), mỗi thứ từ 10 đến 999 tùy loại.
+- Mọi súng (kể cả Gatling và súng cối) và công cụ (rìu, cuốc, cần câu, gậy đinh, áo khoác da). Có sẵn 99.999 đô.
+- Đủ 4 xe nhà, toàn bộ nội thất và đồ độ, xe đầy xăng và đầy thân xe.
+- Xe tăng, máy bay chiến đấu và máy bay nhỏ đỗ ở bãi trống gần điểm xuất phát (xem trên bản đồ nhỏ).
+
+Chế độ này không lưu gì: bản lưu của **Chơi tiếp** vẫn giữ nguyên, thoát ra là mất nhân vật thử.
+
 ## Chơi trực tuyến
 
 Chế độ nhiều người chơi cần một máy chủ nhỏ (`server/server.js`, Node.js). Máy chủ này vừa phục vụ trang game vừa kết nối người chơi với nhau qua WebSocket.

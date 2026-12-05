@@ -1,6 +1,6 @@
 
 /* ---------- state ---------- */
-let S,P,C,zs=[],drops=[],fires=[],comp=null,WX,pl=null,npcs=[],running=false,paused=false,tab='inv',camYaw=0,camPit=0,busy=0,busy0=1,wcKind='';
+let S,P,C,zs=[],drops=[],fires=[],comp=null,WX,pl=null,npcs=[],running=false,paused=false,tab='inv',camYaw=0,camPit=0,TESTM=false,busy=0,busy0=1,wcKind='';
 let curTg=null,shotCd=0,actCd=0,zsp=0,flashT=0,hurtT=0,shake=0,hudT=0,mmT=0,saveT=0,aimT=0,gunT=0,deadT=0;
 function mkNpcs(){for(const n of npcs)removeChar(n.c);npcs=[];const r=rng(77),pk=a=>a[r()*a.length|0];
  stations.forEach((s,i)=>{const look=randLook(r()<.5?'m':'f',r,false),c=buildLook(look);npcs.push({name:KEEPN[i],kind:'keep',look,x:s.x+9,z:s.z+1.8,a:Math.PI,c,q:null,emo:3+r()*5})});
@@ -30,7 +30,7 @@ function reset(cd){
  for(const o of objs)if(o.max){o.hp=o.max;o.gone=0;refresh(o)}
 }
 const carMax=()=>vt().hp+(S.furn.armor?100:0);
-function save(){if(!S||S.hp<=0)return;store.set('xesinhton4',JSON.stringify({S,P:P.boat?{x:PORT.x1-4,z:clamp(P.boat.z,PORT.z0+4,PORT.z1-4),a:P.a,inCar:false}:{x:P.x,z:P.z,a:P.a,inCar:P.inCar},C,fires:fires.map(f=>({x:f.x,z:f.z,life:f.life})),comp:comp?{name:comp.name,look:comp.look,hp:comp.hp}:null}))}
+function save(){if(!S||S.hp<=0||TESTM)return;store.set('xesinhton4',JSON.stringify({S,P:P.boat?{x:PORT.x1-4,z:clamp(P.boat.z,PORT.z0+4,PORT.z1-4),a:P.a,inCar:false}:{x:P.x,z:P.z,a:P.a,inCar:P.inCar},C,fires:fires.map(f=>({x:f.x,z:f.z,life:f.life})),comp:comp?{name:comp.name,look:comp.look,hp:comp.hp}:null}))}
 function load(){try{const d=JSON.parse(store.get('xesinhton4'));if(!d||!d.S)return false;S=d.S;P=d.P;C=d.C;fires=d.fires||[];if(!S.char.face)S.char=Object.assign({},LOOKDEF[S.char.g=='f'?'f':'m'],{name:S.char.name});if(!S.wpn){S.tools.gun=1;S.wpn='gun'}P.jy=0;P.vy=0;P.act=null;reset(d.comp);return true}catch(e){return false}}
 
 /* ---------- audio ---------- */
