@@ -197,14 +197,13 @@ function buildLandmarks(){
    for(const hu of[-5.5,5.5]){const v=cv(hu),sl=-14*hu/676,phi=-Math.atan(sl),in_=hu<0?1:-1,H=[];
     const hb=(g,c)=>H.push([g,c]),hBM=(a,b,r,c)=>{const dx=b[0]-a[0],dy_=b[1]-a[1],dz=b[2]-a[2],l=Math.hypot(dx,dy_,dz),g=new T.CylinderGeometry(r,r*1.05,l,8);
      g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx/l,dy_/l,dz/l)));hb(g.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2),c);hb(new T.SphereGeometry(r,8,6).translate(...b),c)};
-    hBM([0,-.5,-5.2],[0,5,-3.4],1.7,MS);hb(new T.SphereGeometry(1.8,10,8).scale(1.1,.6,1.2).translate(0,5.3,-2.7),MS);hb(new T.BoxGeometry(3.8,1,3.2).translate(0,5.5,-2),MS);
-    hb(new T.SphereGeometry(1.6,8,6).scale(1.2,.4,1).translate(0,.1,-5.2),MO);
+    const oy=dy-6.6;hBM([0,-.5,-5.6],[0,5+oy,-3.4],1.75,MS);hb(new T.SphereGeometry(1.6,8,6).scale(1.2,.4,1).translate(0,.1,-5.6),MO);const n0=H.length;hb(new T.SphereGeometry(1.8,10,8).scale(1.1,.6,1.2).translate(0,5.3,-2.7),MS);hb(new T.BoxGeometry(3.8,1,3.2).translate(0,5.5,-2),MS);
     for(const[fx,ln]of[[-1.35,.85],[-.45,1],[.45,1],[1.35,.8]]){const a=[fx,5.6,-.5],b=[fx,5.65,1.95*ln+.1],c=[fx,6.6,2.35],d=[fx*.95,7.35,2.05];hBM(a,b,.42,MS);hBM(b,c,.4,MS);hBM(c,d,.36,fx>0?MO:MS)}
     hBM([in_*1.9,5.4,-3],[in_*2.35,6.2,-1.8],.5,MS);hBM([in_*2.35,6.2,-1.8],[in_*2.2,7.1,-1.2],.44,MS);
-    for(const[g,c]of H)add(g.rotateY(phi).translate(hu,0,v),c)}
+    for(let i=n0;i<H.length;i++)H[i][0].translate(0,oy,0);for(const[g,c]of H)add(g.rotateY(phi).translate(hu,0,v),c)}
    // flowers and a little stone landing on each mound
-   for(const sd of[-1,1]){B(6,.1,6,sd*31,6.5,0,'#c9c0ae');const r=rng(SEED+(sd>0?71:73));for(let k=0;k<14;k++){const a=r()*6.28,d=3.6+r()*4;B(.9,.35,.9,sd*31+Math.cos(a)*d,6.6,Math.sin(a)*d,['#e85a9a','#b85ad0','#f0c040','#f4f2ea'][k%4])}}
-   sign('CẦU VÀNG','#d4a83a','#3a2416',3,.6,31,7.6,3.2,0,512)}
+   for(const sd of[-1,1]){B(7,.1,7,sd*31,dy-.12,0,'#c9c0ae');const r=rng(SEED+(sd>0?71:73));for(let k=0;k<14;k++){const a=r()*6.28,d=3.6+r()*4;B(.9,.35,.9,sd*31+Math.cos(a)*d,dy-.02,Math.sin(a)*d,['#e85a9a','#b85ad0','#f0c040','#f4f2ea'][k%4])}}
+   sign('CẦU VÀNG','#d4a83a','#3a2416',3,.6,31,dy+1,3.2,0,512)}
   // donation boxes and stall baskets
   for(const o of objs)if(o.t=='cont'&&(o.ck=='lmdon'||o.ck=='stall')&&dist(o.x,o.z,L.x,L.z)<L.r+10){const y=hAt(o.x,o.z);
    if(o.ck=='lmdon'){B(.7,.85,.5,o.x,y+.42,o.z,'#8a1e1e',0,wadd);B(.74,.08,.54,o.x,y+.88,o.z,'#d9b040',0,wadd);B(.3,.05,.05,o.x,y+.92,o.z,'#2a1a14',0,wadd)}

@@ -29,6 +29,14 @@ const inSafe=(x,z,m=0)=>dist(x,z,SZ.x,SZ.z)<SZ.r+m;
 const LMK=[],LMD=[];
 const lmL=(L,x,z)=>{const dx=x-L.x,dz=z-L.z;return[dx*L.c-dz*L.s,dx*L.s+dz*L.c]};
 const inLmk=(x,z,m=0)=>LMK.find(L=>dist(x,z,L.x,L.z)<L.r+m)||null;
+// the mountains of the Golden Bridge (Bà Nà): a shoulder under each end of the deck with a flat landing, steep towards the valley under the
+// bridge, and rocky peaks behind and to the sides; they sink away near the river behind and the road in front. Height above the site's ground
+const CVPK=[[54,-32,46,48],[16,-30,26,28],[94,-4,40,42],[-68,26,26,32],[-26,-20,16,18],[34,-64,30,30],[72,42,18,24],[-40,56,14,20]];
+function cvMtn(L,u,v,x,z){const dy=L.dy;let m=0,p=0;
+ for(const sd of[-1,1]){const du=sd*u-31,ex=du<0?-du:du*.5,ez=v>0?v*.9:-v*.35,e=Math.hypot(ex,ez);m=Math.max(m,(dy-.15)*(1-smooth(6,6+dy*1.6,e)))}
+ for(const[pu,pv,H,r]of CVPK){const e=dist(u,v,pu,pv);if(e<r)p=Math.max(p,H*(1-smooth(0,r,e))**1.2*(.78+.44*vnoise(x,z,21)))}if(p>3)p+=(vnoise(x+300,z,7)-.5)*Math.min(5,p*.25)+Math.abs(vnoise(x,z+300,15)-.5)*Math.min(8,p*.3);
+ const re=riverE(x,z),rd=roadD(x,z);return Math.max(m*smooth(6,22,re),p*smooth(10,48,re))*smooth(13,46,rd)}
+const lmMtnH=(x,z)=>{for(const L of LMK)if(L.cv&&dist(x,z,L.x,L.z)<140){const[u,v]=lmL(L,x,z);return cvMtn(L,u,v,x,z)}return 0};
 // raised walkways (Thê Húc and the Golden Bridge): their height, or -1e9 off them
 function lmDeck(x,z){for(const D of LMD){if(x<D.x0||x>D.x1||z<D.z0||z>D.z1)continue;const[u,v]=lmL(D.L,x,z),y=D.f(u,v);if(y>-1e8)return y}return -1e9}
 function safePush(e,m=1){const dx=e.x-SZ.x,dz=e.z-SZ.z,d=Math.hypot(dx,dz),R_=SZ.r+m;if(d>=R_)return false;const k=d>.01?R_/d:0;if(k){e.x=SZ.x+dx*k;e.z=SZ.z+dz*k}else e.x=SZ.x+R_;return true}
@@ -150,12 +158,12 @@ function rawH(x,z,walk=true){
  for(const y of yards){const d=dist(x,z,y.x,y.z);if(d<34)h=lerp(h,.2,1-smooth(18,34,d))}
  for(const t of towns){const k=rectD(x,z,t);if(k<16)h*=smooth(0,16,k)}
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
- for(const L of LMK){const d=dist(x,z,L.x,L.z);if(d>L.r+46)continue;
+ for(const L of LMK){const d=dist(x,z,L.x,L.z);if(d>(L.cv?140:L.r+46))continue;
   if(L.k!='hoguom'&&d<L.r+20)h=lerp(h,L.h,1-smooth(L.r,L.r+18,d));
   for(const I of L.isl){const e=dist(x,z,I.x,I.z);if(e<I.r+3)h=Math.max(h,lerp(-1.7,I.top,1-smooth(I.r-1.5,I.r+3,e)))}
   if(L.pads.length||L.cv){const[u,v]=lmL(L,x,z);
    for(const[u0,u1,v0,v1,dh]of L.pads){const k=Math.max(u0-u,u-u1,v0-v,v-v1);if(k<2)h=Math.max(h,L.h+dh*(1-smooth(0,2,k)))}
-   if(L.cv)for(const sd of[-1,1]){const e=dist(u,v,sd*31,0);if(e<24)h=Math.max(h,lerp(h,L.h+6.45,1-smooth(9,23,e)))}}}
+   if(L.cv)h=Math.max(h,L.h+cvMtn(L,u,v,x,z))}}
  if(x>OLD){const s=x-coastX(z);if(s>-48){h=lerp(h,.35,smooth(-48,-14,s));if(s>-14)h=Math.min(h,.35-(s+14)*.05-Math.max(0,s)*.06);h=Math.max(h,-8)}}
  {const k=Math.max(BASE.x0-x,x-BASE.x1,BASE.z0-z,z-BASE.z1,0);if(k<22)h=lerp(BASE.y,h,smooth(0,22,k))}
  {const k=Math.max(MINE.x0-x,x-MINE.x1,MINE.z0-z,z-MINE.z1,0);if(k<22)h=lerp(MINE.y,h,smooth(0,22,k))}
@@ -174,7 +182,7 @@ function rawH(x,z,walk=true){
    for(const[u,v,r,top]of[[0,13.5,7.5,.55],[-4,-6,2.6,.45]]){const[x,z]=W(u,v);L.isl.push({x,z,r,top})}
    // Thê Húc: the red arched bridge from the shore out to Ngọc Sơn island
    LMD.push({L,f:(u,v)=>Math.abs(u)<1.25&&v>19.5&&v<38.5?L.h+.35+1.25*Math.sin(Math.PI*clamp((v-19.5)/19,0,1)):-1e9})}
-  if(L.k=='cauvang'){L.cv=u=>7*(1-Math.min(1,(u/26)**2));L.dy=6.6;
+  if(L.k=='cauvang'){L.cv=u=>7*(1-Math.min(1,(u/26)**2));L.dy=11;
    LMD.push({L,f:(u,v)=>Math.abs(u)<29&&Math.abs(v-L.cv(u))<1.75?L.h+L.dy:-1e9})}
   if(L.k=='thapcham')L.pads.push([-11,11,-9,6,1])}
  for(const D of LMD){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const u of[-30,30])for(const v of[-3,40]){const[x,z]=D.L.W(u,v);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}Object.assign(D,{x0,x1,z0,z1})}

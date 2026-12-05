@@ -93,13 +93,14 @@ function buildWorld(){
  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(240,244,255,1)');gr.addColorStop(.32,'rgba(225,232,255,1)');gr.addColorStop(.38,'rgba(170,190,255,.35)');gr.addColorStop(1,'rgba(120,150,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);g.fillStyle='rgba(180,186,205,.55)';for(const[x,y,r]of[[54,52,7],[72,70,9],[60,78,5],[76,50,4]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;moon=new T.Sprite(new T.SpriteMaterial({map:t,fog:false,depthWrite:false,transparent:true}));moon.scale.set(90,90,1);scene.add(moon)}
  // terrain
  {const SZ=WS+900,N=mobile?310:430,gg=new T.PlaneGeometry(SZ,SZ,N,N);gg.rotateX(-Math.PI/2);const p=gg.attributes.position,col=new Float32Array(p.count*3),c=new T.Color();
-  const c1=new T.Color('#24561a'),c2=new T.Color('#4a8226'),cd=new T.Color('#7a8034'),cr=new T.Color('#8f7a58'),cs=new T.Color('#d8c690'),co=new T.Color('#8a9a50'),cdk=new T.Color('#3e6a2c');
+  const cMt=new T.Color('#7f7d6c'),cMt2=new T.Color('#5d6a46'),c1=new T.Color('#24561a'),c2=new T.Color('#4a8226'),cd=new T.Color('#7a8034'),cr=new T.Color('#8f7a58'),cs=new T.Color('#d8c690'),co=new T.Color('#8a9a50'),cdk=new T.Color('#3e6a2c');
   for(let i=0;i<p.count;i++){const x=p.getX(i)+WS/2,z=p.getZ(i)+WS/2,h=x>=0&&z>=0&&x<=WS&&z<=WS&&!isNew(x,z)&&lmDeck(x,z)<-1e8?hAt(x,z):rawH(x,z,false);p.setY(i,h);
    const n=vnoise(x,z,52)*.6+vnoise(x,z,13)*.4;c.copy(c1).lerp(c2,n);const dn=vnoise(x+500,z,80);if(dn>.6)c.lerp(cd,(dn-.6)*2);
    const fo=vnoise(x+50,z-90,170);if(fo>.55)c.lerp(cdk,(fo-.55)*1.8);
    const rd=roadD(x,z);if(x>-5&&z>-5&&x<WS+5&&z<WS+5&&rd<14)c.lerp(cr,clamp((14-rd)/5,0,1)*.9);
    if(inStation(x,z,3))c.lerp(cr,.6);if(inYard(x,z,2))c.lerp(new T.Color('#6a6a48'),.5);
    if(h<-.15)c.lerp(cs,clamp(-h*1.4,0,1));if(x>OLD){const sb=x-coastX(z);if(sb>-50)c.lerp(cs,smooth(-50,-26,sb)*.9)}if(isNew(x,z)&&riverE(x,z)<4)c.lerp(cs,.55);
+   {const m=lmMtnH(x,z);if(m>4)c.lerp(vnoise(x,z,9)>.4?cMt:cMt2,smooth(4,18,m)*.85)}
    if(x<0||z<0||z>WS)c.lerp(co,.5);
    col.set([c.r,c.g,c.b],i*3)}
   gg.setAttribute('color',new T.BufferAttribute(col,3));gg.computeVertexNormals();

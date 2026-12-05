@@ -74,7 +74,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Chợ Bến Thành**: **vào được bên trong**, tháp đồng hồ trên cổng chính, mái che khuất khi vào trong, các dãy sạp hàng có mái bạt màu; **lục sạp hàng** được đồ hộp, nước, vải, quả rừng, tiền
     - **Nhà thờ Đức Bà**: gạch đỏ, hai tháp chuông mái nhọn có thánh giá, cửa sổ hoa hồng, **vào được bên trong** với các dãy ghế và bàn thờ; tượng Đức Mẹ giữa quảng trường
     - **Chùa Thiên Mụ**: tháp Phước Duyên bảy tầng bát giác, lầu chuông, nhà bia, cổng tam quan và **chánh điện vào được bên trong** (cửa trước và hai cửa hông; tượng Phật trên tòa sen, chuông, trống, bồ đoàn, đèn lồng, hòm công đức)
-    - **Cầu Vàng**: cây cầu vàng uốn cong cao gần 7 m nối hai gò đồi trồng hoa, đỡ bởi **hai bàn tay đá khổng lồ** phủ rêu; đi bộ hay chạy xe qua cầu được
+    - **Cầu Vàng**: giữa vùng núi đá cao 25–45 m (kiểu Bà Nà), cây cầu vàng uốn cong cao 11 m vắt qua thung lũng, nối hai vai núi có bãi đáp trồng hoa, đỡ bởi **hai bàn tay đá khổng lồ** phủ rêu vươn lên từ đáy thung lũng; leo dốc từ phía đường lên hai đầu cầu, đi bộ hay chạy xe qua cầu được
     - **Tháp Bà Po Nagar**: nền gạch cao, tháp chính nhiều tầng và hai tháp nhỏ kiểu Chăm, hàng cột gạch của tiền đình phía trước
     - **Zombie lảng vảng quanh các địa danh** cả ngày lẫn đêm: tới gần là chúng trồi lên từng tốp quanh khu đó (cả bên trong chợ và nhà thờ), ban đêm đông hơn. Ban ngày chúng không bị nắng đốt khi còn quanh địa danh, chỉ cháy khi đuổi theo bạn ra xa. Hạ chúng rơi nhiều tiền hơn zombie thường
     - Các đền, chùa, nhà thờ có **hòm công đức** lục được tiền, đôi khi vàng cục. Bản đồ lớn và bản đồ nhỏ ghi tên các địa danh (🏛), chạm vào tên trên bản đồ lớn để dẫn đường tới
