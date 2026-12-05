@@ -26,7 +26,7 @@ function toggleCar(){
  {const nb=nearBoat();if(!P.inCar&&nb&&!(dist(P.x,P.z,C.x,C.z)<4)){boardBoat(nb);return}}
  if(P.inCar){if(Math.abs(C.v)>3){msg('Dừng xe lại đã!');return}P.inCar=false;P.x=C.x+Math.cos(C.a)*2.4;P.z=C.z-Math.sin(C.a)*2.4;P.a=C.a;if(comp){comp.x=C.x-Math.cos(C.a)*2.4;comp.z=C.z+Math.sin(C.a)*2.4}snd(.15,.3,500);return}
  if(dist(P.x,P.z,C.x,C.z)>5){msg('Đến gần xe để lên xe');return}
- if(C.hp<=0){msg('Xe hỏng nặng! Dùng bộ sửa xe trước');return}
+ if(C.hp<=0){msg('Xe hỏng nặng! Dùng bộ sửa chữa trước');return}
  P.sit=false;P.act=null;P.jy=0;P.vy=0;pl.one=null;showItem(pl,null);P.inCar=true;snd(.15,.3,500);
 }
 function standUp(){if(!P.sit||P.act=='stand')return;P.act='stand';oneA(pl,'Sit_Floor_StandUp',{dur:.85,onEnd:()=>{P.sit=false;P.act=null}})}

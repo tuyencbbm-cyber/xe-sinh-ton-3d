@@ -57,7 +57,7 @@ function boatBlocked(B,x,z){const T_=B.T;if(lowH(x,z)>WL-T_.draft)return 'shallo
  for(const o of FLEET)if(o!==B&&hullD(o,x,z)<o.T.w/2+T_.w/2-.3)return 'hit';return null}
 const WHY={shallow:'Nước cạn! Tàu không vào được. Sát bờ thì bấm "Lên bờ"',bridge:'Tàu quá cao, không chui qua gầm cầu được. Chỉ ca nô đi được trên sông'};
 function boatPhys(B,dt,th,st){const T_=B.T;if(B.f<=0||B.h<=0)th=0;
- if(B.h<=0&&!boatPhys.nh){boatPhys.nh=1;msg('Tàu thủng nặng, chết máy! Dùng bộ sửa xe (Túi đồ) để vá, hoặc bơi vào bờ');setTimeout(()=>boatPhys.nh=0,6000)}
+ if(B.h<=0&&!boatPhys.nh){boatPhys.nh=1;msg('Tàu thủng nặng, chết máy! Dùng bộ sửa chữa (Túi đồ) để vá, hoặc bơi vào bờ');setTimeout(()=>boatPhys.nh=0,6000)}
  const vmax=T_.spd*(B.h<T_.hp*.35?.55+.45*B.h/(T_.hp*.35):1);
  if(th)B.v+=th*(th>0?T_.acc:T_.acc*.8)*dt;B.v-=B.v*(th?.22:.6)*dt;if(B.v>vmax)B.v=vmax;if(B.v<-4)B.v=-4;
  B.a+=st*dt*T_.turn*clamp((Math.abs(B.v)+1.2)/6,0,1)*(B.v<-.3?-1:1);B.st=st;
@@ -142,9 +142,9 @@ function boatHit(B,n,ax,az,who){n=Math.max(1,Math.round(n*B.T.arm));const was=B.
  if(boatMine(B)){const k=B.k=='cano'?3:B.k=='big'?1.6:1.2;B.vx+=ax*k*n/10;B.vz+=az*k*n/10;B.a+=(R()-.5)*.012*n/B.T.arm}
  shake=Math.max(shake,B.k=='cano'?.45:.3);snd(.35,.55,130);ftext('-'+n+' giáp',B.x,B.y+2.2,B.z,'#ffb04a');
  for(let i=0;i<14;i++)sp1(B.x-ax*B.T.w*.5+(R()-.5),WL+.1,B.z-az*B.T.w*.5+(R()-.5),(R()-.5)*3,2+R()*3,(R()-.5)*3,'#e8f4f8',.8,.12);
- if(boatMine(B)&&was>0&&B.h<=0)msg('Tàu thủng nặng, chết máy! Dùng bộ sửa xe (Túi đồ) để vá, hoặc bơi vào bờ');else msg(who+' húc tàu! -'+n+' giáp');}
+ if(boatMine(B)&&was>0&&B.h<=0)msg('Tàu thủng nặng, chết máy! Dùng bộ sửa chữa (Túi đồ) để vá, hoặc bơi vào bờ');else msg(who+' húc tàu! -'+n+' giáp');}
 // the server passes on what a passenger's sea creatures did, or a repair
 function netHull(m){const B=FLEET[m.i|0];if(!B||typeof m.d!='number'||!isFinite(m.d)||!boatMine(B))return;const was=B.h;B.h=clamp(B.h+m.d,0,B.T.hp);
- if(m.d<0&&P.boat===B){shake=Math.max(shake,.3);snd(.3,.5,140);if(was>0&&B.h<=0)msg('Tàu thủng nặng, chết máy! Dùng bộ sửa xe (Túi đồ) để vá, hoặc bơi vào bờ')}}
+ if(m.d<0&&P.boat===B){shake=Math.max(shake,.3);snd(.3,.5,140);if(was>0&&B.h<=0)msg('Tàu thủng nặng, chết máy! Dùng bộ sửa chữa (Túi đồ) để vá, hoặc bơi vào bờ')}}
 // connection lost: boats others were driving stop where they are; the one I drive stays mine
 function fleetOffline(){for(const B of FLEET){if(P.boat===B&&(P.seat==0||!B.by||B.by!==-1)){B.by=-1;P.seat=0}else if(B.by)B.by=0}NET.bPend=null}

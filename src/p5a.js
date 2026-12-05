@@ -1,5 +1,5 @@
 /* ---------- data ---------- */
-const ITEMS={wood:{n:'Gỗ'},stone:{n:'Đá'},berry:{n:'Quả mọng',u:{food:8,water:3},v:'Ăn'},can:{n:'Đồ hộp',u:{food:40},v:'Ăn'},bottle:{n:'Chai nước',u:{water:40,pee:12},v:'Uống'},soup:{n:'Súp nóng',u:{food:45,water:15,energy:12,pee:6},v:'Ăn'},scrap:{n:'Sắt vụn'},cloth:{n:'Vải'},ammo:{n:'Đạn súng lục'},bandage:{n:'Băng gạc',u:{hp:35},v:'Băng bó'},jerry:{n:'Can xăng',car:'fuel',v:'Đổ xăng'},kit:{n:'Bộ sửa xe',car:'hp',v:'Sửa xe'},
+const ITEMS={wood:{n:'Gỗ'},stone:{n:'Đá'},berry:{n:'Quả mọng',u:{food:8,water:3},v:'Ăn'},can:{n:'Đồ hộp',u:{food:40},v:'Ăn'},bottle:{n:'Chai nước',u:{water:40,pee:12},v:'Uống'},soup:{n:'Súp nóng',u:{food:45,water:15,energy:12,pee:6},v:'Ăn'},scrap:{n:'Sắt vụn'},cloth:{n:'Vải'},ammo:{n:'Đạn súng lục'},bandage:{n:'Băng gạc',u:{hp:35},v:'Băng bó'},jerry:{n:'Can xăng',car:'fuel',v:'Đổ xăng'},kit:{n:'Bộ sửa chữa',car:'hp',v:'Sửa chữa'},
  meat:{n:'Thịt sống',u:{food:12,hp:-6},v:'Ăn sống',raw:1},steak:{n:'Thịt nướng',u:{food:42,energy:10},v:'Ăn'},fish:{n:'Cá sống',u:{food:10,hp:-4},v:'Ăn sống',raw:1},grill:{n:'Cá nướng',u:{food:32,water:6,hp:4},v:'Ăn'},
  hide:{n:'Da thú'},shell:{n:'Đạn súng săn'},rammo:{n:'Đạn súng trường'},mgammo:{n:'Đạn súng máy'},medkit:{n:'Hộp cứu thương',u:{hp:75},v:'Dùng'},trap:{n:'Bẫy chông',v:'Đặt bẫy',place:1},flare:{n:'Pháo sáng',v:'Bắn pháo',place:1}};
 const RECIPES=[
@@ -19,7 +19,7 @@ const RECIPES=[
  {id:'rammo',n:'Đạn súng trường x5',need:{scrap:3},give:{rammo:5},req:'bench',d:'Cần bàn thợ trong xe'},
  {id:'mgammo',n:'Đạn súng máy x25',need:{scrap:4},give:{mgammo:25},req:'bench',d:'Cần bàn thợ trong xe'},
  {id:'jerry',n:'Can xăng tự chế',need:{wood:6,scrap:2},give:{jerry:1},d:'+20 lít xăng'},
- {id:'kit',n:'Bộ sửa xe',need:{wood:4,scrap:3},give:{kit:1},d:'Hồi 45 thân xe'}];
+ {id:'kit',n:'Bộ sửa chữa',need:{wood:4,scrap:3},give:{kit:1},d:'Sửa xe, tàu, xe tăng, máy bay'}];
 const FURN=[
  {id:'bed',n:'Giường gấp',p:120,d:'Ngủ qua đêm, hồi đầy năng lượng',r:[12,12,92,58]},
  {id:'sofa',n:'Sofa',p:60,d:'Ngồi trong xe đứng yên sẽ hồi năng lượng',r:[12,80,92,58]},

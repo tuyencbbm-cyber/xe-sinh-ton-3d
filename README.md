@@ -14,7 +14,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Câu cá ven sông, ven biển và ở đầu cầu tàu. Nước biển mặn, không uống được
   - **Cảng biển** ở góc đông nam bờ biển: bến cảng bê tông, kho hàng, chồng container (lục được), 2 cần cẩu, văn phòng cảng, cây "Xăng tàu" (đổ xăng cho tàu $0.5/lít)
   - **Đội tàu dùng chung cho cả bản đồ**, neo ở cảng: 1 **tàu tuần tra quân sự** (có súng máy, dùng đạn súng trường), 2 **tàu lớn** (chở nhiều người, bình xăng to) và 4 **ca nô** nhỏ (nhanh). Đến gần bấm "Lên tàu", lái như lái xe; sát bờ hoặc cảng bấm "Lên bờ". Tàu đã có người lái thì bấm "Đi nhờ tàu" để ngồi ghế khách; tài xế rời đi thì khách tự cầm lái. Tàu quân sự và tàu lớn cao, không qua gầm cầu được, chỉ ca nô mới vào sông. Dùng can xăng khi ngồi trên hoặc đứng gần tàu, có cần câu thì câu cá ngay trên tàu. Trên tàu chỉ bắn súng được
-  - **Giáp tàu**: lên tàu thì thanh "Thân xe" đổi thành "Giáp tàu". Tàu quân sự 200 giáp và vỏ dày nhất, tàu lớn 130, ca nô 70 và mỏng nhất. Giáp dưới 35% thì tàu bốc khói, chạy chậm và nằm thấp xuống nước; hết giáp thì tàu chết máy. Vá tàu bằng **bộ sửa xe** (ngồi trên hoặc đứng gần tàu), hoặc chạy về cây "Xăng tàu" ở cảng bấm "Sửa tàu" ($0.4 mỗi điểm giáp). Giáp đi theo con tàu: người lái giữ số liệu, khách ngồi sau cũng thấy và vá được
+  - **Giáp tàu**: lên tàu thì thanh "Thân xe" đổi thành "Giáp tàu". Tàu quân sự 200 giáp và vỏ dày nhất, tàu lớn 130, ca nô 70 và mỏng nhất. Giáp dưới 35% thì tàu bốc khói, chạy chậm và nằm thấp xuống nước; hết giáp thì tàu chết máy. Vá tàu bằng **bộ sửa chữa** (ngồi trên hoặc đứng gần tàu), hoặc chạy về cây "Xăng tàu" ở cảng bấm "Sửa tàu" ($0.4 mỗi điểm giáp). Giáp đi theo con tàu: người lái giữ số liệu, khách ngồi sau cũng thấy và vá được
   - **Cá mập và cá voi sát thủ** sống ở vùng biển sâu, từ khoảng 20 m ngoài bờ trở ra (trong cảng không có). Thấy vây nhô lên mặt nước là phải cẩn thận:
     - Đang bơi ở chỗ sâu thì chúng lao tới cắn hoặc húc: cá mập -15 máu, cá voi sát thủ -26 máu (áo khoác da giảm một ít). Bơi vào chỗ nước nông sát bờ là an toàn, chúng không vào được
     - Đang ngồi trên tàu thì chúng bám theo, lượn quanh rồi húc vào thân tàu làm mất giáp: cá mập -10, cá voi sát thủ -24 (nhân theo độ dày vỏ: ca nô mất nhiều nhất, tàu quân sự ít nhất)
@@ -37,7 +37,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Máy bay chiến đấu** (kèm 8 tên lửa và 150 đạn súng máy): cất cánh ở 94 km/h, bay 200 km/h. "Súng máy" tự nhắm zombie phía trước; nút "Tên lửa" phóng vào đám zombie đông nhất. Tên lửa còn lục được ở trực thăng
     - **Máy bay nhỏ**: không có vũ khí, cất cánh ở 54 km/h, chạy được đường băng ngắn, ít tốn xăng
     - Lái máy bay: giữ tiến trên một đoạn đường thẳng, đủ tốc độ là tự cất cánh. Trên không: lên = bay cao, xuống = hạ thấp, trái/phải = rẽ, máy bay tự giữ tốc độ. Hạ thấp sát mặt đất là hạ cánh (máy bay tự giảm tốc độ rơi gần đất), đang nghiêng quá thì hạ cánh mạnh và hỏng. Đâm cây, nhà hay rơi xuống nước thì hỏng hoặc nổ; hết xăng thì máy bay lượn xuống
-    - Đổ xăng và sửa bằng can xăng, bộ sửa xe trong túi đồ khi ngồi trong hoặc đứng gần phương tiện. Phương tiện bị phá hủy thì mất
+    - Đổ xăng và sửa bằng can xăng, bộ sửa chữa trong túi đồ khi ngồi trong hoặc đứng gần phương tiện. Phương tiện bị phá hủy thì mất
   - Bản đồ có nút "Cảng biển" và "Căn cứ quân sự" để dẫn đường
   - Cầu xây dạng vòm, giữa cầu cao 4 m để ca nô qua được, trụ cầu chừa luồng ở giữa dòng
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới
@@ -60,7 +60,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Tạp hóa: 4 dãy kệ hàng hai mặt (đồ hộp, nước, súp), kệ gia dụng (vải, băng gạc), quầy thuốc (băng gạc, hộp cứu thương), tủ lạnh và quầy thu ngân
   - Đồn công an: zombie công an mặc đồ công an (áo xanh lá, cầu vai đỏ, thắt lưng đen, mũ kê-pi viền đỏ), hạ được có thể rơi đạn súng lục. Quầy tiếp dân, bàn làm việc, phòng tạm giam, giá súng (súng lục, súng săn, đạn), tủ cá nhân, thùng đạn và két sắt nhiều tiền
   - Đi gần đồn công an hoặc trạm y tế thì bên trong có zombie mặc đồng phục (mỗi nơi vài phút mới có lại); vào trong cũng có thể gặp thêm
-  - Gara: cầu nâng xe, tường dụng cụ và bàn sửa xe (bộ sửa xe, sắt vụn), kệ can xăng, kệ phụ tùng
+  - Gara: cầu nâng xe, tường dụng cụ và bàn sửa xe (bộ sửa chữa, sắt vụn), kệ can xăng, kệ phụ tùng
 - **Vùng Xanh** (khu an toàn) quanh trạm xăng ở ngã tư gần điểm xuất phát: rào bê tông viền xanh, cổng có biển "VÙNG XANH · CẤM GIAO TRANH" ở mỗi đường vào, cờ xanh và vạch sáng trên mặt đất đánh dấu ranh giới. Trong vùng không dùng được vũ khí (nút bắn chuyển thành "Cấm"), không bị tấn công, zombie không sinh ra và không vào được (đến rào là quay đi), thú dữ không vào và lợn rừng thôi húc. Máu hồi nhanh hơn khi đủ ăn uống. Có chủ trạm xăng, cửa hàng vũ khí của Lão Hắc và đại lý xe nhà di động của Anh Phát (có xe trưng bày). Hai tab Vũ khí và Đại lý xe trong menu chỉ hiện khi đang ở trong vùng. Trên màn hình hiện nhãn VÙNG XANH khi đang ở trong, bản đồ tô vùng màu xanh, có nút dẫn đường "Vùng xanh"
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
