@@ -99,15 +99,18 @@ function mvUpdate(dt,kb,mx,my,wdx,wdz){const V=P.mv,T_=mvT(V);mvBump-=dt;
   V.vy+=((V.f>0?cy*T_.climb:-T_.climb*.6)-V.vy)*Math.min(1,dt*1.6);
   {const a0=V.y-Math.max(hAt(V.x,V.z),WL);if(a0<10&&V.vy<0)V.vy=Math.max(V.vy,-(1.2+a0*.6))}   // flare near the ground so a held 'down' still lands softly
   V.v+=(T_.cruise*(1+(cy<0?.25:0)-(cy>0?.12:0))*(V.f>0?1:.7)-V.v)*Math.min(1,dt*.5);
-  V.x+=Math.sin(V.a)*V.v*dt;V.z+=Math.cos(V.a)*V.v*dt;V.y+=V.vy*dt;
+  const ox=V.x,oz=V.z;V.x+=Math.sin(V.a)*V.v*dt;V.z+=Math.cos(V.a)*V.v*dt;V.y+=V.vy*dt;
   if(V.x<15||V.z<15||V.x>WS-15||V.z>WS-15){V.x=clamp(V.x,15,WS-15);V.z=clamp(V.z,15,WS-15);V.a+=clamp(angd(Math.atan2(WS/2-V.x,WS/2-V.z),V.a),-dt*1.5,dt*1.5);if(!mvUpdate.edge){mvUpdate.edge=1;msg('Ra rìa bản đồ, máy bay tự quay lại');setTimeout(()=>mvUpdate.edge=0,5000)}}
   const gy=hAt(V.x,V.z),wet=gy<WL-.2,g=Math.max(gy,WL),alt=V.y-g;
   if(V.y>g+160){V.y=g+160;V.vy=Math.min(V.vy,0)}
   V.p=-Math.atan2(V.vy,Math.max(V.v,1))*.9;
   V.f=Math.max(0,V.f-dt*T_.burn);if(V.f<=0&&!mvUpdate.nf){mvUpdate.nf=1;msg('Hết xăng! Máy bay đang lượn xuống, tìm chỗ hạ cánh');setTimeout(()=>mvUpdate.nf=0,6000)}
   // trees and buildings
-  if(alt<10&&mvBump<=0){let hit=false;near(V.x,V.z,o=>{if(hit)return;if(o.t=='box'&&Math.abs(V.x-o.x)<o.hx+1&&Math.abs(V.z-o.z)<o.hz+1&&alt<(o.h||8))hit=true;else if(o.t=='tree'&&!o.gone&&alt<7&&dist(V.x,V.z,o.x,o.z)<o.r+1.5)hit=true});
-   if(hit){mvBump=1;mvHurt(V,18+V.v*.4);V.vy=Math.max(V.vy,6);shake=.6;snd(.3,.6,140);msg('Đâm phải vật cản!')}}
+  // walls, fences, buildings and trees stop the plane: it is put back where it was and glances off, the hit hurts once a second
+  if(alt<12){let hit=null;near(V.x,V.z,o=>{if(hit)return;if(o.t=='box'&&!o.fur&&Math.abs(V.x-o.x)<o.hx+1&&Math.abs(V.z-o.z)<o.hz+1&&alt<(o.h||8)+.3)hit=o;else if(o.t=='tree'&&!o.gone&&alt<7&&dist(V.x,V.z,o.x,o.z)<o.r+1.5)hit=o});
+   if(hit){V.x=ox;V.z=oz;const fx=Math.sin(V.a),fz=Math.cos(V.a);
+    if(hit.t=='box'){const sx=Math.abs(V.x-hit.x)/(hit.hx+1)>=Math.abs(V.z-hit.z)/(hit.hz+1);V.a=sx?Math.atan2(-fx,fz):Math.atan2(fx,-fz)}else V.a=Math.atan2(-fx,-fz);
+    V.v*=V.air?.6:.2;if(mvBump<=0){mvBump=1;mvHurt(V,18+V.v*.4);V.vy=Math.max(V.vy,V.air?6:0);shake=.6;snd(.3,.6,140);msg('Đâm phải vật cản!')}}}
   if(V.hp>0&&alt<=.05&&V.vy<=0){
    if(wet){mvHurt(V,9999);return}
    const hard=V.vy<-7||Math.abs(V.r)>.5;V.y=g;V.air=false;if(hard){mvHurt(V,Math.abs(V.vy)*14+20);shake=.8;snd(.4,.7,110);if(V.hp>0)msg('Hạ cánh mạnh quá, máy bay bị hỏng!')}else{msg('Hạ cánh. Bấm lùi để phanh');snd(.2,.3,260)}V.vy=0;V.r=0;V.p=0;V.v=Math.min(V.v,T_.vTO*1.2)}

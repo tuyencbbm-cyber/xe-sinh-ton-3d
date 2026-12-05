@@ -55,12 +55,14 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Máy bay chiến đấu** (kèm 8 tên lửa và 150 đạn súng máy): cất cánh ở 94 km/h, bay 200 km/h. "Súng máy" tự nhắm zombie phía trước; nút "Tên lửa" phóng vào đám zombie đông nhất. Tên lửa còn lục được ở trực thăng
     - **Máy bay nhỏ**: không có vũ khí, cất cánh ở 54 km/h, chạy được đường băng ngắn, ít tốn xăng
     - Lái máy bay: giữ tiến trên một đoạn đường thẳng, đủ tốc độ là tự cất cánh. Trên không: lên = bay cao, xuống = hạ thấp, trái/phải = rẽ, máy bay tự giữ tốc độ. Hạ thấp sát mặt đất là hạ cánh (máy bay tự giảm tốc độ rơi gần đất), đang nghiêng quá thì hạ cánh mạnh và hỏng. Đâm cây, nhà hay rơi xuống nước thì hỏng hoặc nổ; hết xăng thì máy bay lượn xuống
+    - Bay thấp đâm vào tường rào, nhà, container hay cây thì máy bay bị chặn lại, bật ngược hướng và mất máu (không bay xuyên qua được). Muốn qua thì bay cao hơn vật cản
     - Đổ xăng và sửa bằng can xăng, bộ sửa chữa trong túi đồ khi ngồi trong hoặc đứng gần phương tiện. Phương tiện bị phá hủy thì mất
   - **Khu hầm mỏ** ở góc tây nam (dưới bên trái bản đồ), đi qua cầu phía tây của Sông Cái rồi rẽ vào đường đất tới cổng:
     - Cụm núi đá vôi vách dựng đứng, trên đỉnh có cây, không leo lên được. Bãi mỏ rải sỏi có hàng rào lưới thép gai và cổng "KHU HẦM MỎ"
     - Tháp giếng mỏ có bánh xe tời và cáp nối sang nhà tời, phễu quặng trên đường ray, máy xúc bên đống than, xe ben, đống quặng sắt, đống sỏi, đèn pha, nhà kho, văn phòng mỏ, kho thuốc nổ
     - **Hầm mỏ đi vào được**: đường ray chạy từ bãi mỏ vào cửa hầm "HẦM MỎ SỐ 1", qua đường lò có vì chống gỗ và đèn treo tới một gian khai thác rộng còn để lại cột đá, thêm hai nhánh lò cụt. Trong hầm tối và mát, camera hạ thấp xuống theo bạn vào trong, không mưa
     - **Đào quặng**: mạch quặng sắt (lốm đốm nâu đỏ) dọc vách hầm và chân vách núi, đập ra đá và sắt vụn; mạch quặng vàng (lấp lánh vàng) chỉ có sâu trong hầm, đập ra đá và **vàng cục** (bán cho chủ trạm xăng 35$ một cục). Có cuốc đá thì đào nhanh gấp đôi. Mạch cạn thì một lúc sau lộ ra lại
+    - **Vào được trong nhà**: nhà tời (cửa phía đông, tang tời lớn ở giữa), văn phòng mỏ (cửa phía nam, tủ đồ thợ mỏ, tủ sơ cứu và bàn làm việc bên trong), nhà kho (cửa lớn phía nam, kệ đồ, chồng thùng gỗ, hòm dụng cụ), kho thuốc nổ (cửa phía bắc, hòm thuốc nổ bên trong). Bước vào là mái tự ẩn
     - Lục đồ: tủ đồ thợ mỏ, tủ sơ cứu, hòm dụng cụ (sắt vụn, bộ sửa chữa), xe goòng (đá, sắt vụn, đôi khi vàng), xe ben (can xăng), **hòm thuốc nổ** trong kho thuốc nổ và cuối nhánh lò phía bắc (lựu đạn, đôi khi mìn hoặc C4)
     - **Zombie thợ mỏ** đội mũ bảo hộ có đèn, mặc áo phản quang cam: ban ngày nấp trong hầm tối (không bị nắng đốt khi còn trong hầm), ban đêm ra cả bãi mỏ. Hạ được có thể rơi sắt vụn, hiếm khi rơi vàng cục
   - Bản đồ có nút "Cảng biển", "Căn cứ quân sự" và "Hầm mỏ" để dẫn đường; bản đồ lớn ghi tên ba khu này
@@ -106,6 +108,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - **Tổ đội tối đa 8 người**: lập tổ, mời người chơi ở gần, vào tổ bằng mã hoặc đường dẫn mời. Đồng đội có tên màu xanh, luôn hiện trên bản đồ, có kênh chat riêng và dịch chuyển được đến chỗ nhau
 
 ## Cách chơi
+- **Tường chắn đạn**: súng tự ngắm chỉ nhắm con nào không bị tường che; đạn bay tới tường thì dừng. Đứng ngoài nhà không bắn được zombie trong nhà qua tường, phải nhắm qua cửa. Bàn ghế, giường gấp và hàng rào lưới thép (khu mỏ) không chắn đạn
 
 **Điện thoại:** game tự xoay ngang. Kéo nửa trái màn hình để đi hoặc lái xe (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera: vuốt ngang để xoay quanh nhân vật, vuốt dọc để nghiêng camera (vuốt xuống nhìn từ trên cao, vuốt lên hạ thấp nhìn ra xa). Khi lái xe, đi thuyền hay bay, camera tự nghiêng về như cũ. Các nút: Chém/Bắn, Nhảy, Hành động, Lên xe, Túi đồ, Chạy, Ngồi, đổi Dao/Súng.
 

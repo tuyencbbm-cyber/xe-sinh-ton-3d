@@ -135,10 +135,10 @@ function updTraps(dt){const tr=S.traps;if(!tr||!tr.length)return;let ch=false;
  if(ch){S.traps=tr.filter(t=>t.u>0);buildTraps();msg('Một bẫy chông đã gãy')}}
 
 /* ---------- shotgun ---------- */
-function fireShotgun(x,y,z,a){let near=null,bd=15;for(const q of allT()){if(q.st=='dead')continue;const d=dist(x,z,q.x,q.z);if(d<bd){bd=d;near=q}}
+function fireShotgun(x,y,z,a){const ns=nearSeen(allT(),x,z,15),near=ns&&ns[1];
  const aa=near?Math.atan2(near.x-x,near.z-z):a;let n=0;
- for(const q of allT()){if(q.st=='dead'||n>=5)continue;const d=dist(x,z,q.x,q.z);if(d>15)continue;const qa=Math.atan2(q.x-x,q.z-z);if(d>1.2&&Math.abs(angd(qa,aa))>.42)continue;hurtZ(q,Math.max(14,58*(1-d/22)),Math.sin(qa)*2,Math.cos(qa)*2);n++}
- for(let i=0;i<6;i++){const sa=aa+(R()-.5)*.6,r=10+R()*6,x1=x+Math.sin(aa)*.9,z1=z+Math.cos(aa)*.9;shootFx(x1,y,z1,x+Math.sin(sa)*r,y+(R()-.5)*.8,z+Math.cos(sa)*r);if(i<3)netEv({k:'s',p:i==0?1:0,x1:r2(x1),y1:r2(y),z1:r2(z1),x2:r2(x+Math.sin(sa)*r),y2:r2(y),z2:r2(z+Math.cos(sa)*r)})}
+ for(const q of allT()){if(q.st=='dead'||n>=5)continue;const d=dist(x,z,q.x,q.z);if(d>15)continue;const qa=Math.atan2(q.x-x,q.z-z);if(d>1.2&&Math.abs(angd(qa,aa))>.42)continue;if(!canSee(x,z,q))continue;hurtZ(q,Math.max(14,58*(1-d/22)),Math.sin(qa)*2,Math.cos(qa)*2);n++}
+ for(let i=0;i<6;i++){const sa=aa+(R()-.5)*.6,r=(10+R()*6)*wallT(x,z,x+Math.sin(sa)*16,z+Math.cos(sa)*16),x1=x+Math.sin(aa)*.9,z1=z+Math.cos(aa)*.9;shootFx(x1,y,z1,x+Math.sin(sa)*r,y+(R()-.5)*.8,z+Math.cos(sa)*r);if(i<3)netEv({k:'s',p:i==0?1:0,x1:r2(x1),y1:r2(y),z1:r2(z1),x2:r2(x+Math.sin(sa)*r),y2:r2(y),z2:r2(z+Math.cos(sa)*r)})}
  return aa}
 
 /* ---------- per-frame hook ---------- */

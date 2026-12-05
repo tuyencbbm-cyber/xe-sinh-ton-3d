@@ -116,7 +116,7 @@ const boatActLabel=()=>{const B=P.boat;return P.seat==0&&atPump(B)&&B.f<B.T.fuel
 // the patrol boat's machine gun
 const _bmz=new T.Vector3();let bmgYaw=0;
 function fireBoatMG(){const B=P.boat;if(!(S.inv.mgammo>0)){msg('Hết đạn súng máy! Lục ở căn cứ quân sự, mua ở Vùng Xanh hoặc chế bằng bàn thợ');shotCd=1;return}
- let tz=null,bd=34;for(const q of allT()){if(q.st=='dead'||(q.animal&&!q.d.agg))continue;const d=dist(B.x,B.z,q.x,q.z);if(d<bd){bd=d;tz=q}}
+ const ns=nearSeen(allT(),B.x,B.z,34,q=>!(q.animal&&!q.d.agg)),tz=ns&&ns[1];
  const a=tz?Math.atan2(tz.x-B.x,tz.z-B.z):B.a+bmgYaw;bmgYaw=clamp(angd(a,B.a),-2.3,2.3);B.tur.rotation.y=bmgYaw;B.muz.updateWorldMatrix(true,false);_bmz.setFromMatrixPosition(B.muz.matrixWorld);
  if(tz&&R()<.85)hurtZ(tz,16,Math.sin(a)*.6,Math.cos(a)*.6);
  const ex=tz?tz.x:_bmz.x+Math.sin(a)*30,ez=tz?tz.z:_bmz.z+Math.cos(a)*30,ey=tz?tz.y+1.1:_bmz.y;shootFx(_bmz.x,_bmz.y,_bmz.z,ex,ey,ez);

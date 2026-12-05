@@ -6,8 +6,10 @@ function buildMine(){
  const P=[],add=(g,c)=>P.push([g,c]),B=(w,h,d,x,y,z,c)=>add(new T.BoxGeometry(w,h,d).translate(x,y,z),c),CYL=(r0,r1,h,x,y,z,c,s=10)=>add(new T.CylinderGeometry(r0,r1,h,s).translate(x,y,z),c);
  const my=MINE.y,M=MINE,r=rng(SEED+1313);
  const sign=(t,bg,fg,w,h,x,y,z,ry,px=1024)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:txtTex(t,bg,fg,px,Math.round(px*h/w),Math.round(px*h/w*.55)),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
- const roof=(cx,cz,hx,hz,y,h,c,rz)=>{const a=(rz?hx:hz)+.6,th=Math.atan2(h,a),s=Math.hypot(a,h)+.1,L=(rz?hz:hx)*2+1.2;
-  for(const sd of[-1,1]){const g=rz?new T.BoxGeometry(s,.25,L).rotateZ(-sd*th).translate(cx+sd*a/2,y+h/2,cz):new T.BoxGeometry(L,.25,s).rotateX(sd*th).translate(cx,y+h/2,cz+sd*a/2);add(g,c)}};
+ const roof=(cx,cz,hx,hz,y,h,c,rz,to=add)=>{const a=(rz?hx:hz)+.6,th=Math.atan2(h,a),s=Math.hypot(a,h)+.1,L=(rz?hz:hx)*2+1.2;
+  for(const sd of[-1,1]){const g=rz?new T.BoxGeometry(s,.25,L).rotateZ(-sd*th).translate(cx+sd*a/2,y+h/2,cz):new T.BoxGeometry(L,.25,s).rotateX(sd*th).translate(cx,y+h/2,cz+sd*a/2);to(g,c)}};
+ const RA=shRA,RB=(sh,w,h,d,x,y,z,c)=>RA(sh)(new T.BoxGeometry(w,h,d).translate(x,y,z),c),shOf=o=>SHELLS.find(q=>q.mine&&q.x==o.x&&q.z==o.z);
+ const shellW=(sh,c,fl)=>{const y=my;for(const w of sh.segs)B(w.hx*2,sh.H,w.hz*2,w.x,y+sh.H/2,w.z,c);for(const g of sh.gaps)if(g.dh<sh.H)B(g.hx*2,sh.H-g.dh,g.hz*2,g.x,y+(sh.H+g.dh)/2,g.z,c);if(fl)B(sh.hx*2-.2,.06,sh.hz*2-.2,sh.x,y+.05,sh.z,fl)};
  // a quad from (ax,az) to (bx,bz) between heights ya0..ya1 at a and yb0..yb1 at b, its front towards (nx,nz) (nx,nz=0,±1 or ±1,0; ny for floors/ceilings)
  const quad=(pts,nx,ny,nz,c)=>{const g=new T.BufferGeometry(),p=pts;
   const ux=p[1][0]-p[0][0],uy=p[1][1]-p[0][1],uz=p[1][2]-p[0][2],vx=p[2][0]-p[0][0],vy=p[2][1]-p[0][1],vz=p[2][2]-p[0][2],cx=uy*vz-uz*vy,cy=uz*vx-ux*vz,cz=ux*vy-uy*vx;
@@ -122,21 +124,28 @@ function buildMine(){
   B(9,.4,9,x,my+.2,z,'#9a968c');B(3.8,.03,3.8,x,my+.41,z,'#0c0c0c');B(2.3,2.6,2.3,x,my+1.7,z,'#5e646a');B(2.4,.12,2.4,x,my+3.05,z,'#3a3e44');
   for(const s of[-1,1]){B(4.4,.06,.06,x,my+1.4,z+s*2.2,'#e8c23a');B(.06,.06,4.4,x+s*2.2,my+1.4,z,'#e8c23a')}}
  // hoist house, office, shed, powder magazine
- {const o=ML.hoist;B(o.hx*2,o.h,o.hz*2,o.x,my+o.h/2,o.z,'#8f4b37');roof(o.x,o.z,o.hx,o.hz,my+o.h,2.4,'#4e3a30',false);
-  for(const dz of[-2.5,2.5])B(.08,1.4,1.8,o.x-o.hx-.03,my+3.6,o.z+dz,'#2a3a4a');B(.08,3.2,2.6,o.x+o.hx+.03,my+1.6,o.z,'#3a2e26');
+ {const o=ML.hoist,sh=shOf(o);shellW(sh,'#8f4b37','#6a625a');roof(o.x,o.z,o.hx,o.hz,my+o.h,2.4,'#4e3a30',false,RA(sh));
+  for(const dz of[-2.5,2.5])B(.08,1.4,1.8,o.x-o.hx-.03,my+3.6,o.z+dz,'#2a3a4a');for(const sd of[-1,1])B(.2,3.2,.2,o.x+o.hx+.03,my+1.6,o.z+sd*1.3,'#3a2e26');B(.2,.2,2.8,o.x+o.hx+.03,my+3.15,o.z,'#3a2e26');
+  B(3.2,.5,4.4,o.x-1.5,my+.25,o.z,'#4a4e52');add(new T.CylinderGeometry(1,1,3.4,16).rotateX(Math.PI/2).translate(o.x-1.5,my+1.55,o.z),'#5a3a2a');for(const dz of[-1.75,1.75])add(new T.CylinderGeometry(1.25,1.25,.12,16).rotateX(Math.PI/2).translate(o.x-1.5,my+1.55,o.z+dz),'#3a3e44');
+  B(.9,.9,.9,o.x+1.2,my+.45,o.z-3.6,'#2f5a8a');B(.3,1.3,.1,o.x+1.2,my+1.3,o.z-4.6,'#c8402e');
   sign('NHÀ TỜI','#2a2622','#fff',4,.9,o.x-o.hx-.1,my+5.3,o.z,-Math.PI/2,512)}
- {const o=ML.office;B(o.hx*2,o.h,o.hz*2,o.x,my+o.h/2,o.z,'#d9d1bc');B(o.hx*2+.08,.5,o.hz*2+.08,o.x,my+o.h-.6,o.z,'#2a6a9a');B(o.hx*2+.7,.3,o.hz*2+.7,o.x,my+o.h+.15,o.z,'#6a6e72');
-  for(let x=o.x-o.hx+2;x<o.x+o.hx-1;x+=3)if(Math.abs(x-o.x)>1.6)B(1.6,1.2,.08,x,my+2.3,o.z-o.hz-.03,'#2a3a4a');B(1.4,2.3,.08,o.x+3,my+1.15,o.z-o.hz-.04,'#4a3a2a');
+ {const o=ML.office,sh=shOf(o);shellW(sh,'#d9d1bc','#a8a090');for(const sd of[-1,1]){B(o.hx*2+.08,.5,.05,o.x,my+o.h-.6,o.z+sd*(o.hz+.03),'#2a6a9a');B(.05,.5,o.hz*2+.08,o.x+sd*(o.hx+.03),my+o.h-.6,o.z,'#2a6a9a')}RB(sh,o.hx*2+.7,.3,o.hz*2+.7,o.x,my+o.h+.15,o.z,'#6a6e72');
+  for(let x=o.x-o.hx+2;x<o.x+o.hx-1;x+=3)if(Math.abs(x-o.x-3)>1.8)B(1.6,1.2,.08,x,my+2.3,o.z-o.hz-.03,'#2a3a4a');
+  for(const sd of[-1,1])B(.12,2.42,.12,o.x+3+sd*.76,my+1.21,o.z-o.hz-.03,'#4a3a2a');B(1.64,.12,.12,o.x+3,my+2.36,o.z-o.hz-.03,'#4a3a2a');B(.05,2.25,1.3,o.x+2.32,my+1.15,o.z-o.hz+.95,'#4a3a2a');
+  B(2.2,.08,.9,o.x-5,my+.76,o.z-1.6,'#8a6a46');for(const a of[-1,1])for(const c of[-1,1])B(.06,.74,.06,o.x-5+a*1,my+.37,o.z-1.6+c*.38,'#5a4a36');for(const a of[-1,1])B(.45,.45,.45,o.x-5+a*.6,my+.23,o.z-.8,'#3a3e44');
   sign('VĂN PHÒNG MỎ','#2a6a9a','#fff',5.5,.9,o.x,my+o.h+.9,o.z-o.hz-.25,Math.PI,768);
-  for(const dx of[-3.5,1]){const x=o.x+dx,z=o.z-o.hz-.75;B(1.7,1.9,.55,x,my+.95,z,'#7d8a94');for(const s of[-.42,0,.42])B(.02,1.6,.02,x+s,my+1,z-.28,'#55606a')}
-  {const x=o.x-6,z=o.z-o.hz-.55;B(.9,1.1,.35,x,my+1.3,z,'#f2f2ee');B(.5,.14,.02,x,my+1.4,z-.18,'#d02a2a');B(.14,.5,.02,x,my+1.4,z-.18,'#d02a2a')}}
- {const o=ML.shed;B(o.hx*2,o.h,o.hz*2,o.x,my+o.h/2,o.z,'#6f7f8b');for(let x=o.x-o.hx+.75;x<o.x+o.hx;x+=1.5)B(.14,o.h-.3,o.hz*2+.1,x,my+o.h/2,o.z,'#63727d');
-  roof(o.x,o.z,o.hx,o.hz,my+o.h,2.6,'#4f5f6a',false);B(7,5.4,.1,o.x,my+2.7,o.z-o.hz-.06,'#2e3338');sign('NHÀ KHO','#2a2622','#fff',4,.9,o.x,my+6,o.z-o.hz-.13,Math.PI,512);
-  for(const dx of[-5,5]){const x=o.x+dx,z=o.z-o.hz-.8;B(1.15,.72,.62,x,my+.36,z,'#b83a2a');B(1.17,.08,.64,x,my+.74,z,'#2a2a2c')}
+  for(const dx of[-3.5,1]){const x=o.x+dx,z=o.z+o.hz-.75;B(1.7,1.9,.55,x,my+.95,z,'#7d8a94');for(const s of[-.42,0,.42])B(.02,1.6,.02,x+s,my+1,z-.28,'#55606a')}
+  {const x=o.x-6,z=o.z+o.hz-.55;B(.9,1.1,.35,x,my+1.3,z,'#f2f2ee');B(.5,.14,.02,x,my+1.4,z-.18,'#d02a2a');B(.14,.5,.02,x,my+1.4,z-.18,'#d02a2a')}}
+ {const o=ML.shed,sh=shOf(o);shellW(sh,'#6f7f8b','#7a776e');for(let x=o.x-o.hx+.75;x<o.x+o.hx;x+=1.5)for(const sd of[-1,1])if(!(sd<0&&Math.abs(x-o.x)<3.7))B(.14,o.h-.3,.1,x,my+o.h/2,o.z+sd*(o.hz+.05),'#63727d');
+  roof(o.x,o.z,o.hx,o.hz,my+o.h,2.6,'#4f5f6a',false,RA(sh));for(const sd of[-1,1])B(.25,5.4,.22,o.x+sd*3.6,my+2.7,o.z-o.hz-.05,'#e8b830');B(7.45,.25,.22,o.x,my+5.45,o.z-o.hz-.05,'#e8b830');B(7,.5,.5,o.x,my+5.75,o.z-o.hz+.35,'#2e3338');
+  B(1.1,2.2,8,o.x-o.hx+.9,my+1.1,o.z+1,'#6a5a40');for(const h of[.5,1.25,2])for(let dz=-3.2;dz<4;dz+=1.6)B(.8,.45,1.1,o.x-o.hx+.9,my+h+.25,o.z+1+dz,['#8a6a46','#b0a080','#5a6a7a','#9a3a2e'][r()*4|0]);
+  for(const[dx,dz]of[[-.6,-.8],[.6,-.8],[-.6,.8],[.6,.8]])B(1.15,1.25,1.5,o.x+5.5+dx,my+.63,o.z+3+dz,'#8a6a3a');sign('NHÀ KHO','#2a2622','#fff',4,.9,o.x,my+6,o.z-o.hz-.13,Math.PI,512);
+  for(const dx of[-5,1]){const x=o.x+dx,z=o.z+o.hz-.8;B(1.15,.72,.62,x,my+.36,z,'#b83a2a');B(1.17,.08,.64,x,my+.74,z,'#2a2a2c')}
   for(const[dx,c]of[[-8,'#2f5a8a'],[-7.2,'#b8402a'],[-7.6,'#2f5a8a']])CYL(.3,.3,.9,o.x+dx,my+.45,o.z-o.hz-1.6-(dx+8)*1.2,c,12)}
- {const o=ML.mag;B(o.hx*2,o.h,o.hz*2,o.x,my+o.h/2,o.z,'#a5a197');add(new T.CylinderGeometry(o.hz+.6,o.hz+.6,o.hx*2+1,12,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateX(-Math.PI/2).scale(1,.45,1).translate(o.x,my+o.h,o.z),'#5f6e3e');
-  B(1.6,2.2,.12,o.x-1.6,my+1.1,o.z+o.hz+.06,'#5a5e62');sign('KHO THUỐC NỔ · CẤM LỬA','#c8302a','#fff',4.6,.7,o.x+1.5,my+2.2,o.z+o.hz+.08,0,768);
-  {const x=o.x-1.6,z=o.z+o.hz+.8;B(.9,.6,.6,x,my+.3,z,'#8a6a3a');B(.92,.12,.62,x,my+.45,z,'#c8302a')}}
+ {const o=ML.mag,sh=shOf(o);shellW(sh,'#a5a197','#8a867c');RA(sh)(new T.CylinderGeometry(o.hz+.6,o.hz+.6,o.hx*2+1,12,1,false,0,Math.PI).rotateZ(Math.PI/2).rotateX(-Math.PI/2).scale(1,.45,1).translate(o.x,my+o.h,o.z),'#5f6e3e');
+  for(const sd of[-1,1])B(.14,2.2,.14,o.x-1.6+sd*.77,my+1.1,o.z+o.hz+.04,'#5a5e62');B(1.68,.14,.14,o.x-1.6,my+2.14,o.z+o.hz+.04,'#5a5e62');B(.06,2.05,1.35,o.x-2.36,my+1.03,o.z+o.hz+.75,'#5a5e62');
+  for(const[dx,dz,k]of[[-.6,-.45,0],[.6,-.45,0],[-.6,.45,0],[.6,.45,0],[0,0,1]]){const y=my+(k?1.42:.35);B(1.1,.7,.8,o.x+2.3+dx,y,o.z-1.6+(k?0:dz),'#8a6a3a');B(1.12,.12,.82,o.x+2.3+dx,y+.1,o.z-1.6+(k?0:dz),'#c8302a')}sign('KHO THUỐC NỔ · CẤM LỬA','#c8302a','#fff',4.6,.7,o.x+1.5,my+2.2,o.z+o.hz+.08,0,768);
+  {const x=o.x+1.4,z=o.z+.6;B(.9,.6,.6,x,my+.3,z,'#8a6a3a');B(.92,.12,.62,x,my+.45,z,'#c8302a')}}
  // ore bin over the rails
  {const{x,z}=ML.bin;for(const dx of[-3.6,3.6])for(const dz of[-3.2,3.2])B(.5,6.2,.5,x+dx,my+3.1,z+dz,wood2);B(8.4,3.4,7.6,x,my+7.9,z,'#6e4f33');for(let k=-3.6;k<=3.6;k+=1.2)B(.12,3.3,7.7,x+k,my+7.9,z,'#5c4129');
   add(new T.CylinderGeometry(4.6,.9,2.4,4).rotateY(Math.PI/4).scale(1,1,.9).translate(x,my+5.1,z),'#5c4129');B(1.2,.12,2.2,x,my+3.75,z,'#4a4e52');
@@ -158,7 +167,7 @@ function buildMine(){
  for(const[x,z]of[[170,1670],[170,1691]]){for(let k=0;k<6;k++)add(new T.CylinderGeometry(.18,.18,3.2,8).rotateX(Math.PI/2).translate(x+1.4+(k%3)*.4,my+.2+(k/3|0)*.36,z),wood);B(1,.8,.8,x,my+.4,z,'#8a6a46')}
  // floodlights
  for(const[x,z]of ML.lamps){CYL(.12,.16,11,x,my+5.5,z,'#4a4e54',6);B(2.4,.16,.16,x,my+11,z,'#3a3e44');for(const dx of[-.9,0,.9]){B(.5,.4,.3,x+dx,my+10.75,z,'#2a2c30');glow(x+dx,my+10.5,z,3.2)}}
- for(const m of pmeshes(P))scene.add(m)}
+ for(const m of pmeshes(P))scene.add(m);shGroups(sh=>sh.mine)}
 
 /* ore veins: hits give stone, iron gives scrap, gold now and then a gold nugget; a worked-out vein shows again later */
 function mineOre(o,dx,dz){const gd=o.k=='gold',d=S.tools.pick?2:1,y=o.y||0;o.hp-=d;add('stone',1);const g=['+1 Đá'];

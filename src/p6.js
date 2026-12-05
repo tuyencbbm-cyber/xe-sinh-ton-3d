@@ -52,8 +52,22 @@ function updStaff(dt){staffT-=dt;if(staffT>0||deadT)return;staffT=1.5;const x=fx
 function dropAt(x,z,k,n){let m;if(k=='money'){m=LIB.coin.clone();m.scale.setScalar(2.4)}else{m=LIB.crate_small.clone();m.scale.setScalar(4)}m.traverse(o=>{if(o.isMesh)o.castShadow=true});const y=Math.max(hAt(x,z),WL-.25);m.position.set(x,y+.5,z);scene.add(m);drops.push({x,z,y,k,n,l:120,m})}
 const tracers=[];
 function shootFx(x1,y1,z1,x2,y2,z2){const g=new T.BufferGeometry().setFromPoints([new T.Vector3(x1,y1,z1),new T.Vector3(x2,y2,z2)]);const l=new T.Line(g,new T.LineBasicMaterial({color:'#fff0b0',transparent:true}));scene.add(l);tracers.push({l,t:.07});const s=glow(x1,y1,z1,1.6,'#ffd080',false);s.material.opacity=1;tracers.push({s,t:.06})}
-function shootFrom(c,x,y,z,a,rng,dmg,acc){let tz=null,bd=rng;for(const q of(c===pl?allT():allZ())){if(q.st=='dead')continue;const d=dist(x,z,q.x,q.z);if(d<bd){bd=d;tz=q}}
- const aa=tz?Math.atan2(tz.x-x,tz.z-z):a,ex=tz?tz.x:x+Math.sin(aa)*30,ez=tz?tz.z:z+Math.cos(aa)*30,ey=tz?tz.y+1.1:y;
+/* walls stop bullets: how far along the segment (0..1) the first wall stands, 1 when nothing is in the way.
+ Furniture, low boxes (tables, cots), see-through fences and anything under chest height don't count */
+const _wseen=new Set();
+function wallT(x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz);let tm=1;_wseen.clear();
+ for(let s=0;s<=L+CS*.45;s+=CS*.9){const f=Math.min(1,s/(L||1));near(x1+dx*f,z1+dz*f,o=>{if(o.t!='box'||_wseen.has(o))return;_wseen.add(o);if(o.fur||o.low||o.see||o.h<1.4)return;
+   let t0=0,t1=1;for(const[p,d,c,h]of[[x1,dx,o.x,o.hx],[z1,dz,o.z,o.hz]]){if(Math.abs(d)<1e-9){if(Math.abs(p-c)>h)t0=2;continue}let a=(c-h-p)/d,b=(c+h-p)/d;if(a>b){const t=a;a=b;b=t}if(a>t0)t0=a;if(b<t1)t1=b}
+   if(t0<=t1&&t0<tm)tm=t0})}
+ return tm}
+const canSee=(x,z,q)=>wallT(x,z,q.x,q.z)>.999;
+// the nearest target in range that no wall hides (checks the closest few only)
+function nearSeen(list,x,z,rng,ok=()=>true){const c=[];for(const q of list){if(q.st=='dead'||!ok(q))continue;const d=dist(x,z,q.x,q.z);if(d<rng)c.push([d,q])}c.sort((a,b)=>a[0]-b[0]);
+ for(let i=0;i<c.length&&i<8;i++)if(canSee(x,z,c[i][1]))return c[i];return null}
+// where a shot with no target ends: 30 m out, or at the first wall
+function shotEnd(x,z,a,r=30){const ex=x+Math.sin(a)*r,ez=z+Math.cos(a)*r,t=wallT(x,z,ex,ez);return[x+(ex-x)*t,z+(ez-z)*t]}
+function shootFrom(c,x,y,z,a,rng,dmg,acc){const ns=nearSeen(c===pl?allT():allZ(),x,z,rng),tz=ns&&ns[1],bd=ns?ns[0]:rng;
+ const aa=tz?Math.atan2(tz.x-x,tz.z-z):a,[ex,ez]=tz?[tz.x,tz.z]:shotEnd(x,z,aa),ey=tz?tz.y+1.1:y;
  if(tz&&(bd<14||R()<acc))hurtZ(tz,dmg,Math.sin(aa),Math.cos(aa));
  shootFx(x+Math.sin(aa)*.7,y,z+Math.cos(aa)*.7,ex,ey,ez);netEv({k:'s',p:c===pl?1:0,x1:r2(x+Math.sin(aa)*.7),y1:r2(y),z1:r2(z+Math.cos(aa)*.7),x2:r2(ex),y2:r2(ey),z2:r2(ez)});return aa}
 // ramming: the front ram makes slow hits count, hurt more and not scratch the van
@@ -63,10 +77,10 @@ function carHit(x,z,r){const V=vt(),fa=Math.sin(C.a),fc=Math.cos(C.a),t=clamp((x
 // roof machine gun: turns toward the nearest zombie in 30 m
 const _mz=new T.Vector3();let mgYaw=0;
 function fireMG(){if(!(S.inv.mgammo>0)){msg('Hết đạn súng máy! Mua ở cửa hàng vũ khí Vùng Xanh hoặc chế bằng bàn thợ');shotCd=1;return}
- let tz=null,bd=30;for(const q of allT()){if(q.st=='dead'||(q.animal&&!q.d.agg))continue;const d=dist(C.x,C.z,q.x,q.z);if(d<bd){bd=d;tz=q}}
+ const ns=nearSeen(allT(),C.x,C.z,30,q=>!(q.animal&&!q.d.agg)),tz=ns&&ns[1];
  const a=tz?Math.atan2(tz.x-C.x,tz.z-C.z):C.a+mgYaw;mgYaw=angd(a,C.a);VH.M.yaw.rotation.y=mgYaw;mgMuzzle(VH,_mz);
  if(tz&&R()<.85)hurtZ(tz,16,Math.sin(a)*.6,Math.cos(a)*.6);
- const ex=tz?tz.x:_mz.x+Math.sin(a)*30,ez=tz?tz.z:_mz.z+Math.cos(a)*30,ey=tz?tz.y+1.1:_mz.y;shootFx(_mz.x,_mz.y,_mz.z,ex,ey,ez);
+ const[ex,ez]=tz?[tz.x,tz.z]:shotEnd(_mz.x,_mz.z,a),ey=tz?tz.y+1.1:_mz.y;shootFx(_mz.x,_mz.y,_mz.z,ex,ey,ez);
  netEv({k:'s',p:0,x1:r2(_mz.x),y1:r2(_mz.y),z1:r2(_mz.z),x2:r2(ex),y2:r2(ey),z2:r2(ez)});
  S.inv.mgammo--;shotCd=.11;flashT=.04;snd(.08,.42,1900);shake=Math.max(shake,.05)}
 function update(dt){

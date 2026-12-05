@@ -75,7 +75,7 @@ function mkBld(t,side,q,rt){
   G('fuel','fuelrack',Rr(.55),3.4,'l',1.9,.5,.3);G('parts','wallshelf',3.4,Bk(.55),'f',2.6,.5,.3,{tint:'#5a6470'});K('crate','crate_big',L(1),Bk(1),'f',1.3,.8);K('crate','crate_big',Rr(1),Fr(1.3),'f',1.3,.8);
   F('#tires',5.6,Bk(1.2),'f',1,{col:.45});F('#tires',L(.8),Fr(1),'f',1,{col:.45});F('barrel',L(1.9),Fr(.8),'f',1,{col:.5});F('keg',-4.6,Bk(.7),'f',.9,{col:.45})}
  const b={k,x:cx,z:cz,hx:t.ax==0?hw:hd,hz:t.ax==0?hd:hw,w,d,H,side,ax:t.ax,town:t,walls,furn:f,conts:c,dg,lit:rt()<.5,roof:['#a84a32','#6a4a3a','#4a5a6a','#8a3a2a','#3a5a4a'][rt()*5|0],wall:k=='house'?['#e8dcc4','#d8c8a8','#c8d0c0','#e4d0b8','#cfc2b0'][rt()*5|0]:{shop:'#e6e0d4',clinic:'#f0f0ec',police:'#d4dae4',garage:'#a8a49c'}[k]};
- b.W=W;for(const wl of walls.concat(fb))objs.push(Object.assign({t:'box'},wl));for(const o of c){o.bld=b;objs.push(o)}
+ b.W=W;for(const wl of walls)objs.push(Object.assign({t:'box',h:H},wl));for(const wl of fb)objs.push(Object.assign({t:'box',fur:1,h:2},wl));for(const o of c){o.bld=b;objs.push(o)}
  for(const fu of f)if(fu.col)objs.push({t:'post',x:fu.p[0],z:fu.p[1],r:typeof fu.col=='number'&&fu.col>1?fu.col:.8});
  return b}
 /* rivers: a main river crossing the south from the west edge to the sea, and a branch from the north */
@@ -179,35 +179,35 @@ const PL={sheds:[{x:1552,z:1622,hx:11,hz:20,h:10},{x:1552,z:1738,hx:11,hz:20,h:1
 const BL={towers:[[1307,1599],[1473,1599],[1307,1761],[1473,1761]],barracks:[{x:1338,z:1614},{x:1338,z:1638},{x:1338,z:1662}],hq:{x:1428,z:1620,hx:12,hz:8,h:8},
  garage:{x:1436,z:1662,hx:10,hz:7,h:6},heli:{x:1440,z:1730},trucks:[[1342,1712],[1354,1712],[1366,1712]],tank:{x:1392,z:1748},tents:[[1322,1700],[1322,1722],[1322,1744]],
  booth:{x:1470,z:1693}};
-function wallBoxes(x0,z0,x1,z1){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/10);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);objs.push({t:'box',x,z,hx:x0==x1?.45:L/n/2,hz:x0==x1?L/n/2:.45})}}
+function wallBoxes(x0,z0,x1,z1,h=4){const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/10);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);objs.push({t:'box',x,z,hx:x0==x1?.45:L/n/2,hz:x0==x1?L/n/2:.45,h})}}
 /* a building you can walk into: thin walls with door gaps, as colliders; the meshes (p3e.js) read segs and gaps.
  doors: {s:'x-'|'x+'|'z-'|'z+', o: offset along the wall from its middle, w: width, dh: height} */
 function hollow(o){const t=o.t||.3,segs=[],gaps=[];o.segs=segs;o.gaps=gaps;o.shell=1;o.H=o.H||o.h;
  for(const sd of['x-','x+','z-','z+']){const ax=sd[0]=='x',sg=sd[1]=='+'?1:-1,L=ax?o.hz:o.hx,c=ax?o.x+sg*(o.hx-t/2):o.z+sg*(o.hz-t/2),m=ax?o.z:o.x;
   const ds=(o.doors||[]).filter(d=>d.s==sd).map(d=>[m+d.o-d.w/2,m+d.o+d.w/2,d.dh||2.4]).sort((a,b)=>a[0]-b[0]);let a=m-L;
-  const run=(u0,u1)=>{if(u1-u0<.05)return;const n=Math.ceil((u1-u0)/10);for(let k=0;k<n;k++){const v0=u0+(u1-u0)*k/n,v1=u0+(u1-u0)*(k+1)/n,b=ax?{t:'box',x:c,z:(v0+v1)/2,hx:t/2,hz:(v1-v0)/2}:{t:'box',x:(v0+v1)/2,z:c,hx:(v1-v0)/2,hz:t/2};objs.push(b);segs.push(b)}};
+  const run=(u0,u1)=>{if(u1-u0<.05)return;const n=Math.ceil((u1-u0)/10);for(let k=0;k<n;k++){const v0=u0+(u1-u0)*k/n,v1=u0+(u1-u0)*(k+1)/n,b=ax?{t:'box',x:c,z:(v0+v1)/2,hx:t/2,hz:(v1-v0)/2,h:o.H}:{t:'box',x:(v0+v1)/2,z:c,hx:(v1-v0)/2,hz:t/2,h:o.H};objs.push(b);segs.push(b)}};
   for(const[u0,u1,dh]of ds){run(a,u0);gaps.push(ax?{x:c,z:(u0+u1)/2,hx:t/2,hz:(u1-u0)/2,dh}:{x:(u0+u1)/2,z:c,hx:(u1-u0)/2,hz:t/2,dh});a=u1}run(a,m+L)}
  SHELLS.push(o);return o}
 const shCont=(ck,x,z,r=.6)=>objs.push({t:'cont',ck,x,z,r,max:1,hp:1,gone:0,y:0});
-function buildPortObjs(){const r=rng(SEED+777),box=(x,z,hx,hz)=>objs.push({t:'box',x,z,hx,hz});
+function buildPortObjs(){const r=rng(SEED+777),box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h,low:h<1.4?1:0});
  // warehouses: a wide loading door on the sea side, pallet racks inside (one on the back wall, a double one down the middle)
  for(const s of PL.sheds){s.sh=hollow({x:s.x,z:s.z,hx:s.hx,hz:s.hz,H:s.h,t:.4,doors:[{s:'x+',o:0,w:10,dh:7}]});
-  for(const dz of[-1,1]){box(s.x-s.hx+1.1,s.z+dz*8.75,.7,7.25);box(s.x-2.4,s.z+dz*8.75,1.2,7.25)}
+  for(const dz of[-1,1]){box(s.x-s.hx+1.1,s.z+dz*8.75,.7,7.25,5);box(s.x-2.4,s.z+dz*8.75,1.2,7.25,5)}
   const L=[[s.x-8.5,s.z-11],[s.x-8.5,s.z+6],[s.x-.6,s.z+12],[s.x-.6,s.z-5]],sk=r()*4|0;L.forEach(([x,z],i)=>{if(i!=sk)shCont('whs',x,z,.55)});
   s.pal=[[s.x+4,s.z-14,1+(r()*3|0)],[s.x+7,s.z-14,1+(r()*3|0)],[s.x+4,s.z+14,1+(r()*3|0)],[s.x+8,s.z+11,1+(r()*3|0)],[s.x+8.5,s.z-9,1+(r()*3|0)]];
-  for(const[x,z]of s.pal)box(x,z,.75,.6)}
+  for(const[x,z,n]of s.pal)box(x,z,.75,.6,.15+n*.9)}
  // harbour office: door on the south side, desks and a counter inside
  {const o=PL.office;o.sh=hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'z-',o:0,w:1.6,dh:2.4}]});
-  shCont('pdesk',o.x-4.5,o.z+3.7,.75);shCont('pdesk',o.x+4.5,o.z+3.7,.75);box(o.x-3.4,o.z-1.4,2.2,.35);box(o.x+6.35,o.z,.35,1.2)}
+  shCont('pdesk',o.x-4.5,o.z+3.7,.75);shCont('pdesk',o.x+4.5,o.z+3.7,.75);box(o.x-3.4,o.z-1.4,2.2,.35,1.05);box(o.x+6.35,o.z,.35,1.2,1.6)}
  objs.push({t:'post',x:PL.pump.x,z:PL.pump.z,r:.7});
  // container stacks: a few on the ground at the ends of the outer columns stand open, doors swung back, with goods inside
  for(const bx of[1595,1625,1655])for(const bz of[1610,1644,1716,1750]){const b={x:bx,z:bz,st:[],open:[]};for(let c=0;c<3;c++)for(let w=0;w<6;w++)b.st.push(1+(r()*3|0));PL.blocks.push(b);
   if(r()<.5){const c=r()<.5?0:2,w=r()*6|0;b.st[c*6+w]=1;b.open.push({c,w})}
   for(let c=0;c<3;c++){const dx=(c-1)*7,cx=bx+dx,sg=dx>0?1:-1,rz=w=>bz-6.75+w*2.7;let w0=0;
-   const run=(a,e)=>{if(e<=a)return;const z0=a==0?bz-8.2:rz(a)-1.3,z1=e==6?bz+8.2:rz(e-1)+1.3;box(cx,(z0+z1)/2,3.2,(z1-z0)/2)};
+   const run=(a,e)=>{if(e<=a)return;const z0=a==0?bz-8.2:rz(a)-1.3,z1=e==6?bz+8.2:rz(e-1)+1.3;box(cx,(z0+z1)/2,3.2,(z1-z0)/2,Math.max(...b.st.slice(c*6+a,c*6+e))*2.6)};
    for(const w of b.open.filter(q=>q.c==c).map(q=>q.w).sort((p,q)=>p-q)){run(w0,w);const cz=rz(w);
     hollow({x:cx,z:cz,hx:3.05,hz:1.225,H:2.6,t:.12,doors:[{s:sg>0?'x+':'x-',o:0,w:2.2,dh:2.4}],ctr:1});
-    for(const dz of[-1,1])box(cx+sg*3.65,cz+dz*1.3,.6,.05);shCont('ctnx',cx-sg*1.7,cz,.5);w0=w+1}
+    for(const dz of[-1,1])box(cx+sg*3.65,cz+dz*1.3,.6,.05,2.5);shCont('ctnx',cx-sg*1.7,cz,.5);w0=w+1}
    run(w0,6)}
   for(const dx of[-7,7])if(r()<.6)objs.push({t:'cont',ck:'ctn',x:bx+dx,z:bz+(r()<.5?-9:9),r:1,max:1,hp:1,gone:0,y:0})}
  for(const c of PL.cranes)for(const dx of[-8,8])for(const dz of[-5,5])objs.push({t:'post',x:c.x+dx,z:c.z+dz,r:.7});
@@ -216,27 +216,27 @@ function buildPortObjs(){const r=rng(SEED+777),box=(x,z,hx,hz)=>objs.push({t:'bo
  // steel wall round the port: the land side, north and south edges; the only way in on foot is the gate (the quay stays open to the sea)
  for(const[x0,z0,x1,z1]of PWALL)wallBoxes(x0,z0,x1,z1)}
 const PWALL=[[PORT.x0+.3,PORT.z0,PORT.x0+.3,PL.gate.z-9.4],[PORT.x0+.3,PL.gate.z+9.4,PORT.x0+.3,PORT.z1],[PORT.x0,PORT.z0+.3,PORT.x1,PORT.z0+.3],[PORT.x0,PORT.z1-.3,PORT.x1,PORT.z1-.3]];
-function buildBaseObjs(){const B=BASE,g0=B.gz-8,g1=B.gz+8,box=(x,z,hx,hz)=>objs.push({t:'box',x,z,hx,hz});
+function buildBaseObjs(){const B=BASE,g0=B.gz-8,g1=B.gz+8,box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h,low:h<1.4?1:0});
  wallBoxes(B.x0,B.z0,B.x1,B.z0);wallBoxes(B.x0,B.z1,B.x1,B.z1);wallBoxes(B.x0,B.z0,B.x0,B.z1);wallBoxes(B.x1,B.z0,B.x1,g0);wallBoxes(B.x1,g1,B.x1,B.z1);
  for(const[x,z]of BL.towers)for(const dx of[-1.6,1.6])for(const dz of[-1.6,1.6])objs.push({t:'post',x:x+dx,z:z+dz,r:.3});
  // barracks: two doors on the parade-ground side, bunks along both long walls, lockers at the ends
  BL.barracks.forEach((b,i)=>{b.sh=hollow({x:b.x,z:b.z,hx:14,hz:5,H:4.4,doors:[{s:'z+',o:-10,w:1.6,dh:2.3},{s:'z+',o:10,w:1.6,dh:2.3}]});
   b.bunks=[];for(const dx of[-9,-6,-3,0,3,6,9])b.bunks.push([b.x+dx,b.z-3.6]);for(const dx of[-6,-3,0,3,6])b.bunks.push([b.x+dx,b.z+3.6]);
-  for(const[x,z]of b.bunks)box(x,z,.5,1.05);for(const dx of[-12.4,12.4])shCont('mlocker',b.x+dx,b.z-4.3);shCont('mtent',b.x+[-4.5,1.5,4.5][i%3],b.z-2.1,.45)});
+  for(const[x,z]of b.bunks)box(x,z,.5,1.05,2.1);for(const dx of[-12.4,12.4])shCont('mlocker',b.x+dx,b.z-4.3);shCont('mtent',b.x+[-4.5,1.5,4.5][i%3],b.z-2.1,.45)});
  // headquarters: a map table in the middle, desks and the safe
  {const o=BL.hq;o.sh=hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'z+',o:0,w:2.4,dh:2.8}]});
-  box(o.x,o.z-1,2.6,1.4);box(o.x-11.3,o.z-2,.35,2.2);shCont('mdesk',o.x-8,o.z-6.6,.8);shCont('mdesk',o.x+4,o.z-6.6,.8);shCont('mdesk',o.x-9.8,o.z+3.8,.8);shCont('msafe',o.x+10.9,o.z-6.9,.6)}
+  box(o.x,o.z-1,2.6,1.4,1.1);box(o.x-11.3,o.z-2,.35,2.2,2.3);shCont('mdesk',o.x-8,o.z-6.6,.8);shCont('mdesk',o.x+4,o.z-6.6,.8);shCont('mdesk',o.x-9.8,o.z+3.8,.8);shCont('msafe',o.x+10.9,o.z-6.9,.6)}
  // garage: open at the front, a workbench on the back wall
- {const o=BL.garage;o.sh=hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'z+',o:0,w:o.hx*2,dh:o.h}]});box(o.x-5,o.z-o.hz+.75,2,.45);shCont('mtoolb',o.x+1.6,o.z-o.hz+.9);
+ {const o=BL.garage;o.sh=hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'z+',o:0,w:o.hx*2,dh:o.h}]});box(o.x-5,o.z-o.hz+.75,2,.45,1.05);shCont('mtoolb',o.x+1.6,o.z-o.hz+.9);
   for(const[dx,dz]of[[8.4,-5.4],[8.4,-3.9],[-8.6,4.6]])objs.push({t:'post',x:o.x+dx,z:o.z+dz,r:.45})}
  for(const dx of[-10,-6,10])objs.push({t:'cont',ck:'marms',x:BL.hq.x+dx,z:BL.hq.z+9.4,r:.7,max:1,hp:1,gone:0,y:0});
  objs.push({t:'post',x:BL.heli.x,z:BL.heli.z,r:2.4},{t:'cont',ck:'heli',x:BL.heli.x+3.4,z:BL.heli.z+1.5,r:.8,max:1,hp:1,gone:0,y:0});
- for(const[x,z]of BL.trucks)objs.push({t:'box',x,z,hx:1.3,hz:3.6},{t:'cont',ck:'mtruck',x,z:z+4.4,r:.7,max:1,hp:1,gone:0,y:0});
- objs.push({t:'box',x:BL.tank.x,z:BL.tank.z,hx:2,hz:3.6});
+ for(const[x,z]of BL.trucks)objs.push({t:'box',x,z,hx:1.3,hz:3.6,h:3.5},{t:'cont',ck:'mtruck',x,z:z+4.4,r:.7,max:1,hp:1,gone:0,y:0});
+ objs.push({t:'box',x:BL.tank.x,z:BL.tank.z,hx:2,hz:3.6,h:3});
  // guard booth by the gate: door on the inside, a desk under the window
  {const o=BL.booth;o.sh=hollow({x:o.x,z:o.z,hx:1.5,hz:1.5,H:2.8,t:.15,doors:[{s:'x-',o:0,w:1.2,dh:2.2}]});shCont('pdesk',o.x+.95,o.z,.4)}
  // tents: a flap door at the front, two cots and a pack
- for(const[x,z]of BL.tents){hollow({x,z,hx:2.95,hz:4,H:4.3,t:.15,doors:[{s:'z+',o:0,w:1.6,dh:2}],tent:1});for(const sd of[-1,1])box(x+sd*1.75,z-1.2,.4,.95);shCont('mtent',x,z-3.2,.45)}
+ for(const[x,z]of BL.tents){hollow({x,z,hx:2.95,hz:4,H:4.3,t:.15,doors:[{s:'z+',o:0,w:1.6,dh:2}],tent:1});for(const sd of[-1,1])box(x+sd*1.75,z-1.2,.4,.95,.55);shCont('mtent',x,z-3.2,.45)}
  for(const[x,z]of[[1392,1676],[1396,1690],[1440,1690],[1376,1600],[1460,1745],[1404,1720]])objs.push({t:'cont',ck:'mammo',x,z,r:.7,max:1,hp:1,gone:0,y:0})}
 /* ---------- the mine's yard and tunnel: colliders, loot and ore (meshes in p3f.js) ---------- */
 const ML={head:{x:212,z:1590},hoist:{x:242,z:1590,hx:6,hz:5,h:6},office:{x:238,z:1742,hx:9,hz:5,h:4.4},shed:{x:200,z:1740,hx:9,hz:7,h:7},
@@ -245,7 +245,7 @@ const ML={head:{x:212,z:1590},hoist:{x:242,z:1590,hx:6,hz:5,h:6},office:{x:238,z
  lamps:[[186,1560],[256,1560],[186,1714],[256,1712],[110,1558]],rail:[86,240],ore:[]};
 function buildMineObjs(){const M=MINE,y=M.y,box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h}),cont=(ck,x,z,r=.7)=>objs.push({t:'cont',ck,x,z,r,max:1,hp:1,gone:0,y:0});
  // fence round the yard, open at the gate and wherever the rock stands in for it
- const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/10);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);if(hillH(x,z)>.5)continue;objs.push({t:'box',x,z,hx:x0==x1?.3:L/n/2,hz:x0==x1?L/n/2:.3})}};
+ const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/10);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);if(hillH(x,z)>.5)continue;objs.push({t:'box',x,z,hx:x0==x1?.3:L/n/2,hz:x0==x1?L/n/2:.3,h:2.8,see:1})}};
  fence(M.x0,M.z0,M.x1,M.z0);fence(M.x0,M.z1,M.x1,M.z1);fence(M.x0,M.z0,M.x0,M.z1);fence(M.x1,M.z0,M.x1,M.gz-8);fence(M.x1,M.gz+8,M.x1,M.z1);
  for(const dz of[-9,9])objs.push({t:'post',x:M.x1,z:M.gz+dz,r:.7});
  // the rock: a ring of posts just inside the foot of the cliffs (the tunnel has its own walls)
@@ -264,16 +264,20 @@ function buildMineObjs(){const M=MINE,y=M.y,box=(x,z,hx,hz,h)=>objs.push({t:'box
  for(const z of[1671,1689])objs.push({t:'post',x:98,z,r:1.7});
  // yard: headframe, hoist house, office, shed, powder magazine, ore bin, machines, piles, lamps
  for(const dx of[-3,3])for(const dz of[-3,3])objs.push({t:'post',x:ML.head.x+dx,z:ML.head.z+dz,r:.45});box(ML.head.x,ML.head.z,2.4,2.4,1.2);
- for(const k of['hoist','office','shed','mag']){const o=ML[k];box(o.x,o.z,o.hx,o.hz,o.h)}
+ // walk-in: hoist house (door to the east), office and shed (doors to the south), powder magazine (door to the north)
+ {const o=ML.hoist;hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'x+',o:0,w:2.4,dh:3.1}],mine:1});box(o.x-1.5,o.z,1.6,2.2,2.6)}
+ {const o=ML.office;hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'z-',o:3,w:1.4,dh:2.3}],mine:1});objs.push({t:'box',x:o.x-5,z:o.z-1.6,hx:1.1,hz:.45,h:.8,low:1})}
+ {const o=ML.shed;hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,t:.35,doors:[{s:'z-',o:0,w:7,dh:5.4}],mine:1});box(o.x-o.hx+.9,o.z+1,.55,4,2.2);box(o.x+5.5,o.z+3,1.2,1.6,1.3)}
+ {const o=ML.mag;hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'z+',o:-1.6,w:1.4,dh:2.1}],mine:1});box(o.x+2.3,o.z-1.6,1.2,.9,1.4)}
  for(const dx of[-3.6,3.6])for(const dz of[-3.2,3.2])objs.push({t:'post',x:ML.bin.x+dx,z:ML.bin.z+dz,r:.35});
  box(ML.exc.x,ML.exc.z,2.2,3,3.2);box(ML.dump.x,ML.dump.z,1.7,4.6,3.4);
  for(const[x,z,r]of ML.piles)objs.push({t:'post',x,z,r:r*.72});
  for(const[x,z]of ML.lamps)objs.push({t:'post',x,z,r:.35});
  objs.push({t:'box',x:ML.rail[1]+.6,z:M.gz,hx:.4,hz:1.2,h:1});
  // loot
- {const o=ML.office;for(const dx of[-6,-3.5,1])cont(dx<-5?'mfirst':'mlock',o.x+dx,o.z-o.hz-.75,.6)}
- {const o=ML.shed;for(const dx of[-5,5])cont('mtoolb',o.x+dx,o.z-o.hz-.8)}
- cont('mboom',ML.mag.x-1.6,ML.mag.z+ML.mag.hz+.8);cont('mboom',103.6,1648);
+ {const o=ML.office;for(const dx of[-6,-3.5,1])cont(dx<-5?'mfirst':'mlock',o.x+dx,o.z+o.hz-.75,.6);cont('pdesk',o.x+5.5,o.z+.5,.75)}
+ {const o=ML.shed;for(const dx of[-5,1])cont('mtoolb',o.x+dx,o.z+o.hz-.8)}
+ cont('mboom',ML.mag.x+1.4,ML.mag.z+.6);cont('mboom',103.6,1648);
  cont('mdump',ML.dump.x-2.6,ML.dump.z+1.5,.6);cont('mtoolb',87,1694.5);
  for(const[x,z]of ML.carts)cont('mcart',x,z,.85);
  for(const[x,z]of[[170,1670],[170,1691]])cont('crate',x,z,.8);

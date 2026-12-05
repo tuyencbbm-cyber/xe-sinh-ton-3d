@@ -1,4 +1,7 @@
 /* ---------- the sea port and the military base: meshes (layout and colliders are in p2.js) ---------- */
+// roofs of walk-in buildings: one group per building, hidden while you are inside (updTowns)
+const SHRP=new Map(),shRA=sh=>(g,c)=>{let L=SHRP.get(sh);if(!L)SHRP.set(sh,L=[]);L.push([g,c])};
+function shGroups(f){for(const sh of SHELLS){if(sh.rg||!f(sh))continue;const g=new T.Group();for(const m of pmeshes(SHRP.get(sh)||[]))g.add(m);scene.add(g);sh.rg=g}}
 function buildPortBase(){
  const P=[],add=(g,c)=>P.push([g,c]),B=(w,h,d,x,y,z,c)=>add(new T.BoxGeometry(w,h,d).translate(x,y,z),c),CYL=(r0,r1,h,x,y,z,c,s=10)=>add(new T.CylinderGeometry(r0,r1,h,s).translate(x,y,z),c);
  const sign=(t,bg,fg,w,h,x,y,z,ry,px=1024)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:txtTex(t,bg,fg,px,Math.round(px*h/w),Math.round(px*h/w*.55)),side:T.DoubleSide}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
@@ -6,7 +9,7 @@ function buildPortBase(){
  const roof=(cx,cz,hx,hz,y,h,c,rz,to=add)=>{const a=(rz?hx:hz)+.6,th=Math.atan2(h,a),s=Math.hypot(a,h)+.1,L=(rz?hz:hx)*2+1.2;
   for(const sd of[-1,1]){const g=rz?new T.BoxGeometry(s,.25,L).rotateZ(-sd*th).translate(cx+sd*a/2,y+h/2,cz):new T.BoxGeometry(L,.25,s).rotateX(sd*th).translate(cx,y+h/2,cz+sd*a/2);to(g,c)}};
  // walk-in buildings (SHELLS, p2.js): walls from their colliders, lintels over the doors; the roof goes in its own group so it can hide while you are inside
- const RP=new Map(),RA=sh=>(g,c)=>{let L=RP.get(sh);if(!L)RP.set(sh,L=[]);L.push([g,c])},RB=(sh,w,h,d,x,y,z,c)=>RA(sh)(new T.BoxGeometry(w,h,d).translate(x,y,z),c);
+ const RA=shRA,RB=(sh,w,h,d,x,y,z,c)=>RA(sh)(new T.BoxGeometry(w,h,d).translate(x,y,z),c);
  const shellW=(sh,y,c,fl,fy=.03)=>{for(const w of sh.segs)B(w.hx*2,sh.H,w.hz*2,w.x,y+sh.H/2,w.z,c);for(const g of sh.gaps)if(g.dh<sh.H)B(g.hx*2,sh.H-g.dh,g.hz*2,g.x,y+(sh.H+g.dh)/2,g.z,c);if(fl)B(sh.hx*2-.2,.06,sh.hz*2-.2,sh.x,y+fy,sh.z,fl)};
  const gr=rng(SEED+779),CART=['#b08a5a','#c09a6a','#a07a4a','#d8d0b8','#8a6a46','#5a7a9a','#9a3a2e'];
  /* ===== port ===== */
@@ -130,4 +133,4 @@ function buildPortBase(){
   else if(k=='ctnx'){y=yb(o);B(.9,.7,.9,x,y+.45,z,'#8a6a3a');B(.94,.06,.94,x,y+.83,z,'#6a4e2a');for(const t of[-.25,.25])B(.92,.06,.04,x,y+.45+t,z+.45,'#6a4e2a')}
   else if(k=='mtoolb'&&inB(o)){y=yb(o);B(.9,.8,.5,x,y+.4,z,'#b8322a');B(.92,.06,.52,x,y+.83,z,'#2a2c30');for(const h of[.25,.5])B(.8,.02,.02,x,y+h,z+.26,'#2a2c30')}}
  for(const m of pmeshes(P))scene.add(m);
- for(const sh of SHELLS){const g=new T.Group();for(const m of pmeshes(RP.get(sh)||[]))g.add(m);scene.add(g);sh.rg=g}}
+ shGroups(sh=>!sh.mine)}
