@@ -51,7 +51,8 @@ function target(){
  if(best)return best;
  if(AD&&AD.landed&&!AD.open&&dist(P.x,P.z,AD.x,AD.z)<2.8)return AD;
  if(MD&&MD.landed&&!MD.open&&dist(P.x,P.z,MD.x,MD.z)<3.2)return MD;
- near(P.x,P.z,o=>{if(o.gone||o.sunk||!LABEL[o.t])return;const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
+ near(P.x,P.z,o=>{if(o.gone||o.sunk||!LABEL[o.t])return;if(o.lake&&hAt(P.x,P.z)>.45)return;   // Hồ Gươm: from the shore, not the island or the temple
+ const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
 const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ'};

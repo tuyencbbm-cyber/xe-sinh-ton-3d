@@ -38,16 +38,27 @@ function buildLandmarks(){
   const shellW=(sh,c,fl)=>{const y=L.h;for(const w of sh.segs)B(w.hx*2,sh.H,w.hz*2,w.x,y+sh.H/2,w.z,c,0,wadd);for(const g of sh.gaps)if(g.dh<sh.H)B(g.hx*2,sh.H-g.dh,g.hz*2,g.x,y+(sh.H+g.dh)/2,g.z,c,0,wadd);
    if(fl)B(sh.hx*2-.2,.06,sh.hz*2-.2,sh.x,y+.04,sh.z,fl,0,wadd)};
   const RA=sh=>(g,c)=>shRA(sh)(X(g),c);
-  const temple=(w,d,hw,u,v,wall,ry=0)=>{   // a small hall: stone base, wall, red columns along the front, roof
-   const g=[];B(w+.8,.45,d+.8,u,.22,v,STONE);B(w,hw,d,u,.45+hw/2,v,wall);for(let k=0;k<=4;k++)CY(.16,.16,hw,u-w/2+k*w/4,.45+hw/2,v+d/2+.35,RED,8);
-   B(w*.3,hw*.7,.06,u,.45+hw*.35,v+d/2+.02,WOOD);VR(w+2,d+2.2,.45+hw,1.9,TILE,u,v)};
+  // a walk-in hall (a shell): walls with their doors, floor, red columns along the front porch; ceiling and roof hide while you are inside
+  const hall=(sh,u,v,w,d,wall,fl)=>{const yb=hAt(sh.x,sh.z)-L.h,H=sh.H,ra=RA(sh);
+   for(const g of sh.segs)B(g.hx*2,H+.5,g.hz*2,g.x,L.h+yb-.5+(H+.5)/2,g.z,wall,0,wadd);for(const g of sh.gaps)B(g.hx*2,H-g.dh,g.hz*2,g.x,L.h+yb+(H+g.dh)/2,g.z,wall,0,wadd);
+   B(w-.5,.06,d-.5,u,yb+.04,v,fl);for(const sd of[-1,1])B(.12,.5,d+.1,u+sd*(w/2+.02),yb+.25,v,'#8a7a64');B(w+.1,.5,.12,u,yb+.25,v-d/2-.02,'#8a7a64');
+   for(let k=0;k<=4;k++)CY(.16,.16,H,u-w/2+.3+k*(w-.6)/4,yb+H/2,v+d/2+.9,RED,8);B(w+.6,.25,2.2,u,yb+.02,v+d/2+1,STONE);
+   ra(new T.BoxGeometry(w+.3,.3,d+.3).translate(u,yb+H+.15,v),WOOD);VR(w+2,d+3.4,yb+H+.3,1.9,TILE,u,v+.5,ra);return yb};
   if(L.k=='hoguom'){
    // Tháp Rùa on its islet
    {const u=-4,v=-6,y=.2;B(3.4,2.3,2.4,u,y+1.15,v,'#d9cfb6');for(const k of[-1,0,1])B(.55,1.2,.06,u+k*1,y+.9,v+1.22,'#3a3226');B(.06,1.2,.55,u+1.72,y+.9,v,'#3a3226');B(.06,1.2,.55,u-1.72,y+.9,v,'#3a3226');
     B(3.6,.18,2.6,u,y+2.38,v,'#bfb59c');B(2.8,1.6,1.9,u,y+3.27,v,'#d9cfb6');for(const k of[-.6,.6])B(.45,.9,.06,u+k,y+3.2,v+.97,'#3a3226');B(3,.16,2.1,u,y+4.12,v,'#bfb59c');
     B(2.1,1.3,1.4,u,y+4.85,v,'#d9cfb6');B(.5,.7,.06,u,y+4.8,v+.72,'#3a3226');VR(2.8,2,y+5.5,1.1,'#6a5a48',u,v);SP(.18,u,y+6.8,v,'#d9cfb6')}
    // Đền Ngọc Sơn, its gate (Đắc Nguyệt lầu) and two stone lanterns
-   temple(6,4.2,3.2,0,13.2,'#e8d090');B(7.2,.1,2.2,0,.35,17.2,'#c9c0ae');
+   {const yb=hall(L.lm.ns,0,12.6,8.4,5.8,'#e8d090','#a8452e'),G='#d9b040',LQ='#8a1e1e';B(7.2,.1,2.4,0,yb+.03,17.6,'#c9c0ae');
+    sign('NGỌC SƠN TỪ','#a82a1e','#ffd84a',2.4,.5,0,yb+3,15.58,0,512);
+    B(3.4,1.05,1,0,yb+.52,10.4,LQ);B(3.5,.08,1.1,0,yb+1.08,10.4,G);B(1.4,.5,.6,0,yb+1.35,10.2,LQ);   // altar, with the statue of Trần Hưng Đạo
+    CY(.32,.48,.8,0,yb+1.98,10.2,'#7a2a1e',10);SP(.2,0,yb+2.55,10.2,'#e0c090');CY(.24,.22,.18,0,yb+2.75,10.2,'#2a2420',10);for(const sd of[-1,1]){CY(.04,.04,.35,sd*1.2,yb+1.3,10.6,'#f4f0e0',5);SP(.06,sd*1.2,yb+1.5,10.6,'#ffd070')}
+    for(const sd of[-1,1]){B(.5,2.2,.05,sd*2.3,yb+2,9.95,'#a82a1e');for(let k=0;k<4;k++)B(.3,.3,.06,sd*2.3,yb+2.7-k*.45,9.98,G)}
+    CY(.3,.36,.45,0,yb+.7,12.4,'#7a5a2a',10);CY(.36,.3,.12,0,yb+.97,12.4,'#7a5a2a',10);B(.6,.5,.6,0,yb+.25,12.4,LQ);   // incense burner
+    B(1.1,.8,2.5,-2.9,yb+.4,13,'#5a2e1c');for(const cu of[-1,1])for(const cv of[-1,1])B(.05,.75,.05,-2.9+cu*.5,yb+1.2,13+cv*1.2,'#c8d8e0');B(1.1,.05,2.5,-2.9,yb+1.58,13,'#c8d8e0');
+    SP(.75,-2.9,yb+.85,13,'#5a5a3a',.6,.25,1.4);SP(.17,-2.9,yb+.88,14.15,'#5a5a3a');                // the turtle in its glass case
+    for(const u of[-2,2])for(const v of[11.6,13.8]){CY(.01,.01,.6,u,yb+3.6-.3,v,'#3a3226',3);SP(.2,u,yb+3.6-.75,v,'#d83a2a',1,1.3,1)}}
    for(const sd of[-1,1]){CY(.25,.3,4,sd*1.75,2.3,19.3,RED);CY(.35,.45,2.6,sd*4.6,1.6,17.6,STONE);B(.8,.5,.8,sd*4.6,3.1,17.6,STONE)}
    B(4.4,.9,.5,0,4.1,19.3,'#e8d090');VR(5,1.8,4.55,1,TILE,0,19.3);sign('ĐẮC NGUYỆT','#a82a1e','#ffd84a',2.6,.55,0,4.1,19.57,0,512);
    // Thê Húc bridge: red, arched
@@ -154,7 +165,15 @@ function buildLandmarks(){
    for(const sd of[-1,1]){const u=sd*8.5,v=-1;B(4.4,.4,4.4,u,.2,v,STONE);for(const su of[-1,1])for(const sv of[-1,1])CY(.14,.14,3,u+su*1.7,1.9,v+sv*1.7,RED,6);
     VR(5,5,3.4,1.2,TILE,u,v);VR(3.2,3.2,4.7,1,TILE,u,v);
     if(sd<0){CY(.1,.1,.8,u,3,v,'#3a3226',5);CY(.45,.7,1.3,u,2,v,'#6a5a3a',12)}else{SP(.5,u,.75,v,'#8a8a80',1,.6,1.4);B(.9,1.6,.2,u,1.6,v,'#9a968a')}}
-   temple(11,5.6,3.6,0,-11,'#e0c890');
+   {const yb=hall(L.lm.cd,0,-11.8,12,6,'#e0c890','#9a5a3a'),G='#d9b040',LQ='#8a1e1e';sign('ĐẠI HÙNG BẢO ĐIỆN','#3a2416','#ffd84a',3.6,.55,0,yb+3.45,-8.78,0,512);
+    B(5,1.15,1.1,0,yb+.58,-13.9,LQ);B(5.1,.08,1.2,0,yb+1.16,-13.9,G);                                  // altar, the Buddha on a lotus
+    CY(.75,.55,.35,0,yb+1.38,-14,'#e88aa0',12);SP(.6,0,yb+1.95,-14,G,1,.85,.75);SP(.3,0,yb+2.72,-14,G);SP(.12,0,yb+3.02,-14,G);CY(.06,.12,.4,0,yb+2.3,-13.55,G,6);
+    for(const sd of[-1,1]){CY(.14,.1,.4,sd*1.6,yb+1.4,-13.6,'#2a6a9a',8);SP(.22,sd*1.6,yb+1.75,-13.6,'#f0c040');CY(.04,.04,.35,sd*2.2,yb+1.37,-13.5,'#f4f0e0',5)}
+    for(const dv of[-.55,.55])B(.12,1.7,.12,-4.4,yb+.85,-13.7+dv,WOOD);B(.12,.12,1.2,-4.4,yb+1.7,-13.7,WOOD);
+    CY(.3,.45,.7,-4.4,yb+1.25,-13.7,'#6a5a3a',12);                                                           // the bell
+    add(new T.CylinderGeometry(.5,.5,.6,14).rotateZ(Math.PI/2).translate(4.4,yb+1,-13.7),'#a82a1e');for(const sd of[-1,1])B(.06,.9,.5,4.4+sd*.32,yb+.45,-13.7,WOOD);   // the drum
+    for(let k=0;k<3;k++)for(const sd of[-1,1])CY(.32,.32,.1,sd*(1+k*1.1),yb+.07,-11.6,'#b8803a',10);
+    for(const u of[-3,3])for(const v of[-12.8,-10.6]){CY(.01,.01,.6,u,yb+3.7,v,'#3a3226',3);SP(.22,u,yb+3.25,v,'#f0c040',1,1.2,1)}}
    for(const u of[-4.8,-1.6,1.6,4.8])B(1,4,1,u,2,11,'#e8dcc0');B(9.4,.8,1,0,4.2,11,'#e8dcc0');VR(4,1.8,4.6,1,TILE,0,11);for(const sd of[-1,1])VR(3.6,1.6,4.6,.8,TILE,sd*3.2,11);
    sign('THIÊN MỤ TỰ','#3a2416','#ffd84a',2.6,.55,0,3.6,11.52,0,512);path(0,11.6)}
   if(L.k=='thapcham'){const BR='#a5502f',BR2='#8a3e24';

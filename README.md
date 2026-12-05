@@ -67,13 +67,13 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Zombie thợ mỏ** đội mũ bảo hộ có đèn, mặc áo phản quang cam: ban ngày nấp trong hầm tối (không bị nắng đốt khi còn trong hầm), ban đêm ra cả bãi mỏ. Hạ được có thể rơi sắt vụn, hiếm khi rơi vàng cục
   - Bản đồ có nút "Cảng biển", "Căn cứ quân sự" và "Hầm mỏ" để dẫn đường; bản đồ lớn ghi tên ba khu này
   - **Địa danh nổi tiếng Việt Nam** dựng trên các khoảng đất trống, mỗi nơi có lối đá dẫn ra đường gần nhất, tới gần sẽ hiện "Đến ...":
-    - **Hồ Gươm**: mặt hồ lớn, **Tháp Rùa** trên gò giữa hồ, **đền Ngọc Sơn** trên đảo có cổng Đắc Nguyệt, **cầu Thê Húc** sơn đỏ cong vòm đi bộ được từ bờ ra đảo, cổng đền và **Tháp Bút** trên bờ
+    - **Hồ Gươm**: mặt hồ lớn, **Tháp Rùa** trên gò giữa hồ, **đền Ngọc Sơn** trên đảo có cổng Đắc Nguyệt (**vào được bên trong**: bàn thờ Đức Thánh Trần, lư hương, cụ Rùa trong tủ kính, đèn lồng đỏ, hòm công đức), **cầu Thê Húc** sơn đỏ cong vòm đi bộ được từ bờ ra đảo, cổng đền và **Tháp Bút** trên bờ
     - **Văn Miếu**: tường gạch bao quanh, cổng tam quan Văn Miếu Môn, Đại Trung Môn, **Khuê Văn Các** bốn trụ gạch với gác có cửa sổ hình mặt trời, giếng Thiên Quang, bốn dãy bia tiến sĩ đặt trên lưng rùa đá dưới mái ngói, điện Đại Thành
     - **Cột cờ Hà Nội**: ba tầng đế vuông có tường răng cưa, thân tháp bát giác, vọng lâu và lá cờ đỏ sao vàng bay trên đỉnh
     - **Chùa Một Cột**: ao vuông có lá sen, cột đá đỡ ngôi chùa nhỏ mái cong, cầu thang đá dẫn lên
     - **Chợ Bến Thành**: **vào được bên trong**, tháp đồng hồ trên cổng chính, mái che khuất khi vào trong, các dãy sạp hàng có mái bạt màu; **lục sạp hàng** được đồ hộp, nước, vải, quả rừng, tiền
     - **Nhà thờ Đức Bà**: gạch đỏ, hai tháp chuông mái nhọn có thánh giá, cửa sổ hoa hồng, **vào được bên trong** với các dãy ghế và bàn thờ; tượng Đức Mẹ giữa quảng trường
-    - **Chùa Thiên Mụ**: tháp Phước Duyên bảy tầng bát giác, lầu chuông, nhà bia, chánh điện và cổng tam quan
+    - **Chùa Thiên Mụ**: tháp Phước Duyên bảy tầng bát giác, lầu chuông, nhà bia, cổng tam quan và **chánh điện vào được bên trong** (cửa trước và hai cửa hông; tượng Phật trên tòa sen, chuông, trống, bồ đoàn, đèn lồng, hòm công đức)
     - **Cầu Vàng**: cây cầu vàng uốn cong cao gần 7 m nối hai gò đồi trồng hoa, đỡ bởi **hai bàn tay đá khổng lồ** phủ rêu; đi bộ hay chạy xe qua cầu được
     - **Tháp Bà Po Nagar**: nền gạch cao, tháp chính nhiều tầng và hai tháp nhỏ kiểu Chăm, hàng cột gạch của tiền đình phía trước
     - **Zombie lảng vảng quanh các địa danh** cả ngày lẫn đêm: tới gần là chúng trồi lên từng tốp quanh khu đó (cả bên trong chợ và nhà thờ), ban đêm đông hơn. Ban ngày chúng không bị nắng đốt khi còn quanh địa danh, chỉ cháy khi đuổi theo bạn ra xa. Hạ chúng rơi nhiều tiền hơn zombie thường

@@ -171,7 +171,7 @@ function rawH(x,z,walk=true){
   const a=best*Math.PI/2,L={k,n,x,z,r,a,c:Math.round(Math.cos(a)),s:Math.round(Math.sin(a)),h:Math.max(rawH(x,z,false),.3),isl:[],pads:[]};out.push(L)}
  for(const L of out){const W=(u,v)=>[L.x+u*L.c+v*L.s,L.z-u*L.s+v*L.c];L.W=W;
   if(L.k=='hoguom'){L.h=.25;ponds.push({t:'pond',x:L.x,z:L.z,r:30,lake:1});
-   for(const[u,v,r,top]of[[0,15,6,.55],[-4,-6,2.6,.45]]){const[x,z]=W(u,v);L.isl.push({x,z,r,top})}
+   for(const[u,v,r,top]of[[0,13.5,7.5,.55],[-4,-6,2.6,.45]]){const[x,z]=W(u,v);L.isl.push({x,z,r,top})}
    // Thê Húc: the red arched bridge from the shore out to Ngọc Sơn island
    LMD.push({L,f:(u,v)=>Math.abs(u)<1.25&&v>19.5&&v<38.5?L.h+.35+1.25*Math.sin(Math.PI*clamp((v-19.5)/19,0,1)):-1e9})}
   if(L.k=='cauvang'){L.cv=u=>7*(1-Math.min(1,(u/26)**2));L.dy=6.6;
@@ -359,7 +359,9 @@ function lmT(L){const W=L.W,sw=L.s!=0,
   shell=(u,v,hu,hv,H,doors,o)=>{const[x,z]=W(u,v);return hollow(Object.assign({x,z,hx:sw?hv:hu,hz:sw?hu:hv,H,t:.4,lm:1,doors:doors.map(d=>door(...d))},o))};
  return{W,box,post,cont,shell}}
 function buildLmObjs(){for(const L of LMK){const{box,post,cont,shell}=lmT(L);L.lm={};
- if(L.k=='hoguom'){post(0,-6,2.4);box(0,13.2,3.2,2.6,5.5);post(-4.6,17.6,.5);post(4.6,17.6,.5);for(const sd of[-1,1]){post(sd*1.75,19.3,.35);post(sd*1.85,40.6,.4)}post(5,40,1.1);cont('lmdon',2,17.4,.5)}
+ if(L.k=='hoguom'){post(0,-6,2.4);
+  // Đền Ngọc Sơn: walk-in, the door faces the bridge; altar, incense burner, the old turtle in its case
+  L.lm.ns=shell(0,12.6,4.2,2.9,3.6,[['v+',0,2.2,2.7]]);box(0,10.4,1.7,.5,1.1,{fur:1});box(0,12.4,.35,.35,.9,{fur:1});box(-2.9,13,.55,1.25,1.1,{fur:1});cont('lmdon',3.1,11,.5);post(-4.6,17.6,.5);post(4.6,17.6,.5);for(const sd of[-1,1]){post(sd*1.75,19.3,.35);post(sd*1.85,40.6,.4)}post(5,40,1.1)}
  if(L.k=='vanmieu'){const U=16,V=26,t=.3,h=2.4;
   for(const sd of[-1,1])box(sd*U,0,t,V,h);box(0,-V,U,t,h);for(const sd of[-1,1])box(sd*(U+4.6)/2,V,(U-4.6)/2,t,h);
   for(const u of[-4.2,-1.4,1.4,4.2])box(u,V,.45,.55,6.2);                       // tam quan: three openings between four piers
@@ -370,7 +372,9 @@ function buildLmObjs(){for(const L of LMK){const{box,post,cont,shell}=lmT(L);L.l
  if(L.k=='cotco'){box(0,0,7,7,3.2)}
  if(L.k=='motcot'){box(0,0,6.4,6.4,.75);box(0,9.3,1.3,2.6,.5);cont('lmdon',2.6,8.6,.5)}
  if(L.k=='thienmu'){box(0,-2,4.6,4.6,.6);post(0,-2,3.6);for(const sd of[-1,1])box(sd*8.5,-1,2,2,5.5);for(const u of[-4.8,-1.6,1.6,4.8])post(u,11,.55);
-  box(0,-11,6,3.2,6);cont('lmdon',7.4,-11,.5)}
+  // the main hall (Đại Hùng bảo điện): walk-in, Buddha on the altar, the bell and the drum
+  L.lm.cd=shell(0,-11.8,6,3,4,[['v+',0,2.6,3],['u+',0,1.6,2.6],['u-',0,1.6,2.6]]);box(0,-13.9,2.5,.55,1.2,{fur:1});for(const sd of[-1,1])box(sd*4.4,-13.7,.6,.6,1.4,{fur:1});
+  cont('lmdon',3.4,-10.2,.5)}
  if(L.k=='thapcham'){box(0,-3,3,3,17);for(const sd of[-1,1])box(sd*7,-3.5,2,2,9.5);for(const u of[-7.5,-2.5,2.5,7.5])for(const v of[9.5,13])post(u,v,.55);cont('lmdon',0,1.4,.5)}
  if(L.k=='benthanh'){
   const sh=shell(0,-2,18,11,7,[['v+',0,3.2,4.2],['v-',0,4,3.4],['u+',0,4,3.4],['u-',0,4,3.4],['v+',-11,3,3],['v+',11,3,3]]);L.lm.sh=sh;
