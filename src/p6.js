@@ -26,22 +26,29 @@ function hurtZ(q,dmg,ax,az,by){if(q.animal){hurtA(q,dmg,ax,az);return}if(q.st=='
  if(q.hp<=0)killZ(q,by);else if(q.st=='walk'){q.st='hit';oneA(q.c,'Hit_A',{dur:.42,onEnd:()=>{if(q.st=='hit')q.st='walk'}})}}
 function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1});snd(.3,.35,400);let mn=3+(R()*6|0);
  if(q.sol){mn+=8+(R()*12|0);if(R()<.5)dropAt(q.x+.9,q.z-.6,R()<.5?'rammo':'ammo',4+(R()*5|0));if(R()<.12)dropAt(q.x-.6,q.z+.9,'mgammo',20)}
+ if(q.uni=='pol'&&R()<.35)dropAt(q.x+.8,q.z-.5,'ammo',3+(R()*4|0));if(q.uni=='med'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'bandage',1);if(R()<.08)dropAt(q.x-.6,q.z+.8,'medkit',1)}
  if(q.brute){mn+=30+(R()*30|0);dropAt(q.x,q.z+1,'scrap',3);dropAt(q.x,q.z-1,R()<.5?'medkit':'shell',R()<.5?1:4)}
  if(by)netSend({t:'kill',to:by,n:mn});else{S.kills++;dropAt(q.x,q.z,'money',mn)}if(R()<.3)dropAt(q.x+.9,q.z,R()<.5?'cloth':'scrap',1);if(R()<.2)dropAt(q.x-.9,q.z,'ammo',3)}
-function spawnZ(at,sol){
+function spawnZ(at,uni){const sol=uni=='sol';
  const ox=fx(),oz=fz();let x,z;if(at){x=at.x;z=at.z}else{const yd=yards.find(y=>dist(y.x,y.z,ox,oz)<160);
  if(yd&&R()<.45){x=yd.x+(R()-.5)*20;z=yd.z-3-R()*12}else{const a=R()*6.28,rr=34+R()*16;x=clamp(ox+Math.sin(a)*rr,5,WS-5);z=clamp(oz+Math.cos(a)*rr,5,WS-5)}}
  const n={x,z};collide(n,.5);x=n.x;z=n.z;if(inSafe(x,z,at?6:30)||hAt(x,z)<WL-.2)return;
- const brute=!sol&&S.day>=3&&((bloodNight()&&!zs.some(q=>q.brute&&q.st!='dead')&&R()<.4)||R()<.04),sk=!sol&&!brute&&R()<.28+Math.min(.25,S.day*.03),run=!sk&&!brute&&R()<(sol?.35:.15);
- const seed=R()*1e9|0,skT=sk?(R()<.5?1:2):0,c=sk?makeChar(skT==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(sol?solLook(seed):zLook(seed),{zombie:true});const hp=sol?60+S.day*8:(30+S.day*6+(sk?10:0))*(brute?7:1);if(brute){c.g.scale.setScalar(1.6);if(dist(x,z,ox,oz)<70)msg('Một con zombie khổng lồ vừa trồi lên gần đây!')}
- const q={id:++NET.zid,seed,skT,c,x,z,y:hAt(x,z),a:R()*6,hp,max:hp,sk,run,brute,sol:sol?1:0,sp:sol&&!run?2.3+R()*.5+S.day*.05:brute?1.3+S.day*.03:run?4.4+R()*.6:1.6+R()*.6+S.day*.06,cd:0,st:'rise',dt:0};
+ const brute=!uni&&S.day>=3&&((bloodNight()&&!zs.some(q=>q.brute&&q.st!='dead')&&R()<.4)||R()<.04),sk=!uni&&!brute&&R()<.28+Math.min(.25,S.day*.03),run=!sk&&!brute&&R()<(sol?.35:.15);
+ const seed=R()*1e9|0,skT=sk?(R()<.5?1:2):0,c=sk?makeChar(skT==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(uni?uniLook(uni,seed):zLook(seed),{zombie:true});const hp=sol?60+S.day*8:(30+S.day*6+(sk?10:0))*(brute?7:1);if(brute){c.g.scale.setScalar(1.6);if(dist(x,z,ox,oz)<70)msg('Một con zombie khổng lồ vừa trồi lên gần đây!')}
+ const q={id:++NET.zid,seed,skT,c,x,z,y:hAt(x,z),a:R()*6,hp,max:hp,sk,run,brute,sol:sol?1:0,uni:uni||0,sp:sol&&!run?2.3+R()*.5+S.day*.05:brute?1.3+S.day*.03:run?4.4+R()*.6:1.6+R()*.6+S.day*.06,cd:0,st:'rise',dt:0};
  c.g.position.set(x,q.y,z);oneA(c,'Spawn_Ground_Skeletons',{dur:2.2,onEnd:()=>{if(q.st=='rise')q.st='walk'}});dust(x,q.y+.2,z,6,'#7a6a50',1.2);zs.push(q)}
 // military base: soldier zombies stand guard day and night
 let baseT=0,baseWas=false;
 function updBase(dt){const x=fx(),z=fz(),inB=inBase(x,z,30)&&!deadT;
  if(inB&&!baseWas&&inBase(x,z,5))msg('CĂN CỨ QUÂN SỰ: lính zombie canh gác ngày đêm. Hòm vũ khí, thùng đạn, xe tải và trực thăng có đồ quân dụng');if(inBase(x,z,5))baseWas=true;else if(!inB)baseWas=false;
  if(!inB)return;baseT-=dt;const n=zs.filter(q=>q.sol&&q.st!='dead').length;
- if(baseT<=0&&n<(mobile?4:6)+Math.min(4,S.day)){baseT=3.5;for(let k=0;k<6;k++){const px=BASE.x0+8+R()*(BASE.x1-BASE.x0-16),pz=BASE.z0+8+R()*(BASE.z1-BASE.z0-16);if(dist(px,pz,x,z)>16){spawnZ({x:px,z:pz},1);break}}}}
+ if(baseT<=0&&n<(mobile?4:6)+Math.min(4,S.day)){baseT=3.5;for(let k=0;k<6;k++){const px=BASE.x0+8+R()*(BASE.x1-BASE.x0-16),pz=BASE.z0+8+R()*(BASE.z1-BASE.z0-16);if(dist(px,pz,x,z)>16){spawnZ({x:px,z:pz},'sol');break}}}}
+// police stations and clinics keep their staff: uniformed zombies inside when you come near
+let staffT=0;
+function updStaff(dt){staffT-=dt;if(staffT>0||deadT)return;staffT=1.5;const x=fx(),z=fz(),now=performance.now()/1000;
+ if(zs.filter(q=>q.st!='dead').length>(mobile?14:20))return;
+ for(const b of blds){if(b.k!='police'&&b.k!='clinic')continue;const d=dist(x,z,b.x,b.z);if(d>45||d<10||(b.staff||0)>now)continue;b.staff=now+300;
+  const n=1+(R()<.6?1:0)+(R()<.25?1:0);for(let i=0;i<n;i++){const[px,pz]=b.W((R()-.5)*(b.w-4),(R()-.5)*(b.d-4));spawnZ({x:px,z:pz},b.k=='police'?'pol':'med')}break}}
 function dropAt(x,z,k,n){let m;if(k=='money'){m=LIB.coin.clone();m.scale.setScalar(2.4)}else{m=LIB.crate_small.clone();m.scale.setScalar(4)}m.traverse(o=>{if(o.isMesh)o.castShadow=true});const y=hAt(x,z);m.position.set(x,y+.5,z);scene.add(m);drops.push({x,z,y,k,n,l:120,m})}
 const tracers=[];
 function shootFx(x1,y1,z1,x2,y2,z2){const g=new T.BufferGeometry().setFromPoints([new T.Vector3(x1,y1,z1),new T.Vector3(x2,y2,z2)]);const l=new T.Line(g,new T.LineBasicMaterial({color:'#fff0b0',transparent:true}));scene.add(l);tracers.push({l,t:.07});const s=glow(x1,y1,z1,1.6,'#ffd080',false);s.material.opacity=1;tracers.push({s,t:.06})}
@@ -153,7 +160,7 @@ function update(dt){
   else{if(dist(n.x,n.z,P.x,P.z)<7&&!P.inCar)n.a+=angd(Math.atan2(P.x-n.x,P.z-n.z),n.a)*Math.min(1,dt*5);n.emo-=dt;if(n.emo<=0&&!c.one){n.emo=5+R()*8;oneA(c,R()<.5?'Interact':'Idle_B',{dur:R()<.5?1.3:2})}if(!c.one)loopA(c,'Idle')}
   if(dist(n.x,n.z,fx(),fz())<90){c.g.position.set(n.x,hAt(n.x,n.z),n.z);c.g.rotation.y=n.a;updChar(c,dt)}}
  // zombies
- updBase(dt);zsp-=dt;const storm=WX.type=='storm',cap=Math.min(mobile?16:26,isN?(4+S.day*2)*(bloodNight()?1.8:1):storm?3:0),alive=zs.filter(q=>q.st!='dead').length*(1+.6*nearPeers());
+ updBase(dt);updStaff(dt);zsp-=dt;const storm=WX.type=='storm',cap=Math.min(mobile?16:26,isN?(4+S.day*2)*(bloodNight()?1.8:1):storm?3:0),alive=zs.filter(q=>q.st!='dead').length*(1+.6*nearPeers());
  if(alive<cap&&zsp<=0){zsp=isN?Math.max(bloodNight()?.5:1,2.6-S.day*.12)*(bloodNight()?.5:1):6;spawnZ()}
  const cs=Math.hypot(C.vx,C.vz);
  for(const q of zs){const c=q.c;

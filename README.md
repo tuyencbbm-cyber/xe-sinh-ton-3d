@@ -15,7 +15,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - **Cảng biển** ở góc đông nam bờ biển: bến cảng bê tông, kho hàng, chồng container (lục được), 2 cần cẩu, văn phòng cảng, cây "Xăng tàu" (đổ xăng cho tàu $0.5/lít)
   - **Đội tàu dùng chung cho cả bản đồ**, neo ở cảng: 1 **tàu tuần tra quân sự** (có súng máy, dùng đạn súng trường), 2 **tàu lớn** (chở nhiều người, bình xăng to) và 4 **ca nô** nhỏ (nhanh). Đến gần bấm "Lên tàu", lái như lái xe; sát bờ hoặc cảng bấm "Lên bờ". Tàu đã có người lái thì bấm "Đi nhờ tàu" để ngồi ghế khách; tài xế rời đi thì khách tự cầm lái. Tàu quân sự và tàu lớn cao, không qua gầm cầu được, chỉ ca nô mới vào sông. Dùng can xăng khi ngồi trên hoặc đứng gần tàu, có cần câu thì câu cá ngay trên tàu. Trên tàu chỉ bắn súng được
   - Vị trí tàu không được lưu: tải lại game thì tàu về cảng. Chơi trực tuyến, máy chủ giữ vị trí tàu khi đang chạy, mọi người thấy cùng một đội tàu; tàu bỏ không 20 phút hoặc khi không còn ai thì tự về cảng
-  - **Căn cứ quân sự** phía tây cảng: tường rào thép gai, cổng có barie, 4 tháp canh đèn pha, doanh trại, sở chỉ huy cắm cờ, nhà xe, bãi trực thăng, xe tải, xe tăng, lều bạt. **Lính zombie** canh gác ngày đêm (không sợ nắng, đánh đau hơn, rơi nhiều đạn). Hòm vũ khí, thùng đạn, tủ đồ lính, xe tải và trực thăng có đồ quân dụng: súng trường, súng bắn tỉa, tiểu liên, đạn, hộp cứu thương
+  - **Căn cứ quân sự** phía tây cảng: tường rào thép gai, cổng có barie, 4 tháp canh đèn pha, doanh trại, sở chỉ huy cắm cờ, nhà xe, bãi trực thăng, xe tải, xe tăng, lều bạt. **Lính zombie** mặc quân phục rằn ri, đội mũ chiến đấu, nhiều con mặc áo giáp có túi đạn, canh gác ngày đêm (không sợ nắng, đánh đau hơn, rơi nhiều đạn). Hòm vũ khí, thùng đạn, tủ đồ lính, xe tải và trực thăng có đồ quân dụng: súng trường, súng bắn tỉa, tiểu liên, đạn, hộp cứu thương
   - Bản đồ có nút "Cảng biển" và "Căn cứ quân sự" để dẫn đường
   - Cầu xây dạng vòm, giữa cầu cao 4 m để ca nô qua được, trụ cầu chừa luồng ở giữa dòng
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới
@@ -34,9 +34,10 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Dẫn đường: trên bản đồ lớn, chạm vào một điểm hoặc biểu tượng (trạm xăng, tạp hóa, trạm y tế, công an, gara, khu phố, thùng tiếp tế), hoặc bấm nút nhanh (trạm xăng gần nhất, khu phố gần nhất, về xe...). Đường đi bám theo đường nhựa hiện trên cả hai bản đồ, ô dưới bản đồ nhỏ ghi điểm đến và quãng đường còn lại, ngoài thế giới có cột sáng vàng đánh dấu đích. Đến nơi thì tự tắt
 - La bàn ở giữa phía trên màn hình xoay theo hướng nhìn (B, Đ, N, T và các hướng phụ). Hình thoi vàng chỉ hướng điểm đến kèm quãng đường còn lại, hình thoi xanh chỉ khúc rẽ tiếp theo, ngoài ra còn chỉ hướng xe và thùng tiếp tế. Điểm đến ở phía sau thì hiện mũi tên ở mép la bàn
   - Nhà dân: giường đôi, tủ đầu giường (tiền, băng gạc), tủ quần áo (vải), góc bếp với tủ bếp và tủ lạnh (đồ ăn, nước), bàn ăn, sofa, TV, kệ sách. Bố trí ngẫu nhiên lật trái/phải
-  - Trạm y tế: quầy tiếp đón, ghế chờ, 3 giường bệnh có rèm và dây truyền, xe đẩy thuốc, tủ thuốc kính, quầy thuốc, tủ nhân viên, bàn bác sĩ, giường khám
+  - Trạm y tế: zombie bác sĩ, y tá mặc áo blouse trắng dính máu (có con đeo khẩu trang, ống nghe, mũ phẫu thuật hoặc mũ y tá), hạ được có thể rơi băng gạc, hộp cứu thương. Quầy tiếp đón, ghế chờ, 3 giường bệnh có rèm và dây truyền, xe đẩy thuốc, tủ thuốc kính, quầy thuốc, tủ nhân viên, bàn bác sĩ, giường khám
   - Tạp hóa: 4 dãy kệ hàng hai mặt (đồ hộp, nước, súp), kệ gia dụng (vải, băng gạc), quầy thuốc (băng gạc, hộp cứu thương), tủ lạnh và quầy thu ngân
-  - Đồn công an: quầy tiếp dân, bàn làm việc, phòng tạm giam, giá súng (súng lục, súng săn, đạn), tủ cá nhân, thùng đạn và két sắt nhiều tiền
+  - Đồn công an: zombie công an mặc đồ công an (áo xanh lá, cầu vai đỏ, thắt lưng đen, mũ kê-pi viền đỏ), hạ được có thể rơi đạn súng lục. Quầy tiếp dân, bàn làm việc, phòng tạm giam, giá súng (súng lục, súng săn, đạn), tủ cá nhân, thùng đạn và két sắt nhiều tiền
+  - Đi gần đồn công an hoặc trạm y tế thì bên trong có zombie mặc đồng phục (mỗi nơi vài phút mới có lại); vào trong cũng có thể gặp thêm
   - Gara: cầu nâng xe, tường dụng cụ và bàn sửa xe (bộ sửa xe, sắt vụn), kệ can xăng, kệ phụ tùng
 - **Vùng Xanh** (khu an toàn) quanh trạm xăng ở ngã tư gần điểm xuất phát: rào bê tông viền xanh, cổng có biển "VÙNG XANH · CẤM GIAO TRANH" ở mỗi đường vào, cờ xanh và vạch sáng trên mặt đất đánh dấu ranh giới. Trong vùng không dùng được vũ khí (nút bắn chuyển thành "Cấm"), không bị tấn công, zombie không sinh ra và không vào được (đến rào là quay đi), thú dữ không vào và lợn rừng thôi húc. Máu hồi nhanh hơn khi đủ ăn uống. Có chủ trạm xăng, cửa hàng vũ khí của Lão Hắc và đại lý xe nhà di động của Anh Phát (có xe trưng bày). Hai tab Vũ khí và Đại lý xe trong menu chỉ hiện khi đang ở trong vùng. Trên màn hình hiện nhãn VÙNG XANH khi đang ở trong, bản đồ tô vùng màu xanh, có nút dẫn đường "Vùng xanh"
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
@@ -141,7 +142,7 @@ Cấu trúc:
 - `src/p3d.js` — vùng đất mới: cầu, cầu tàu, hải đăng, hàng dừa, bãi biển, thuyền
 - `src/p3e.js` — dựng hình cảng biển và căn cứ quân sự
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
-- `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện
+- `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse)
 - `src/p4c.js` — các loại xe nhà di động và đồ độ xe
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ
 - `src/p5b.js` — trạng thái game, lưu/tải, âm thanh, hiệu ứng
