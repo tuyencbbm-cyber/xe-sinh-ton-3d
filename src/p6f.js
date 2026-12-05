@@ -132,7 +132,6 @@ function updMil(dt){
  // the Gatling's barrels spin while firing
  const gt=pl&&pl.it&&pl.it.gatling;if(gt&&gt.visible){gSpin=inp.shoot&&curW()=='gatling'&&shotCd<.2?Math.min(40,gSpin+dt*90):Math.max(0,gSpin-dt*25);gt.userData.spin.rotation.z+=gSpin*dt}
  xpadT-=dt;if(xpadT<=0){xpadT=.25;const g=S.inv.grenade||0,s=S.inv.stun||0,c=(S.c4s||[]).length;
-  $('bNade').classList.toggle('hide',!g);$('bNade').textContent='Lựu đạn '+g;$('bStun').classList.toggle('hide',!s);$('bStun').textContent='Choáng '+s;
-  $('bDet').classList.toggle('hide',!c);$('bDet').textContent='Kích nổ C4 ('+c+')'}}
+  for(const[id,n]of[['bNade',g],['bStun',s],['bDet',c]]){const b=$(id);b.classList.toggle('hide',!n);b.lastChild.textContent=n}}}
 tap('bNade',()=>throwX('grenade'));tap('bStun',()=>throwX('stun'));tap('bDet',()=>detC4());
 addEventListener('keydown',e=>{if(!running||paused||e.repeat||document.activeElement.tagName=='INPUT')return;if(e.code=='KeyG')throwX('grenade');else if(e.code=='KeyH')throwX('stun');else if(e.code=='KeyX')detC4()});

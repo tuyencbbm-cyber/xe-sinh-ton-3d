@@ -44,7 +44,7 @@ function layout(){
  else{W=iw;H=ih;app.style.cssText=`position:fixed;left:0;top:0;width:${W}px;height:${H}px`}
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,QL[qual].pr));renderer.setSize(W,H,false);cv.style.width=W+'px';cv.style.height=H+'px';
  camera.aspect=W/H;camera.fov=baseFov();camera.updateProjectionMatrix();if(composer)composer.setSize(W,H);
- document.body.classList.toggle('land',W>H);document.body.classList.toggle('short',W>H&&H<520);document.documentElement.style.setProperty('--aw',W+'px');document.documentElement.style.setProperty('--ah',H+'px');if(typeof joyHome=='function')joyHome();
+ document.body.classList.toggle('land',W>H);document.body.classList.toggle('short',W>H&&H<520);document.documentElement.style.setProperty('--aw',W+'px');document.documentElement.style.setProperty('--ah',H+'px');if(typeof joyHome=='function')joyHome();if(typeof applyBtns=='function')applyBtns();
 }
 addEventListener('resize',()=>{layout();setTimeout(layout,250)});
 const toApp=e=>ROT?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];

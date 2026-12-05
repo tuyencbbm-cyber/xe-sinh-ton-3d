@@ -9,6 +9,7 @@ $('mbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a=='tank'){if(S.tank>=10){S.tank-=10;if(k=='fill')add('bottle',1);else{S.water=Math.min(100,S.water+40);S.pee=Math.min(100,S.pee+12)}msg(k=='fill'?'Đổ đầy 1 chai':'Uống nước từ bồn')}}
  else if(a=='q'){qual=k;store.set('xs4_q',k);applyQual()}
  else if(a=='fps'){fpsCap=+k;store.set('xs4_fps',k)}
+ else if(a=='lay'){startEdit();return}
  else if(a=='fpsv'){fpsShow=k=='1';store.set('xs4_fpsv',k);$('fpsI').classList.toggle('hide',!fpsShow)}
  else if(a=='land'){land=k=='1';store.set('xs4_land',land?'1':'0');layout();if(land)tryLandscape()}
  else if(a=='tp')tpTo(+k);else if(a=='inv8')copyInvite();else if(a=='leave'){netLeave();msg('Đã thoát thế giới chung, quay về chơi một mình')}else if(a=='join')showJoin();else if(a[0]=='p'&&/^p(new|join|inv|leave|kick)$/.test(a))partyAct(a,k);
@@ -107,6 +108,7 @@ function renderMenu(){
   if(!NET.want)h+=onlineSet();
   h+=`<h3>Màn hình</h3><div class="row"><div class="t"><b>Luôn xoay ngang</b><small>Khi cầm máy dọc, game tự xoay để bạn cầm ngang</small></div><button class="btn ${land?'o':''}" data-a="land:${land?0:1}">${land?'Đang bật':'Bật'}</button></div>`;
   h+=`<div class="row"><div class="t"><b>Số khung hình mỗi giây</b><small>30: máy mát hơn, đỡ tốn pin. 60: mượt hơn nhưng máy nóng hơn</small></div>${[30,60].map(v=>`<button class="btn ${fpsCap==v?'o':''}" data-a="fps:${v}">${v}</button>`).join('')}</div>`;
+  h+=`<div class="row"><div class="t"><b>Sắp xếp nút bấm</b><small>Kéo các nút tới chỗ bạn thích và đổi cỡ từng nút. Màn hình ngang và dọc được lưu riêng</small></div><button class="btn" data-a="lay:1">Sắp xếp</button></div>`;
   h+=`<div class="row"><div class="t"><b>Hiện số khung hình</b><small>Hiện FPS và thời gian xử lý mỗi khung (ms) dưới bản đồ nhỏ</small></div><button class="btn ${fpsShow?'o':''}" data-a="fpsv:${fpsShow?0:1}">${fpsShow?'Đang bật':'Bật'}</button></div>`;
  }else{
   if(!nearShop())h+=`<div class="empty">Bạn chưa ở trạm xăng.<br>Lái xe tới trạm xăng (ô vuông cam trên bản đồ nhỏ) và nói chuyện với chủ tiệm để mua bán.</div>`;

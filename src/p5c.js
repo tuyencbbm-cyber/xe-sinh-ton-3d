@@ -160,3 +160,37 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b
  else if(d=='give'){if(!hasNeed(q.need))return;for(const k in q.need)S.inv[k]-=q.need[k];for(const k in q.rw)k=='money'?S.money+=q.rw[k]:add(k,q.rw[k]);newQuest(n);snd(.1,.2,2400);oneA(n.c,'Cheer',{dur:1.4});dlg('Cảm ơn nhiều lắm! Đây là phần công của bạn.')}
  else if(d=='hire'){if(comp||S.money<100)return;S.money-=100;removeChar(n.c);npcs.splice(npcs.indexOf(n),1);const c=buildLook(n.look,{items:true});showItem(c,'gun');comp={name:n.name,look:n.look,hp:100,x:n.x,z:n.z,a:0,cd:0,c};closeDlg();msg(n.name+' đã nhập hội! Đồng đội sẽ bắn zombie giúp bạn')}
 });
+
+/* ---------- your own button layout (Cài đặt → Sắp xếp nút bấm) ----------
+   Each moved button keeps its centre as a share of the screen's width and height, and a size, saved apart for a
+   landscape and a portrait screen. A moved button stays inside its own group (so its look is unchanged) but is placed
+   from that group's bottom edge, and from its right edge (left edge for the left group), which do not move when other
+   buttons of the group appear or hide. */
+var CTRL=['bShoot','bAct','bJump','bCar','bMenu','bWC','bRun','bSit','bWpn','bChat','bNade','bStun','bDet'];
+var BLAY={},edSel=null,edDrag=null,editing=false;
+const blKey=()=>'xs4_btn_'+(W>H?'land':'port');
+function applyBtns(){try{BLAY=JSON.parse(store.get(blKey())||'{}')||{}}catch(e){BLAY={}}for(const id of CTRL)placeBtn(id)}
+function placeBtn(id){const el=$(id),o=BLAY[id],st=el.style;
+ if(!o){st.position=st.left=st.top=st.right=st.bottom=st.translate=st.scale='';return}
+ const par=el.parentElement;st.position='absolute';st.top='auto';st.bottom=(par.offsetTop+par.offsetHeight-o.y*H)+'px';
+ if(par.id=='lpad'){st.right='auto';st.left=(o.x*W-par.offsetLeft)+'px';st.translate='-50% 50%'}
+ else{st.left='auto';st.right=(par.offsetLeft+par.offsetWidth-o.x*W)+'px';st.translate='50% 50%'}
+ st.scale=o.s&&o.s!=1?String(o.s):''}
+function edSelect(id){if(edSel)$(edSel).classList.remove('sel');edSel=id;if(id)$(id).classList.add('sel')}
+function startEdit(){if(!running)return;closeMenu();editing=true;paused=true;inp.shoot=inp.act=0;document.body.classList.add('edit');$('edBar').classList.remove('hide');applyBtns();edSelect(null)}
+function endEdit(){editing=false;edDrag=null;edSelect(null);document.body.classList.remove('edit');$('edBar').classList.add('hide');paused=false;applyBtns()}
+const edSave=()=>{if(Object.keys(BLAY).length)store.set(blKey(),JSON.stringify(BLAY));else store.del(blKey())};
+function edCentre(el){const r=el.getBoundingClientRect();return toApp({clientX:r.left+r.width/2,clientY:r.top+r.height/2})}
+// while editing, a touch on a control moves it and never reaches the control's own handlers
+addEventListener('pointerdown',e=>{if(!editing)return;const b=e.target.closest&&e.target.closest('button');if(!b||!CTRL.includes(b.id))return;
+ e.preventDefault();e.stopPropagation();const[px,py]=toApp(e),[cx,cy]=edCentre(b);edDrag={id:b.id,pid:e.pointerId,dx:cx-px,dy:cy-py};edSelect(b.id)},true);
+addEventListener('pointermove',e=>{if(!editing||!edDrag||e.pointerId!==edDrag.pid)return;e.preventDefault();e.stopPropagation();const[px,py]=toApp(e),o=BLAY[edDrag.id]||{s:1};
+ BLAY[edDrag.id]={x:clamp((px+edDrag.dx)/W,.03,.97),y:clamp((py+edDrag.dy)/H,.04,.96),s:o.s||1};placeBtn(edDrag.id)},true);
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!editing)return;if(edDrag&&e.pointerId===edDrag.pid){edDrag=null;edSave()}
+ const b=e.target.closest&&e.target.closest('button');if(b&&CTRL.includes(b.id)){e.preventDefault();e.stopPropagation()}},true);
+addEventListener('click',e=>{if(!editing)return;const b=e.target.closest&&e.target.closest('button');if(b&&CTRL.includes(b.id)){e.preventDefault();e.stopPropagation()}},true);
+function edSize(d){if(!edSel){msg('Chạm vào một nút trước');return}const el=$(edSel);let o=BLAY[edSel];
+ if(!o){const[x,y]=edCentre(el);o={x:x/W,y:y/H,s:1}}o.s=clamp(Math.round(((o.s||1)+d)*10)/10,.6,1.6);BLAY[edSel]=o;placeBtn(edSel);edSave()}
+$('edM').onclick=()=>edSize(-.1);$('edP').onclick=()=>edSize(.1);
+$('edR').onclick=()=>{BLAY={};store.del(blKey());for(const id of CTRL)placeBtn(id);edSelect(null);msg('Đã đưa nút bấm về chỗ mặc định')};
+$('edOk').onclick=()=>{endEdit();msg('Đã lưu cách sắp xếp nút bấm')};
