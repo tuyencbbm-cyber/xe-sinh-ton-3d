@@ -10,6 +10,13 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - **Sông Cái** chảy từ tây sang đông ra biển, có nhánh **Suối Bạc** từ phía bắc đổ vào. Chỉ có 3 cây cầu bê tông (lan can, trụ cầu, đèn cầu): Sông Cái có một cầu phía tây và một cầu phía đông, Suối Bạc có một cầu phía trên ra Thị trấn Cửa Biển. Các đường khác dừng ở bờ sông, có rào chắn sọc đỏ trắng và biển "ĐƯỜNG CỤT"; dẫn đường tự đi vòng qua cầu
   - **Biển** dọc bờ đông: bãi cát, hàng dừa, ô che nắng và ghế nằm, thuyền kéo lên bãi (lục được đồ), thuyền neo nhấp nhô cạnh **cầu tàu** gỗ, **hải đăng** sọc đỏ trắng quét đèn ban đêm
   - 3 khu phố mới (Phố Cầu Mới, Thị trấn Cửa Biển, Làng Chài), 3 trạm xăng mới và 1 gara mới
+  - **Mạng đường giao thông** uốn lượn, không còn là lưới ô vuông:
+    - **QL1A** chạy dọc bờ biển từ Làng Chài qua Thị trấn Cửa Biển, vượt cầu đông Sông Cái xuống cảng. **QL9** từ mép tây qua Phố Hoa Sữa và Vùng Xanh, uốn khúc chữ S sang đông rồi vượt cầu Suối Bạc tới vòng xuyến Cửa Biển
+    - **ĐT605** chạy dọc phía tây từ bắc xuống nam, qua Vùng Xanh, Xóm Cầu Tre và cầu tây Sông Cái. **ĐT608** men bờ nam Sông Cái qua Phố Cầu Mới, nối hai cây cầu. **ĐT610** là đường chéo từ ĐT605 vào vòng xuyến trung tâm
+    - 2 vòng xuyến: **vòng xuyến trung tâm** 6 ngả (giữa có đài tưởng niệm và bồn hoa) và **vòng xuyến Cửa Biển**, nơi QL1A gặp QL9 (có mỏ neo và hàng dừa)
+    - Ngã ba, ngã tư chữ Y, chữ T. Đường lớn có bó vỉa và vạch kẻ, đường làng hẹp không kẻ vạch (đường vòng qua rừng phía bắc, đường ra nghĩa địa), đường đất ra hải đăng và vào hầm mỏ. Hai đường cụt ở bờ sông có rào chắn
+    - Bản đồ lớn ghi số hiệu đường: biển đỏ là quốc lộ, biển vàng là đường tỉnh
+    - 2 trạm xăng được dời ra sát đường mới: một trạm bên ĐT605 phía bắc Xóm Cầu Tre, một trạm bên QL9 giữa Vùng Xanh và Phố Chợ Cũ
   - **Bơi và lặn** ở chỗ nước sâu (sông, suối, biển, ao sâu):
     - Đứng yên thì đạp nước, đầu nhô trên mặt nước; di chuyển thì bơi sải nằm ngang, tay quạt tung bọt, mặt nước gợn vòng sóng. Giữ Chạy (Shift) để bơi nhanh, nhưng tốn sức hơn nhiều
     - Bấm Space (nút "Lặn") để lặn xuống, bấm lần nữa (nút "Nổi lên") để ngoi lên. Dưới nước nhìn thấy đáy sông, đáy tàu, cá mập. Có thanh **Dưỡng khí** đủ khoảng 30 giây; hết hơi thì mất máu và tự ngoi lên. Lặn sâu thì zombie mất dấu, chỉ quanh quẩn chỗ bạn lặn xuống
@@ -44,7 +51,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Máy bay nhỏ**: không có vũ khí, cất cánh ở 54 km/h, chạy được đường băng ngắn, ít tốn xăng
     - Lái máy bay: giữ tiến trên một đoạn đường thẳng, đủ tốc độ là tự cất cánh. Trên không: lên = bay cao, xuống = hạ thấp, trái/phải = rẽ, máy bay tự giữ tốc độ. Hạ thấp sát mặt đất là hạ cánh (máy bay tự giảm tốc độ rơi gần đất), đang nghiêng quá thì hạ cánh mạnh và hỏng. Đâm cây, nhà hay rơi xuống nước thì hỏng hoặc nổ; hết xăng thì máy bay lượn xuống
     - Đổ xăng và sửa bằng can xăng, bộ sửa chữa trong túi đồ khi ngồi trong hoặc đứng gần phương tiện. Phương tiện bị phá hủy thì mất
-  - **Khu hầm mỏ** ở góc tây nam (dưới bên trái bản đồ), đi qua cầu phía tây của Sông Cái rồi theo đường dọc tới cổng:
+  - **Khu hầm mỏ** ở góc tây nam (dưới bên trái bản đồ), đi qua cầu phía tây của Sông Cái rồi rẽ vào đường đất tới cổng:
     - Cụm núi đá vôi vách dựng đứng, trên đỉnh có cây, không leo lên được. Bãi mỏ rải sỏi có hàng rào lưới thép gai và cổng "KHU HẦM MỎ"
     - Tháp giếng mỏ có bánh xe tời và cáp nối sang nhà tời, phễu quặng trên đường ray, máy xúc bên đống than, xe ben, đống quặng sắt, đống sỏi, đèn pha, nhà kho, văn phòng mỏ, kho thuốc nổ
     - **Hầm mỏ đi vào được**: đường ray chạy từ bãi mỏ vào cửa hầm "HẦM MỎ SỐ 1", qua đường lò có vì chống gỗ và đèn treo tới một gian khai thác rộng còn để lại cột đá, thêm hai nhánh lò cụt. Trong hầm tối và mát, camera hạ thấp xuống theo bạn vào trong, không mưa
@@ -67,7 +74,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - 4 khu phố rải trên bản đồ (Phố Hoa Sữa, Thị trấn Bến Đò, Xóm Cầu Tre, Phố Chợ Cũ), mỗi khu có nhà dân, cửa hàng tạp hóa, trạm y tế, đồn công an hoặc gara. Nhà nào cũng vào được: mái tự ẩn khi bước vào, lục tủ lạnh, tủ đồ, rương, kệ hàng, tủ thuốc, tủ vũ khí, thùng gỗ để nhặt đồ. Đồ hồi lại sau một thời gian. Trong nhà không có nắng nên có thể có zombie núp sẵn
 - Bản đồ nhỏ hình tròn xoay theo hướng nhìn: thấy địa hình, rừng, ao hồ, đường, phố và từng ngôi nhà, biểu tượng trạm xăng, tạp hóa, trạm y tế, công an, gara, nghĩa địa, zombie, thú, bạn bè, thùng tiếp tế. Mũi tên ở viền chỉ về xe và thùng tiếp tế khi ở xa, chữ B chỉ hướng Bắc, ban đêm bản đồ tối lại. Chạm vào bản đồ nhỏ để mở bản đồ toàn cảnh có tên các khu phố và chú thích
 - Dẫn đường: trên bản đồ lớn, chạm vào một điểm hoặc biểu tượng (trạm xăng, tạp hóa, trạm y tế, công an, gara, khu phố, thùng tiếp tế), hoặc bấm nút nhanh (trạm xăng gần nhất, khu phố gần nhất, về xe...). Đường đi bám theo đường nhựa hiện trên cả hai bản đồ, ô dưới bản đồ nhỏ ghi điểm đến và quãng đường còn lại, ngoài thế giới có cột sáng vàng đánh dấu đích. Đến nơi thì tự tắt
-- La bàn ở giữa phía trên màn hình xoay theo hướng nhìn (B, Đ, N, T và các hướng phụ). Hình thoi vàng chỉ hướng điểm đến kèm quãng đường còn lại, hình thoi xanh chỉ khúc rẽ tiếp theo, ngoài ra còn chỉ hướng xe và thùng tiếp tế. Điểm đến ở phía sau thì hiện mũi tên ở mép la bàn
+- La bàn ở giữa phía trên màn hình xoay theo hướng nhìn (B, Đ, N, T và các hướng phụ). Hình thoi vàng chỉ hướng điểm đến kèm quãng đường còn lại, hình thoi xanh chỉ hướng đường đi phía trước (khoảng 45 m), ngoài ra còn chỉ hướng xe và thùng tiếp tế. Điểm đến ở phía sau thì hiện mũi tên ở mép la bàn
   - Nhà dân: giường đôi, tủ đầu giường (tiền, băng gạc), tủ quần áo (vải), góc bếp với tủ bếp và tủ lạnh (đồ ăn, nước), bàn ăn, sofa, TV, kệ sách. Bố trí ngẫu nhiên lật trái/phải
   - Trạm y tế: zombie bác sĩ, y tá mặc áo blouse trắng dính máu (có con đeo khẩu trang, ống nghe, mũ phẫu thuật hoặc mũ y tá), hạ được có thể rơi băng gạc, hộp cứu thương. Quầy tiếp đón, ghế chờ, 3 giường bệnh có rèm và dây truyền, xe đẩy thuốc, tủ thuốc kính, quầy thuốc, tủ nhân viên, bàn bác sĩ, giường khám
   - Tạp hóa: 4 dãy kệ hàng hai mặt (đồ hộp, nước, súp), kệ gia dụng (vải, băng gạc), quầy thuốc (băng gạc, hộp cứu thương), tủ lạnh và quầy thu ngân
@@ -176,7 +183,9 @@ Cấu trúc:
 - `assets/*.txt` — mô hình 3D và hoạt ảnh (tệp glTF nhị phân mã hóa base64)
 - `src/p1.js` — khởi tạo, đồ họa, tải tài nguyên
 - `src/p2.js` — bản đồ, địa hình, va chạm
-- `src/p3.js` — dựng thế giới (cây, đá, đường, nước, mây, mưa, cỏ)
+- `src/p2r.js` — mạng đường: các tuyến đường, bo cua, vòng xuyến, ngã rẽ, tìm đường để dẫn đường
+- `src/p3.js` — dựng thế giới (cây, đá, nước, mây, mưa, cỏ)
+- `src/p3r.js` — dựng hình đường: mặt đường theo cấp, vạch kẻ, bó vỉa, giao lộ, đảo vòng xuyến, rào đường cụt
 - `src/p3b.js` — khu phố: dựng nhà, nội thất, lục đồ
 - `src/p3c.js` — Vùng Xanh: hàng rào, cổng, cờ, luật cấm giao tranh, quầy vũ khí, bãi xe
 - `src/p3d.js` — vùng đất mới: cầu, cầu tàu, hải đăng, hàng dừa, bãi biển, thuyền

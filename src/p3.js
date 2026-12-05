@@ -22,16 +22,6 @@ class Inst{
 }
 function place(name,x,z,{s=1,ry=0,y=null,cast=true,recv=true,lift=true}={}){const o=LIB[name].clone();o.scale.setScalar(s);o.rotation.y=ry;o.position.set(x,(y==null?hAt(x,z):y)+(lift?-META[name].box.min.y*s:0),z);o.traverse(q=>{if(q.isMesh){q.castShadow=cast;q.receiveShadow=recv}});scene.add(o);return o}
 function txtTex(t,bg,fg,w=256,h=64,fs=34){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.font=`900 ${fs}px "Be Vietnam Pro",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,w/2,h/2+2);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;return tx}
-// a striped barricade with a "dead end" board where a road stops at a river bank (its bridge is gone); all of them in two meshes
-function roadBlocks(){if(!RGAP.length)return;const P_=[],S_=[],M_=new T.Matrix4();
- for(const g of RGAP)for(const u of[g.a-1.4,g.b+1.4]){const x=g.ax?g.c:u,z=g.ax?u:g.c;M_.makeRotationY(g.ax?0:Math.PI/2).setPosition(x,hAt(x,z),z);
-  const put=(geo,c)=>P_.push([geo.applyMatrix4(M_),c]);
-  for(const s of[-1,1]){put(new T.BoxGeometry(.24,1.35,.24).translate(s*6.7,.67,0),'#55585c');put(new T.BoxGeometry(.9,.12,.55).translate(s*6.7,.06,0),'#3e4044')}
-  for(let i=0;i<8;i++)for(const[yy,o]of[[1.05,0],[.55,1]])put(new T.BoxGeometry(1.6,.34,.1).translate(-5.6+i*1.6,yy,0),(i+o)%2?'#f2f0ea':'#d23a2c');
-  put(new T.BoxGeometry(.12,.5,.12).translate(0,1.45,0),'#55585c');put(new T.BoxGeometry(2.7,.74,.06).translate(0,1.62,0),'#3e4044');
-  for(const s of[1,-1])S_.push(new T.PlaneGeometry(2.56,.62).rotateY(s>0?0:Math.PI).translate(0,1.62,s*.035).applyMatrix4(M_))}
- const m=pmesh(P_);scene.add(m);
- const sg=new T.Mesh(mergeGeometries(S_),new T.MeshStandardMaterial({map:txtTex('ĐƯỜNG CỤT','#c8302a','#ffffff',256,64,38),roughness:.7}));sg.receiveShadow=true;scene.add(sg)}
 function glowTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,240,200,1)');gr.addColorStop(.25,'rgba(255,200,120,.55)');gr.addColorStop(1,'rgba(255,160,60,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t}
 const GLOWT=glowTex(),glows=[],lampSrc=[];
 function glow(x,y,z,s=3,c='#ffd59a',light=true){const sp=new T.Sprite(new T.SpriteMaterial({map:GLOWT,color:c,blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:0}));sp.position.set(x,y,z);sp.scale.set(s,s,1);scene.add(sp);glows.push(sp);if(light)lampSrc.push({x,y,z,c});return sp}
@@ -67,29 +57,8 @@ function buildWorld(){
   for(let i=0;i<220;i++){const v=150+R()*40|0;g.fillStyle=`rgba(${v},${v+10},${v-20},.6)`;g.beginPath();g.arc(R()*256,R()*256,1+R()*3,0,7);g.fill()}
   const tx=new T.CanvasTexture(tc);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(SZ/7,SZ/7);tx.anisotropy=8;tx.colorSpace=T.SRGBColorSpace;
   const m=new T.Mesh(gg,new T.MeshStandardMaterial({vertexColors:true,map:tx,roughness:.96}));m.position.set(WS/2,0,WS/2);m.receiveShadow=true;scene.add(m)}
- // roads + sidewalks
- {const rt=hz=>{const c=document.createElement('canvas');c.width=hz?512:128;c.height=hz?128:512;const g=c.getContext('2d');g.fillStyle='#46484d';g.fillRect(0,0,c.width,c.height);
-   for(let i=0;i<4000;i++){const v=R()<.5?255:0;g.fillStyle=`rgba(${v},${v},${v},${R()*.07})`;g.fillRect(R()*c.width,R()*c.height,2,2)}
-   g.strokeStyle='rgba(20,20,22,.35)';g.lineWidth=1.5;for(let i=0;i<6;i++){g.beginPath();let x=R()*c.width,y=R()*c.height;g.moveTo(x,y);for(let k=0;k<5;k++){x+=(R()-.5)*30;y+=(R()-.5)*30;g.lineTo(x,y)}g.stroke()}
-   g.fillStyle='#f0d050';hz?g.fillRect(0,59,256,10):g.fillRect(59,0,10,256);g.fillStyle='#e8e8e0';if(hz){g.fillRect(0,8,512,5);g.fillRect(0,115,512,5)}else{g.fillRect(8,0,5,512);g.fillRect(115,0,5,512)}
-   const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.SRGBColorSpace;return t};
-  const tv=rt(0),th=rt(1);tv.repeat.set(1,WS/24);th.repeat.set(WS/24,1);
-  roadMat.push(new T.MeshStandardMaterial({map:tv,roughness:.85}),new T.MeshStandardMaterial({map:th,roughness:.85}));const sw=STD('#a39e92',{roughness:.9});
-  // a road is laid in pieces: flat stretches, and bridge stretches finely cut so they follow the arch
-  // (stretches whose bridge is gone are left out: the road stops at the bank)
-  const pieces=(ax,c,u0,u1)=>{const out=[];for(const[r0,r1]of roadRuns(ax,c,u0,u1)){const bl=bridges.filter(b=>b.ax==ax&&b.c==c&&b.b>r0&&b.a<r1).sort((p,q)=>p.a-q.a);let u=r0;
-   for(const b of bl){if(b.a>u)out.push([u,b.a,Math.max(1,Math.ceil((b.a-u)/30))]);out.push([Math.max(u,b.a),b.b,Math.ceil((b.b-Math.max(u,b.a))/1.5)]);u=b.b}
-   if(u<r1)out.push([u,r1,Math.max(1,Math.ceil((r1-u)/30))])}return out};
-  const bend=g=>{const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+bridgeH(p.getX(i),p.getZ(i)));g.computeVertexNormals();return g};
-  const lay=(ax,c,u0,u1,mat,y,uv)=>{const G=[],SW=[];for(const[a,b,n]of pieces(ax,c,u0,u1)){const L=b-a,m=(a+b)/2;
-    const g=new T.PlaneGeometry(15,L,1,n).rotateX(-Math.PI/2);if(!ax)g.rotateY(Math.PI/2);g.translate(ax?c:m,y,ax?m:c);
-    const p=g.attributes.position,t=g.attributes.uv;for(let i=0;i<p.count;i++){const[uu,vv]=uv(p.getX(i),p.getZ(i));t.setXY(i,uu,vv)}G.push(bend(g));
-    for(const s of[-1,1]){const w=new T.BoxGeometry(2.2,.16,L,1,1,n);if(!ax)w.rotateY(Math.PI/2);w.translate(ax?c+s*8.6:m,y-.005,ax?m:c+s*8.6);SW.push(bend(w))}}
-   const r=new T.Mesh(mergeGeometries(G),mat);r.receiveShadow=true;scene.add(r);const w=new T.Mesh(mergeGeometries(SW),sw);w.receiveShadow=true;scene.add(w)};
-  for(let k=0;k<=NXR;k++)lay(1,k*RD,-15,WS+15,roadMat[0],.035,(x,z)=>[(x-k*RD+7.5)/15,(z+15)/(WS+30)]);
-  for(let k=0;k<=WS/RD;k++){const xe=roadEnd(k*RD),L=xe+15,t=th.clone();t.repeat.set(L/24,1);t.needsUpdate=true;const m=new T.MeshStandardMaterial({map:t,roughness:.85});roadMat.push(m);
-   lay(0,k*RD,xe-L,xe,m,.045,(x,z)=>[(x-xe+L)/L,(z-k*RD+7.5)/15])}
-  roadBlocks()}
+ // roads, kerbs, junctions, roundabouts (p3r.js)
+ buildRoadMeshes();
  // water
  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),im=g.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=Math.sin(x/128*6.28*3+Math.sin(y/128*6.28*2)*1.5)*.5,b=Math.cos(y/128*6.28*4+Math.sin(x/128*6.28)*1.2)*.5,i=(y*128+x)*4;im.data[i]=128+a*60;im.data[i+1]=128+b*60;im.data[i+2]=255;im.data[i+3]=255}g.putImageData(im,0,0);waterNM=new T.CanvasTexture(c);waterNM.wrapS=waterNM.wrapT=T.RepeatWrapping;waterNM.repeat.set(3,3)}
  const WM=new T.MeshStandardMaterial({color:'#3a7f9e',roughness:.06,metalness:.1,transparent:true,opacity:.86,normalMap:waterNM,normalScale:new T.Vector2(.25,.25)});

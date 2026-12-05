@@ -18,14 +18,13 @@ function buildSafe(){
  const ln=new T.Mesh(mergeGeometries(lines),new T.MeshBasicMaterial({color:'#4af08a',transparent:true,opacity:.8,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));ln.renderOrder=2;scene.add(ln);
  // gates: two posts and a banner over every road that enters the zone
  const tex=txtTex('VÙNG XANH · CẤM GIAO TRANH','#1f9a4a','#fff',1024,96,52),bm=new T.MeshBasicMaterial({map:tex}),pm=STD('#2a8a4a'),pg=new T.CylinderGeometry(.2,.24,6.4,10);
- const gate=(x,z,along)=>{const g=new T.Group();g.position.set(x,hAt(x,z),z);g.rotation.y=along?0:Math.PI/2;
-  for(const s of[-9,9]){const p=new T.Mesh(pg,pm);p.position.set(s,3.2,0);p.castShadow=true;g.add(p);const w=along?[x+s,z]:[x,z-s];objs.push({t:'post',x:w[0],z:w[1],r:.45});glow(along?x+s:x,g.position.y+6.6,along?z:z-s,2.6,'#7affa8',false)}
-  const beam=new T.Mesh(new T.BoxGeometry(18.6,.3,.3),pm);beam.position.y=6.3;beam.castShadow=true;g.add(beam);
-  for(const r of[0,Math.PI]){const b=new T.Mesh(new T.PlaneGeometry(14,1.3),bm);b.position.set(0,5.45,r?-.17:.17);b.rotation.y=r;g.add(b)}
+ // the gate stands across the road: posts on both kerbs, the banner facing the traffic
+ const gate=(x,z,dx,dz,hw)=>{const g=new T.Group(),w=hw+1.5,bw=2*hw-1;g.position.set(x,hAt(x,z),z);g.rotation.y=Math.atan2(dx,dz);
+  for(const s of[-w,w]){const p=new T.Mesh(pg,pm);p.position.set(s,3.2,0);p.castShadow=true;g.add(p);objs.push({t:'post',x:x+dz*s,z:z-dx*s,r:.45});glow(x+dz*s,g.position.y+6.6,z-dx*s,2.6,'#7affa8',false)}
+  const beam=new T.Mesh(new T.BoxGeometry(2*w+.6,.3,.3),pm);beam.position.y=6.3;beam.castShadow=true;g.add(beam);
+  for(const r of[0,Math.PI]){const b=new T.Mesh(new T.PlaneGeometry(bw,bw*1.3/14),bm);b.position.set(0,5.45,r?-.17:.17);b.rotation.y=r;g.add(b)}
   scene.add(g)};
- for(let k=0;k<=WS/RD;k++){const v=k*RD;
-  const dx=v-SZ.x;if(Math.abs(dx)<SZ.r){const h=Math.sqrt(SZ.r*SZ.r-dx*dx);for(const s of[-1,1])gate(v,SZ.z+s*h,false)}
-  const dz=v-SZ.z;if(Math.abs(dz)<SZ.r){const h=Math.sqrt(SZ.r*SZ.r-dz*dz);for(const s of[-1,1])gate(SZ.x+s*h,v,true)}}
+ for(const c of roadsCrossCircle(SZ.x,SZ.z,SZ.r))gate(c.x,c.z,c.dx,c.dz,c.rd.hw);
  // green flags around the inside of the ring
  const fm=new T.MeshStandardMaterial({map:szFlagTex(),side:T.DoubleSide,roughness:.8}),fg=new T.PlaneGeometry(2.4,1.5).translate(1.2,0,0),fp=new T.CylinderGeometry(.07,.09,7,8);
  for(let i=0;i<8;i++){const a=(i+.5)/8*Math.PI*2,x=SZ.x+Math.sin(a)*(SZ.r-3.5),z=SZ.z+Math.cos(a)*(SZ.r-3.5);if(roadD(x,z)<11||inStation(x,z,1))continue;

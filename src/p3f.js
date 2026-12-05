@@ -93,9 +93,6 @@ function buildMine(){
    cl.set([c.r,c.g,c.b],i*3)}
   g.setAttribute('color',new T.BufferAttribute(cl,3));
   const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.97}));m.receiveShadow=true;scene.add(m)}
- // dirt road from the gate to the main road
- {const g=new T.PlaneGeometry(300-7.5-M.x1+1,14,8,2).rotateX(-Math.PI/2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(M.x1+300-7.5)/2-.5,z=p.getZ(i)+M.gz;p.setXYZ(i,x,hAt(x,z)+.07,z)}g.computeVertexNormals();
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({color:'#8d7f66',roughness:.97}));m.receiveShadow=true;scene.add(m)}
  // fence: posts, rails, chain-link panels, a strand of barbed wire; left out where the rock is the wall
  {const pan=[],cv=document.createElement('canvas');cv.width=cv.height=64;const cg=cv.getContext('2d');cg.strokeStyle='rgba(190,196,200,.95)';cg.lineWidth=2.2;
   for(let k=-64;k<128;k+=16){cg.beginPath();cg.moveTo(k,0);cg.lineTo(k+64,64);cg.moveTo(k+64,0);cg.lineTo(k,64);cg.stroke()}
