@@ -42,7 +42,7 @@ function updTowns(dt){townT-=dt;if(townT>0)return;townT=.25;
  const cx=camera.position.x,cz=camera.position.z,nk=S?1-dayAmt():0;GLASSL.emissiveIntensity=nk*1.8;
  for(const b of blds){const v=dist(b.x,b.z,cx,cz)<(mobile?170:240);if(b.g.visible!=v)b.g.visible=v}
  const nb=S&&!P.inCar?inBld(P.x,P.z,-.1):null;
- if(nb!==curB){if(curB)curB.rg.visible=true;if(nb){nb.rg.visible=false;enterBld(nb)}curB=nb}
+ if(nb!==curB){if(curB)curB.rg.visible=true;if(nb){nb.rg.visible=false;if(!nb.shell)enterBld(nb)}curB=nb}
  const t=S?towns.find(q=>rectD(fx(),fz(),q)<2):null;if(t!==curTown){curTown=t;if(t&&running)msg('Đến '+t.name+'. Vào nhà lục tủ, kệ, rương để tìm đồ')}}
 function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b.amb=now+240;
  const ch=(night()?.5:.28)*(b.k=='police'?1.4:1);if(R()>ch)return;
@@ -50,8 +50,14 @@ function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b
  msg('Có tiếng động trong '+BNAME[b.k].toLowerCase()+'... cẩn thận!')}
 
 /* loot */
-const CONTN={sunk:'thùng hàng chìm',wbox:'rương tàu đắm',mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
-const LOOT={sunk:[['money',.8,25,80],['gold',.35,1,2],['ammo',.5,6,14],['medkit',.25,1,1],['kit',.3,1,1],['rammo',.25,6,12],['flare',.2,1,1],['smg',.06],['rifle',.04]],
+const CONTN={sunk:'thùng hàng chìm',wbox:'rương tàu đắm',mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',whs:'kệ hàng',pdesk:'bàn làm việc',ctnx:'container mở',mdesk:'bàn chỉ huy',msafe:'két sắt',mtent:'ba lô lính',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
+const LOOT={whs:[['cloth',.6,2,4],['can',.55,1,3],['bottle',.5,1,3],['scrap',.5,2,5],['wood',.35,2,4],['jerry',.25,1,1],['kit',.2,1,1],['money',.3,10,40]],
+ pdesk:[['money',.75,15,60],['bandage',.35,1,2],['bottle',.35,1,1],['flare',.15,1,1],['ammo',.25,4,10],['gold',.08,1,1]],
+ ctnx:[['cloth',.5,2,5],['can',.5,2,4],['bottle',.5,2,4],['scrap',.5,2,5],['medkit',.2,1,1],['kit',.3,1,1],['jerry',.3,1,1],['money',.5,20,80],['gold',.15,1,2],['ammo',.3,8,16],['shell',.15,4,8],['smg',.04],['shotgun',.04]],
+ mdesk:[['money',.7,20,70],['rammo',.45,8,16],['grenade',.25,1,1],['flare',.3,1,1],['medkit',.2,1,1],['stun',.15,1,1]],
+ msafe:[['money',1,80,200],['gold',.6,1,3],['c4',.12,1,1],['sniper',.06],['rifle',.08]],
+ mtent:[['can',.6,1,2],['bottle',.6,1,2],['bandage',.45,1,2],['cloth',.4,1,2],['ammo',.35,4,10],['flare',.1,1,1]],
+ sunk:[['money',.8,25,80],['gold',.35,1,2],['ammo',.5,6,14],['medkit',.25,1,1],['kit',.3,1,1],['rammo',.25,6,12],['flare',.2,1,1],['smg',.06],['rifle',.04]],
  wbox:[['money',1,60,160],['gold',.6,1,3],['medkit',.4,1,1],['ammo',.5,8,16],['grenade',.25,1,2],['rifle',.06],['sniper',.05]],
  mlock:[['cloth',.6,1,2],['bottle',.5,1,2],['can',.45,1,2],['bandage',.35,1,1],['money',.55,8,30],['flare',.06,1,1]],
  mfirst:[['bandage',.85,1,2],['medkit',.3,1,1],['bottle',.3,1,1]],mtoolb:[['scrap',.75,2,4],['kit',.35,1,1],['wood',.4,2,3],['trap',.15,1,1],['jerry',.15,1,1]],
