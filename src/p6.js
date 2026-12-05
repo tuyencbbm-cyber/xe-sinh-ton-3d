@@ -229,10 +229,11 @@ function mmBuild(){
  for(const p of ponds){g.fillStyle='#3d8cc4';g.beginPath();g.arc(p.x,p.z,p.r,0,6.283);g.fill();g.strokeStyle='rgba(220,240,250,.8)';g.lineWidth=2;g.stroke()}
  for(const y of yards){g.fillStyle='#5e5a50';g.beginPath();g.arc(y.x,y.z,20,0,6.283);g.fill();g.fillStyle='#cfc8b8';for(let k=0;k<9;k++){const x=y.x-9+(k%3)*8,z=y.z-9+(k/3|0)*8;g.fillRect(x-.6,z-2,1.6,5);g.fillRect(x-1.8,z-.8,4,1.4)}}
  for(const t of towns){g.fillStyle='#a8a498';g.fillRect(t.x0,t.z0,t.x1-t.x0,t.z1-t.z0)}
- g.fillStyle='#34363b';for(let k=0;k<=NXR;k++)g.fillRect(k*RD-7.5,-30,15,WS+60);for(let k=0;k<=WS/RD;k++)g.fillRect(-30,k*RD-7.5,roadEnd(k*RD)+30,15);
+ g.fillStyle='#34363b';for(let k=0;k<=NXR;k++)for(const[a,b]of roadRuns(1,k*RD,-30,WS+30))g.fillRect(k*RD-7.5,a,15,b-a);for(let k=0;k<=WS/RD;k++)for(const[a,b]of roadRuns(0,k*RD,-30,roadEnd(k*RD)))g.fillRect(a,k*RD-7.5,b-a,15);
+ for(const r of RGAP)for(const u of[r.a,r.b]){g.fillStyle='#d23a2c';if(r.ax)g.fillRect(r.c-8,u-(u==r.a?3:0),16,3);else g.fillRect(u-(u==r.a?3:0),r.c-8,3,16)}
  for(const b of bridges){g.fillStyle='#b8b4aa';if(b.ax){g.fillRect(b.c-10.5,b.a,3,b.b-b.a);g.fillRect(b.c+7.5,b.a,3,b.b-b.a)}else{g.fillRect(b.a,b.c-10.5,b.b-b.a,3);g.fillRect(b.a,b.c+7.5,b.b-b.a,3)}}
  g.fillStyle='#8a6a46';g.fillRect(PIER.x0,PIER.z-PIER.hw,PIER.x1-PIER.x0,PIER.hw*2);mmDot(g,LH.x,LH.z,5,'#e84a3a');
- g.strokeStyle='rgba(235,235,230,.45)';g.lineWidth=1;g.setLineDash([6,8]);g.beginPath();for(let k=0;k<=NXR;k++){g.moveTo(k*RD,0);g.lineTo(k*RD,WS)}for(let k=0;k<=WS/RD;k++){g.moveTo(0,k*RD);g.lineTo(roadEnd(k*RD),k*RD)}g.stroke();g.setLineDash([]);
+ g.strokeStyle='rgba(235,235,230,.45)';g.lineWidth=1;g.setLineDash([6,8]);g.beginPath();for(let k=0;k<=NXR;k++)for(const[a,b]of roadRuns(1,k*RD,0,WS)){g.moveTo(k*RD,a);g.lineTo(k*RD,b)}for(let k=0;k<=WS/RD;k++)for(const[a,b]of roadRuns(0,k*RD,0,roadEnd(k*RD))){g.moveTo(a,k*RD);g.lineTo(b,k*RD)}g.stroke();g.setLineDash([]);
  g.fillStyle='rgba(62,232,106,.2)';g.beginPath();g.arc(SZ.x,SZ.z,SZ.r,0,6.283);g.fill();g.strokeStyle='#3ee86a';g.lineWidth=3;g.setLineDash([7,5]);g.stroke();g.setLineDash([]);
  for(const s of stations){g.fillStyle='#8a8c90';g.fillRect(s.x-27,s.z-22,54,44);g.fillStyle='#d8682a';g.fillRect(s.x-12,s.z-9,24,18)}
  for(const b of blds){g.fillStyle=BCOL[b.k]||b.roof;g.fillRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2)}
@@ -311,8 +312,10 @@ function navRoute(sx,sz,tx,tz){
  const A=snapRoad(sx,sz),B=snapRoad(tx,tz),N=WS/RD+1,NX=NXR+1,nodes=[],key=(i,j)=>j*N+i;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++)nodes.push([i*RD,j*RD]);
  const ia=nodes.length,ib=ia+1;nodes.push([A.x,A.z],[B.x,B.z]);const adj=nodes.map(()=>[]),link=(a,b)=>{const d=dist(...nodes[a],...nodes[b]);adj[a].push([b,d]);adj[b].push([a,d])};
- for(let j=0;j<N;j++)for(let i=0;i<NX;i++){if(i<NX-1)link(key(i,j),key(i+1,j));if(j<N-1)link(key(i,j),key(i,j+1))}
- const ends=(p)=>{if(p.v){const i=Math.round(p.x/RD),j0=Math.min(N-2,Math.floor(p.z/RD));return[key(i,j0),key(i,j0+1)]}const j=Math.round(p.z/RD);if(p.x>=NXR*RD)return[key(NXR,j),key(NXR,j)];const i0=Math.min(NX-2,Math.floor(p.x/RD));return[key(i0,j),key(i0+1,j)]};
+ // road stretches whose bridge is gone are not linked; a point on such a stretch only reaches the end on its own bank
+ for(let j=0;j<N;j++)for(let i=0;i<NX;i++){if(i<NX-1&&!gapOn(0,j*RD,i*RD,(i+1)*RD))link(key(i,j),key(i+1,j));if(j<N-1&&!gapOn(1,i*RD,j*RD,(j+1)*RD))link(key(i,j),key(i,j+1))}
+ const side=(r,g,u)=>g?(u<(g.a+g.b)/2?[r[0],r[0]]:[r[1],r[1]]):r;
+ const ends=(p)=>{if(p.v){const i=Math.round(p.x/RD),j0=Math.min(N-2,Math.floor(p.z/RD));return side([key(i,j0),key(i,j0+1)],gapOn(1,i*RD,j0*RD,(j0+1)*RD),p.z)}const j=Math.round(p.z/RD);if(p.x>=NXR*RD)return[key(NXR,j),key(NXR,j)];const i0=Math.min(NX-2,Math.floor(p.x/RD));return side([key(i0,j),key(i0+1,j)],gapOn(0,j*RD,i0*RD,(i0+1)*RD),p.x)};
  for(const k of ends(A))link(ia,k);for(const k of ends(B))link(ib,k);
  const ea=ends(A),eb=ends(B);if(ea[0]==eb[0]&&ea[1]==eb[1])link(ia,ib);
  const D=nodes.map(()=>1e9),pr=nodes.map(()=>-1),done=new Set();D[ia]=0;

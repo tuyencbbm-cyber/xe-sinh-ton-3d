@@ -7,7 +7,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Tạo nhân vật nam hoặc nữ: chỉnh gương mặt, màu da, kiểu tóc, màu tóc, râu, bộ đồ, màu đồ, mũ, áo choàng, phụ kiện (hào quang, vòng hoa, vương miện, sừng, tai mèo, cánh thiên thần, cánh ác quỷ, cánh tiên, ba lô, kính...)
 - Lái nhà di động, đổ xăng, sửa xe, lắp nội thất: giường, sofa, tủ lạnh, bếp ga, bồn nước, bàn thợ, toilet, giáp thép, đèn LED, pin mặt trời
 - Bản đồ 1800 × 1800 m: vùng đất cũ giữ nguyên, mở rộng thêm vùng đất mới ở phía đông và phía nam:
-  - **Sông Cái** chảy từ tây sang đông ra biển, có nhánh **Suối Bạc** từ phía bắc đổ vào. Mỗi con đường cắt qua sông đều có cầu bê tông (lan can, trụ cầu, đèn cầu)
+  - **Sông Cái** chảy từ tây sang đông ra biển, có nhánh **Suối Bạc** từ phía bắc đổ vào. Chỉ có 3 cây cầu bê tông (lan can, trụ cầu, đèn cầu): Sông Cái có một cầu phía tây và một cầu phía đông, Suối Bạc có một cầu phía trên ra Thị trấn Cửa Biển. Các đường khác dừng ở bờ sông, có rào chắn sọc đỏ trắng và biển "ĐƯỜNG CỤT"; dẫn đường tự đi vòng qua cầu
   - **Biển** dọc bờ đông: bãi cát, hàng dừa, ô che nắng và ghế nằm, thuyền kéo lên bãi (lục được đồ), thuyền neo nhấp nhô cạnh **cầu tàu** gỗ, **hải đăng** sọc đỏ trắng quét đèn ban đêm
   - 3 khu phố mới (Phố Cầu Mới, Thị trấn Cửa Biển, Làng Chài), 3 trạm xăng mới và 1 gara mới
   - Nước sâu: người bơi được nhưng chậm và mất sức nhanh. Xe không lội qua sông hay biển được, phải tìm cầu. Zombie và thú không sinh ra dưới nước

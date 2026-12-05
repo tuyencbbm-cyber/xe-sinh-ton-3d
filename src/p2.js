@@ -6,19 +6,32 @@ const WS=1800,OLD=1200,RD=300,SEED=20261204,CS=40,GN=Math.ceil(WS/CS);
 const WL=-.35,coastX=z=>1660+35*Math.sin(z/170)+20*Math.sin(z/61+1);
 const NXR=Math.floor((OLD+300)/RD);  // last north-south road index (x=1500); x=1800 lies in the sea
 const roadEnd=zr=>coastX(zr)-28;      // east-west roads stop at the beach
+// stretches of road cut out where a bridge was taken down (filled once the bridges are known): RGV[k] on the road x=k*RD, RGH[k] on z=k*RD
+const RGV=Array.from({length:NXR+1},()=>[]),RGH=Array.from({length:WS/RD+1},()=>[]),RGAP=[],NOG=[];
+const gapD=(L,n,u)=>{for(const g of L)if(u>g.a&&u<g.b)return Math.hypot(n,Math.min(u-g.a,g.b-u));return n};
 function roadD(x,z){
+ const kx=clamp(Math.round(x/RD),0,NXR);let d=gapD(RGV[kx],Math.abs(x-kx*RD),z);if(x<0)d=Math.min(d,Math.abs(x+RD));
+ for(const zr of[Math.floor(z/RD)*RD,Math.ceil(z/RD)*RD]){const xe=roadEnd(zr),dz=Math.abs(z-zr);d=Math.min(d,gapD(RGH[zr/RD]||NOG,x<=xe?dz:Math.hypot(x-xe,dz),x))}
+ return d}
+// the same without the cut stretches: the new lands' vegetation is laid out with it so the forest keeps its place
+function roadD0(x,z){
  const kx=clamp(Math.round(x/RD),0,NXR);let d=Math.abs(x-kx*RD);if(x<0)d=Math.min(d,Math.abs(x+RD));
  for(const zr of[Math.floor(z/RD)*RD,Math.ceil(z/RD)*RD]){const xe=roadEnd(zr),dz=Math.abs(z-zr);d=Math.min(d,x<=xe?dz:Math.hypot(x-xe,dz))}
  return d}
+// a road line split around its cut stretches: [[u0,u1],...]
+function roadRuns(ax,c,u0,u1){const L=(ax?RGV:RGH)[Math.round(c/RD)]||NOG,out=[];let u=u0;for(const g of L){if(g.a>u)out.push([u,Math.min(g.a,u1)]);u=Math.max(u,g.b)}if(u<u1)out.push([u,u1]);return out.filter(r=>r[1]>r[0])}
+const gapOn=(ax,c,u0,u1)=>((ax?RGV:RGH)[Math.round(c/RD)]||NOG).find(g=>g.b>u0&&g.a<u1)||null;
 const onRoad=(x,z)=>roadD(x,z)<7.5;
-const stations=[],ponds=[],yards=[],objs=[],deco=[];
+const stAll=[],ponds=[],yards=[],objs=[],deco=[];
 const r0=rng(SEED);
-for(let i=1;i<4;i++)for(let j=1;j<4;j++)if((i==1&&j==1)||r0()<.6)stations.push({x:i*RD+34,z:j*RD+30});
-stations.push({x:1534,z:630,nw:1},{x:934,z:1530,nw:1},{x:1534,z:1530,nw:1});
-for(let k=0;k<40&&yards.length<4;k++){const x=80+r0()*(OLD-160),z=80+r0()*(OLD-160);if(roadD(x,z)<45||stations.some(s=>dist(x,z,s.x,s.z)<90)||yards.some(y=>dist(x,z,y.x,y.z)<250)||dist(x,z,RD,RD)<120)continue;yards.push({x,z})}
-for(let k=0;k<40;k++){const x=40+r0()*(OLD-80),z=40+r0()*(OLD-80),r=8+r0()*8;if(roadD(x,z)<r+18||stations.some(s=>dist(x,z,s.x,s.z)<r+50)||yards.some(y=>dist(x,z,y.x,y.z)<r+30)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+r+20))continue;ponds.push({t:'pond',x,z,r})}
+for(let i=1;i<4;i++)for(let j=1;j<4;j++)if((i==1&&j==1)||r0()<.6)stAll.push({x:i*RD+34,z:j*RD+30,off:i==2});
+stAll.push({x:1534,z:630,nw:1},{x:934,z:1530,nw:1},{x:1534,z:1530,nw:1});
+// the middle column of the old towns' area has no stations any more (off); stAll still shapes the layout so towns, yards, ponds and trees stay put
+const stations=stAll.filter(s=>!s.off);
+for(let k=0;k<40&&yards.length<4;k++){const x=80+r0()*(OLD-160),z=80+r0()*(OLD-160);if(roadD(x,z)<45||stAll.some(s=>dist(x,z,s.x,s.z)<90)||yards.some(y=>dist(x,z,y.x,y.z)<250)||dist(x,z,RD,RD)<120)continue;yards.push({x,z})}
+for(let k=0;k<40;k++){const x=40+r0()*(OLD-80),z=40+r0()*(OLD-80),r=8+r0()*8;if(roadD(x,z)<r+18||stAll.some(s=>dist(x,z,s.x,s.z)<r+50)||yards.some(y=>dist(x,z,y.x,y.z)<r+30)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+r+20))continue;ponds.push({t:'pond',x,z,r})}
 yards.push({x:1050,z:1650,nw:1});
-const inStation=(x,z,m=0)=>stations.some(s=>Math.abs(x-s.x)<27+m&&Math.abs(z-s.z)<22+m);
+const inStation=(x,z,m=0)=>stations.some(s=>Math.abs(x-s.x)<27+m&&Math.abs(z-s.z)<22+m),inStationAll=(x,z,m=0)=>stAll.some(s=>Math.abs(x-s.x)<27+m&&Math.abs(z-s.z)<22+m);
 const inYard=(x,z,m=0)=>yards.some(y=>dist(x,z,y.x,y.z)<20+m);
 const TREEM=['tree_A','tree_B','tree_A','tree_B','pine_orange','pine_yellow'],ROCKM=['rock_A','rock_B','rock_C','rock_D','rock_E'],CARM=['car_sedan','car_taxi','car_hatchback','car_police','car_wagon'];
 const CNT={};const take=m=>{CNT[m]=(CNT[m]||0)+1;return CNT[m]-1};
@@ -36,7 +49,7 @@ function safePush(e,m=1){const dx=e.x-SZ.x,dz=e.z-SZ.z,d=Math.hypot(dx,dz),R_=SZ
  for(let i=cand.length-1;i>0;i--){const j=rt()*(i+1)|0;[cand[i],cand[j]]=[cand[j],cand[i]]}
  const first=cand.findIndex(c=>c.ax==1&&c.road==RD&&c.a==RD+78);if(first>0)cand.unshift(cand.splice(first,1)[0]);
  for(const c of cand){if(towns.length>=4)break;const D=32,r=c.ax==0?{x0:c.a,x1:c.b,z0:c.road-D,z1:c.road+D}:{x0:c.road-D,x1:c.road+D,z0:c.a,z1:c.b};
-  if(yards.some(y=>rectD(y.x,y.z,r)<45)||ponds.some(p=>rectD(p.x,p.z,r)<p.r+10)||stations.some(st=>rectD(st.x,st.z,r)<40))continue;
+  if(yards.some(y=>rectD(y.x,y.z,r)<45)||ponds.some(p=>rectD(p.x,p.z,r)<p.r+10)||stAll.some(st=>rectD(st.x,st.z,r)<40))continue;
   if(towns.some(t=>rectD((t.x0+t.x1)/2,(t.z0+t.z1)/2,r)<60))continue;
   towns.push(Object.assign(r,{ax:c.ax,road:c.road,a:c.a,b:c.b,name:TN[towns.length],bl:[]}))}
  for(const[ax,road,k,name]of[[0,1500,2,'Phố Cầu Mới'],[1,1500,1,'Thị trấn Cửa Biển'],[1,1500,0,'Làng Chài']]){const D=32,a=k*RD+78,b=k*RD+222,r=ax==0?{x0:a,x1:b,z0:road-D,z1:road+D}:{x0:road-D,x1:road+D,z0:a,z1:b};towns.push(Object.assign(r,{ax,road,a,b,name,bl:[],nw:1}))}
@@ -110,7 +123,11 @@ const onPier=(x,z)=>Math.abs(z-PIER.z)<PIER.hw&&x>PIER.x0&&x<PIER.x1;
 const bridges=[],BH=4,BRL=14;
 {const span=(c,ax)=>{let a=null;for(let u=-40;u<=WS+40;u+=2){const[x,z]=ax?[c,u]:[u,c],wet=riverE(x,z)<6&&roadD(x,z)<1;
   if(wet&&a==null)a=u;if(!wet&&a!=null){bridges.push({ax,c,a:a-6,b:u+4});a=null}}};
- for(let k=0;k<=NXR;k++)span(k*RD,1);for(let k=0;k<=WS/RD;k++)span(k*RD,0)}
+ for(let k=0;k<=NXR;k++)span(k*RD,1);for(let k=0;k<=WS/RD;k++)span(k*RD,0);
+ // only a few bridges stay: Sông Cái keeps its west (x=300) and east (x=1500) bridges, Suối Bạc its northern one (z=300).
+ // The others are gone and their roads stop at the banks
+ for(let i=bridges.length-1;i>=0;i--){const b=bridges[i];if(b.ax?b.c!=300&&b.c!=1500:b.c!=300){bridges.splice(i,1);(b.ax?RGV:RGH)[b.c/RD].push(b);RGAP.push(b)}}
+ for(const L of RGV.concat(RGH))L.sort((p,q)=>p.a-q.a)}
 function bridgeAt(x,z){for(const b of bridges){const u=b.ax?z:x,n=(b.ax?x:z)-b.c;if(n<10.4&&n>-10.4&&u>=b.a&&u<=b.b)return b}return null}
 const bridgeY=(b,u)=>BH*Math.min(smooth(b.a,b.a+BRL,u),1-smooth(b.b-BRL,b.b,u));
 const bridgeH=(x,z)=>{const b=bridgeAt(x,z);return b?bridgeY(b,b.ax?z:x):0};
@@ -138,20 +155,23 @@ const HN=WS/2+1,HGR=new Float32Array(HN*HN);
 for(let j=0;j<HN;j++)for(let i=0;i<HN;i++)HGR[j*HN+i]=rawH(i*2,j*2);
 function hAt(x,z){if(x<0||z<0||x>WS||z>WS)return rawH(x,z);const X=x/2,Z=z/2,i=Math.min(HN-2,X|0),j=Math.min(HN-2,Z|0),fx=X-i,fz=Z-j,a=HGR[j*HN+i],b=HGR[j*HN+i+1],c=HGR[(j+1)*HN+i],d=HGR[(j+1)*HN+i+1];return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
 /* objects */
-for(let k=0;k<5200;k++){
- const x=6+r0()*(OLD-12),z=6+r0()*(OLD-12),q=r0(),sc=.8+r0()*.55,ry=r0()*6.28,forest=vnoise(x+50,z-90,170);
- if(roadD(x,z)<11||inStation(x,z,6)||inYard(x,z,4)||inTown(x,z,3)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+3)||dist(x,z,RD+6,RD+60)<16)continue;
- const dens=forest>.55?1:forest>.42?.45:.16;if(r0()>dens)continue;
+function plantObj(x,z,rr,stIn){
+ const q=rr(),sc=.8+rr()*.55,ry=rr()*6.28,forest=vnoise(x+50,z-90,170);
+ if(roadD(x,z)<11||stIn(x,z,6)||inYard(x,z,4)||inTown(x,z,3)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+3)||dist(x,z,RD+6,RD+60)<16)return;
+ const dens=forest>.55?1:forest>.42?.45:.16;if(rr()>dens)return;
  let o;
- if(q<.64){const m=forest>.62&&r0()<.35?'pine_'+(r0()<.5?'orange':'yellow'):TREEM[r0()*4|0];o={t:'tree',m,r:(m[0]=='p'?2:1.15)*sc,max:5,sc:sc*(m[0]=='p'?.85:1)}}
- else if(q<.78){const m=ROCKM[r0()*5|0];o={t:'rock',m,r:(m=='rock_A'?1.1:m=='rock_E'?1.3:1)*sc,max:5,sc}}
+ if(q<.64){const m=forest>.62&&rr()<.35?'pine_'+(rr()<.5?'orange':'yellow'):TREEM[rr()*4|0];o={t:'tree',m,r:(m[0]=='p'?2:1.15)*sc,max:5,sc:sc*(m[0]=='p'?.85:1)}}
+ else if(q<.78){const m=ROCKM[rr()*5|0];o={t:'rock',m,r:(m=='rock_A'?1.1:m=='rock_E'?1.3:1)*sc,max:5,sc}}
  else if(q<.94){o={t:'bush',m:'bush',r:.8,max:1,sc}}
- else{if(roadD(x,z)>60)continue;o={t:'wreck',m:CARM[r0()*5|0],r:2,max:1,sc:1}}
- if(inSafe(x,z,4))continue;
+ else{if(roadD(x,z)>60)return;o={t:'wreck',m:CARM[rr()*5|0],r:2,max:1,sc:1}}
+ if(inSafe(x,z,4))return;
  Object.assign(o,{x,z,ry,hp:o.max,gone:0,y:hAt(x,z)});o.i=take(o.m);objs.push(o)}
+for(let k=0;k<5200;k++){const x=6+r0()*(OLD-12),z=6+r0()*(OLD-12);plantObj(x,z,r0,inStationAll)}
+// the lots of the removed stations grow back like the land around them (own random stream, the rest of the forest is unchanged)
+{const rf=rng(SEED+31);for(const s of stAll)if(s.off)for(let k=0;k<14;k++)plantObj(s.x-33+rf()*66,s.z-28+rf()*56,rf,inStation)}
 for(const p of ponds)objs.push(p);
 // clusters of forest decoration (no interaction)
-for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStation(x,z,20)||inYard(x,z,15)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
+for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStationAll(x,z,20)||inYard(x,z,15)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
 for(const d of deco)objs.push({t:'clump',x:d.x,z:d.z,r:3.2*d.s/5.5});
 /* ---------- port and military base layout: colliders and loot here, the meshes in p3e.js ---------- */
 const PL={sheds:[{x:1552,z:1622,hx:11,hz:20,h:10},{x:1552,z:1738,hx:11,hz:20,h:10}],office:{x:1688,z:1605,hx:7,hz:5,h:7},pump:{x:1714,z:1597},
@@ -182,7 +202,7 @@ function buildBaseObjs(){const B=BASE,g0=B.gz-8,g1=B.gz+8;
 /* ---------- new lands: forests, beach, boats, fishing spots, bridges ---------- */
 const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
 {const r1=rng(SEED+4242),nearPier=(x,z,m)=>Math.abs(z-PIER.z)<PIER.hw+m&&x>PIER.x0-m;
- const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12&&!inPort(x,z,16)&&!inBase(x,z,16);
+ const land=(x,z,m)=>isNew(x,z)&&roadD0(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12&&!inPort(x,z,16)&&!inBase(x,z,16);
  for(let k=0;k<11000;k++){
   const x=6+r1()*(WS-12),z=6+r1()*(WS-12),q=r1(),sc=.8+r1()*.55,ry=r1()*6.28,forest=vnoise(x+50,z-90,170);
   if(!land(x,z,11))continue;const dens=forest>.55?1:forest>.42?.45:.16;if(r1()>dens)continue;
@@ -190,7 +210,7 @@ const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
   if(q<.64){const m=forest>.62&&r1()<.35?'pine_'+(r1()<.5?'orange':'yellow'):TREEM[r1()*4|0];o={t:'tree',m,r:(m[0]=='p'?2:1.15)*sc,max:5,sc:sc*(m[0]=='p'?.85:1)}}
   else if(q<.78){const m=ROCKM[r1()*5|0];o={t:'rock',m,r:(m=='rock_A'?1.1:m=='rock_E'?1.3:1)*sc,max:5,sc}}
   else if(q<.94){o={t:'bush',m:'bush',r:.8,max:1,sc}}
-  else{if(roadD(x,z)>60)continue;o={t:'wreck',m:CARM[r1()*5|0],r:2,max:1,sc:1}}
+  else{if(roadD0(x,z)>60)continue;o={t:'wreck',m:CARM[r1()*5|0],r:2,max:1,sc:1}}
   Object.assign(o,{x,z,ry,hp:o.max,gone:0,y:hAt(x,z)});o.i=take(o.m);objs.push(o)}
  // palms and boats on the beach
  for(let k=0;k<400&&palms.length<90;k++){const z=10+r1()*(WS-20),x=coastX(z)-10-r1()*30;if(roadD(x,z)<10||nearPier(x,z,6)||inPort(x,z,10)||dist(x,z,LH.x,LH.z)<9||palms.some(p=>dist(x,z,p.x,p.z)<5))continue;
@@ -208,6 +228,8 @@ const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
  for(const b of bridges)for(const o of[-19,-7,7,19]){const u=(b.a+b.b)/2+o;if(u<b.a+BRL||u>b.b-BRL)continue;for(const sd of[-1,1]){const[x,z]=b.ax?[b.c+sd*5.5,u]:[u,b.c+sd*5.5];if(rawH(x,z,false)<WL-.3)BPIERS.push({x,z,r:1})}}
  for(let x=PIER.x0+6;x<=PIER.x1;x+=1.6)for(const sd of[-1,1])objs.push({t:'post',x,z:PIER.z+sd*(PIER.hw+.1),r:.2});
  objs.push({t:'post',x:LH.x,z:LH.z,r:3.4});
+ // barricades where a road stops at a river bank
+ for(const g of RGAP)for(const u of[g.a-1.4,g.b+1.4])objs.push(g.ax?{t:'box',x:g.c,z:u,hx:7.3,hz:.35,h:1.3}:{t:'box',x:u,z:g.c,hx:.35,hz:7.3,h:1.3});
  buildPortObjs();buildBaseObjs()}
 const grid=Array.from({length:GN*GN},()=>[]);
 const gAdd=o=>grid[clamp(o.z/CS|0,0,GN-1)*GN+clamp(o.x/CS|0,0,GN-1)].push(o);
