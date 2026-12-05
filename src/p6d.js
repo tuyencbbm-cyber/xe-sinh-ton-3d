@@ -54,7 +54,7 @@ function fleetModel(B){const g=new T.Group(),m=pmesh(B.k=='row'?rowModel(B.col):
  if(B.k=='row'){B.oars=[-1,1].map(s=>{const o=new T.Group();o.position.set(s*.76,.55,.15);const m=oarModel();m.scale.x=s;o.add(m);g.add(o);return o})}
  if(B.k=='mil'){const tu=new T.Group();tu.position.set(0,1.75,3.4);g.add(tu);const tm=pmesh([[new T.BoxGeometry(.5,.45,.9).translate(0,.25,0),'#2a2c30'],[new T.CylinderGeometry(.06,.08,1.6,8).rotateX(Math.PI/2).translate(0,.32,1.2),'#1e2024'],
    [new T.BoxGeometry(1,.7,.08).translate(0,.45,-.45),'#4a5058'],[new T.BoxGeometry(.3,.2,.3).translate(.32,.2,-.1),'#5a6a3a']]);tu.add(tm);const mz=new T.Object3D();mz.position.set(0,.32,2.05);tu.add(mz);B.tur=tu;B.muz=mz;
-  const nb=new T.MeshBasicMaterial({map:txtTex('TQ-01','#6a7078','#f4efe4',256,96,60),side:T.DoubleSide});for(const s of[-1,1]){const n=new T.Mesh(new T.PlaneGeometry(1.6,.6),nb);n.position.set(s*1.82,.65,1.8);n.rotation.y=s*Math.PI/2;g.add(n)}}
+  const nb=new T.MeshBasicMaterial({map:txtTex('VN-01','#6a7078','#f4efe4',256,96,60),side:T.DoubleSide});for(const s of[-1,1]){const n=new T.Mesh(new T.PlaneGeometry(1.6,.6),nb);n.position.set(s*1.82,.65,1.8);n.rotation.y=s*Math.PI/2;g.add(n)}}
  return g}
 function initFleet(){const me=meId();for(const B of FLEET){if(!B.root){B.root=fleetModel(B);scene.add(B.root);boatHomeSet(B)}
   if(!B.by||B.by===me){if(B.by===me&&NET.on)netSend({t:'bFree',i:B.i,x:r2(B.x),z:r2(B.z),a:r2(B.a),f:Math.round(B.f),h:Math.round(B.h)});B.by=0;if(!NET.on)boatHomeSet(B)}}P.boat=null;P.seat=0}
