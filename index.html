@@ -20,11 +20,14 @@ body.off #safeI,body.off #hud,body.off #mm,body.off #bigmap,body.off #navI,body.
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 
-#hud{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:grid;gap:3px;width:142px;pointer-events:none}
-.bar{position:relative;height:15px;background:rgba(8,10,14,.62);border-radius:8px;overflow:hidden;font-size:10.5px;font-weight:700}
-.bar i{position:absolute;left:0;top:0;bottom:0;width:50%;background:var(--c);transition:width .2s}
-.bar span{position:relative;padding-left:7px;line-height:15px;text-shadow:0 1px 2px #000}
-#info{font-size:12px;font-weight:700;text-shadow:0 1px 3px #000;margin-top:3px;line-height:1.35}
+#hud{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:grid;grid-template-columns:1fr 1fr;gap:5px 8px;width:150px;pointer-events:none}
+/* status bars: an icon in the bar's colour beside a thin bar; two columns. The icon pulses when the bar runs low */
+.bar{display:flex;align-items:center;gap:3px;height:15px}
+.bar svg{order:-1;flex:none;width:15px;height:15px;fill:var(--c);stroke:rgba(0,0,0,.7);stroke-width:1.1;paint-order:stroke;overflow:visible}
+.bar b{position:relative;flex:1;height:7px;background:rgba(8,10,14,.6);border:1px solid rgba(255,255,255,.14);border-radius:4px;overflow:hidden}
+.bar b i{position:absolute;left:0;top:0;bottom:0;width:50%;background:var(--c);transition:width .2s}
+.bar.low svg{animation:lowp .7s ease-in-out infinite alternate}@keyframes lowp{to{transform:scale(1.25);opacity:.45}}
+#info{grid-column:1/-1;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000;margin-top:3px;line-height:1.35}
 #info b{color:var(--acc)}
 #mm{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));width:132px;height:132px;border-radius:50%;cursor:pointer;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
 #bigmap{position:fixed;inset:0;z-index:30;background:rgba(8,10,14,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px}
@@ -241,14 +244,14 @@ body.short .tabs3 button{padding:6px 8px}
 <div id="vig"></div>
 <div id="uw"></div>
 <div id="hud">
- <div class="bar" id="bhp" style="--c:#e0483a"><i></i><span>Máu</span></div>
- <div class="bar" id="bfood" style="--c:#e09b2a"><i></i><span>No bụng</span></div>
- <div class="bar" id="bwater" style="--c:#3c9be0"><i></i><span>Nước</span></div>
- <div class="bar" id="ben" style="--c:#9b7be0"><i></i><span>Năng lượng</span></div>
- <div class="bar hide" id="boxy" style="--c:#5fd0e8"><i></i><span>Dưỡng khí</span></div>
- <div class="bar" id="bpee" style="--c:#c9a227"><i></i><span>Buồn vệ sinh</span></div>
- <div class="bar" id="bfuel" style="--c:#e0c33c"><i></i><span>Xăng</span></div>
- <div class="bar" id="bcar" style="--c:#8fa3b0"><i></i><span>Thân xe</span></div>
+ <div class="bar" id="bhp" style="--c:#e0483a" title="Máu" aria-label="Máu"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14.4S1.4 10.3 1.4 5.6A3.4 3.4 0 0 1 8 4.1a3.4 3.4 0 0 1 6.6 1.5c0 4.7-6.6 8.8-6.6 8.8z"/></svg></div>
+ <div class="bar" id="bfood" style="--c:#e09b2a" title="No bụng" aria-label="No bụng"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.6 1.6a3.9 3.9 0 0 1 3.7 5.2c-.6 1.8-2.4 2.9-4.3 2.7l-2.5 2.5a1.7 1.7 0 1 1-2.3 2 1.7 1.7 0 1 1-1.5-2.7l2.5-2.5c-.4-1.9.5-3.9 2.3-4.7.7-.3 1.4-.5 2.1-.5z"/></svg></div>
+ <div class="bar" id="bwater" style="--c:#3c9be0" title="Nước" aria-label="Nước"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.2S2.9 7.2 2.9 10.4a5.1 5.1 0 0 0 10.2 0C13.1 7.2 8 1.2 8 1.2z"/></svg></div>
+ <div class="bar" id="ben" style="--c:#9b7be0" title="Năng lượng" aria-label="Năng lượng"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8.8 2.8 9.3h4.4L6.2 15.2l7-8.6H8.8z"/></svg></div>
+ <div class="bar" id="bpee" style="--c:#c9a227" title="Buồn vệ sinh" aria-label="Buồn vệ sinh"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 1.6h4v5.2h7.2v1.6a5.2 5.2 0 0 1-3.4 4.8l.5 2.2H4.8l.6-2.4a5.2 5.2 0 0 1-3.3-4.6V6.8h.5z"/></svg></div>
+ <div class="bar" id="bfuel" style="--c:#e0c33c" title="Xăng" aria-label="Xăng"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.6 2.6A1.6 1.6 0 0 1 4.2 1h5.2A1.6 1.6 0 0 1 11 2.6V14h.8v1.2H1.8V14h.8zM4.2 3v3.6h5.2V3z"/><path d="M11 4.6l2.4 1.8v5.4a.9.9 0 0 0 1.8 0V6" fill="none" stroke="var(--c)" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+ <div class="bar" id="bcar" style="--c:#a9bccb" title="Thân xe" aria-label="Thân xe"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9 2.3 3v4.4c0 3.8 2.5 6.5 5.7 7.8 3.2-1.3 5.7-4 5.7-7.8V3z"/></svg></div>
+ <div class="bar hide" id="boxy" style="--c:#5fd0e8" title="Dưỡng khí" aria-label="Dưỡng khí"><b><i></i></b><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="10.2" r="3.9"/><circle cx="11.8" cy="4.6" r="2.6"/><circle cx="12.4" cy="11.8" r="1.7"/></svg></div>
  <div id="info"></div>
 </div>
 <canvas id="mm" width="264" height="264" aria-label="Bản đồ nhỏ, chạm để mở bản đồ lớn"></canvas>

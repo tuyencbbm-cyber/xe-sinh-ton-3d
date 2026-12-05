@@ -203,9 +203,9 @@ function update(dt){
  saveT-=dt;if(saveT<=0){saveT=10;save()}
  if(S.hp<=0&&!deadT){deadT=1e-3;P.act='dead';oneA(pl,'Death_A',{hold:true,dur:1.1});snd(.6,.5,300)}
 }
-function bar(id,v,mx){$(id).firstElementChild.style.width=clamp(v/mx*100,0,100)+'%'}
+function bar(id,v,mx){const e=$(id),f=clamp(v/mx,0,1);e.firstElementChild.firstElementChild.style.width=f*100+'%';e.classList.toggle('low',id=='bpee'?f>=.8:f<.2&&mx>0)}
 function hud(tg){
- bar('bhp',S.hp,100);bar('bfood',S.food,100);bar('bwater',S.water,100);bar('ben',S.energy,100);bar('bpee',S.pee,100);bar('bfuel',P.mv?P.mv.f:P.boat?P.boat.f:C.fuel,P.mv?mvT(P.mv).fuel:P.boat?P.boat.T.fuel:fuelMax());bar('bcar',P.mv?Math.max(0,P.mv.hp):P.boat?P.boat.h:Math.max(0,C.hp),P.mv?mvT(P.mv).hp:P.boat?P.boat.T.hp:carMax());{const l=P.mv?mvT(P.mv).hl:P.boat?'Giáp tàu':'Thân xe';const e=$('bcar').lastElementChild;if(e.textContent!=l)e.textContent=l}
+ bar('bhp',S.hp,100);bar('bfood',S.food,100);bar('bwater',S.water,100);bar('ben',S.energy,100);bar('bpee',S.pee,100);bar('bfuel',P.mv?P.mv.f:P.boat?P.boat.f:C.fuel,P.mv?mvT(P.mv).fuel:P.boat?P.boat.T.fuel:fuelMax());bar('bcar',P.mv?Math.max(0,P.mv.hp):P.boat?P.boat.h:Math.max(0,C.hp),P.mv?mvT(P.mv).hp:P.boat?P.boat.T.hp:carMax());{const l=P.mv?mvT(P.mv).hl:P.boat?'Giáp tàu':'Thân xe',e=$('bcar');if(e.title!=l){e.title=l;e.setAttribute('aria-label',l)}}
  $('bpee').style.setProperty('--c',S.pee>=80?'#e0483a':'#c9a227');
  $('info').innerHTML=`Ngày ${S.day} · ${fmtT(S.time)}<br>${WNAME[WX.type]}<br><b>$${S.money}</b> · ${P.mv?mvInfo():(P.inCar&&hasMod('mg'))||boatMG()?'Súng máy '+(S.inv.mgammo||0):GUNS[curW()]?GUNS[curW()].n+' '+(S.inv[GUNS[curW()].am]||0):WPN_N[handItem()]}${bloodNight()?'<br><b style="color:#ff5a4a">Trăng máu</b>':''}${comp?`<br>${comp.name}: ${comp.hp|0} máu`:''}${NET.on?`<br><b>Online ${NET.count}</b>${NET.party?' · Tổ đội '+NET.party.members.length+'/'+NET.pmax:''}`:NET.want?'<br>Đang kết nối…':''}`;
  const ba=$('bAct');ba.textContent=P.mv?mvActLabel():P.inCar?'Nhà xe':P.act=='fish'?'Thu cần':P.boat?boatActLabel():tg?(tg.kind?'Nói chuyện':labelOf(tg)):'Hành động';ba.classList.toggle('off',!P.mv&&!P.inCar&&!tg&&P.act!='fish'&&!(P.boat&&boatActLabel()!='Hành động'));

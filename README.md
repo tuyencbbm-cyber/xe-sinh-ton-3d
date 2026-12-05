@@ -115,6 +115,8 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 
 Đang lái xe tăng hoặc máy bay: J = bắn pháo / súng máy, E = phóng tên lửa, F = ra ngoài (máy bay phải hạ cánh và dừng hẳn).
 
+**Thanh trạng thái** (góc trên bên trái) dùng biểu tượng thay chữ, xếp 2 cột: ❤ máu, 🍗 no bụng, 💧 nước, ⚡ năng lượng, 🚽 buồn vệ sinh, ⛽ xăng, 🛡 thân xe (hoặc giáp tàu, giáp xe tăng, thân máy bay), bọt khí là dưỡng khí khi lặn. Biểu tượng nhấp nháy khi thanh sắp cạn (hoặc khi buồn vệ sinh quá mức).
+
 **Tự sắp xếp nút bấm:** mở **Túi đồ → Cài đặt → Sắp xếp nút bấm**. Mọi nút hiện ra với viền nét đứt, kể cả những nút đang ẩn (Đi vệ sinh, đổi vũ khí, Chat, Lựu đạn, Choáng, Kích nổ C4). Kéo từng nút tới chỗ bạn thích; chạm một nút rồi bấm **−** / **+** để thu nhỏ hoặc phóng to nút đó. **Mặc định** đưa tất cả về chỗ cũ, **Xong** để chơi tiếp. Cách xếp được lưu trên máy, riêng cho màn hình ngang và màn hình dọc.
 
 Nút **Lựu đạn**, **Choáng** và **Kích nổ C4** là các nút tròn có hình; số nhỏ ở góc là số còn lại (với C4 là số khối đã gắn).
