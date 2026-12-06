@@ -7,25 +7,30 @@ const LK={
  beard:[{id:'none',n:'Không'},{id:'Barbarian',n:'Râu quai nón'}],
  outfit:[{id:'Knight',n:'Hiệp sĩ'},{id:'Barbarian',n:'Chiến binh'},{id:'Mage',n:'Pháp sư'},{id:'Rogue',n:'Thợ săn'}],
  hat:[{id:'none',n:'Không'},{id:'Hood',n:'Mũ trùm'},{id:'Mage',n:'Mũ phù thủy'},{id:'Knight',n:'Mũ sắt'},{id:'Barbarian',n:'Mũ gấu'},{id:'nonla',n:'Nón lá'},{id:'cap',n:'Mũ lưỡi trai'},{id:'helmet',n:'Mũ bảo hiểm'},
-  {id:'beanie',n:'Mũ len'},{id:'coi',n:'Mũ cối'},{id:'bucket',n:'Mũ tai bèo'},{id:'straw',n:'Mũ rơm'},{id:'fedora',n:'Mũ phớt'},{id:'cowboy',n:'Mũ cao bồi'},{id:'boonie',n:'Mũ rằn ri'},{id:'beret',n:'Mũ nồi'}],
+  {id:'beanie',n:'Mũ len'},{id:'coi',n:'Mũ cối'},{id:'bucket',n:'Mũ tai bèo'},{id:'straw',n:'Mũ rơm'},{id:'fedora',n:'Mũ phớt'},{id:'cowboy',n:'Mũ cao bồi'},{id:'boonie',n:'Mũ rằn ri'},{id:'beret',n:'Mũ nồi'},{id:'sunhat',n:'Mũ vành rộng'}],
  // clothes painted on the body (the plain outfit): a top, a bottom, shoes, each in its own colour
- shirt:[{id:'none',n:'Không'},{id:'bra',n:'Áo bra'},{id:'tank',n:'Áo ba lỗ'},{id:'tee',n:'Áo thun'},{id:'shirt',n:'Sơ mi'},{id:'jersey',n:'Áo bóng đá'},{id:'sweater',n:'Áo len sọc'},{id:'hoodie',n:'Áo hoodie'},{id:'jacket',n:'Áo khoác'},{id:'dress',n:'Váy liền'},{id:'aodai',n:'Áo dài'}],
- pants:[{id:'board',n:'Quần đùi'},{id:'brief',n:'Quần chip'},{id:'short',n:'Quần short jean'},{id:'sport',n:'Quần thể thao'},{id:'jeans',n:'Quần jean'},{id:'trouser',n:'Quần tây'},{id:'skirt',n:'Chân váy ngắn'},{id:'lskirt',n:'Váy dài'}],
- shoes:[{id:'bare',n:'Chân trần'},{id:'flip',n:'Dép tông'},{id:'sandal',n:'Dép quai hậu'},{id:'sneak',n:'Giày thể thao'},{id:'leather',n:'Giày da'},{id:'boots',n:'Giày bốt'},{id:'rain',n:'Ủng cao su'}],
- neck:[{id:'none',n:'Không'},{id:'scarf',n:'Khăn quàng đỏ'},{id:'tie',n:'Cà vạt'},{id:'bow',n:'Nơ cổ'},{id:'chain',n:'Dây chuyền vàng'},{id:'phones',n:'Tai nghe'},{id:'medal',n:'Huy chương'}],
+ shirt:[{id:'none',n:'Không'},{id:'bra',n:'Áo bra'},{id:'tank',n:'Áo ba lỗ'},{id:'tee',n:'Áo thun'},{id:'shirt',n:'Sơ mi'},{id:'jersey',n:'Áo bóng đá'},{id:'sweater',n:'Áo len sọc'},{id:'hoodie',n:'Áo hoodie'},{id:'jacket',n:'Áo khoác'},{id:'dress',n:'Váy liền'},{id:'aodai',n:'Áo dài'},
+  {id:'crop',n:'Áo croptop'},{id:'cami',n:'Áo hai dây'},{id:'turtle',n:'Áo len cổ lọ'},{id:'blouse',n:'Áo sơ mi bèo'},{id:'party',n:'Váy xòe liền'},{id:'gown',n:'Đầm dạ hội'},{id:'princess',n:'Váy công chúa'}],
+ pants:[{id:'board',n:'Quần đùi'},{id:'brief',n:'Quần chip'},{id:'short',n:'Quần short jean'},{id:'sport',n:'Quần thể thao'},{id:'jeans',n:'Quần jean'},{id:'trouser',n:'Quần tây'},{id:'skirt',n:'Chân váy ngắn'},{id:'lskirt',n:'Váy dài'},
+  {id:'flare',n:'Chân váy xòe'},{id:'pleat',n:'Chân váy xếp ly'},{id:'tutu',n:'Váy tutu'},{id:'maxi',n:'Váy maxi'}],
+ shoes:[{id:'bare',n:'Chân trần'},{id:'flip',n:'Dép tông'},{id:'sandal',n:'Dép quai hậu'},{id:'sneak',n:'Giày thể thao'},{id:'leather',n:'Giày da'},{id:'boots',n:'Giày bốt'},{id:'rain',n:'Ủng cao su'},{id:'heels',n:'Giày cao gót'},{id:'flats',n:'Giày búp bê'}],
+ neck:[{id:'none',n:'Không'},{id:'scarf',n:'Khăn quàng đỏ'},{id:'tie',n:'Cà vạt'},{id:'bow',n:'Nơ cổ'},{id:'chain',n:'Dây chuyền vàng'},{id:'phones',n:'Tai nghe'},{id:'medal',n:'Huy chương'},{id:'pearl',n:'Vòng ngọc trai'}],
  cape:[{id:'none',n:'Không'},{id:'Knight',n:'Đỏ thắm'},{id:'Mage',n:'Tím hồng'},{id:'Rogue',n:'Xanh lá'},{id:'Barbarian',n:'Nâu da'}],
- top:[{id:'none',n:'Không'},{id:'halo',n:'Hào quang'},{id:'flower',n:'Vòng hoa'},{id:'crown',n:'Vương miện'},{id:'horns',n:'Sừng quỷ'},{id:'cat',n:'Tai mèo'}],
- back:[{id:'none',n:'Không'},{id:'angel',n:'Cánh thiên thần'},{id:'devil',n:'Cánh ác quỷ'},{id:'fairy',n:'Cánh tiên'},{id:'bag',n:'Ba lô'},{id:'school',n:'Cặp sách'},{id:'guitar',n:'Đàn ghi-ta'},{id:'sword',n:'Thanh kiếm'}],
- eyes:[{id:'none',n:'Không'},{id:'glasses',n:'Kính tròn'},{id:'shades',n:'Kính râm'},{id:'patch',n:'Bịt mắt'},{id:'blush',n:'Má hồng'},{id:'mask',n:'Khẩu trang'}],
+ top:[{id:'none',n:'Không'},{id:'halo',n:'Hào quang'},{id:'flower',n:'Vòng hoa'},{id:'crown',n:'Vương miện'},{id:'horns',n:'Sừng quỷ'},{id:'cat',n:'Tai mèo'},{id:'hbow',n:'Nơ cài tóc'},{id:'hband',n:'Bờm tóc'},{id:'tiara',n:'Vương miện nhỏ'}],
+ back:[{id:'none',n:'Không'},{id:'angel',n:'Cánh thiên thần'},{id:'devil',n:'Cánh ác quỷ'},{id:'fairy',n:'Cánh tiên'},{id:'bag',n:'Ba lô'},{id:'school',n:'Cặp sách'},{id:'guitar',n:'Đàn ghi-ta'},{id:'sword',n:'Thanh kiếm'},{id:'purse',n:'Túi xách'}],
+ eyes:[{id:'none',n:'Không'},{id:'glasses',n:'Kính tròn'},{id:'shades',n:'Kính râm'},{id:'patch',n:'Bịt mắt'},{id:'blush',n:'Má hồng'},{id:'mask',n:'Khẩu trang'},{id:'cateye',n:'Kính mắt mèo'}],
  skin:['#f8dcc2','#f1c9a5','#eebd98','#e0b088','#d29a70','#b98258','#a06a44','#7c5236','#5e3c26','#45291a'],
  hairC:['#2a1d16','#5a3520','#9a5a2a','#e0b060','#ece6da','#0d0d10','#c0622a','#c9b08a','#f4ecc8','#8a8a90','#c8382a','#7a1a30','#7a4ad8','#b89ae8','#3a8ad8','#1fb5b0','#ec74b0','#3aa86a'],
  outC:[null,'#c8452e','#2f6fbf','#2a9d6f','#8a4fc0','#e0a020','#3a3a42']};
 LK.shirtC=LK.pantsC=LK.shoesC=[null,'#f4f4f0','#2a2a30','#c8302a','#e86a2a','#f2c21e','#3aa86a','#2f6fbf','#1f3a6a','#8a4fc0','#ec74b0','#8a5a32','#b8a888'];
 // the pieces as the shader knows them, and each one's own colour ("Gốc")
-const CL_T={none:0,bra:1,tank:2,tee:3,shirt:4,hoodie:5,aodai:6,sweater:7,jersey:8,jacket:9,dress:10},CL_B={board:1,brief:2,short:3,jeans:4,trouser:5,skirt:6,lskirt:7,sport:8},
- CL_F={bare:0,flip:1,sneak:2,boots:3,sandal:4,leather:5,rain:6},
+const CL_T={none:0,bra:1,tank:2,tee:3,shirt:4,hoodie:5,aodai:6,sweater:7,jersey:8,jacket:9,dress:10,crop:11,cami:12,turtle:13,blouse:14,gown:15,party:16,princess:17},
+ CL_B={board:1,brief:2,short:3,jeans:4,trouser:5,skirt:6,lskirt:7,sport:8,flare:9,pleat:10,tutu:11,maxi:12},
+ CL_F={bare:0,flip:1,sneak:2,boots:3,sandal:4,leather:5,rain:6,heels:7,flats:8},
  CL_C={bra:'#ce6191',tank:'#f4f4f0',tee:'#f4f4f0',shirt:'#dfe8f4',hoodie:'#4a4a52',aodai:'#f4f0f8',sweater:'#c8302a',jersey:'#c8302a',jacket:'#2a2a30',dress:'#ec74b0',
-  board:'#5d99ce',brief:'#ce6191',short:'#7a9ac8',jeans:'#34507e',trouser:'#b8a888',skirt:'#2a2a30',lskirt:'#8a4fc0',sport:'#2a2a30',sandal:'#8a5a32',sneak:'#f4f4f0',leather:'#3a2418',boots:'#6a4428',rain:'#f2c21e'};
+  board:'#5d99ce',brief:'#ce6191',short:'#7a9ac8',jeans:'#34507e',trouser:'#b8a888',skirt:'#2a2a30',lskirt:'#8a4fc0',sport:'#2a2a30',sandal:'#8a5a32',sneak:'#f4f4f0',leather:'#3a2418',boots:'#6a4428',rain:'#f2c21e',
+ crop:'#f29ab8',cami:'#f4e6d8',turtle:'#8a5a3a',blouse:'#f8f0f4',gown:'#7a1a40',party:'#5ab0e8',princess:'#f2a0c8',
+ flare:'#e8506a',pleat:'#2a3a6a',tutu:'#f6b4cc',maxi:'#e8d0a0',heels:'#c8202a',flats:'#f0c8d0'};
 // what a plain-outfit character has on: what was picked, else what a new one starts in
 function clothes(L){const f=L.g=='f',sh=CL_T[L.shirt]!=null?L.shirt:f?'bra':'none',pa=CL_B[L.pants]?L.pants:f?'brief':'board',so=CL_F[L.shoes]!=null?L.shoes:'flip',
   col=(v,d)=>new T.Color(v||d),fc=so=='flip'?(f?'#ee82b3':'#4f95ee'):CL_C[so]||'#888888',t=col(L.shirtC,CL_C[sh]||'#888888'),b=col(L.pantsC,CL_C[pa]),s=col(L.shoesC,fc);
@@ -92,7 +97,7 @@ function faceMarks(k,fg,E,bone){const d=Math.abs(E[1][0]-E[0][0]),ey=(E[0][1]+E[
  g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
  g.userData.mat=new T.MeshStandardMaterial({color:col,roughness:.9,transparent:op<1,opacity:op,depthWrite:op>=1,polygonOffset:true,polygonOffsetFactor:-2});return g}
 // hats made here (the others are the pack's own models); the ones that sit low hide the hair
-const PHAT=new Set(['nonla','cap','helmet','beanie','coi','bucket','straw','fedora','cowboy','boonie','beret']),HATHIDE=new Set(['helmet','beanie','coi','bucket','cap','fedora','boonie']);
+const PHAT=new Set(['nonla','cap','helmet','beanie','coi','bucket','straw','fedora','cowboy','boonie','beret','sunhat']),HATHIDE=new Set(['helmet','beanie','coi','bucket','cap','fedora','boonie']);
 // accessories (model units, built at rest pose)
 function accMesh(type,L){const g=new T.Group(),S_=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o)),add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m);return m};
  if(type=='halo'){add(new T.TorusGeometry(.36,.045,10,40),S_('#ffd860',{emissive:'#ffc840',emissiveIntensity:1.8,metalness:.3,roughness:.3}),0,2.5,-.05,Math.PI/2);g.userData.bob=1}
@@ -100,6 +105,14 @@ function accMesh(type,L){const g=new T.Group(),S_=(c,o={})=>new T.MeshStandardMa
  else if(type=='crown'){const gold=S_('#f2c44a',{metalness:.85,roughness:.25,emissive:'#3a2a00'});add(new T.CylinderGeometry(.34,.37,.2,12,1,true),Object.assign(gold.clone(),{side:T.DoubleSide}),0,2.2,0);for(let i=0;i<6;i++){const a=i/6*6.28;add(new T.ConeGeometry(.07,.18,5),gold,Math.cos(a)*.35,2.38,Math.sin(a)*.35)}for(let i=0;i<3;i++){const a=Math.PI/2+(i-1)*.7;add(new T.OctahedronGeometry(.055),S_(['#e0304a','#3a7ae0','#30c070'][i],{metalness:.2,roughness:.1,emissive:['#600010','#102060','#105020'][i]}),Math.cos(a)*.37,2.2,Math.sin(a)*.37)}}
  else if(type=='horns'){for(const s of[-1,1]){const h=add(new T.ConeGeometry(.085,.46,8),S_('#5a1a22',{roughness:.4}),s*.33,2.12,.02,0,0,-s*.55);const t=add(new T.ConeGeometry(.05,.2,8),S_('#2a0a10'),s*.46,2.33,.02,0,0,-s*.9)}}
  else if(type=='cat'){for(const s of[-1,1]){add(new T.ConeGeometry(.17,.34,4),S_(L.hairC,{roughness:.8}),s*.3,2.12,0,0,Math.PI/4,-s*.25);add(new T.ConeGeometry(.1,.22,4),S_('#f0a0b8'),s*.3,2.1,.06,0,Math.PI/4,-s*.25)}}
+ else if(type=='hbow'){const m=S_('#e8407a',{roughness:.5});for(const s of[-1,1])add(new T.ConeGeometry(.15,.3,4),m,.32+s*.14,2.18,.12,0,0,s*Math.PI/2+.4);add(new T.SphereGeometry(.07,10,8),m,.32,2.2,.13)}
+ else if(type=='hband'){add(new T.TorusGeometry(.56,.04,8,30,Math.PI),S_('#e8407a',{roughness:.4}),0,1.6,.12,-.3).scale.set(1.16,1,1);for(let i=0;i<3;i++)add(new T.SphereGeometry(.05,8,6),S_('#f4f4f0'),-.3+i*.3,2.08-Math.abs(i-1)*.1,.3)}
+ else if(type=='tiara'){const sv=S_('#e8eaf0',{metalness:.9,roughness:.2});add(new T.TorusGeometry(.5,.025,6,24,Math.PI*.8).rotateZ(Math.PI*.1).rotateX(Math.PI/2),sv,0,2.06,0);
+  for(let i=-2;i<=2;i++){const a=Math.PI/2+i*.25;add(new T.ConeGeometry(.04,.14-Math.abs(i)*.03,4),sv,Math.cos(a)*.5,2.13-Math.abs(i)*.015,Math.sin(a)*.5)}add(new T.OctahedronGeometry(.055),S_('#7ab8f8',{metalness:.2,roughness:.05,emissive:'#204a80'}),0,2.16,.51)}
+ else if(type=='pearl'){const pm=S_('#f6f2ea',{roughness:.2,metalness:.15}),gr=new T.Group();gr.position.set(0,1.2,.06);gr.rotation.x=.45;g.add(gr);for(let i=0;i<24;i++){const a=i/24*6.283,m=new T.Mesh(new T.SphereGeometry(.035,8,6),pm);m.position.set(Math.cos(a)*.3,0,Math.sin(a)*.3);gr.add(m)}}
+ else if(type=='cateye'){const fr=S_('#c8306a',{roughness:.3});for(const s of[-1,1]){add(new T.TorusGeometry(.12,.024,6,20),fr,s*.19,1.66,.54).scale.set(1.1,.85,1);add(new T.ConeGeometry(.04,.12,4),fr,s*.31,1.75,.53,0,0,-s*.9);add(new T.CylinderGeometry(.014,.014,.42,5),fr,s*.33,1.69,.33,Math.PI/2)}add(new T.CylinderGeometry(.014,.014,.14,5),fr,0,1.69,.545,0,0,Math.PI/2)}
+ else if(type=='purse'){const m=S_('#c8456a',{roughness:.45}),st=S_('#2a2a30',{roughness:.4});add(new RoundedBoxGeometry(.32,.26,.14,2,.05),m,.56,.84,.04);add(new T.BoxGeometry(.33,.06,.15),S_('#8a2a48'),.56,.93,.04);
+  add(new T.SphereGeometry(.03,8,6),S_('#f2c44a',{metalness:.8,roughness:.3}),.56,.9,.12);add(new T.TorusGeometry(.1,.018,6,16,Math.PI),st,.56,.97,.04)}
  else if(type=='glasses'||type=='shades'){const fr=S_('#2a2a30',{metalness:.5,roughness:.3});for(const s of[-1,1]){add(new T.TorusGeometry(.12,.017,6,20),fr,s*.19,1.66,.54);if(type=='shades')add(new T.CircleGeometry(.12,20),S_('#101418',{metalness:.6,roughness:.1}),s*.19,1.66,.535);add(new T.CylinderGeometry(.012,.012,.42,5),fr,s*.33,1.69,.33,Math.PI/2)}add(new T.CylinderGeometry(.012,.012,.14,5),fr,0,1.69,.545,0,0,Math.PI/2)}
  else if(type=='patch'){add(new T.CircleGeometry(.13,16),S_('#151515'),.19,1.66,.54);add(new T.TorusGeometry(.56,.015,4,30),S_('#151515'),0,1.78,0,Math.PI/2+.25)}
  else if(type=='blush'){const m=S_('#ff7a8a',{transparent:true,opacity:.45,roughness:1});for(const s of[-1,1]){const d=add(new T.CircleGeometry(.08,14),m,s*.3,1.52,.47,0,s*.45);d.scale.set(1.3,.75,1);d.castShadow=false}}
@@ -123,6 +136,8 @@ function accMesh(type,L){const g=new T.Group(),S_=(c,o={})=>new T.MeshStandardMa
   else if(type=='straw'){add(new T.CylinderGeometry(.48,.54,.3,22),S_('#e6c87a',{roughness:.95}),0,2.12,0);add(new T.CylinderGeometry(.545,.55,.08,22),S_('#c8302a'),0,2.02,0);lathe([[.54,0],[.95,0],[1.02,.04]],1.98,'#dcbe6e',{roughness:.95})}
   else if(type=='boonie'){const cm=camoMat(L);add(new T.CylinderGeometry(.5,.62,.36,24),cm,0,2.04,0);add(new T.LatheGeometry([[.6,0],[.84,-.1],[.92,-.18]].map(([a,b])=>new T.Vector2(a,b)),32),camoMat(L,1),0,1.88,0);for(const s of[-1,1])add(new T.CylinderGeometry(.012,.012,.5,5),S_('#2a2824'),s*.56,1.62,.06,0,0,s*.1)}
   else if(type=='beret'){const c=L.shirtC||'#7a1a30';add(new T.SphereGeometry(.62,22,10),S_(c,{roughness:.95}),.1,2.06,-.02,0,0,-.22).scale.set(1,.3,1);add(new T.TorusGeometry(.56,.04,6,28),S_('#1e1e22',{roughness:.8}),0,1.96,0,Math.PI/2);add(new T.CylinderGeometry(.07,.07,.02,12),S_('#f2c44a',{metalness:.85,roughness:.25}),-.3,2.04,.48,Math.PI/2-.3,0,.4)}
+  else if(type=='sunhat'){add(new T.CylinderGeometry(.44,.5,.3,22),S_('#efe0c0',{roughness:.95}),0,2.12,0);add(new T.CylinderGeometry(.505,.51,.1,22),S_('#e87aa0'),0,2.02,0);
+   lathe([[.5,0],[1.0,-.04],[1.14,-.16]],1.98,'#efe0c0',{roughness:.95});for(let i=0;i<5;i++){const a=i/5*6.28;add(new T.SphereGeometry(.05,8,6),S_('#ffffff'),.5+Math.cos(a)*.07,2.05,.15+Math.sin(a)*.07)}add(new T.SphereGeometry(.04,8,6),S_('#f2c21e'),.5,2.06,.15)}
   else if(type=='fedora'){add(new T.CylinderGeometry(.42,.52,.42,22),S_('#4a4a52',{roughness:.7}),0,2.16,0);add(new T.CylinderGeometry(.525,.53,.09,22),S_('#1e1e22'),0,2.0,0);lathe([[.52,0],[.82,.02],[.86,.06]],1.96,'#4a4a52',{roughness:.7})}
   else{add(new T.CylinderGeometry(.42,.5,.5,22),S_('#8a5a32',{roughness:.8}),0,2.2,0);add(new T.CylinderGeometry(.505,.51,.08,22),S_('#3a2418'),0,2.0,0);lathe([[.5,0],[.8,.0],[.98,.18],[1.02,.26]],1.96,'#8a5a32',{roughness:.8})}}
  // ----- round the neck (on the chest; the collar is at about y 1.22, the chest's front at z .34) -----
@@ -166,6 +181,8 @@ function buildLook(L,{zombie=false,items=false}={}){
  else if(L.hat!='none')rigid(L.hat,L.hat+(L.hat=='Knight'?'_Helmet':'_Hat'));
  if(L.cape!='none'&&!(U&&U.nocape))rigid(L.cape,L.cape+'_Cape');
  const anim=[];if(U)for(const[bn,a]of uniAcc(L))if(bones[bn])attachAcc(base,bones[bn],a);
+ if(U&&U.bare&&!zombie){const sk=skirtOf(L);if(sk&&bones.hips)attachAcc(base,bones.hips,skirtMesh(...sk));
+  if(L.shoes=='heels')for(const s of['footl','footr'])if(bones[s]){const p=new T.Vector3();bones[s].getWorldPosition(p);base.worldToLocal(p);const h=new T.Group();h.add(heelMesh(L.shoesC||CL_C.heels));h.position.set(p.x,0,p.z);attachAcc(base,bones[s],h)}}
  if(!zombie){if(L.top!='none'){const a=accMesh(L.top,L);attachAcc(base,bones.head,a);if(a.userData.bob)anim.push({o:a,t:'bob',y:a.position.y})}
   if(L.eyes!='none')attachAcc(base,bones.head,accMesh(L.eyes,L));
   if(L.neck&&L.neck!='none'&&bones.chest)attachAcc(base,bones.chest,accMesh(L.neck,L));
@@ -174,6 +191,24 @@ function buildLook(L,{zombie=false,items=false}={}){
  const c={g,m:base,mixer:new T.AnimationMixer(base),acts:{},cur:null,curA:null,one:null,hand:bones.handslotr,it:{},anim,look:L};
  if(items&&c.hand){for(const k of['axe','pick','gun','knife']){const it=ITEMG[k]();it.visible=false;c.hand.add(it);c.it[k]=it}addHandItems(c);}
  return c}
+// skirts that stand out from the body (painted ones cannot flare): on the hips bone, from the waist (y .64) down
+const SKIRTT={party:1,gown:1,princess:1},SKIRTB={flare:1,pleat:1,tutu:1,maxi:1};
+function skirtOf(L){if(SKIRTT[L.shirt])return[L.shirt,L.shirtC||CL_C[L.shirt]];if(SKIRTB[L.pants])return[L.pants,L.pantsC||CL_C[L.pants]];return null}
+const SKG={};
+function skirtGeo(type){if(SKG[type])return SKG[type];const P={flare:[[.5,.66],[.55,.58],[.68,.42],[.75,.32],[.73,.3]],party:[[.5,.66],[.55,.58],[.68,.42],[.75,.32],[.73,.3]],
+  pleat:[[.5,.66],[.55,.58],[.62,.42],[.67,.32],[.65,.3]],sailor:[[.5,.66],[.55,.58],[.62,.42],[.67,.32],[.65,.3]],maxi:[[.5,.66],[.56,.5],[.62,.2],[.66,.05],[.64,.04]],
+  gown:[[.5,.66],[.55,.5],[.68,.25],[.86,.05],[.84,.04]],princess:[[.5,.68],[.62,.56],[.86,.4],[1.02,.18],[1.08,.05],[1.05,.04]],bride:[[.5,.68],[.62,.56],[.88,.4],[1.04,.18],[1.12,.05],[1.09,.04]]}[type];
+ const g=new T.LatheGeometry(P.map(([a,b])=>new T.Vector2(a,b)),48);
+ if(type=='pleat'||type=='sailor'){const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=(.66-y)/.36,f=1+.07*k*Math.cos(Math.atan2(z,x)*18);p.setXYZ(i,x*f,y,z*f)}}
+ g.scale(1,1,.86);g.translate(0,0,.02);g.computeVertexNormals();return SKG[type]=g}
+function skirtMesh(type,c){const g=new T.Group(),m=new T.MeshStandardMaterial({color:c,roughness:.75,side:T.DoubleSide}),add=geo=>{const s=new T.Mesh(geo,m);s.castShadow=true;g.add(s);return s};
+ if(type=='tutu'){for(let i=0;i<3;i++){const k='tutu'+i;add(SKG[k]||(SKG[k]=new T.LatheGeometry([[.48,.62-i*.05],[.8+i*.07,.52-i*.07],[.84+i*.07,.48-i*.07]].map(([a,b])=>new T.Vector2(a,b)),40).scale(1,1,.86).translate(0,0,.02)))}}
+ else add(skirtGeo(type));
+ // a waistband hides where the skirt meets the body
+ add(SKG.band||(SKG.band=new T.CylinderGeometry(.505,.505,.07,40,1,true).scale(1,1,.86).translate(0,.65,.02)));return g}
+// a high heel behind each foot, standing on the ground
+let HEELG=null;
+function heelMesh(c){HEELG=HEELG||new T.CylinderGeometry(.05,.025,.16,10).translate(0,.08,-.17);const m=new T.Mesh(HEELG,new T.MeshStandardMaterial({color:c,roughness:.35}));m.castShadow=true;return m}
 // the closed head, shrunk about its middle so it stays behind the face worn
 let SKULL=null;
 function skullGeo(){if(SKULL)return SKULL;const g=partOf('Barbarian','Barbarian_Face').geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());
@@ -220,9 +255,11 @@ Object.assign(UNI,{
  hero:SUIT('#2a4ad0',{belt:'#f2c21e',trim:'#d02a2a',cuff:'#d02a2a',hand:'#d02a2a',boot:'#d02a2a',x:{nocape:1}}),
  fire:SUIT('#2c3444',{belt:'#18181a',trim:'#e8e04a',cuff:'#e8e04a',hand:'#4a3422',boot:'#18181a',x:{hh:1}}),
  chef:SUIT('#f4f4f0',{belt:'#e8e8e2',trim:'#2a2a2e',hand:'s',leg:'#3a3a42',boot:'#18181a',x:{hh:1}})});
+Object.assign(UNI,{bride:SUIT('#f8f6f0',{belt:'#f0ece4',trim:'#e8d8b0',hand:'#f8f6f0',boot:'#f0ece4',x:{nocape:1}}),
+ sailor:SUIT('#f4f4f0',{belt:'#1f2a4a',trim:'#c8202a',cuff:'#1f2a4a',hand:'s',leg:'#1f2a4a',boot:'#18181a'})});
 UNI.med.ua={stet:1};UNI.min.ua={hard:'#f2c21e',lamp:1,band:1};UNI.min.hh=1;
 // what a player may wear (zombies wear UNIK); the shop lists them (p5f.js)
-const UNI_SHOP=['sol','pol','med','min','noel','astro','ninja','hero','fire','chef'].concat(Object.keys(CAMO));
+const UNI_SHOP=['sol','pol','med','min','noel','astro','ninja','hero','fire','chef','bride','sailor'].concat(Object.keys(CAMO));
 function uniMat(k,o,part,skin,zom,cl){const P=part.replace(/Left|Right/,''),key=['u',k,o,P,zom?'z':skin,cl?cl.k:''].join('|');if(TEXC[key])return TEXC[key];
  const spec=UNI[k][P]||{},src=srcMat(o),cv=texCanvas(o),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=skinC(skin,zom),skh={},tc={},mean={};sk.getHSL(skh);
  // each new colour keeps the cell's shading: lightness moves around the new colour as it did around the cell's mean
@@ -259,12 +296,13 @@ function uniPat(m,mode,acc,cl){const v4=a=>new T.Vector4(...(a||[0,0,0,0]));m.on
  if(pm>.5){float L=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
   if(uPM>1.5){vec3 c=diffuseColor.rgb,p=vUP;float k=clamp(L/.45,.7,1.25),tt=uTop.w,bt=uBot.w,ft=uShoe.w;
    vec3 tc=uTop.rgb*k,bc=uBot.rgb*k,fc=uShoe.rgb*k,wh=vec3(.88)*k,tr=bt<1.5?vec3(.95,.82,.3)*k:mix(uBot.rgb,vec3(.9),.6)*k;
-   bool ao=tt>5.5&&tt<6.5,dr=tt>9.5;
+   bool ao=tt>5.5&&tt<6.5,dr=tt>9.5&&tt<10.5||tt>14.5;
    if(uPM<2.5){ // body: y from the hips (-1) to the neck (1), z forward
     if(bt>.5&&p.y<(bt>1.5&&bt<2.5?SFB:SWB)){c=bc;if(bt<1.5&&abs(p.x)>.82&&abs(p.x)<.9)c=tr;if(bt>3.5&&bt<5.5&&p.y>SWB-.09)c=bc*.62;}
     if(tt>.5&&tt<1.5){if(p.y>SFR0&&p.y<SFR1&&p.z>-.9)c=tc;}
-    else if(tt>1.5){bool on=p.y>(ao||dr?-2.:-.4);
-     if((tt<2.5||dr)&&(abs(p.x)>.52&&p.y>.3||p.y>.7&&abs(p.x)<.42&&p.z>0.))on=false;
+    else if(tt>1.5){bool on=p.y>(ao||dr?-2.:tt>10.5&&tt<11.5?.12:-.4),cut=tt<2.5||tt>9.5&&tt<10.5||tt>14.5&&tt<15.5||tt>16.5;
+     if(cut&&(abs(p.x)>.52&&p.y>.3||p.y>.7&&abs(p.x)<.42&&p.z>0.))on=false;
+     if(tt>11.5&&tt<12.5&&(abs(p.x)>.4&&p.y>.25||p.y>.55&&abs(p.x)<.33))on=false;   // two thin straps
      if(on){c=tc;
       if(tt>3.5&&tt<4.5){if(p.z>.45&&abs(p.x)<.035)c=tc*.7;if(p.y>.84)c=mix(tc,wh,.45);}
       else if(tt>4.5&&tt<5.5){if(p.z>.35&&abs(p.x)<.46&&p.y>-.36&&p.y<-.04)c=tc*.8;if(p.z>.35&&abs(abs(p.x)-.14)<.025&&p.y>.4&&p.y<.82)c=wh;}
@@ -272,21 +310,28 @@ function uniPat(m,mode,acc,cl){const v4=a=>new T.Vector4(...(a||[0,0,0,0]));m.on
       else if(tt>6.5&&tt<7.5){if(fract(p.y*3.2)<.5)c=mix(tc,wh,.8);}
       else if(tt>7.5&&tt<8.5){if(abs(fract(p.x*2.)-.5)<.17)c=wh;if(p.y>.82)c=wh;}
       else if(tt>8.5&&tt<9.5){if(p.z>.3&&abs(p.x)<.13)c=vec3(.9)*k;else if(p.z>.3&&abs(abs(p.x)-.14)<.025)c=tc*.55;}
+      else if(tt>10.5&&tt<11.5){if(p.y<.2)c=tc*.82;}
+      else if(tt>11.5&&tt<12.5){if(p.y>.45&&p.y<.55)c=mix(tc,wh,.6);}
+      else if(tt>12.5&&tt<13.5){if(fract(p.x*9.)<.5)c=tc*.9;if(p.y>.8)c=tc*.8;}
+      else if(tt>13.5&&tt<14.5){if(p.y>.78)c=mix(tc,wh,.55);if(p.z>.4&&abs(p.x)<.04&&fract(p.y*6.)<.3)c=wh;}
+      else if(tt>14.5){if(p.y>-.2&&p.y<-.08)c=tt>16.5?mix(tc,wh,.7):tc*.65;if(tt<15.5&&un3(vUP*18.)>.86)c=mix(tc,wh,.4);}
       else if(dr){if(p.y>-.2&&p.y<-.1)c=tc*.7;}}}}
    else if(uPM<3.5){ // arms: x from the shoulder (-1) to the hand (1)
-    float sl=(tt>3.5&&tt<7.5||tt>8.5&&tt<9.5)?.42:(tt>2.5&&tt<3.5||tt>7.5&&tt<8.5)?-.42:-9.;
-    if(p.x<sl){c=tc;if(tt>6.5&&tt<7.5&&fract(p.x*3.)<.5)c=mix(tc,wh,.8);if((tt>4.5&&tt<5.5||tt>6.5&&tt<7.5)&&p.x>sl-.12)c=tc*.75;if(tt>7.5&&tt<8.5&&p.x>sl-.1)c=wh;}}
+    float sl=(tt>3.5&&tt<7.5||tt>8.5&&tt<9.5||tt>12.5&&tt<14.5)?.42:(tt>2.5&&tt<3.5||tt>7.5&&tt<8.5||tt>10.5&&tt<11.5)?-.42:tt>15.5?-.55:-9.;
+    if(p.x<sl){c=tc;if(tt>6.5&&tt<7.5&&fract(p.x*3.)<.5)c=mix(tc,wh,.8);if((tt>4.5&&tt<5.5||tt>6.5&&tt<7.5)&&p.x>sl-.12)c=tc*.75;if(tt>7.5&&tt<8.5&&p.x>sl-.1)c=wh;if(tt>16.5&&p.x>sl-.1)c=mix(tc,wh,.7);if(tt>13.5&&tt<14.5&&p.x>sl-.08)c=mix(tc,wh,.55);}}
    else{ // legs: y from the sole (-1) to the hip (1)
-    if(bt>.5){float lo=bt<1.5?SWL:bt<2.5?SFL:bt<3.5?.1:bt<5.5||bt>7.5?-.55:bt<6.5?.05:-.5;
+    if(bt>.5){float lo=bt>8.5?.6:bt<1.5?SWL:bt<2.5?SFL:bt<3.5?.1:bt<5.5||bt>7.5?-.55:bt<6.5?.05:-.5;
      if(p.y>lo){c=bc;if(bt<1.5&&abs(p.x)>.36&&abs(p.x)<.42)c=tr;if(bt>3.5&&bt<4.5&&p.x>.36)c=bc*.75;if(bt>2.5&&bt<3.5&&p.y<lo+.07)c=mix(bc,wh,.45);
-      if(bt>4.5&&bt<5.5&&p.z>.5&&abs(p.x)<.03)c=bc*.75;if(bt>7.5&&(abs(p.x-.31)<.025||abs(p.x-.39)<.025))c=wh;}}
+      if(bt>4.5&&bt<5.5&&p.z>.5&&abs(p.x)<.03)c=bc*.75;if(bt>7.5&&bt<8.5&&(abs(p.x-.31)<.025||abs(p.x-.39)<.025))c=wh;}}
     if(ao&&p.y>-.3&&abs(p.z)>.22)c=tc;if(dr&&p.y>-.05)c=tc;
     if(ft>.5&&ft<1.5){if(p.y<FFS)c=fc;else if(p.y<FFT&&p.z>.05&&abs(p.x)<.07)c=wh;else if(p.y<FFT&&p.y>FFT-.09&&p.z>-.1)c=wh;}
     else if(ft>1.5&&ft<2.5){if(p.y<FFT){c=fc;if(p.y<-.92)c=wh;else if(p.z>.42&&p.y<-.8)c=wh*.95;else if(p.z>.2&&abs(p.x)<.1&&p.y>-.8&&fract(p.y*22.)<.5)c=wh;}}
     else if(ft>2.5&&ft<3.5){if(p.y<-.3){c=fc;if(p.y<-.92)c=fc*.35;else if(p.y>-.38)c=fc*.72;}}
     else if(ft>3.5&&ft<4.5){if(p.y<-.92||p.y<FFT&&(abs(p.y+.7)<.04||abs(p.y+.84)<.035&&p.z>-.25))c=fc;}
     else if(ft>4.5&&ft<5.5){if(p.y<FFT){c=fc;if(p.y<-.92)c=fc*.35;}}
-    else if(ft>5.5){if(p.y<-.15){c=fc;if(p.y<-.92)c=fc*.45;}}}
+    else if(ft>5.5&&ft<6.5){if(p.y<-.15){c=fc;if(p.y<-.92)c=fc*.45;}}
+    else if(ft>6.5&&ft<7.5){if(p.y<-.92||p.y<FFT&&(p.z>.12||p.y<-.8)||abs(p.y+.62)<.03){c=fc;if(p.y<-.94)c=fc*.3;}}
+    else if(ft>7.5){if(p.y<-.92||p.y<-.8&&p.z>-.3){c=fc;if(p.y<-.94)c=fc*.5;else if(p.z>.45&&abs(p.x)<.07&&p.y>-.86)c=mix(fc,wh,.6);}}}
    diffuseColor.rgb=c;}
   else if(uPM<.5){vec3 q=vUP*vec3(7.,5.,7.),c=diffuseColor.rgb;bool cu=uShoe.w>0.;float sh=L/(cu?uShoe.w:.13),st=uTop.w;
    vec3 c1=cu?uTop.rgb:vec3(.044,.069,.023),c2=cu?uBot.rgb:vec3(.11,.069,.032),c3=cu?uShoe.rgb:vec3(.013,.013,.01);
@@ -364,6 +409,13 @@ function uniAcc(L){const out=[],k=L.uni,a=L.ua||UNI[k].ua||{},grp=()=>new T.Grou
    for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(g,ugeo('chP',()=>new T.BoxGeometry(.02,.46,.02)),umat('#e2e2dc'),Math.sin(a)*.49,2.08,Math.cos(a)*.49)}out.push(['head',g])}
   {const g=grp();add(g,ugeo('chN',()=>new T.TorusGeometry(.3,.065,8,24)),r,0,1.23,.02,Math.PI/2);add(g,ugeo('chK',()=>new T.ConeGeometry(.1,.2,4)),r,.06,1.08,.35,0,0,Math.PI);
    for(const s of[-1,1])for(let i=0;i<3;i++)add(g,ugeo('chBt',()=>new T.SphereGeometry(.035,8,6)),umat('#2a2a2e',{roughness:.4}),s*.13,1.06-i*.14,.385);out.push(['chest',g])}}
+ else if(k=='bride'){out.push(['hips',skirtMesh('bride','#faf8f2')]);
+  {const g=grp(),v=umat('#ffffff',{transparent:true,opacity:.5,roughness:.6,side:T.DoubleSide,depthWrite:false});add(g,ugeo('brV',()=>new T.CylinderGeometry(.6,1.0,1.5,24,1,true,Math.PI/2+.25,Math.PI-.5)),v,0,1.38,-.08,.08);
+   for(let i=0;i<9;i++){const a=Math.PI*(.15+i*.0875),x=Math.cos(a)*.6,z=-Math.sin(a)*.6;add(g,ugeo('brF',()=>new T.IcosahedronGeometry(.07,0)),umat(i%2?'#f8e8f0':'#ffffff'),x,2.06,z+.04)}out.push(['head',g])}}
+ else if(k=='sailor'){out.push(['hips',skirtMesh('sailor','#1f2a4a')]);
+  {const g=grp(),n=umat('#1f2a4a',{side:T.DoubleSide}),w=umat('#f4f4f0'),r=umat('#c8202a',{roughness:.6});add(g,ugeo('saBk',()=>new T.BoxGeometry(.66,.42,.025)),n,0,1.06,-.355,-.12);add(g,ugeo('saSt',()=>new T.BoxGeometry(.58,.03,.03)),w,0,.9,-.37,-.12);
+   for(const s of[-1,1])add(g,ugeo('saL',()=>new T.BoxGeometry(.11,.42,.025)),n,s*.13,1.04,.37,.12,0,s*.55);for(const s of[-1,1])add(g,ugeo('saBw',()=>new T.ConeGeometry(.08,.17,4)),r,s*.09,.9,.4,0,0,s*Math.PI/2);
+   add(g,ugeo('saKn',()=>new T.SphereGeometry(.045,8,6)),r,0,.9,.41);for(const s of[-1,1])add(g,ugeo('saTl',()=>new T.BoxGeometry(.06,.2,.02)),r,s*.04,.78,.41,0,0,s*.2);out.push(['chest',g])}}
  return out}
 // a uniform look for a zombie, all of it from the seed so other players see the same
 function uniLook(k,seed){const L=zLook(seed),r=rng(seed+911);L.uni=k;L.outfit=UNI[k].o;L.outC=null;L.cape='none';L.hat='none';const a=L.ua={};
