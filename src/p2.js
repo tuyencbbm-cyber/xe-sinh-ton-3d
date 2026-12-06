@@ -22,7 +22,7 @@ const inTown=(x,z,m=0)=>towns.some(t=>rectD(x,z,t)<=m);
 var SHELLS=[];
 const inBld=(x,z,m=0)=>blds.find(b=>Math.abs(x-b.x)<b.hx-m&&Math.abs(z-b.z)<b.hz-m)||SHELLS.find(b=>Math.abs(x-b.x)<b.hx-m&&Math.abs(z-b.z)<b.hz-m)||null;
 /* green zone (safe zone): no fighting, no zombies or wild animals inside */
-const SZ={x:330,z:326,r:47,name:'Vùng Xanh'};
+const SZ={x:330,z:326,r:65,name:'Vùng Xanh'};
 const inSafe=(x,z,m=0)=>dist(x,z,SZ.x,SZ.z)<SZ.r+m;
 /* famous Vietnamese landmarks on the open land (filled in just before the height grid; colliders in buildLmObjs, meshes in p3g.js).
    Each has a local frame: u across, v toward the road it faces; world x=X+u*c+v*s, z=Z-u*s+v*c (c,s: cos,sin of its turn) */
@@ -155,6 +155,7 @@ function rawH(x,z,walk=true){
  h*=smooth(11,44,roadD(x,z));
  for(const g of RINGS){const d=dist(x,z,g.x,g.z);if(d<g.r+30)h*=smooth(g.r,g.r+30,d)}
  for(const s of stations){const k=Math.max(Math.abs(x-s.x)-27,Math.abs(z-s.z)-22,0);if(k<16)h*=smooth(0,16,k)}
+ {const k=Math.max(Math.abs(x-331)-22,Math.abs(z-365)-10,0);if(k<10)h*=smooth(0,10,k)}   // the green zone's car showroom
  for(const y of yards){const d=dist(x,z,y.x,y.z);if(d<34)h=lerp(h,.2,1-smooth(18,34,d))}
  for(const t of towns){const k=rectD(x,z,t);if(k<16)h*=smooth(0,16,k)}
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
@@ -209,7 +210,7 @@ for(let k=0;k<5200;k++){const x=6+r0()*(OLD-12),z=6+r0()*(OLD-12);plantObj(x,z,r
 {const g=RINGS[0];for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.26,x=g.x+Math.sin(a)*15.5,z=g.z+Math.cos(a)*15.5,m=k%2?'tree_A':'tree_B',sc=1.1,o={t:'tree',m,r:1.15*sc,max:5,sc,x,z,ry:a*3,hp:5,gone:0,y:0};o.i=take(m);objs.push(o)}}
 for(const p of ponds)objs.push(p);
 // clusters of forest decoration (no interaction)
-for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStationAll(x,z,20)||inYard(x,z,15)||inRing(x,z,10)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
+for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStationAll(x,z,20)||inYard(x,z,15)||inRing(x,z,10)||inSafe(x,z,10)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
 for(const d of deco)objs.push({t:'clump',x:d.x,z:d.z,r:3.2*d.s/5.5});
 /* ---------- port and military base layout: colliders and loot here, the meshes in p3e.js ---------- */
 const PL={sheds:[{x:1552,z:1622,hx:11,hz:20,h:10},{x:1552,z:1738,hx:11,hz:20,h:10}],office:{x:1688,z:1605,hx:7,hz:5,h:7},pump:{x:1714,z:1597},
@@ -226,6 +227,13 @@ function hollow(o){const t=o.t||.3,segs=[],gaps=[];o.segs=segs;o.gaps=gaps;o.she
   const run=(u0,u1)=>{if(u1-u0<.05)return;const n=Math.ceil((u1-u0)/10);for(let k=0;k<n;k++){const v0=u0+(u1-u0)*k/n,v1=u0+(u1-u0)*(k+1)/n,b=ax?{t:'box',x:c,z:(v0+v1)/2,hx:t/2,hz:(v1-v0)/2,h:o.H}:{t:'box',x:(v0+v1)/2,z:c,hx:(v1-v0)/2,hz:t/2,h:o.H};objs.push(b);segs.push(b)}};
   for(const[u0,u1,dh]of ds){run(a,u0);gaps.push(ax?{x:c,z:(u0+u1)/2,hx:t/2,hz:(u1-u0)/2,dh}:{x:(u0+u1)/2,z:c,hx:(u1-u0)/2,hz:t/2,dh});a=u1}run(a,m+L)}
  SHELLS.push(o);return o}
+/* the green zone's shops: the arms shop stands where the fuel station's house was, the motorhome showroom south of the pad.
+   Inside: the arms counter (the dealer stands behind it), the showroom's four motorhomes on their turntables and its desk */
+const SZARM=hollow({x:343,z:340,hx:7,hz:5.5,h:4.2,doors:[{s:'z-',o:-2,w:2.2,dh:2.6}],szs:'arms'}),
+ SZSHOW=hollow({x:331,z:365,hx:19,hz:7,h:5.5,doors:[{s:'z-',o:0,w:3.4,dh:3.2}],szs:'show'}),
+ SZVANS=[['van',317.5,1,1],['camper',325.5,.95,.9],['cruiser',336.5,1.06,1.05],['bus',344.5,1.08,1.38]];   // kind, x, width and length (as VT, p4c.js)
+objs.push({t:'box',fur:1,h:1.1,x:342.08,z:340.5,hx:5.93,hz:.32},{t:'box',fur:1,h:1.1,x:331,z:368.6,hx:1.35,hz:.45});
+for(const[k,x,w,l]of SZVANS)objs.push({t:'box',h:3,x,z:365.5,hx:1.5*w,hz:2.8*l});
 const shCont=(ck,x,z,r=.6)=>objs.push({t:'cont',ck,x,z,r,max:1,hp:1,gone:0,y:0});
 function buildPortObjs(){const r=rng(SEED+777),box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h,low:h<1.4?1:0});
  // warehouses: a wide loading door on the sea side, pallet racks inside (one on the back wall, a double one down the middle)

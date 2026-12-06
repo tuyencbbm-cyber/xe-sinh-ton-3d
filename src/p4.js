@@ -7,7 +7,7 @@ function buildStations(){
  const padM=new T.MeshStandardMaterial({map:padT,roughness:.9}),sT=shopTex(),wcT=txtTex('WC','#2e5f9a','#fff',128,64,40);
  for(const s of stations){
   const pad=new T.Mesh(new T.BoxGeometry(56,.2,46),padM);pad.position.set(s.x,0,s.z);pad.receiveShadow=true;scene.add(pad);
-  place('building_A',s.x+9,s.z+9,{s:6,ry:Math.PI,y:.1});objs.push({t:'box',x:s.x+9,z:s.z+9,hx:6.1,hz:6.1});
+  const sz=inSafe(s.x,s.z);if(!sz){place('building_A',s.x+9,s.z+9,{s:6,ry:Math.PI,y:.1});objs.push({t:'box',x:s.x+9,z:s.z+9,hx:6.1,hz:6.1})}
   place('tent',s.x-10,s.z-8,{s:14,y:.1});for(const[a,b]of[[-3.3,-3.3],[3.3,-3.3],[-3.3,3.3],[3.3,3.3]])objs.push({t:'post',x:s.x-10+a,z:s.z-8+b,r:.35});
   const g=new T.Group();g.position.set(s.x,0,s.z);scene.add(g);
   for(const px of[-12,-8]){rbox(.9,1.7,.7,'#2a9d8f',px,.95,-8,g);rbox(.95,.32,.75,'#ff7a1a',px,1.8,-8,g);rbox(.55,.38,.06,'#1e2830',px,1.35,-8.37,g,{roughness:.2});rbox(.12,.6,.12,'#2a2a2a',px+.42,1.1,-8.3,g);objs.push({t:'post',x:s.x+px,z:s.z-8,r:.6})}
@@ -16,7 +16,7 @@ function buildStations(){
   const w=new T.Mesh(new T.PlaneGeometry(1.1,.55),new T.MeshBasicMaterial({map:wcT}));w.position.set(21,2.35,-6.24);w.rotation.y=Math.PI;g.add(w);objs.push({t:'wc',x:s.x+21,z:s.z-5,r:1.4});
   rbox(.35,6.7,.2,'#555a60',-25,3.35,-13,g);const sg=new T.Mesh(new T.BoxGeometry(5.2,1.4,.25),[STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),new T.MeshBasicMaterial({map:sT}),new T.MeshBasicMaterial({map:sT})]);sg.position.set(-25,7.2,-13);g.add(sg);objs.push({t:'post',x:s.x-25,z:s.z-13,r:.4});
   for(const[x,z,ry]of[[-27,-21,0],[24,-21,Math.PI]]){const l=place('streetlight',s.x+x,s.z+z,{s:6,ry,y:0});const b=META.streetlight.box;_v.set(b.max.x*6*.86,b.max.y*6*.93,0).applyAxisAngle(new T.Vector3(0,1,0),ry);glow(s.x+x+_v.x,_v.y,s.z+z+_v.z,4.5);objs.push({t:'post',x:s.x+x,z:s.z+z,r:.3})}
-  glow(s.x-10,6.6,s.z-8,7,'#fff3d0');glow(s.x+9,3.6,s.z+2.6,4,'#ffe6b0',false);
+  glow(s.x-10,6.6,s.z-8,7,'#fff3d0');if(!sz)glow(s.x+9,3.6,s.z+2.6,4,'#ffe6b0',false);
   place('bench',s.x+3.5,s.z+1.6,{s:6,ry:Math.PI,y:.1});place('trash_A',s.x+6.5,s.z+1.6,{s:6,y:.1});place('hydrant',s.x-3,s.z+1.5,{s:6,y:.1});
   place('dumpster',s.x+21,s.z+13,{s:6,ry:-Math.PI/2,y:.1});objs.push({t:'box',x:s.x+21,z:s.z+13,hx:1.2,hz:1.9});
   place('crate_big',s.x+17,s.z+2.5,{s:7,ry:.4,y:.1});place('barrel',s.x+18.6,s.z+4.2,{s:7,y:.1});place('sack',s.x+16.6,s.z+4.4,{s:7,ry:1,y:.1});objs.push({t:'post',x:s.x+17.6,z:s.z+3.4,r:1.3});
