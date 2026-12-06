@@ -59,8 +59,8 @@ function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b
  msg('Có tiếng động trong '+BNAME[b.k].toLowerCase()+'... cẩn thận!')}
 
 /* loot */
-const CONTN={mailbox:'hộp thư',tdesk:'bàn giáo viên',sdesk:'ngăn bàn học sinh',slocker:'tủ lớp học',books:'giá sách thư viện',scab:'tủ hồ sơ',stall:'sạp hàng',lmdon:'hòm công đức',sunk:'thùng hàng chìm',wbox:'rương tàu đắm',mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',whs:'kệ hàng',pdesk:'bàn làm việc',ctnx:'container mở',mdesk:'bàn chỉ huy',msafe:'két sắt',mtent:'ba lô lính',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
-const LOOT={mailbox:[['money',.7,5,30],['flare',.06,1,1],['cloth',.2,1,1]],
+const CONTN={cafe:'quầy cà phê',mailbox:'hộp thư',tdesk:'bàn giáo viên',sdesk:'ngăn bàn học sinh',slocker:'tủ lớp học',books:'giá sách thư viện',scab:'tủ hồ sơ',stall:'sạp hàng',lmdon:'hòm công đức',sunk:'thùng hàng chìm',wbox:'rương tàu đắm',mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',whs:'kệ hàng',pdesk:'bàn làm việc',ctnx:'container mở',mdesk:'bàn chỉ huy',msafe:'két sắt',mtent:'ba lô lính',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
+const LOOT={cafe:[['bottle',.6,1,2],['can',.4,1,2],['berry',.25,1,2],['money',.35,5,20]],mailbox:[['money',.7,5,30],['flare',.06,1,1],['cloth',.2,1,1]],
  tdesk:[['money',.6,5,25],['bandage',.3,1,1],['bottle',.35,1,1],['flare',.05,1,1]],sdesk:[['can',.3,1,1],['bottle',.35,1,1],['berry',.2,1,2],['money',.3,2,10],['cloth',.15,1,1]],
  slocker:[['cloth',.5,1,2],['bandage',.35,1,1],['bottle',.3,1,1],['can',.25,1,1],['kit',.08,1,1]],books:[['money',.3,5,20],['cloth',.3,1,2],['bandage',.15,1,1],['flare',.05,1,1]],
  scab:[['money',.55,10,40],['bandage',.25,1,1],['ammo',.1,2,6]],
@@ -164,5 +164,34 @@ const PROC={
   P.push([bx(.25,.15,.18,-.15,.95,0),'#f0f0f0']);P.push([bx(.15,.1,.12,.2,.92,.05),'#e05050']);P.push([bx(.2,.08,.2,0,.3,0),'#5090e0']);return pmesh(P)},
  chairs(L){const P=[],n=Math.floor(L/.55);P.push([bx(L,.06,.5,0,.45,0),'#5a5e66']);for(let i=0;i<n;i++){const x=-L/2+.275+i*.55;P.push([bx(.48,.08,.45,x,.5,0),'#3a7ab0']);P.push([bx(.48,.45,.06,x,.78,-.22),'#3a7ab0'])}
   for(const s of[-1,1])P.push([bx(.06,.45,.4,s*(L/2-.1),.22,0),'#4a4e56']);return pmesh(P)},
+ frontdesk(L){const P=[];P.push([bx(L,1.02,.62,0,.51,-.02),'#5a3a26']);P.push([bx(L+.04,.86,.04,0,.5,.31),'#7a5236']);P.push([bx(L+.05,.05,.05,0,.72,.33),'#c8a050']);P.push([bx(L+.05,.04,.05,0,.3,.33),'#c8a050']);
+  P.push([bx(L+.12,.06,.74,0,1.05,0),'#ece6dc']);P.push([bx(L+.14,.05,.3,0,1.14,.24),'#ece6dc']);
+  P.push([bx(.55,.34,.04,-L/4,1.36,-.12),'#1c2026']);P.push([bx(.08,.14,.08,-L/4,1.15,-.14),'#2e3136']);P.push([bx(.45,.03,.16,-L/4,1.1,0),'#3a3e44']);
+  P.push([bx(.5,.34,.04,L/6,1.36,-.12),'#1c2026']);P.push([bx(.08,.14,.08,L/6,1.15,-.14),'#2e3136']);
+  P.push([cy(.08,.03,L/2-.45,1.18,.22),'#c8a050']);P.push([new T.SphereGeometry(.06,8,6,0,Math.PI*2,0,Math.PI/2).translate(L/2-.45,1.19,.22),'#d8b860']);
+  P.push([cy(.07,.22,-L/2+.35,1.19,.2,0,0,10),'#3a6a8a']);for(let i=0;i<6;i++){const a=i*1.05;P.push([new T.SphereGeometry(.07,6,5).translate(-L/2+.35+Math.cos(a)*.08,1.38+(i%2)*.06,.2+Math.sin(a)*.08),i%3?'#e84a6a':'#f0e070'])}
+  P.push([bx(.3,.02,.22,.1,1.18,.2),'#f4f0e8']);return pmesh(P)},
+ keyrack(L){const P=[];P.push([bx(L,.9,.04,0,1.75,0),'#4a3020']);P.push([bx(L+.06,.05,.08,0,2.22,.02),'#c8a050']);
+  for(let r=0;r<4;r++)for(let c=0;c<Math.floor(L/.22);c++){const x=-L/2+.16+c*.22,y=1.43+r*.2;P.push([bx(.04,.03,.06,x,y+.06,.04),'#c8a050']);if((r*7+c*3)%4)P.push([bx(.05,.09,.01,x,y,.06),'#d8b040'])}
+  P.push([bx(1.1,.5,.03,0,2.62,.02),'#e8e2d4']);P.push([bx(1.16,.04,.04,0,2.88,.03),'#c8a050']);return pmesh(P)},
+ bellcart(L){const P=[];P.push([bx(L,.05,.6,0,.18,0),'#c8a050']);for(const x of[-L/2+.05,L/2-.05])for(const z of[-.25,.25])P.push([cy(.06,.05,x,.06,z,0,Math.PI/2),'#2a2a2a']);
+  for(const x of[-L/2+.05,L/2-.05])P.push([cy(.02,1.6,x,1,0,0,0,6),'#c8a050']);P.push([new T.TorusGeometry(L/2-.05,.02,6,16,Math.PI).translate(0,1.8,0),'#c8a050']);
+  P.push([bx(.6,.4,.35,-.1,.42,0),'#6a3a2a']);P.push([bx(.45,.3,.25,.12,.77,-.02),'#2a4a6a']);P.push([bx(.35,.22,.2,-.05,1.03,0),'#8a7a5a']);return pmesh(P)},
+ cafebar(L){const P=[];P.push([bx(L,1,.58,0,.5,0),'#3a2a20']);P.push([bx(L+.06,.05,.64,0,1.02,0),'#c8b8a0']);for(let x=-L/2+.2;x<L/2;x+=.3)P.push([bx(.04,.9,.02,x,.48,.3),'#5a4030']);
+  P.push([bx(.55,.42,.42,-L/4,1.26,-.04),'#b8bcc2']);P.push([bx(.5,.06,.36,-L/4,1.5,-.04),'#2a2e34']);P.push([cy(.03,.12,-L/4-.12,1.12,.12),'#2a2e34']);P.push([cy(.03,.12,-L/4+.12,1.12,.12),'#2a2e34']);
+  P.push([cy(.09,.32,.1,1.21,-.08,0,0,10),'#2a2420']);P.push([cy(.1,.04,.1,1.38,-.08),'#3a3430']);
+  for(let i=0;i<5;i++)for(let j=0;j<2;j++)P.push([cy(.045,.08,L/4-.2+i*.11,1.09+j*.08,.05-j*.02,0,0,8),'#f4f0e8']);
+  P.push([bx(L*.7,.7,.04,0,1.95,-.3),'#20262a']);P.push([bx(L*.7+.08,.04,.05,0,2.32,-.28),'#7a5236']);for(let r=0;r<5;r++)P.push([bx(L*.42*(1-(r%2)*.25),.03,.01,-L*.08,2.18-r*.11,-.275),r?'#e8e4d8':'#f0c050']);
+  return pmesh(P)},
+ cafetable(L){const P=[];P.push([cy(.38,.04,0,.74,0,0,0,16),'#e8e2d6']);P.push([cy(.04,.7,0,.37,0),'#2a2a2a']);P.push([cy(.22,.03,0,.02,0,0,0,12),'#2a2a2a']);
+  for(const s of[-1,1]){P.push([cy(.2,.05,s*.62,.46,0,0,0,12),'#7a5236']);for(const a of[0,1.57,3.14,4.71])P.push([cy(.02,.44,s*.62+Math.cos(a)*.14,.22,Math.sin(a)*.14,0,0,5),'#2a2a2a']);
+   P.push([bx(.05,.42,.32,s*.82,.72,0),'#7a5236'])}
+  for(const s of[-1,1]){P.push([cy(.045,.07,s*.14,.8,.05,0,0,8),'#f4f0e8']);P.push([cy(.07,.01,s*.14,.765,.05,0,0,10),'#f4f0e8'])}return pmesh(P)},
+ ctable(L){const P=[];P.push([bx(L,.05,.7,0,.42,0),'#3a2a20']);P.push([bx(L-.06,.02,.64,0,.45,0),'#9ab0b8']);for(const s of[-1,1])for(const z of[-.28,.28])P.push([bx(.05,.4,.05,s*(L/2-.08),.2,z),'#2a2a2a']);
+  P.push([bx(L-.1,.03,.6,0,.1,0),'#3a2a20']);for(const x of[-.3,.25])P.push([cy(.045,.08,x,.49,.1,0,0,8),'#f4f0e8']);P.push([bx(.3,.03,.22,.1,.465,-.15),'#c84a3a']);
+  P.push([cy(.08,.12,-.05,.51,-.12,0,0,10),'#e8e2d6']);for(let i=0;i<5;i++)P.push([new T.SphereGeometry(.04,6,5).translate(-.05+Math.cos(i*1.26)*.05,.6,-.12+Math.sin(i*1.26)*.05),'#e8c040']);return pmesh(P)},
+ plant(H,rr){const P=[];P.push([cy(.24,.5,0,.25,0,0,0,10),'#d8d0c0']);P.push([cy(.27,.05,0,.5,0,0,0,10),'#c8c0b0']);P.push([cy(.03,H*.55,0,.5+H*.27,0,0,0,5),'#6a5030']);
+  for(let i=0;i<9;i++){const a=i*.7+rr(),t=.3+rr()*.5,g=new T.BoxGeometry(.55+rr()*.2,.02,.16);g.translate(.3,0,0);g.rotateZ(-t);g.rotateY(a);g.translate(0,.5+H*.45+rr()*H*.15,0);P.push([g,i%2?'#3a7a3a':'#4a8a40'])}return pmesh(P)},
+ runner(L){const P=[];P.push([bx(1.4,.02,L*3,0,0,0),'#8a2a2a']);for(const s of[-1,1])P.push([bx(.08,.021,L*3,s*.6,0,0),'#c8a050']);return pmesh(P)},
  tires(){const P=[];for(let i=0;i<4;i++)P.push([new T.TorusGeometry(.32,.13,6,12).rotateX(Math.PI/2).translate(0,.13+i*.26,0),'#1e2024']);return pmesh(P)}};
 function procItem(f,i){const rr=rng(i*7919+13),m=PROC[f.m.slice(1)](f.sz,rr,f);return m}

@@ -189,6 +189,7 @@ function mkBld(t,side,q,rt){
   F('#bars',-4.6,1.4,'f',5.2,{bx:[2.3,.06]});F('#bars',-2,3.55,'r',4.3,{bx:[2.15,.06]});F('bed',L(1.1),Bk(1.1),'r',2,{col:.7});
   G('gunrack','gunrack',4.6,Bk(.4),'f',2.6,.5);G('locker','locker',Rr(.4),3.4,'l',2,.5);G('locker','locker',Rr(.4),1.5,'l',1.4,.5);
   G('ammobox','ammocrate',2.6,4.1,'f',1,.55,.3);G('safe','safe',.6,Bk(.55),'f',.9,.8,.35);F('lamp',L(.6),Fr(.6),'f',1.6);F('keg',Rr(.6),Fr(.6),'f',.9,{col:.45})}
+ else if(k=='tower')rt();   // (the draw the garage's car takes, so the buildings after it stay as they were)
  else{F('#lift',-1.2,.6,'r',4.6,{y:.15});F(CARM[rt()*5|0],-1.2,.6,'r',4.4,{col:2.2,y:.85});G('toolwall','toolwall',L(.45),1.5,'r',3,.8,.4);G('tools','workbench',Rr(.45),-.4,'l',2.4,.8,.4);
   G('fuel','fuelrack',Rr(.55),3.4,'l',1.9,.5,.3);G('parts','wallshelf',3.4,Bk(.55),'f',2.6,.5,.3,{tint:'#5a6470'});K('crate','crate_big',L(1),Bk(1),'f',1.3,.8);K('crate','crate_big',Rr(1),Fr(1.3),'f',1.3,.8);
   F('#tires',5.6,Bk(1.2),'f',1,{col:.45});F('#tires',L(.8),Fr(1),'f',1,{col:.45});F('barrel',L(1.9),Fr(.8),'f',1,{col:.5});F('keg',-4.6,Bk(.7),'f',.9,{col:.45})}
@@ -197,9 +198,17 @@ function mkBld(t,side,q,rt){
  let tw=null;
  if(k=='tower'){const sty=['apt','apt','office','hotel'][rt()*4|0],nf=5+(rt()*4|0);tw={sty,nf};
   // the lobby: the porter's counter, mailboxes, a sitting area, the lifts (drawn in p3h.js) on the back wall
+  if(sty=='hotel'){   // a hotel's lobby: the front desk along the left wall (the key rack behind it), a coffee bar with little round tables
+   // in the front left corner, a lounge of sofas round a coffee table in the front right, plants, a carpet from the door
+   G('reception','frontdesk',-5.4,2.4,'r',4,.7,.45);F('#keyrack',L(.32),2.4,'r',2.4);G('locker','locker',L(.4),5.2,'r',1.6,.5);F('#bellcart',-3.4,5,'f',1,{bx:[.5,.3]});
+   G('cafe','cafebar',L(.62),-3.6,'r',3,.6,.45);for(const n of[-4.8,-2.1])F('#cafetable',-4.2,n,'f',1,{bx:[.75,.75]});
+   F('rug',4.6,-2.6,'f',3.2,{flat:1});F('couch',4.6,-5,'b',2.2,{col:.7});F('couch',4.6,-.3,'f',2.2,{col:.7});F('#ctable',4.6,-2.6,'f',1.4,{bx:[.7,.35]});
+   F('couch',Rr(.9),-2.6,'l',1.1,{col:.5});F('#plant',Rr(.6),Fr(.6),'f',1.6,{bx:[.3,.3]});F('#plant',Rr(.6),1.6,'f',1.6,{bx:[.3,.3]});F('#plant',-1.9,Fr(.6),'f',1.4,{bx:[.3,.3]});
+   F('lamp',L(.5),Fr(.5),'f',1.5);F('#runner',0,-3.2,'f',1.6,{y:.17})}
+  else{
   G('reception','counter',-4.4,Fr(2.2),'f',3,.7,.4,{tint:'#d8cfc0'});F('couch',4.4,Fr(1.5),'b',2.2,{col:.7});F('couch',Rr(1),-1.6,'l',2.2,{col:.7});F('rug',4.4,-2.4,'f',2.2,{flat:1});
   F('lamp',Rr(.5),Fr(.5),'f',1.5);F('lamp',L(.5),Fr(.5),'f',1.5);G('locker','locker',L(.4),3.4,'r',1.6,.5);
-  {const[x,z]=W(L(.35),.4);c.push({t:'cont',ck:'mailbox',x,z,r:.5,max:1,hp:1,gone:0,y:0});fb.push(box(L(.5),L(.2),-.9,1.7))}
+  {const[x,z]=W(L(.35),.4);c.push({t:'cont',ck:'mailbox',x,z,r:.5,max:1,hp:1,gone:0,y:0});fb.push(box(L(.5),L(.2),-.9,1.7))}}
   for(FL=1;FL<=nf;FL++){
    if(FL==nf){K('crate','crate_big',-5.4,-3.6,'f',1.3,.8);continue}   // the roof: tanks and fans are drawn (and collide) in p3h.js
    const v=sty=='apt'?(FL&1):sty=='office'?2+(FL%3==0?1:0):4;

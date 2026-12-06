@@ -75,11 +75,12 @@ function towerUp(b,bg,rg){const M=b.mf,fh=M.fh,nf=M.nf,hw=b.w/2,hd=b.d/2,sty=b.t
  for(let k=1;k<nf;k++){const g=new T.Group(),K=mfKit(W,ax);shell(K,k);inside(K,k);stairs(K,k);K.meshes(g);g.visible=false;bg.add(g);b.fg[k]=g}
  // the lobby: the first flight, the closet under the second, the mailboxes, a canopy over the door, the name
  {const K=mfKit(W,ax);stairs(K,0);K.LB(1,6.2,.15,fh-.2,4.85,6.2-th,shade(wc,.82));K.LB(3,4.2,.15,2.1,4.83,4.86,'#7a5a3a');
-  K.LB(-hw+th,-hw+th+.3,.5,2.1,-.9,1.7,'#9aa0a8');for(let a=0;a<6;a++)for(let c=0;c<4;c++)K.LB(-hw+th+.29,-hw+th+.31,.6+c*.38,.9+c*.38,-.82+a*.42,-.52+a*.42,'#6a7078');
+  if(sty!='hotel'){K.LB(-hw+th,-hw+th+.3,.5,2.1,-.9,1.7,'#9aa0a8');for(let a=0;a<6;a++)for(let c=0;c<4;c++)K.LB(-hw+th+.29,-hw+th+.31,.6+c*.38,.9+c*.38,-.82+a*.42,-.52+a*.42,'#6a7078')}
   K.LB(-2.6,2.6,2.6,2.74,-hd-1.5,-hd,'#3a3e44');for(const u of[-2.4,2.4])K.LB(u-.05,u+.05,0,2.6,-hd-1.45,-hd-1.35,'#3a3e44');
   K.meshes(bg)}
  {const nm=TWN[sty][Math.abs(seed)%TWN[sty].length],[x,z]=W(0,-hd-.04),[x2,z2]=W(0,-hd-1),sg=new T.Mesh(new T.PlaneGeometry(7,.8),new T.MeshBasicMaterial({map:txtTex(nm,ofc?'#1f3a5a':sty=='hotel'?'#5a1f2a':'#2a5a3a','#fff',768,88,52)}));
-  sg.position.set(x,3,z);sg.lookAt(x2,3,z2);bg.add(sg);b.twName=nm}
+  sg.position.set(x,3,z);sg.lookAt(x2,3,z2);bg.add(sg);b.twName=nm;
+  if(sty=='hotel'){const[x,z]=W(-hw+th+.06,2.4),[x2,z2]=W(0,2.4),s2=new T.Mesh(new T.PlaneGeometry(1.04,.44),new T.MeshBasicMaterial({map:txtTex('LỄ TÂN','#e8e2d4','#5a3a26',256,108,64)}));s2.position.set(x,2.77,z);s2.lookAt(x2,2.77,z2);bg.add(s2)}}
  // the roof: its slab with the top flight's hole, a parapet, water tanks, the fans of the air conditioning, an aerial (they collide up there)
  {const K=mfKit(W,ax),y=nf*fh,h=strip((nf-1)&1);mfSlab(K,-hw,hw,-hd,hd,y,'#8a8c8e',[1,6.2,h[0],h[1]]);
   for(const[a,bb,c,d]of[[-hw,hw,-hd,-hd+.25],[-hw,hw,hd-.25,hd],[-hw,-hw+.25,-hd,hd],[hw-.25,hw,-hd,hd]])K.LB(a,bb,y,y+1.1,c,d,tc);
