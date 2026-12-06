@@ -126,7 +126,7 @@ function buildWorld(){
  for(const m in TS){TREES[m]=new Inst(m,CNT[m]||0,{scale:TS[m],cull:1e9,mat:s=>TW[s.uuid]||(TW[s.uuid]=windMat(s,m[0]=='p'?.006:.035))})}
  STUMP=new Inst('stump_A',objs.filter(o=>o.t=='tree').length,{scale:5,cull:180});
  for(const m of ROCKM)ROCKS[m]=new Inst(m,CNT[m]||0,{scale:m=='rock_E'?5:6,cull:240});
- for(const m of CARM)WRECK[m]=new Inst(wkParts(m),CNT[m]||0,{colors:true,cull:320});
+ for(const m of CARM)WRECK[m]=new Inst(wkParts(m,true),CNT[m]||0,{colors:true,cull:320});
  iClump=new Inst('trees_cluster',deco.length,{scale:1,cull:1e9,mat:s=>windMat(s,.02)});deco.forEach((d,i)=>iClump.set(i,d.x,d.y-.3,d.z,d.ry,d.s));
  // berry bush (procedural)
  {const bp=[];const add=(r,x,y,z,c)=>bp.push({g:new T.IcosahedronGeometry(r,1),c,p:[x,y,z]});add(.8,0,.55,0,'#3f7a38');add(.6,.5,.45,.25,'#4c8a40');add(.58,-.45,.42,-.22,'#36702f');add(.5,.1,.95,-.1,'#4f9243');add(.45,-.2,.4,.5,'#3d7634');
@@ -159,6 +159,6 @@ function refresh(o){
  else if(o.t=='rock'){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?ROCKS[o.m].hide(o.i):ROCKS[o.m].set(o.i,o.x,o.y-.1,o.z,o.ry,o.sc*f)}
  else if(o.t=='bush'){iBush.set(o.i,o.x,o.y,o.z,o.ry,o.sc);for(let k=0;k<6;k++){const a=o.ry+k*1.05,r=.7+(k%2)*.15;o.gone?iBerry.hide(o.i*6+k):iBerry.set(o.i*6+k,o.x+Math.cos(a)*r*o.sc,o.y+(.45+k%3*.28)*o.sc,o.z+Math.sin(a)*r*o.sc,0,1)}}
  else if(o.t=='ore'){const I=OREI[o.k];if(I){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?I.hide(o.i):I.set(o.i,o.x,o.y+.22,o.z,o.ry,o.sc*f)}}
- else if(o.t=='wreck'){const I=WRECK[o.m];I.color(o.i,o.gone?'#6a625a':wkColor(o.m,o.i));I.set(o.i,o.x,o.y,o.z,o.ry,1,(hash(o.i,3)-.5)*.08,(hash(o.i,5)-.5)*.1)}
+ else if(o.t=='wreck'){const I=WRECK[o.m];I.color(o.i,o.gone?'#6a625a':wkColor(o.m,o.i,1));I.set(o.i,o.x,o.y,o.z,o.ry,1,(hash(o.i,3)-.5)*.08,(hash(o.i,5)-.5)*.1)}
 }
 let stumpN=0;
