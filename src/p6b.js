@@ -74,7 +74,7 @@ const HEX=/^#[0-9a-f]{6}$/i;
 function safeLook(l){const d=LOOKDEF[l&&l.g=='f'?'f':'m'],o=Object.assign({},d);if(!l)return o;
  for(const k of['face','hair','beard','outfit','hat','cape','top','back','eyes','shirt','pants','shoes','neck'])if(LK[k].some(x=>x.id===l[k]))o[k]=l[k];
  for(const k of['shirtC','pantsC','shoesC'])if(HEX.test(l[k]||''))o[k]=l[k];
- if(['swm','swf','sol','pol'].includes(l.uni)){o.uni=l.uni;o.outfit=UNI[l.uni].o;o.outC=null}if(HEX.test(l.skin||''))o.skin=l.skin;if(HEX.test(l.hairC||''))o.hairC=l.hairC;o.outC=HEX.test(l.outC||'')?l.outC:null;return o}
+ if(l.uni=='swm'||l.uni=='swf'||UNI_SHOP.includes(l.uni)){o.uni=l.uni;o.outfit=UNI[l.uni].o;o.outC=null}if(HEX.test(l.skin||''))o.skin=l.skin;if(HEX.test(l.hairC||''))o.hairC=l.hairC;o.outC=HEX.test(l.outC||'')?l.outC:null;return o}
 function mkVan(type){const v=mkVanModel(type,{own:false});scene.add(v.root);return v}
 // a peer's model and van are built the first time it comes near, so a full server stays light
 function addPeer(m){if(m.id==NET.id)return;const look=safeLook(m.look);

@@ -2,14 +2,17 @@
    building in p3c.js). A new character wears next to nothing; clothes and accessories are bought here, tried on in the
    character screen first. What you have bought stays yours (S.ward) and can be put back on for free. ---------- */
 const FKEYS=['outfit','outC','shirt','shirtC','pants','pantsC','shoes','shoesC','hat','cape','top','neck','back','eyes'];
-const FASH={outfit:{bare:0,Rogue:150,Barbarian:180,Mage:200,Knight:250,pol:220,sol:300},outC:40,
- hat:{Hood:60,Mage:90,Barbarian:120,Knight:150,nonla:80,cap:60,helmet:120,beanie:70,coi:100,bucket:70,straw:60,fedora:130,cowboy:150},cape:{Rogue:100,Barbarian:110,Knight:120,Mage:120},
+const FASH={outfit:{bare:0,Rogue:150,Barbarian:180,Mage:200,Knight:250,pol:220,sol:300,solD:300,solU:320,solS:320,solG:350,solT:350,
+  med:200,min:180,chef:250,fire:400,noel:400,ninja:450,hero:500,astro:600},outC:40,
+ hat:{Hood:60,Mage:90,Barbarian:120,Knight:150,nonla:80,cap:60,helmet:120,beanie:70,coi:100,bucket:70,straw:60,fedora:130,cowboy:150,boonie:90,beret:80},cape:{Rogue:100,Barbarian:110,Knight:120,Mage:120},
  top:{flower:70,cat:90,horns:150,halo:200,crown:250},back:{bag:80,school:70,guitar:250,sword:200,fairy:300,angel:400,devil:400},eyes:{blush:30,mask:25,patch:40,glasses:50,shades:70},
  // the plain outfit's pieces: the swimwear you start in is free, a colour costs $20 once
  shirt:{tank:60,tee:80,shirt:120,jersey:110,sweater:140,hoodie:150,jacket:200,dress:220,aodai:300},pants:{short:70,sport:100,jeans:140,trouser:120,skirt:90,lskirt:130},
  shoes:{sandal:50,sneak:150,leather:180,boots:200,rain:90},neck:{scarf:50,tie:60,bow:50,chain:300,phones:120,medal:250},shirtC:20,pantsC:20,shoesC:20};
 // the outfits on sale: the plain one you start in, the four suits, and two uniforms
-const FWEAR=g=>[{id:'bare',n:'Tự phối: áo, quần, giày'}].concat(LK.outfit,[{id:'pol',n:'Đồng phục bảo vệ'},{id:'sol',n:'Quân phục rằn ri'}]);
+const FWEAR=g=>[{id:'bare',n:'Tự phối: áo, quần, giày'}].concat(LK.outfit,[{id:'pol',n:'Đồng phục bảo vệ'},{id:'sol',n:'Rằn ri rừng'}],
+ Object.keys(CAMO).map(k=>({id:k,n:CAMO[k][0]})),[{id:'med',n:'Áo blouse bác sĩ'},{id:'min',n:'Đồ thợ mỏ'},{id:'chef',n:'Đầu bếp'},{id:'fire',n:'Lính cứu hỏa'},
+ {id:'noel',n:'Ông già Noel'},{id:'ninja',n:'Ninja'},{id:'hero',n:'Siêu nhân'},{id:'astro',n:'Phi hành gia'}]);
 const wearOf=L=>L.uni=='swm'||L.uni=='swf'?'bare':L.uni||L.outfit;
 function setWear(L,id){if(id=='bare'){L.uni=L.g=='f'?'swf':'swm';L.outfit=UNI[L.uni].o}else if(UNI[id]){L.uni=id;L.outfit=UNI[id].o}else{delete L.uni;L.outfit=id}}
 const fashVal=(L,k)=>k=='outfit'?wearOf(L):L[k];
@@ -19,6 +22,7 @@ function fashCost(k,v){if(v==null||v=='none'||v=='bare')return 0;const w=S.ward&
 const fashTotal=()=>FKEYS.reduce((a,k)=>a+(fashShown(k)?fashCost(k,fashVal(look,k)):0),0);
 // rows that apply: the pieces only with the plain outfit, a colour only for something worn
 function fashShown(k){const pl=wearOf(look)=='bare';if(k=='outC')return!UNI[look.uni||''];if(['shirt','pants','shoes'].includes(k))return pl;
+ {const u=UNI[look.uni||''];if(k=='hat')return!(u&&u.hh);if(k=='cape')return!(u&&u.nocape)}   // a costume with its own headgear, or cape
  if(k=='shirtC')return pl&&look.shirt!='none';if(k=='pantsC')return pl;if(k=='shoesC')return pl&&look.shoes!='bare';return true}
 let fashOn=false;
 // a plain-outfit character's pieces written out (an old save, or one who never changed them)
@@ -46,7 +50,7 @@ function fashBuy(){const c=fashTotal();if(c>S.money)return;S.money-=c;
 let DOLLS=null;
 function fashDolls(){if(DOLLS)return;DOLLS=[];const sh=SZFASH,y=.35,
   base={face:'Knight',skin:'#ece7df',hair:'none',hairC:'#2a1d16',beard:'none',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'};
- const L=[[sh.x-5,{g:'f',outfit:'Mage',outC:'#8a4fc0',hat:'Mage',back:'fairy'},.35],[sh.x-2.8,{g:'m',outfit:'Knight',hat:'Knight',cape:'Knight'},-.2],
+ const L=[[sh.x-5,{g:'f',outfit:'Mage',outC:'#8a4fc0',hat:'Mage',back:'fairy'},.35],[sh.x-2.8,{g:'m',uni:'noel',outfit:'Rogue'},-.2],
   [sh.x+2.8,{g:'f',uni:'swf',outfit:'Rogue',shirt:'aodai',shirtC:'#f4f0f8',pants:'trouser',pantsC:'#f4f4f0',shoes:'sandal',hat:'nonla',hair:'Rogue'},.2],
   [sh.x+5,{g:'m',uni:'swm',outfit:'Rogue',shirt:'hoodie',shirtC:'#c8302a',pants:'jeans',shoes:'sneak',hat:'cap',neck:'phones',eyes:'shades'},-.35]];
  for(const[x,o,ry]of L){const c=buildLook(Object.assign({},base,o));c.g.position.set(x,y,sh.z-sh.hz+1.6);c.g.rotation.y=Math.PI+ry;loopA(c,'Idle');updChar(c,.7);DOLLS.push(c)}}
