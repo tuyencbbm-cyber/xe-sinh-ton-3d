@@ -10,7 +10,7 @@ jz.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;co
 const jend=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;joyHome()};
 jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
 cv.addEventListener('pointerdown',e=>{au();drag.id=e.pointerId;[drag.x,drag.y]=toApp(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const[x,y]=toApp(e);camYaw-=(x-drag.x)*.008;camPit=clamp(camPit+(y-drag.y)*.006,-.55,.9);drag.x=x;drag.y=y;drag.t=1.5});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const[x,y]=toApp(e);camYaw-=(x-drag.x)*.008;camPit=clamp(camPit+(y-drag.y)*.006,curB?-1.3:-.55,.9);drag.x=x;drag.y=y;drag.t=1.5});
 const dend=e=>{if(e.pointerId===drag.id)drag.id=null};cv.addEventListener('pointerup',dend);cv.addEventListener('pointercancel',dend);
 function hold(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();au();inp[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>inp[k]=0))}
 hold($('bShoot'),'shoot');hold($('bAct'),'act');

@@ -120,6 +120,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Cửa hàng vũ khí và showroom xe xếp thành **hình chữ L** ở góc đông nam trạm xăng
   - **Cửa hàng vũ khí của Lão Hắc**, xây trên nền ngôi nhà cũ của trạm xăng, chạy dọc theo đầu phía đông của showroom, cửa quay về phía cột bơm: mặt tiền song sắt, mái hiên vải lính, bao cát dưới cửa sổ. Bên trong có quầy tủ kính bày súng lục, tiểu liên, lựu đạn; tường treo súng trường, bắn tỉa, súng săn, tiểu liên; kệ đạn; súng Gatling và súng cối trưng trên bục. Lão Hắc đứng sau quầy (vào cửa đi thẳng là tới), đến gần quầy bấm "Nói chuyện"
   - **Showroom xe nhà di động của Anh Phát**, phía nam trạm xăng: mặt kính, biển xanh trên mặt tiền, sân bê tông phía trước. Bên trong cả 4 loại xe được bày trên bục tròn, bảng giá treo trên đầu mỗi xe, Anh Phát ngồi ở quầy lễ tân cuối phòng
+  - Trong cửa hàng vuốt dọc nửa phải màn hình (hoặc kéo chuột dọc) để chỉnh góc nhìn: từ trên cao xuống ngang tầm mắt, nhìn rõ súng trên tường hay xe trên bục
   - Hai tab Vũ khí và Đại lý xe trong menu chỉ hiện khi đang ở trong vùng. Trên màn hình hiện nhãn VÙNG XANH khi đang ở trong, bản đồ tô vùng màu xanh, có nút dẫn đường "Vùng xanh"
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
@@ -139,7 +140,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 ## Cách chơi
 - **Tường chắn đạn**: súng tự ngắm chỉ nhắm con nào không bị tường che; đạn bay tới tường thì dừng. Đứng ngoài nhà không bắn được zombie trong nhà qua tường, phải nhắm qua cửa. Bàn ghế, giường gấp và hàng rào lưới thép (khu mỏ) không chắn đạn
 
-**Điện thoại:** game tự xoay ngang. Kéo nửa trái màn hình để đi hoặc lái xe (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera: vuốt ngang để xoay quanh nhân vật, vuốt dọc để nghiêng camera (vuốt xuống nhìn từ trên cao, vuốt lên hạ thấp nhìn ra xa). Khi lái xe, đi thuyền hay bay, camera tự nghiêng về như cũ. Các nút: Chém/Bắn, Nhảy, Hành động, Lên xe, Túi đồ, Chạy, Ngồi, đổi Dao/Súng.
+**Điện thoại:** game tự xoay ngang. Kéo nửa trái màn hình để đi hoặc lái xe (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera: vuốt ngang để xoay quanh nhân vật, vuốt dọc để nghiêng camera (vuốt xuống nhìn từ trên cao, vuốt lên hạ thấp nhìn ra xa). Trong nhà (cửa hàng, chợ, chùa...) cũng vuốt dọc được: từ góc nhìn thẳng từ trên xuống hạ dần tới ngang tầm mắt, camera luôn nằm trong phòng (gặp tường tự kéo lại gần) và trần nhà hiện lại khi camera thấp hơn mái. Khi lái xe, đi thuyền hay bay, camera tự nghiêng về như cũ. Các nút: Chém/Bắn, Nhảy, Hành động, Lên xe, Túi đồ, Chạy, Ngồi, đổi Dao/Súng.
 
 **Máy tính:**
 

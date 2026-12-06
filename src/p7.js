@@ -68,13 +68,19 @@ function render(dt){
  const lk=P.mv?2.4:P.inCar?1.9:swD?.2:1.35;
  // vertical drag tilts the camera around the player: same distance, higher or lower angle; vehicles ease it back while moving
  if((P.inCar&&Math.abs(C.v)>1.5||P.boat&&Math.abs(P.boat.v)>1.5||P.mv&&(P.mv.air||Math.abs(P.mv.v)>1.5))&&drag.t<=0)camPit+=(0-camPit)*Math.min(1,dt*1.5);
- if(Math.abs(camPit)>.002&&!curB){const h0=hh-lk,rr=Math.hypot(dd,h0),el=clamp(Math.atan2(h0,dd)+camPit,tunC||swD?-.15:-.25,1.3);dd=rr*Math.cos(el);hh=lk+rr*Math.sin(el)}
- if(!curB&&!P.boat&&!(P.mv&&P.mv.air)){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=1.5;t<dd;t+=.5){const px=fx()-sx*t,pz=fz()-sz*t;let hit=false;near(px,pz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
+ // inside a walk-in building the same drag tilts the view too: from straight down (the default) to eye level; the walls
+ // below then pull the camera in, so it always stays in the room
+ if(!curB&&camPit<-.55)camPit=-.55;   // stepping out of a building after looking around at eye level
+ if(Math.abs(camPit)>.002){const h0=hh-lk,rr=curB?Math.min(7,Math.hypot(dd,h0)):Math.hypot(dd,h0),el=clamp(Math.atan2(h0,dd)+camPit,curB?.08:tunC||swD?-.15:-.25,curB?1.45:1.3);dd=rr*Math.cos(el);hh=lk+rr*Math.sin(el)}
+ if(!P.boat&&!(P.mv&&P.mv.air)){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=curB?.5:1.5;t<dd;t+=curB?.25:.5){const px=fx()-sx*t,pz=fz()-sz*t,cy=lk+(hh-lk)*t/dd;let hit=false;near(px,pz,o=>{if(hit||curB&&o.t=='box'&&o.h&&o.h<cy-.3)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
+ if(curB&&curB.hx){const m=.45;tx=clamp(tx,curB.x-curB.hx+m,curB.x+curB.hx-m);tz=clamp(tz,curB.z-curB.hz+m,curB.z+curB.hz-m)}   // a ray out through a doorway still leaves the camera in the room
  const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
  camera.lookAt(fx(),gy+lk,fz());
+ // the roof is hidden while the camera looks down into a building; tilted below it, the ceiling comes back
+ if(curB&&curB.rg)curB.rg.visible=camera.position.y<gy+curB.H-.3;
  const fv=baseFov()+(P.running&&!P.inCar?6:0);if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
  sky.position.copy(camera.position);
  updText(dt);tbar();uwView(da);updInst();farCull(dt);
