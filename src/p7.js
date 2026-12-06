@@ -74,7 +74,7 @@ function render(dt){
  if(Math.abs(camPit)>.002){const h0=hh-lk,rr=curB?Math.min(7,Math.hypot(dd,h0)):Math.hypot(dd,h0),el=clamp(Math.atan2(h0,dd)+camPit,curB?.08:tunC||swD?-.15:-.25,curB?1.45:1.3);dd=rr*Math.cos(el);hh=lk+rr*Math.sin(el)}
  if(!P.boat&&!(P.mv&&P.mv.air)){const sx=Math.sin(camYaw),sz=Math.cos(camYaw);for(let t=curB?.5:1.5;t<dd;t+=curB?.25:.5){const px=fx()-sx*t,pz=fz()-sz*t,cy=lk+(hh-lk)*t/dd;let hit=false;near(px,pz,o=>{if(hit||curB&&o.t=='box'&&o.h&&o.h<cy-.3)return;if(o.t=='tree'&&!o.gone&&dist(px,pz,o.x,o.z)<o.r+.9)hit=true;else if(o.t=='clump'&&dist(px,pz,o.x,o.z)<o.r+.8)hit=true;else if(o.t=='box'&&Math.abs(px-o.x)<o.hx+.3&&Math.abs(pz-o.z)<o.hz+.3)hit=true});if(hit){dd=Math.max(2.2,t-.6);break}}}
  let tx=fx()-Math.sin(camYaw)*dd,tz=fz()-Math.cos(camYaw)*dd;
- if(curB&&curB.hx){const m=.45;tx=clamp(tx,curB.x-curB.hx+m,curB.x+curB.hx-m);tz=clamp(tz,curB.z-curB.hz+m,curB.z+curB.hz-m)}   // a ray out through a doorway still leaves the camera in the room
+ if(curB&&curB.hx&&Math.abs(fx()-curB.x)<curB.hx+1&&Math.abs(fz()-curB.z)<curB.hz+1){const m=.45;tx=clamp(tx,curB.x-curB.hx+m,curB.x+curB.hx-m);tz=clamp(tz,curB.z-curB.hz+m,curB.z+curB.hz-m)}   // a ray out through a doorway still leaves the camera in the room
  const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
