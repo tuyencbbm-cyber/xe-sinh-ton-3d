@@ -53,7 +53,7 @@ function buildPortBase(){
   for(const sd of[-1,1])B(.12,2.5,.12,o.x+sd*.86,y0+1.25,o.z-o.hz-.03,'#4a3a2a');B(1.84,.12,.12,o.x,y0+2.46,o.z-o.hz-.03,'#4a3a2a');B(.05,2.3,1.5,o.x-.78,y0+1.15,o.z-o.hz+1.05,'#4a3a2a');
   B(4.4,1,.7,o.x-3.4,y0+.5,o.z-1.4,'#7a6a5a');B(4.5,.06,.8,o.x-3.4,y0+1.03,o.z-1.4,'#d8d4c8');B(.7,1.6,2.4,o.x+6.35,y0+.8,o.z,'#8a9098');for(const h of[.4,.8,1.2])B(.02,.02,2.2,o.x+5.99,y0+h,o.z,'#4a4e54');
   sign('CẢNG BIỂN','#1f3a5a','#fff',8,1.3,o.x,y0+o.h+1.2,o.z-o.hz-.2,Math.PI,1024);CYL(.05,.05,4,o.x+o.hx-1,y0+o.h+2,o.z,'#3a3e44',5)}
- {const p=PL.pump;B(.9,1.8,.6,p.x,y0+.9,p.z,'#c8402e');B(.95,.4,.65,p.x,y0+1.7,p.z,'#f4efe4');CYL(.05,.05,3.6,p.x-1.2,y0+1.8,p.z,'#3a3e44',5);
+ {const p=PL.pump;B(.9,1.8,.6,p.x,y0+.9,p.z,'#c8402e');B(.95,.4,.65,p.x,y0+1.7,p.z,'#f4efe4');CYL(.05,.05,3.45,p.x-1.2,y0+1.72,p.z,'#3a3e44',5);
   sign('XĂNG TÀU','#c8402e','#fff',2.4,.7,p.x-1.2,y0+3.8,p.z,Math.PI/2,512)}
  // gate on the land side
  {const g=PL.gate;for(const dz of[-9,9])B(.6,6,.6,g.x,y0+3,g.z+dz,'#3a3e44');B(.5,.6,18.8,g.x,y0+6,g.z,'#2a6a9a');sign('CẢNG BIỂN · BẾN TÀU','#2a6a9a','#fff',14,1.2,g.x-.3,y0+5,g.z,-Math.PI/2)}
@@ -62,7 +62,7 @@ function buildPortBase(){
   P_(L/2,L,4.2,.16,y0+1.35,'#7d8a94');P_(L/2,L,.16,.36,y0+3.42,'#56626b');P_(L/2,L,.04,.04,y0+4.05,'#3a3e44');
   for(let t=.5;t<L;t+=1)for(const sd of[-1,1])al?B(.3,3.3,.06,x0+t,y0+1.65,z0+sd*.1,'#6f7c86'):B(.06,3.3,.3,x0+sd*.1,y0+1.65,z0+t,'#6f7c86');
   for(let t=0;t<=L+.01;t+=L/Math.ceil(L/4)){P_(t,.34,4.6,.34,y0+1.55,'#4c5860');P_(t,.06,.7,.06,y0+3.85,'#3a3e44')}}
- sign('BẾN QUÂN SỰ','#3a4a2a','#ffd23a',5,1,Q.x1-6,y0+2.8,Q.z1-30,Math.PI/2,512);for(const dz of[-1.5,1.5])B(.12,2.6,.12,Q.x1-6,y0+1.3,Q.z1-30+dz,'#3a3e44');
+ sign('BẾN QUÂN SỰ','#3a4a2a','#ffd23a',5,1,Q.x1-6,y0+2.8,Q.z1-30,Math.PI/2,512);for(const dz of[-1.5,1.5])B(.12,3.2,.12,Q.x1-6.1,y0+1.6,Q.z1-30+dz,'#3a3e44');
  /* ===== military base ===== */
  const M=BASE,my=M.y,mx=(M.x0+M.x1)/2,mz=(M.z0+M.z1)/2,ol='#5a6440',ol2='#4a5236',con='#a7a397';
  B(M.x1-M.x0,.16,M.z1-M.z0,mx,my+.04,mz,'#8a8676');B(M.x1-1400,.02,10,(1400+M.x1)/2,my+.13,M.gz,'#9a978e');B(10,.02,150,1400,my+.13,1680,'#9a978e');

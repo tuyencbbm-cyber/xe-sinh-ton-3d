@@ -111,8 +111,10 @@ function buildLandmarks(){
    CY(.55,.62,3.5,0,2.45,0,'#9a9488',12);
    for(const su of[-1,1])for(const sv of[-1,1])BM([su*.3,3.1,sv*.3],[su*1.5,4.15,sv*1.5],.09,WOOD);
    B(3.6,.22,3.6,0,4.3,0,WOOD);for(const su of[-1,1])for(const sv of[-1,1])CY(.11,.11,1.9,su*1.6,5.35,sv*1.6,RED,6);
-   for(const r of[Math.PI/2,Math.PI,-Math.PI/2])B(3.1,1.4,.08,Math.sin(r)*1.58,5.1,Math.cos(r)*1.58,'#8a2a1e',r);B(3.4,.15,3.4,0,6.3,0,WOOD);
-   VR(5,5,6.35,1.4,'#5a4a3a');SP(.22,0,7.95,0,'#e8c060');
+   for(const r of[Math.PI/2,Math.PI,-Math.PI/2])B(3.1,1.4,.08,Math.sin(r)*1.58,5.1,Math.cos(r)*1.58,'#8a2a1e',r);
+   // the roof in a group of its own: hidden while you stand in the pavilion, so the camera can see you
+   {const RP=[],ra=(g,c)=>RP.push([X(g),c]);B(3.4,.15,3.4,0,6.3,0,WOOD,0,ra);VR(5,5,6.35,1.4,'#5a4a3a',0,0,ra);ra(new T.SphereGeometry(.22,10,8).translate(0,7.95,0),'#e8c060');
+    const g=new T.Group();for(const m of pmeshes(RP))g.add(m);scene.add(g);L.roofG=g}
    for(const sd of[-1,1])B(3.6,.3,.3,0,4.45,sd*1.85,'#8a2a1e');
    // the stairs from the front edge of the pond up to the little pavilion
    for(let k=0;k<16;k++){const v=11.6-k*.62,y=.1+k*.27;B(2.2,.22,.66,0,y,v,STONE)}for(const sd of[-1,1])BM([sd*1.15,.6,11.6],[sd*1.15,4.9,1.8],.07,RED);

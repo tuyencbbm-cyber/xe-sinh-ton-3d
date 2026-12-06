@@ -184,6 +184,8 @@ function rawH(x,z,walk=true){
    LMD.push({L,f:(u,v)=>Math.abs(u)<1.25&&v>19.5&&v<38.5?L.h+.35+1.25*Math.sin(Math.PI*clamp((v-19.5)/19,0,1)):-1e9})}
   if(L.k=='cauvang'){L.cv=u=>7*(1-Math.min(1,(u/26)**2));L.dy=11;
    LMD.push({L,f:(u,v)=>Math.abs(u)<29&&Math.abs(v-L.cv(u))<1.75?L.h+L.dy:-1e9})}
+  // Chùa Một Cột: the stairs (16 steps of .27 m from v 11.6 up to v 2.3) and the pavilion floor on the pillar
+  if(L.k=='motcot')LMD.push({L,f:(u,v)=>Math.abs(u)<1.8&&Math.abs(v)<1.8?L.h+4.41:Math.abs(u)<1.1&&v>=1.8&&v<11.95?L.h+Math.min(4.41,.21+.27*clamp((11.6-v)/.62+.5,0,15.6)):-1e9})
   if(L.k=='thapcham')L.pads.push([-11,11,-9,6,1])}
  for(const D of LMD){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const u of[-30,30])for(const v of[-3,40]){const[x,z]=D.L.W(u,v);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}Object.assign(D,{x0,x1,z0,z1})}
  LMK.push(...out)}
@@ -387,7 +389,7 @@ function buildLmObjs(){for(const L of LMK){const{box,post,cont,shell}=lmT(L);L.l
   box(0,-1,5.2,5.2,.75);for(const u of[-11.5,-8.5,8.5,11.5])box(u,-1,.55,6.6,1.9);  // Thiên Quang Tỉnh, stele rows
   box(0,-20,11,4.6,7.5);cont('lmdon',0,-14.6,.5)}
  if(L.k=='cotco'){box(0,0,7,7,3.2)}
- if(L.k=='motcot'){box(0,0,6.4,6.4,.75);box(0,9.3,1.3,2.6,.5);cont('lmdon',2.6,8.6,.5)}
+ if(L.k=='motcot'){for(const sd of[-1,1])box(sd*3.8,0,2.6,6.4,.75);box(0,-4.1,1.2,2.3,.75);cont('lmdon',2.6,8.6,.5)}
  if(L.k=='thienmu'){box(0,-2,4.6,4.6,.6);post(0,-2,3.6);for(const sd of[-1,1])box(sd*8.5,-1,2,2,5.5);for(const u of[-4.8,-1.6,1.6,4.8])post(u,11,.55);
   // the main hall (Đại Hùng bảo điện): walk-in, Buddha on the altar, the bell and the drum
   L.lm.cd=shell(0,-11.8,6,3,4,[['v+',0,2.6,3],['u+',0,1.6,2.6],['u-',0,1.6,2.6]]);box(0,-13.9,2.5,.55,1.2,{fur:1});for(const sd of[-1,1])box(sd*4.4,-13.7,.6,.6,1.4,{fur:1});

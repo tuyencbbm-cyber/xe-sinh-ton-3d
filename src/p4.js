@@ -14,7 +14,7 @@ function buildStations(){
   rbox(9,.25,2,'#d9d4c8',-10,.22,-8,g);
   rbox(2.4,2.7,2.4,'#5b86b8',21,1.45,-5,g);rbox(2.7,.22,2.7,'#3a5f8a',21,2.9,-5,g);rbox(.95,1.9,.06,'#e8e4da',21,1.05,-6.22,g);
   const w=new T.Mesh(new T.PlaneGeometry(1.1,.55),new T.MeshBasicMaterial({map:wcT}));w.position.set(21,2.35,-6.24);w.rotation.y=Math.PI;g.add(w);objs.push({t:'wc',x:s.x+21,z:s.z-5,r:1.4});
-  rbox(.35,7.5,.35,'#555a60',-25,3.75,-13,g);const sg=new T.Mesh(new T.BoxGeometry(5.2,1.4,.25),[STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),new T.MeshBasicMaterial({map:sT}),new T.MeshBasicMaterial({map:sT})]);sg.position.set(-25,7.2,-13);g.add(sg);objs.push({t:'post',x:s.x-25,z:s.z-13,r:.4});
+  rbox(.35,6.7,.2,'#555a60',-25,3.35,-13,g);const sg=new T.Mesh(new T.BoxGeometry(5.2,1.4,.25),[STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),new T.MeshBasicMaterial({map:sT}),new T.MeshBasicMaterial({map:sT})]);sg.position.set(-25,7.2,-13);g.add(sg);objs.push({t:'post',x:s.x-25,z:s.z-13,r:.4});
   for(const[x,z,ry]of[[-27,-21,0],[24,-21,Math.PI]]){const l=place('streetlight',s.x+x,s.z+z,{s:6,ry,y:0});const b=META.streetlight.box;_v.set(b.max.x*6*.86,b.max.y*6*.93,0).applyAxisAngle(new T.Vector3(0,1,0),ry);glow(s.x+x+_v.x,_v.y,s.z+z+_v.z,4.5);objs.push({t:'post',x:s.x+x,z:s.z+z,r:.3})}
   glow(s.x-10,6.6,s.z-8,7,'#fff3d0');glow(s.x+9,3.6,s.z+2.6,4,'#ffe6b0',false);
   place('bench',s.x+3.5,s.z+1.6,{s:6,ry:Math.PI,y:.1});place('trash_A',s.x+6.5,s.z+1.6,{s:6,y:.1});place('hydrant',s.x-3,s.z+1.5,{s:6,y:.1});

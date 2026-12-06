@@ -95,12 +95,12 @@ function mvFire(){const V=P.mv;
   const a2=V.a+V.tur,mx=V.x+Math.sin(a2)*5.6,mz=V.z+Math.cos(a2)*5.6,my=V.y+1.95,d=dist(mx,mz,tx,tz);
   launch('tank',mx,my,mz,tx,tz,.12+d/95,{dmg:230,r:6.5,g:4,ty:q?q.y+.9:Math.max(hAt(tx,tz),WL)});
   for(let i=0;i<10;i++)sp1(mx,my,mz,Math.sin(a2)*3+(R()-.5)*2,R()*1.5,Math.cos(a2)*3+(R()-.5)*2,R()<.4?'#ffb040':'#9a968c',.7,.25,'dust');
-  S.inv.tshell--;shotCd=2.6;flashT=.15;V.rk=.45;snd(.6,1,70);snd(.2,.6,300);shake=Math.max(shake,.5);netEv({k:'s',p:0,x1:r2(mx),y1:r2(my),z1:r2(mz),x2:r2(mx+Math.sin(a2)),y2:r2(my),z2:r2(mz+Math.cos(a2))});return}
+  S.inv.tshell--;shotCd=2.6;flashT=.15;V.rk=.45;gunSnd('tank');shake=Math.max(shake,.5);netEv({k:'s',p:0,x1:r2(mx),y1:r2(my),z1:r2(mz),x2:r2(mx+Math.sin(a2)),y2:r2(my),z2:r2(mz+Math.cos(a2))});return}
  if(!(S.inv.mgammo>0)){msg('Hết đạn súng máy!');shotCd=1;return}
  const q=mvAim(V.x,V.z,V.a,95,.5),ex=q?q.x:V.x+Math.sin(V.a)*70,ez=q?q.z:V.z+Math.cos(V.a)*70,ey=q?q.y+1:Math.max(hAt(ex,ez),WL);
  if(q&&R()<.8)hurtZ(q,16,Math.sin(V.a),Math.cos(V.a));else if(!q)sp1(ex,ey+.2,ez,0,2,0,'#b8a888',.4,.12,'dust');
  const sx=V.x+Math.sin(V.a)*5,sz=V.z+Math.cos(V.a)*5;shootFx(sx,V.y+1.1,sz,ex,ey,ez);netEv({k:'s',p:0,x1:r2(sx),y1:r2(V.y+1.1),z1:r2(sz),x2:r2(ex),y2:r2(ey),z2:r2(ez)});
- S.inv.mgammo--;shotCd=.075;flashT=.03;snd(.05,.35,1500);shake=Math.max(shake,.04)}
+ S.inv.mgammo--;shotCd=.075;flashT=.03;gunSnd('mg');shake=Math.max(shake,.04)}
 const mvActLabel=()=>P.mv.k=='jet'?'Tên lửa '+(S.inv.rocket||0):P.mv.k=='tank'?'Đạn pháo '+(S.inv.tshell||0):P.mv.air?'Đang bay':'Máy bay nhỏ';
 let rkSide=1;
 function mvAct(){const V=P.mv;if(V.k!='jet'){msg(V.k=='tank'?'Xe tăng còn '+(S.inv.tshell||0)+' đạn pháo':'Máy bay nhỏ không có vũ khí');return}
@@ -110,7 +110,7 @@ function mvAct(){const V=P.mv;if(V.k!='jet'){msg(V.k=='tank'?'Xe tăng còn '+(S
  for(const q of zl){const d=dist(V.x,V.z,q.x,q.z);if(d<8||d>150||Math.abs(angd(Math.atan2(q.x-V.x,q.z-V.z),V.a))>.7)continue;let s=0;for(const o of zl)if(dist(q.x,q.z,o.x,o.z)<6)s++;s-=d/300;if(s>bs){bs=s;best=q}}
  const tx=best?best.x:V.x+Math.sin(V.a)*90,tz=best?best.z:V.z+Math.cos(V.a)*90;rkSide=-rkSide;
  const sx=V.x+Math.sin(V.a)*1.5+Math.cos(V.a)*2.7*rkSide,sz=V.z+Math.cos(V.a)*1.5-Math.sin(V.a)*2.7*rkSide,sy=V.y+.9,d=Math.hypot(tx-sx,tz-sz,sy-hAt(tx,tz));
- launch('rocket',sx,sy,sz,tx,tz,.1+d/90,{dmg:170,r:6.5,g:2,ty:best?best.y+.5:undefined});S.inv.rocket--;snd(.4,.5,240);snd(.15,.3,900)}
+ launch('rocket',sx,sy,sz,tx,tz,.1+d/90,{dmg:170,r:6.5,g:2,ty:best?best.y+.5:undefined});S.inv.rocket--;gunSnd('rocket')}
 const mvInfo=()=>{const V=P.mv,T_=mvT(V);if(V.k=='tank')return'Xe tăng · Pháo '+(S.inv.tshell||0);const alt=Math.round(V.y-Math.max(hAt(V.x,V.z),WL));
  return T_.n+' · '+Math.round(Math.abs(V.v)*3.6)+' km/h'+(V.air?' · cao '+alt+' m':'')+(V.k=='jet'?'<br>Tên lửa '+(S.inv.rocket||0)+' · Đạn '+(S.inv.mgammo||0):'')};
 function mvItem(V,k,it){const T_=mvT(V);if(it.car=='fuel'){if(V.f>=T_.fuel-1){msg('Bình xăng đã đầy');return false}V.f=Math.min(T_.fuel,V.f+25);msg('Đổ xăng '+T_.n.toLowerCase()+': +25 lít');return true}

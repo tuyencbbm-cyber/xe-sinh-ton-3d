@@ -35,8 +35,8 @@ function buildTowns(){
  for(const t of towns){const P0=(u,s)=>t.ax==0?[u,t.road+s]:[t.road+s,u];
   for(const[u,s]of[[t.a+2,10.2],[t.b-2,-10.2],[(t.a+t.b)/2,10.2],[(t.a+t.b)/2+8,-10.2]]){const[x,z]=P0(u,s),ry=t.ax==0?(s>0?Math.PI:0):(s>0?-Math.PI/2:Math.PI/2);const l=place('streetlight',x,z,{s:6,ry,y:0});const bx=META.streetlight.box;_v.set(bx.max.x*6*.86,bx.max.y*6*.93,0).applyAxisAngle(new T.Vector3(0,1,0),ry);glow(x+_v.x,_v.y,z+_v.z,4.5);objs.push({t:'post',x,z,r:.3});void l}
   for(let i=0;i<4;i++){const u=t.a+18+i*(t.b-t.a-36)/3,s=i%2?10:-10,[x,z]=P0(u,s),m=['bench','trash_A','hydrant','bench'][i];place(m,x,z,{s:6,ry:t.ax==0?(s>0?Math.PI:0):(s>0?-Math.PI/2:Math.PI/2),y:.1})}
-  for(const[u,s]of[[t.a-3,11],[t.b+3,-11]]){const[x,z]=P0(u,s);const g=new T.Group();g.position.set(x,hAt(x,z),z);const p=new T.Mesh(new T.CylinderGeometry(.08,.08,3,6),STD('#555a60'));p.position.y=1.5;g.add(p);
-   const bd=new T.Mesh(new T.PlaneGeometry(3.4,.85),new T.MeshBasicMaterial({map:txtTex(t.name,'#1f6a3a','#fff',512,128,50),side:T.DoubleSide}));bd.position.y=2.7;bd.rotation.y=t.ax==0?0:Math.PI/2;g.add(bd);scene.add(g)}}
+  for(const[u,s]of[[t.a-3,11],[t.b+3,-11]]){const[x,z]=P0(u,s);const g=new T.Group();g.position.set(x,hAt(x,z),z);g.rotation.y=t.ax==0?0:Math.PI/2;for(const e of[-1.78,1.78]){const p=new T.Mesh(new T.CylinderGeometry(.07,.07,3.15,6),STD('#555a60'));p.position.set(e,1.575,0);g.add(p)}
+   const bd=new T.Mesh(new T.PlaneGeometry(3.4,.85),new T.MeshBasicMaterial({map:txtTex(t.name,'#1f6a3a','#fff',512,128,50),side:T.DoubleSide}));bd.position.y=2.7;g.add(bd);scene.add(g)}}
 }
 let curB=null,curTown=null,townT=0;
 let curLmk=null;const LMSUB={hoguom:'Tháp Rùa, đền Ngọc Sơn, cầu Thê Húc',vanmieu:'Khuê Văn Các, trường đại học đầu tiên',cotco:'xây năm 1812',motcot:'ngôi chùa hình hoa sen',
@@ -47,6 +47,7 @@ function updTowns(dt){townT-=dt;if(townT>0)return;townT=.25;
  const nb=S&&!P.inCar?inBld(P.x,P.z,-.1):null;
  if(nb!==curB){if(curB)curB.rg.visible=true;if(nb){nb.rg.visible=false;if(!nb.shell)enterBld(nb)}curB=nb}
  const t=S?towns.find(q=>rectD(fx(),fz(),q)<2):null;if(t!==curTown){curTown=t;if(t&&running)msg('Đến '+t.name+'. Vào nhà lục tủ, kệ, rương để tìm đồ')}
+ for(const L of LMK)if(L.roofG){const on=S&&!P.inCar&&dist(P.x,P.z,L.x,L.z)<2.6&&hAt(P.x,P.z)>L.h+3;if(L.roofG.visible==on)L.roofG.visible=!on}
  const lm=S?inLmk(fx(),fz(),-4):null;if(lm!==curLmk){curLmk=lm;if(lm&&running)msg('Đến '+lm.n+(LMSUB[lm.k]?' · '+LMSUB[lm.k]:'')+'. Coi chừng zombie lảng vảng quanh đây!')}}
 function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b.amb=now+240;
  const ch=(night()?.5:.28)*(b.k=='police'?1.4:1);if(R()>ch)return;

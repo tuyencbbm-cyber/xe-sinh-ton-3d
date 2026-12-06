@@ -24,7 +24,7 @@ function hurtZ(q,dmg,ax,az,by){if(q.animal){hurtA(q,dmg,ax,az);return}if(q.st=='
  if(q.remote){netSend({t:'hitZ',to:q.owner,id:q.id,dmg:Math.round(dmg),ax:r2(ax),az:r2(az)});return}
  q.hp-=dmg;q.x+=ax*.25;q.z+=az*.25;
  if(q.hp<=0)killZ(q,by);else if(q.st=='walk'){q.st='hit';oneA(q.c,'Hit_A',{dur:.42,onEnd:()=>{if(q.st=='hit')q.st='walk'}})}}
-function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1});snd(.3,.35,400);let mn=3+(R()*6|0);
+function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1});zVoice(q,'d');let mn=3+(R()*6|0);
  if(q.sol){mn+=8+(R()*12|0);if(R()<.5)dropAt(q.x+.9,q.z-.6,R()<.5?'rammo':'ammo',4+(R()*5|0));if(R()<.12)dropAt(q.x-.6,q.z+.9,'mgammo',20)}
  if(q.uni=='pol'&&R()<.35)dropAt(q.x+.8,q.z-.5,'ammo',3+(R()*4|0));if(q.uni=='min'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'scrap',1+(R()*2|0));if(R()<.06)dropAt(q.x-.6,q.z+.8,'gold',1)}if(q.uni=='med'){if(R()<.3)dropAt(q.x+.8,q.z-.5,'bandage',1);if(R()<.08)dropAt(q.x-.6,q.z+.8,'medkit',1)}
  if(q.brute){mn+=30+(R()*30|0);dropAt(q.x,q.z+1,'scrap',3);dropAt(q.x,q.z-1,R()<.5?'medkit':'shell',R()<.5?1:4)}
@@ -90,7 +90,7 @@ function fireMG(){if(!(S.inv.mgammo>0)){msg('Hết đạn súng máy! Mua ở c�
  if(tz&&R()<.85)hurtZ(tz,16,Math.sin(a)*.6,Math.cos(a)*.6);
  const[ex,ez]=tz?[tz.x,tz.z]:shotEnd(_mz.x,_mz.z,a),ey=tz?tz.y+1.1:_mz.y;shootFx(_mz.x,_mz.y,_mz.z,ex,ey,ez);
  netEv({k:'s',p:0,x1:r2(_mz.x),y1:r2(_mz.y),z1:r2(_mz.z),x2:r2(ex),y2:r2(ey),z2:r2(ez)});
- S.inv.mgammo--;shotCd=.11;flashT=.04;snd(.08,.42,1900);shake=Math.max(shake,.05)}
+ S.inv.mgammo--;shotCd=.11;flashT=.04;gunSnd('mg');shake=Math.max(shake,.05)}
 function update(dt){
  S.time+=dt/30;if(S.time>=24){S.time-=24;S.day++;msg('Bắt đầu ngày '+S.day)}
  const isN=night();if(update.n!==undefined&&isN&&!update.n)msg(bloodNight()?'TRĂNG MÁU! Bầy xác sống kéo đến, có cả con khổng lồ!':S.day%5==4?'Đêm xuống... mai là đêm trăng máu, chuẩn bị đi!':'Đêm xuống... xác sống đang trồi lên!');if(update.n&&!isN)msg('Trời sáng! Zombie cháy dưới nắng');update.n=isN;
@@ -158,7 +158,7 @@ function update(dt){
   if(RLD.w===w&&!(MAGS[w][2]&&mg>0)){}   // still reloading (a pump shotgun with a shell in may fire and stop loading)
   else if(!(mg>0)){if(!(S.inv[ak]>0)){msg('Hết '+ITEMS[ak].n.toLowerCase()+'! Mua ở trạm xăng, Vùng Xanh, chế bằng bàn thợ, hoặc đổi vũ khí');shotCd=.8}else startReload(w)}
   else{if(RLD.w)stopReload();const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25);const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:P.a):G.mo?fireMortar(fx(),y,fz(),P.inCar?C.a:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:P.a,G.rng,G.dmg,G.acc);
-   if(!P.inCar){P.a=a;aimT=.45;showItem(pl,w);gunT=1.6;shootAnim(pl)}S.mag[w]--;if(!S.mag[w]&&S.inv[ak]>0)startReload(w,true);shotCd=G.cd;flashT=G.fl;snd(...G.sv);shake=Math.max(shake,G.sh)}
+   if(!P.inCar){P.a=a;aimT=.45;showItem(pl,w);gunT=1.6;shootAnim(pl)}S.mag[w]--;if(!S.mag[w]&&S.inv[ak]>0)startReload(w,true);shotCd=G.cd;flashT=G.fl;gunSnd(w);shake=Math.max(shake,G.sh)}
  }
  if(!P.act&&!P.inCar){if(SWM.w>.3)showItem(pl,null);else if(!P.swim){const w=handItem();if(pl.it[w]&&!pl.it[w].visible)showItem(pl,w)}}
  // action
@@ -173,7 +173,7 @@ function update(dt){
  if(comp){const c=comp.c;c.g.visible=!P.inCar&&!P.boat&&!P.mv;
   if(P.inCar||P.boat||P.mv){comp.x=P.x;comp.z=P.z;comp.hp=Math.min(100,comp.hp+dt*2)}
   else{const tx=P.x-Math.sin(P.a)*2.4,tz2=P.z-Math.cos(P.a)*2.4,d=dist(comp.x,comp.z,tx,tz2);let cs=0;if(d>1.2){cs=Math.min(P.running?7.5:4.2,d*1.6);comp.x+=(tx-comp.x)/d*cs*dt;comp.z+=(tz2-comp.z)/d*cs*dt;comp.a+=angd(Math.atan2(tx-comp.x,tz2-comp.z),comp.a)*Math.min(1,dt*10)}if(d>40){comp.x=P.x-2;comp.z=P.z-2}collide(comp,.45);
-   comp.cd-=dt;if(comp.cd<=0&&!inSafe(comp.x,comp.z)&&allZ().some(q=>q.st!='dead'&&dist(comp.x,comp.z,q.x,q.z)<20)){comp.cd=1.1;comp.a=shootFrom(c,comp.x,hAt(comp.x,comp.z)+1.25,comp.z,comp.a,20,25,.75);shootAnim(c);snd(.12,.35,2200)}
+   comp.cd-=dt;if(comp.cd<=0&&!inSafe(comp.x,comp.z)&&allZ().some(q=>q.st!='dead'&&dist(comp.x,comp.z,q.x,q.z)<20)){comp.cd=1.1;comp.a=shootFrom(c,comp.x,hAt(comp.x,comp.z)+1.25,comp.z,comp.a,20,25,.75);shootAnim(c);gunSnd('gun',comp.x,comp.z)}
    c.g.position.set(comp.x,hAt(comp.x,comp.z),comp.z);c.g.rotation.y=comp.a;if(!c.one)cs>5.5?loopA(c,'Running_A',cs/4.6):cs>.3?loopA(c,'Walking_A',cs/2.3):loopA(c,'Idle');updChar(c,dt)}
   if(comp.hp<=0){msg(comp.name+' đã hy sinh...');removeChar(comp.c);comp=null}}
  // npcs
@@ -204,7 +204,7 @@ function update(dt){
   q.a+=angd(Math.atan2(dx,dz),q.a)*Math.min(1,dt*6);q.cd-=dt;
   if(q.st=='walk'){if(sf||d>reach*.85){const zv=q.sp*(sf?.6:1)*(q.y<WL-.4?.5:1);q.x+=dx/m*zv*dt;q.z+=dz/m*zv*dt}
    if(!c.one)q.run?loopA(c,'Running_A',q.sp/4.6):loopA(c,'Walking_D_Skeletons',q.sp/1.5);
-   if(!sf&&d<reach&&q.cd<=0){q.st='atk';q.cd=1.5;oneA(c,R()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1,hitAt:.5,onHit:()=>{if(q.st=='dead')return;if(tgt=='r'){const rp=q.rp;if(rp&&rp.s&&NET.peers.has(rp.id)){const[rx,rz]=peerPos(rp);if(dist(q.x,q.z,rx,rz)<=reach+.9&&!inSafe(rx,rz)){netSend({t:'dmg',to:rp.id,n:r2((7+S.day*.7)*(q.brute?2.5:1))});snd(.12,.3,700)}}return}const dd=dist(q.x,q.z,tgt=='c'&&comp?comp.x:P.inCar?C.x:P.x,tgt=='c'&&comp?comp.z:P.inCar?C.z:P.z);if(dd>reach+.9||(tgt=='c'&&comp?inSafe(comp.x,comp.z):P.safe)||(tgt=='p'&&SWM.hid&&!P.inCar))return;
+   if(!sf&&d<reach&&q.cd<=0){q.st='atk';q.cd=1.5;zVoice(q,'a');oneA(c,R()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1,hitAt:.5,onHit:()=>{if(q.st=='dead')return;if(tgt=='r'){const rp=q.rp;if(rp&&rp.s&&NET.peers.has(rp.id)){const[rx,rz]=peerPos(rp);if(dist(q.x,q.z,rx,rz)<=reach+.9&&!inSafe(rx,rz)){netSend({t:'dmg',to:rp.id,n:r2((7+S.day*.7)*(q.brute?2.5:1))});snd(.12,.3,700)}}return}const dd=dist(q.x,q.z,tgt=='c'&&comp?comp.x:P.inCar?C.x:P.x,tgt=='c'&&comp?comp.z:P.inCar?C.z:P.z);if(dd>reach+.9||(tgt=='c'&&comp?inSafe(comp.x,comp.z):P.safe)||(tgt=='p'&&SWM.hid&&!P.inCar))return;
      if(tgt=='c'&&comp){comp.hp-=8}else if(P.mv){if(!P.mv.air)mvHurt(P.mv,(P.mv.k=='tank'?2:6)*(q.brute?2:1));shake=.15}else if(P.inCar){C.hp-=(S.furn.armor?2.5:6)*(q.brute?2:1)*(hasMod('cage')?.5:1);shake=.15}else{S.hp-=(7+S.day*.7)*(q.brute?2.5:q.sol?1.4:1)*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)},onEnd:()=>{if(q.st=='atk')q.st='walk'}})}}
   if(P.sit&&tgt=='p'&&d<6&&!sf){standUp();msg('Zombie! Đứng dậy!')}
   collide(q,.4);safePush(q,1);if(!P.inCar)carPush(q,.4);else mvPush(q,.4);

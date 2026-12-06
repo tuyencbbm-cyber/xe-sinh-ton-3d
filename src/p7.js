@@ -105,6 +105,7 @@ function loop(t){requestAnimationFrame(loop);
  // frame cap: skip screen refreshes until a frame's worth of time has gathered (30 a second on a 60, 90 or 120 Hz screen)
  const iv=1000/fpsCap;frAcc+=Math.min(t-rafT,100);rafT=t;if(frAcc<iv-1.5)return;frAcc=Math.max(0,Math.min(frAcc-iv,iv));
  const dt=Math.min(.05,(t-last)/1000||0);last=t;const w0=performance.now();
+ updAudio(dt);
  if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);updTowns(dt);updNav(dt);drawCompass(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
  else if(picking&&pvC){pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
   const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);

@@ -49,9 +49,9 @@ function buildArmsStall(){const X=368,Z=322,y=hAt(X,Z),g=new T.Group();g.positio
 function buildCarLot(){
  for(const[k,x,z,bits]of[['camper',314,365.5,64],['cruiser',336,365.5,8|16],['bus',349.5,363.8,32|128]]){const V=VT[k],v=mkVanModel(k,{own:false});scene.add(v.root);placeVan(v.root,x,z,Math.PI/2,V.len);vanMods(v,bits);
   objs.push({t:'box',x,z,hx:2.75*V.len,hz:1.45*V.w});
-  const b=new T.Group(),bz=z-1.45*V.w-1.1;b.position.set(x,hAt(x,bz),bz);scene.add(b);for(const s of[-.7,.7])rbox(.08,1.2,.08,'#3a3e44',s,.6,0,b);
+  const b=new T.Group(),bz=z-1.45*V.w-1.1;b.position.set(x,hAt(x,bz),bz);scene.add(b);for(const s of[-.7,.7])rbox(.08,1,.08,'#3a3e44',s,.5,0,b);
   const pl=new T.Mesh(new T.PlaneGeometry(2.2,.7),new T.MeshBasicMaterial({map:txtTex(V.n.replace('Xe ','')+' · $'+V.p,'#f4efe4','#1f3a2a',512,160,44),side:T.DoubleSide}));pl.position.y=1.35;pl.rotation.y=Math.PI;b.add(pl)}
- const g=new T.Group(),X=324.5,Z=368.6;g.position.set(X,hAt(X,Z),Z);scene.add(g);for(const s of[-3,3]){rbox(.18,4,.18,'#3a3e44',s,2,0,g);objs.push({t:'post',x:X+s,z:Z,r:.3})}
+ const g=new T.Group(),X=324.5,Z=368.6;g.position.set(X,hAt(X,Z),Z);scene.add(g);for(const s of[-3.35,3.35]){rbox(.18,4.1,.18,'#3a3e44',s,2.05,0,g);objs.push({t:'post',x:X+s,z:Z,r:.3})}
  const sg=new T.Mesh(new T.PlaneGeometry(6.4,1.1),new T.MeshBasicMaterial({map:txtTex('ĐẠI LÝ XE NHÀ DI ĐỘNG','#1f9a4a','#fff',768,128,58),side:T.DoubleSide}));sg.position.y=3.5;sg.rotation.y=Math.PI;g.add(sg)}
 
 let safeWas=null;

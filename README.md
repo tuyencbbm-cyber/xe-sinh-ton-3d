@@ -73,7 +73,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - **Hồ Gươm**: mặt hồ lớn, **Tháp Rùa** trên gò giữa hồ, **đền Ngọc Sơn** trên đảo có cổng Đắc Nguyệt (**vào được bên trong**: bàn thờ Đức Thánh Trần, lư hương, cụ Rùa trong tủ kính, đèn lồng đỏ, hòm công đức), **cầu Thê Húc** sơn đỏ cong vòm đi bộ được từ bờ ra đảo, cổng đền và **Tháp Bút** trên bờ
     - **Văn Miếu**: tường gạch bao quanh, cổng tam quan Văn Miếu Môn, Đại Trung Môn, **Khuê Văn Các** bốn trụ gạch với gác có cửa sổ hình mặt trời, giếng Thiên Quang, bốn dãy bia tiến sĩ đặt trên lưng rùa đá dưới mái ngói, điện Đại Thành
     - **Cột cờ Hà Nội**: ba tầng đế vuông có tường răng cưa, thân tháp bát giác, vọng lâu và lá cờ đỏ sao vàng bay trên đỉnh
-    - **Chùa Một Cột**: ao vuông có lá sen, cột đá đỡ ngôi chùa nhỏ mái cong, cầu thang đá dẫn lên
+    - **Chùa Một Cột**: ao vuông có lá sen, cột đá đỡ ngôi chùa nhỏ mái cong, cầu thang đá dẫn lên. Đi được lên cầu thang tới sàn chùa; đứng trên sàn thì mái tự ẩn cho dễ nhìn
     - **Chợ Bến Thành**: **vào được bên trong**, tháp đồng hồ trên cổng chính, mái che khuất khi vào trong, các dãy sạp hàng có mái bạt màu; **lục sạp hàng** được đồ hộp, nước, vải, quả rừng, tiền
     - **Nhà thờ Đức Bà**: gạch đỏ, hai tháp chuông mái nhọn có thánh giá, cửa sổ hoa hồng, **vào được bên trong** với các dãy ghế và bàn thờ; tượng Đức Mẹ giữa quảng trường
     - **Chùa Thiên Mụ**: tháp Phước Duyên bảy tầng bát giác, lầu chuông, nhà bia, cổng tam quan và **chánh điện vào được bên trong** (cửa trước và hai cửa hông; tượng Phật trên tòa sen, chuông, trống, bồ đoàn, đèn lồng, hòm công đức)
@@ -120,6 +120,11 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
 - Tự lưu tiến trình trên trình duyệt
+- **Âm thanh theo vị trí**, tạo ngay trong trình duyệt (không tải file âm thanh), nghe được trong **bán kính 50 m**: càng xa càng nhỏ và trầm hơn, lệch trái/phải theo hướng nhìn, quá 50 m thì không nghe thấy
+  - Tiếng súng riêng từng loại: súng lục, tiểu liên, súng trường, súng săn, bắn tỉa, súng máy, Gatling, cối, pháo xe tăng, tên lửa (tiếng nổ đầu nòng, tiếng dội lại). Nghe được cả tiếng súng của người chơi khác và đồng đội thuê
+  - Tiếng máy xe chạy liên tục, đổi theo tốc độ và sang số: xe thường, xe buýt/nhà di động (trầm hơn), xe tăng, máy bay chiến đấu, máy bay cánh quạt, tàu/ca nô. Nghe cả xe của người chơi khác ở gần (tối đa 3 tiếng máy cùng lúc, ưu tiên xe gần nhất)
+  - Zombie gầm gừ khi lảng vảng (càng gần càng hay gầm), gào khi lao vào cắn, rên khi gục. Mỗi con một giọng; zombie khổng lồ giọng trầm, bộ xương giọng mỏng và kêu lách cách
+  - Cài đặt → **Âm lượng**: Tắt / Nhỏ / Vừa / To
 - **Thế giới chung trực tuyến**: mọi người chơi trên cùng một bản đồ (mặc định tối đa 50 người, đổi bằng biến `MAX_PLAYERS`), chung ngày đêm và thời tiết, thấy nhau và xe của nhau, cùng đánh zombie, chat chung
 - **Tổ đội tối đa 8 người**: lập tổ, mời người chơi ở gần, vào tổ bằng mã hoặc đường dẫn mời. Đồng đội có tên màu xanh, luôn hiện trên bản đồ, có kênh chat riêng và dịch chuyển được đến chỗ nhau
 
@@ -297,7 +302,8 @@ Cấu trúc:
 - `src/p4w.js` — dựng hình 3D xe hỏng ven đường (sedan, taxi, xe nhỏ, xe Cảnh sát giao thông, SUV)
 - `src/p4m.js` — dựng hình 3D xe tăng, máy bay chiến đấu, máy bay nhỏ
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ
-- `src/p5b.js` — trạng thái game, lưu/tải, âm thanh, hiệu ứng
+- `src/p5b.js` — trạng thái game, lưu/tải, âm thanh giao diện, hiệu ứng
+- `src/p5s.js` — âm thanh theo vị trí trong bán kính 50 m: tiếng súng, tiếng máy xe, tiếng zombie, âm lượng
 - `src/p5c.js` — điều khiển, hành động, chiến đấu, hội thoại, chế độ tự sắp xếp nút bấm
 - `src/p5d.js` — menu túi đồ, chế tạo, nhà xe, cửa hàng, cài đặt
 - `src/p6.js` — thời tiết, vật lý xe, zombie, vòng lặp cập nhật, HUD

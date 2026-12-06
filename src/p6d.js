@@ -121,7 +121,7 @@ function fireBoatMG(){const B=P.boat;if(!(S.inv.mgammo>0)){msg('Hết đạn sú
  if(tz&&R()<.85)hurtZ(tz,16,Math.sin(a)*.6,Math.cos(a)*.6);
  const ex=tz?tz.x:_bmz.x+Math.sin(a)*30,ez=tz?tz.z:_bmz.z+Math.cos(a)*30,ey=tz?tz.y+1.1:_bmz.y;shootFx(_bmz.x,_bmz.y,_bmz.z,ex,ey,ez);
  netEv({k:'s',p:0,x1:r2(_bmz.x),y1:r2(_bmz.y),z1:r2(_bmz.z),x2:r2(ex),y2:r2(ey),z2:r2(ez)});
- S.inv.mgammo--;shotCd=.11;flashT=.04;snd(.08,.42,1900);shake=Math.max(shake,.05)}
+ S.inv.mgammo--;shotCd=.11;flashT=.04;gunSnd('mg');shake=Math.max(shake,.05)}
 const boatMG=()=>!!(P.boat&&P.seat==0&&P.boat.T.mg);
 function placeBoat(B,t){const r=B.root,wr=B.h<=0?1:B.h<B.T.hp*.35?.35:0;r.position.set(B.x,WL-.12-wr*.4+Math.sin(t*1.6+B.x*.3)*.05*(B.k=='cano'||B.k=='row'?1:.6),B.z);r.rotation.set(0,B.a,0);
  r.rotateX(-clamp(B.v*.012,-.05,.14)+Math.sin(t*1.3+B.z)*.012-wr*.05);r.rotateZ(Math.sin(t*1.1+B.x)*.02-B.st*.05+wr*.09);B.y=r.position.y}
