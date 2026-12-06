@@ -15,6 +15,8 @@ const LK={
  outC:[null,'#c8452e','#2f6fbf','#2a9d6f','#8a4fc0','#e0a020','#3a3a42']};
 const LOOKDEF={m:{g:'m',face:'Knight',skin:'#eebd98',hair:'Knight',hairC:'#2a1d16',beard:'none',outfit:'Barbarian',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'},
  f:{g:'f',face:'Rogue',skin:'#f8dcc2',hair:'Rogue',hairC:'#5a3520',beard:'none',outfit:'Rogue',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'}};
+// a new character starts with only this on (male: board shorts and flip-flops; female: bra, briefs and flip-flops)
+const startLook=g=>Object.assign({},LOOKDEF[g],{uni:g=='f'?'swf':'swm',outfit:UNI[g=='f'?'swf':'swm'].o,outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'});
 function randLook(g,r=R,fancy=true){const p=a=>a[r()*a.length|0],L=Object.assign({},LOOKDEF[g]);L.face=g=='f'?p(['Rogue','Rogue','Mage','Knight']):p(['Knight','Mage','Barbarian']);L.skin=p(LK.skin);L.hair=g=='f'?p(['Rogue','Rogue','Mage','Knight']):p(['Knight','Mage','Barbarian','none','Knight']);L.hairC=p(LK.hairC.slice(0,5).concat(r()<.3?LK.hairC:[]));L.beard=g=='m'&&r()<.35?'Barbarian':'none';L.outfit=p(LK.outfit).id;L.outC=r()<.5?null:p(LK.outC);L.hat=r()<.35?p(LK.hat).id:'none';L.cape=r()<.3?p(LK.cape).id:'none';
  if(fancy){L.top=r()<.2?p(LK.top).id:'none';L.back=r()<.15?p(LK.back).id:'none';L.eyes=r()<.25?p(LK.eyes).id:'none'}return L}
 // textures
@@ -94,6 +96,8 @@ const UNIK=['sol','pol','med','min'],UNI={
   Body:{'0,1':['#eef0ec','p'],'3,0':['#e6eae6','p'],'4,0':['#eef0ec','p'],'5,0':['#e2e6e2','p'],'7,1':['#8cb8c8'],'2,2':['#4a7aa8'],'0,2':['#c4c8c4']},
   Arm:{'0,1':['#eef0ec','p'],'4,0':['#e6eae6','p'],'7,2':[0,'s']},
   Leg:{'7,1':['#7fb2bc'],'3,2':['#b8c4c8']}},
+ swm:{o:'Rogue',bare:1,pat:{Body:2,Leg:3}},
+ swf:{o:'Rogue',bare:1,pat:{Body:4,Leg:5}},
  min:{o:'Rogue',pat:1,
   Body:{'0,1':['#e8742a'],'1,1':['#e8742a'],'7,1':['#e8742a'],'6,0':['#2a2622'],'5,0':['#2a2622'],'3,0':['#d8dcd0']},
   Arm:{'0,1':['#2c3a50'],'1,1':[0,'s'],'5,0':['#2c3a50'],'5,2':['#3a3632']},
@@ -104,13 +108,22 @@ function uniMat(k,o,part,skin,zom){const P=part.replace(/Left|Right/,''),key=['u
  for(const c in spec){const[cx,cy]=c.split(',').map(Number);let s=0;for(let y=cy*64;y<cy*64+64;y++)for(let x=cx*32;x<cx*32+32;x++){const i=(y*256+x)*4;col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);s+=col.getHSL(hsl).l}
   mean[c]=s/2048;if(spec[c][0])tc[c]=new T.Color(spec[c][0]).getHSL({},T.SRGBColorSpace)}
  for(let i=0;i<p.length;i+=4){const px=(i>>2)&255,py=(i>>2)>>8,c=(px>>5)+','+(py>>6),s=spec[c];col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);col.getHSL(hsl);
-  if(s?s[1]=='s':px<32&&py<64)col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*hsl.l),0,1));
+  if(UNI[k].bare){col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*hsl.l),0,1));p[i+3]=254}
+  else if(s?s[1]=='s':px<32&&py<64)col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*hsl.l),0,1));
   else if(s){const t=tc[c];col.setHSL(t.h,t.s*(zom?.85:1),clamp((t.l+(hsl.l-mean[c])*.8)*(zom?.92:1),.03,.96));if(s[1]=='p')p[i+3]=254}
   else if(zom)col.setHSL(hsl.h,hsl.s*.45,hsl.l*.72);
   p[i]=col.r*255;p[i+1]=col.g*255;p[i+2]=col.b*255}
- g.putImageData(im,0,0);const m=src.clone();m.map=mkTex(cv,src.map);if(UNI[k].pat!=null)uniPat(m,UNI[k].pat,0);return TEXC[key]=m}
+ g.putImageData(im,0,0);const m=src.clone();m.map=mkTex(cv,src.map);const pt=UNI[k].pat,pm=typeof pt=='object'?pt[P]:pt;if(pm!=null)uniPat(m,pm,0);return TEXC[key]=m}
 // patterns drawn in the shader from the bind-pose position, so they stay on the cloth: camo blotches or dried blood
 const UNI_GLSL=`uniform float uPM,uAll;varying vec3 vUP;
+#define SWB -.3
+#define SWL .25
+#define SFB -.42
+#define SFR0 .2
+#define SFR1 .55
+#define SFL .72
+#define FFS -.84
+#define FFT -.58
 float uh3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float un3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(uh3(i),uh3(i+vec3(1,0,0)),f.x),mix(uh3(i+vec3(0,1,0)),uh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(uh3(i+vec3(0,0,1)),uh3(i+vec3(1,0,1)),f.x),mix(uh3(i+vec3(0,1,1)),uh3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float uf3(vec3 p){return un3(p)*.65+un3(p*2.13+7.1)*.35;}
@@ -123,11 +136,19 @@ function uniPat(m,mode,acc){m.onBeforeCompile=sh=>{sh.uniforms.uPM={value:mode};
  pm=max(pm,1.-step(.998,sampledDiffuseColor.a));
  #endif
  if(pm>.5){float L=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-  if(uPM<.5){vec3 q=vUP*vec3(7.,5.,7.),c=diffuseColor.rgb;float sh=L/.13;
+  if(uPM>1.5){vec3 c=diffuseColor.rgb,p=vUP;float k=clamp(L/.45,.7,1.25);
+   vec3 sh=vec3(.11,.32,.62),st=vec3(.95,.82,.3),un=vec3(.62,.12,.28),fl=uPM>4.5?vec3(.85,.22,.45):vec3(.08,.3,.85),fs=vec3(.92,.92,.9);
+   if(uPM<2.5){if(p.y<SWB)c=(abs(p.x)>.82&&abs(p.x)<.9?st:sh)*k;}
+   else if(uPM<3.5){if(p.y>SWL)c=(abs(p.x-.0)>.36&&abs(p.x)<.42?st:sh)*k;}
+   else if(uPM<4.5){if(p.y<SFB||(p.y>SFR0&&p.y<SFR1&&p.z>-.9))c=un*k;}
+   else{if(p.y>SFL)c=un*k;}
+   if(uPM>2.5&&uPM<3.5||uPM>4.5){if(p.y<FFS)c=fl*k;else if(p.y<FFT&&p.z>.05&&abs(p.x+p.z*.0)<.07)c=fs*k;else if(p.y<FFT&&p.y>FFT-.09&&p.z>-.1)c=fs*k;}
+   diffuseColor.rgb=c;}
+  else if(uPM<.5){vec3 q=vUP*vec3(7.,5.,7.),c=diffuseColor.rgb;float sh=L/.13;
    if(uf3(q)>.55)c=vec3(.044,.069,.023)*sh;if(uf3(q*1.3+vec3(3.1,1.7,5.3))>.6)c=vec3(.11,.069,.032)*sh;if(uf3(q*2.1+vec3(8.2,4.4,1.9))>.68)c=vec3(.013,.013,.01)*sh;diffuseColor.rgb=c;}
   else{float n=uf3(vUP*vec3(3.2,2.4,3.2)),d=un3(vec3(vUP.x*16.,vUP.y*1.3,vUP.z*16.)),b=max(smoothstep(.69,.73,n),smoothstep(.8,.84,n*.62+d*.5));
    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.2,.012,.01),vec3(.08,.022,.012),un3(vUP*9.))*(.6+.4*L/.75),b*.94);}}`)};
- m.customProgramCacheKey=()=>'unipat'+(acc?1:0)}
+ m.customProgramCacheKey=()=>'unipat2'+(acc?1:0)}
 // the pattern needs each vertex's real bind-pose position (the meshes are stored quantized)
 function uniUP(o,part){const src=partOf(o,o+'_'+part);if(!src||src.geometry.attributes.aUP)return;src.updateWorldMatrix(true,false);
  const pos=src.geometry.attributes.position,a=new Float32Array(pos.count*3),v=new T.Vector3();for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(src.matrixWorld);a[i*3]=v.x;a[i*3+1]=v.y;a[i*3+2]=v.z}

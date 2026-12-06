@@ -4,7 +4,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 
 ## Tính năng
 
-- Tạo nhân vật nam hoặc nữ: chỉnh gương mặt, màu da, kiểu tóc, màu tóc, râu, bộ đồ, màu đồ, mũ, áo choàng, phụ kiện (hào quang, vòng hoa, vương miện, sừng, tai mèo, cánh thiên thần, cánh ác quỷ, cánh tiên, ba lô, kính...)
+- Tạo nhân vật nam hoặc nữ: chỉ chọn gương mặt, màu da, kiểu tóc (và màu tóc, râu cho nam). Nhân vật mới vào game gần như không có gì trên người: nam mặc quần đùi xanh và đi dép tông, nữ mặc áo bra, quần chip hồng và đi dép tông (không còn chọn quần áo hay phụ kiện lúc tạo nhân vật; nhân vật đã lưu giữ nguyên trang phục cũ)
 - Lái nhà di động, đổ xăng, sửa xe, lắp nội thất: giường, sofa, tủ lạnh, bếp ga, bồn nước, bàn thợ, toilet, giáp thép, đèn LED, pin mặt trời
 - Bản đồ 1800 × 1800 m: vùng đất cũ giữ nguyên, mở rộng thêm vùng đất mới ở phía đông và phía nam:
   - **Sông Cái** chảy từ tây sang đông ra biển, có nhánh **Suối Bạc** từ phía bắc đổ vào. Chỉ có 3 cây cầu bê tông (lan can, trụ cầu, đèn cầu): Sông Cái có một cầu phía tây và một cầu phía đông, Suối Bạc có một cầu phía trên ra Thị trấn Cửa Biển. Các đường khác dừng ở bờ sông, có rào chắn sọc đỏ trắng và biển "ĐƯỜNG CỤT"; dẫn đường tự đi vòng qua cầu
@@ -319,7 +319,7 @@ Cấu trúc:
 - `src/p3g.js` — dựng hình các địa danh Việt Nam (vị trí, địa hình và va chạm nằm trong `src/p2.js`)
 - `src/p3h.js` — dựng hình nhà nhiều tầng: các tầng trên, cầu thang, sân thượng của nhà cao tầng và toàn bộ trường học (sàn, cầu thang, va chạm theo tầng nằm trong `src/p2.js`: `mfY`, `mfStep`, `mfNav`; bản đồ phòng và cửa cho zombie tìm đường: `ZNAV`, `regNav`)
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
-- `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse)
+- `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse), đồ mặc mặc định của nhân vật mới (quần đùi, áo bra, quần chip, dép tông vẽ trên da bằng shader)
 - `src/p4c.js` — các loại xe nhà di động và đồ độ xe
 - `src/p4v.js` — dựng hình 3D các xe nhà di động (thân xe, kính, bánh xe, đồ độ)
 - `src/p4w.js` — dựng hình 3D xe hỏng ven đường (sedan, taxi, xe nhỏ, xe Cảnh sát giao thông, SUV)

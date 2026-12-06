@@ -91,10 +91,10 @@ function render(dt){
 
 /* ---------- screens & loop ---------- */
 const pv=new T.Scene();const pvCam=new T.PerspectiveCamera(34,1,.1,60);let pvC=null,picking=false,pvT=null,pvF=0,pvAim=0,pvAimT=0,pvLY=0,pvTm=0;
-let look=Object.assign({},LOOKDEF.m),pTab='face';
+let look=startLook('m'),pTab='face';
 function pvSetup(){pv.background=new T.Color('#1d1a2c');pv.add(new T.HemisphereLight('#ffe8d0','#302840',1.5));const a=new T.DirectionalLight('#fff0dd',2.6);a.position.set(2,4,3);const b=new T.DirectionalLight('#7ab0ff',1.5);b.position.set(-3,2,-3);pv.add(a,b);
  const d=new T.Mesh(new T.CylinderGeometry(1.15,1.25,.14,48),STD('#ff7a1a',{roughness:.6}));d.position.y=-.07;pv.add(d);const r=new T.Mesh(new T.TorusGeometry(1.55,.02,6,64).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:'#ffb35a'}));pv.add(r)}
-const ROWS={face:[['face','Gương mặt','sel'],['skin','Màu da','sw'],['hair','Kiểu tóc','sel'],['hairC','Màu tóc','sw'],['beard','Râu','sel'],['eyes','Trên mặt','sel']],
+const ROWS={face:[['face','Gương mặt','sel'],['skin','Màu da','sw'],['hair','Kiểu tóc','sel'],['hairC','Màu tóc','sw'],['beard','Râu','sel']],
  wear:[['outfit','Bộ đồ','sel'],['outC','Màu đồ','sw'],['hat','Mũ','sel'],['cape','Áo choàng','sel']],
  acc:[['top','Trên đầu','sel'],['back','Sau lưng','sel'],['eyes','Trên mặt','sel']]};
 function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&look.g=='f')).map(([k,n,t])=>{
@@ -121,13 +121,13 @@ function loop(t){requestAnimationFrame(loop);
 // on-screen counter (Cài đặt → Hiện số khung hình): frames drawn a second, and the game's own work per frame in ms (the graphics chip's time is not in it)
 let fpsN=0,fpsW=0,fpsT0=0;
 function fpsTick(t,w0){if(!fpsShow)return;fpsN++;fpsW+=performance.now()-w0;if(t-fpsT0>=500){const e=$('fpsI');e.classList.remove('hide');e.textContent=`${Math.round(fpsN*1000/(t-fpsT0))} FPS · ${(fpsW/fpsN).toFixed(1)} ms`;fpsN=fpsW=0;fpsT0=t}}
-$('pg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g==look.g)return;look=Object.assign({},LOOKDEF[b.dataset.g]);const n=$('pname');if(!n.disabled&&(n.value=='Minh'||n.value=='Lan'))n.value=look.g=='f'?'Lan':'Minh';pkRows();pvBuild(true)});
+$('pg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g==look.g)return;look=startLook(b.dataset.g);const n=$('pname');if(!n.disabled&&(n.value=='Minh'||n.value=='Lan'))n.value=look.g=='f'?'Lan':'Minh';pkRows();pvBuild(true)});
 $('ptab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;pTab=b.dataset.t;pkRows()});
 $('pkRows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
  if(b.dataset.d){const L=LK[k],i=L.findIndex(x=>x.id==look[k]);look[k]=L[(i+ +b.dataset.d+L.length)%L.length].id}else look[k]=b.dataset.c||null;
  if(k=='back'||k=='cape'){pvAim=Math.PI*.82;pvAimT=2.8}else if(pTab!='face'){pvAim=.2;pvAimT=2.4}
  pkRows();pvBuild(k=='top'||k=='back')});
-$('bRand').onclick=()=>{look=randLook(look.g,R,true);if(R()<.5)look.top=LK.top[R()*LK.top.length|0].id;if(R()<.4)look.back=LK.back[R()*LK.back.length|0].id;pkRows();pvBuild(true)};
+$('bRand').onclick=()=>{const r=randLook(look.g,R,false);look=Object.assign(startLook(look.g),{face:r.face,skin:r.skin,hair:r.hair,hairC:r.hairC,beard:r.beard});pkRows();pvBuild(true)};
 $('bNew').onclick=()=>{const a=NET.acct;if(a&&a.save&&!confirm('Chơi mới sẽ xóa tiến trình online của tài khoản '+a.user+'. Tiếp tục?'))return;au();tryLandscape();showPick()};
 const accG=()=>{const a=NET.acct;ACCG=a?{k:a.k,user:a.user,srv:NET.want?NET.want.srv:''}:null};
 $('bGo').onclick=()=>{au();TESTM=false;accG();newGame(Object.assign({},look,{name:ACCG?ACCG.user:($('pname').value.trim()||'Bạn').slice(0,14)}));begin()};
