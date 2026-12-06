@@ -1,7 +1,8 @@
 
 /* ---------- character looks (modular) ---------- */
 const LK={
- face:[{id:'Knight',n:'Hiền lành'},{id:'Mage',n:'Lạnh lùng'},{id:'Rogue',n:'Dịu dàng'},{id:'Barbarian',n:'Từng trải'}],
+ face:[{id:'Knight',n:'Hiền lành'},{id:'Mage',n:'Lạnh lùng'},{id:'Rogue',n:'Dịu dàng'},{id:'Barbarian',n:'Từng trải'},{id:'Wide',n:'Ngây thơ'},{id:'Blush',n:'Đáng yêu'},{id:'Freckle',n:'Tàn nhang'},{id:'Mole',n:'Nốt ruồi duyên'},
+  {id:'Sleepy',n:'Mơ màng'},{id:'Worry',n:'Hay lo'},{id:'Grumpy',n:'Cau có'},{id:'Bold',n:'Cương nghị'},{id:'Scar',n:'Vết sẹo'}],
  hair:[{id:'Knight',n:'Ngắn vuốt'},{id:'Mage',n:'Búi sau'},{id:'Rogue',n:'Dài tết'},{id:'Barbarian',n:'Hói hai bên'},{id:'none',n:'Trọc'}],
  beard:[{id:'none',n:'Không'},{id:'Barbarian',n:'Râu quai nón'}],
  outfit:[{id:'Knight',n:'Hiệp sĩ'},{id:'Barbarian',n:'Chiến binh'},{id:'Mage',n:'Pháp sư'},{id:'Rogue',n:'Thợ săn'}],
@@ -10,16 +11,18 @@ const LK={
  top:[{id:'none',n:'Không'},{id:'halo',n:'Hào quang'},{id:'flower',n:'Vòng hoa'},{id:'crown',n:'Vương miện'},{id:'horns',n:'Sừng quỷ'},{id:'cat',n:'Tai mèo'}],
  back:[{id:'none',n:'Không'},{id:'angel',n:'Cánh thiên thần'},{id:'devil',n:'Cánh ác quỷ'},{id:'fairy',n:'Cánh tiên'},{id:'bag',n:'Ba lô'}],
  eyes:[{id:'none',n:'Không'},{id:'glasses',n:'Kính tròn'},{id:'shades',n:'Kính râm'},{id:'patch',n:'Bịt mắt'},{id:'blush',n:'Má hồng'}],
- skin:['#f8dcc2','#eebd98','#d29a70','#a06a44','#7c5236'],
- hairC:['#2a1d16','#5a3520','#9a5a2a','#e0b060','#ece6da','#c8382a','#7a4ad8','#3a8ad8','#ec74b0','#3aa86a'],
+ skin:['#f8dcc2','#f1c9a5','#eebd98','#e0b088','#d29a70','#b98258','#a06a44','#7c5236','#5e3c26','#45291a'],
+ hairC:['#2a1d16','#5a3520','#9a5a2a','#e0b060','#ece6da','#0d0d10','#c0622a','#c9b08a','#f4ecc8','#8a8a90','#c8382a','#7a1a30','#7a4ad8','#b89ae8','#3a8ad8','#1fb5b0','#ec74b0','#3aa86a'],
  outC:[null,'#c8452e','#2f6fbf','#2a9d6f','#8a4fc0','#e0a020','#3a3a42']};
 const LOOKDEF={m:{g:'m',face:'Knight',skin:'#eebd98',hair:'Knight',hairC:'#2a1d16',beard:'none',outfit:'Barbarian',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'},
  f:{g:'f',face:'Rogue',skin:'#f8dcc2',hair:'Rogue',hairC:'#5a3520',beard:'none',outfit:'Rogue',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'}};
 // a new character starts with only this on (male: board shorts and flip-flops; female: bra, briefs and flip-flops)
 const startLook=g=>Object.assign({},LOOKDEF[g],{uni:g=='f'?'swf':'swm',outfit:UNI[g=='f'?'swf':'swm'].o,outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'});
-function randLook(g,r=R,fancy=true){const p=a=>a[r()*a.length|0],L=Object.assign({},LOOKDEF[g]);L.face=g=='f'?p(['Rogue','Rogue','Mage','Knight']):p(['Knight','Mage','Barbarian']);L.skin=p(LK.skin);L.hair=g=='f'?p(['Rogue','Rogue','Mage','Knight']):p(['Knight','Mage','Barbarian','none','Knight']);L.hairC=p(LK.hairC.slice(0,5).concat(r()<.3?LK.hairC:[]));L.beard=g=='m'&&r()<.35?'Barbarian':'none';L.outfit=p(LK.outfit).id;L.outC=r()<.5?null:p(LK.outC);L.hat=r()<.35?p(LK.hat).id:'none';L.cape=r()<.3?p(LK.cape).id:'none';
+function randLook(g,r=R,fancy=true){const p=a=>a[r()*a.length|0],L=Object.assign({},LOOKDEF[g]);L.face=g=='f'?p(['Rogue','Rogue','Mage','Knight','Wide','Blush','Freckle','Mole','Sleepy','Worry']):p(['Knight','Mage','Barbarian','Knight','Freckle','Sleepy','Worry','Grumpy','Bold','Scar']);L.skin=p(LK.skin);L.hair=g=='f'?p(['Rogue','Rogue','Mage','Knight']):p(['Knight','Mage','Barbarian','none','Knight']);L.hairC=p(LK.hairC.slice(0,10).concat(r()<.3?LK.hairC:[]));L.beard=g=='m'&&r()<.35?'Barbarian':'none';L.outfit=p(LK.outfit).id;L.outC=r()<.5?null:p(LK.outC);L.hat=r()<.35?p(LK.hat).id:'none';L.cape=r()<.3?p(LK.cape).id:'none';
  if(fancy){L.top=r()<.2?p(LK.top).id:'none';L.back=r()<.15?p(LK.back).id:'none';L.eyes=r()<.25?p(LK.eyes).id:'none'}return L}
 // textures
+// the skin colour as the swatch shows it: the atlas is written byte for byte, so the colour is taken as stored, not turned linear (that made every skin darker and redder than its swatch)
+const skinC=(s,zom)=>zom?new T.Color('#8fae76'):new T.Color().setStyle(s,T.LinearSRGBColorSpace);
 const TEXC={},HUE={};
 function srcMat(c){let m=null;CHR[c].traverse(o=>{if(o.isMesh&&!m)m=o.material});return m}
 function texCanvas(c){const img=srcMat(c).map.image,cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.drawImage(img,0,0,256,256);return cv}
@@ -27,7 +30,7 @@ function mainHue(c){if(HUE[c]!=null)return HUE[c];const cv=texCanvas(c),d=cv.get
  const uv=body.geometry.attributes.uv;for(let i=0;i<uv.count;i++){const x=Math.min(255,uv.getX(i)*256|0),y=Math.min(255,uv.getY(i)*256|0);if(x<32&&y<64)continue;const k=(y*256+x)*4;col.setRGB(d[k]/255,d[k+1]/255,d[k+2]/255);col.getHSL(hsl);if(hsl.s>.28&&hsl.l>.15&&hsl.l<.85)bins[hsl.h*24|0]++}
  let b=0;for(let i=1;i<24;i++)if(bins[i]>bins[b])b=i;return HUE[c]=(b+.5)/24}
 function mkTex(cv,ref){const t=new T.CanvasTexture(cv);t.flipY=ref.flipY;t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;return t}
-function bodyMat(c,skin,outC,zom){const k=[c,skin,outC,zom].join('|');if(TEXC[k])return TEXC[k];const src=srcMat(c),cv=texCanvas(c),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=new T.Color(zom?'#8fae76':skin),skh={};sk.getHSL(skh);
+function bodyMat(c,skin,outC,zom){const k=[c,skin,outC,zom].join('|');if(TEXC[k])return TEXC[k];const src=srcMat(c),cv=texCanvas(c),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=skinC(skin,zom),skh={};sk.getHSL(skh);
  const mh=outC?mainHue(c):0,th=outC?new T.Color(outC).getHSL({}):null;
  for(let i=0;i<p.length;i+=4){const px=(i>>2)&255,py=(i>>2)>>8;col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);col.getHSL(hsl);
   if(px<32&&py<64){col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*hsl.l),0,1))}
@@ -39,6 +42,39 @@ function hairMat(c,hc){const k='h|'+c+'|'+hc;if(TEXC[k])return TEXC[k];const src
  for(let i=0;i<p.length;i+=4){const px=(i>>2)&255;if(px>=32&&px<64){col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);col.getHSL(hsl);mx=Math.max(mx,hsl.l)}}
  for(let i=0;i<p.length;i+=4){col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);col.getHSL(hsl);const v=clamp(.5+.5*hsl.l/(mx||1),0,1);p[i]=p[i+1]=p[i+2]=v*255}
  g.putImageData(im,0,0);const m=src.clone();m.map=mkTex(cv,src.map);m.color=new T.Color(hc);return TEXC[k]=m}
+/* more faces: a head of the pack with its eyes and brows reshaped, and a mark painted on.
+   eye: [width, height] of the eyes; brow: [tilt (+ frown, - worried), thickness, lift]; mk: a mark on the skin */
+const FACEV={Wide:{b:'Rogue',eye:[1.32,1.36],brow:[-.08,1,.05]},Blush:{b:'Rogue',eye:[1.16,1.2],mk:'blush'},Freckle:{b:'Knight',mk:'freckle'},Mole:{b:'Mage',mk:'mole',eye:[1.06,1.1]},
+ Sleepy:{b:'Mage',eye:[1.05,.42],brow:[-.06,1,-.02]},Worry:{b:'Mage',brow:[-.4,1.15,-.13],eye:[1,.9]},Grumpy:{b:'Knight',eye:[1,.72],brow:[.34,1.15,-.03]},
+ Bold:{b:'Knight',brow:[.1,1.75,0]},Scar:{b:'Knight',mk:'scar',brow:[.16,1.1,0],eye:[1,.85]}};
+const faceB=f=>FACEV[f]?FACEV[f].b:f,FGEO={};
+// in the head's own units: the eyes are the bits textured from the black cell; the brows are their own mesh, a left and a right
+function faceGeo(f){if(FGEO[f])return FGEO[f];const V=FACEV[f],B=V.b,fs=partOf(B,B+'_Face'),bs=partOf(B,B+'_Brows'),out={};
+ const flt=g=>{g=g.clone();const a=g.attributes.position,n=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){n[i*3]=a.getX(i);n[i*3+1]=a.getY(i);n[i*3+2]=a.getZ(i)}g.setAttribute('position',new T.BufferAttribute(n,3));return g};
+ const side=(g,pick,fn)=>{const a=g.attributes.position;for(const s of[-1,1]){const ix=[];let cx=0,cy=0,cz=0;for(let i=0;i<a.count;i++)if(Math.sign(a.getX(i))==s&&pick(i)){ix.push(i);cx+=a.getX(i);cy+=a.getY(i);cz+=a.getZ(i)}
+  if(!ix.length)continue;cx/=ix.length;cy/=ix.length;cz/=ix.length;for(const i of ix){const[x,y,z]=fn(a.getX(i)-cx,a.getY(i)-cy,a.getZ(i)-cz,s);a.setXYZ(i,cx+x,cy+y,cz+z)}}a.needsUpdate=true};
+ const fg=flt(fs.geometry),uv=fg.attributes.uv,isEye=i=>uv.getX(i)>.25&&uv.getX(i)<.375,fa=fg.attributes.position;
+ // where the eyes sit (before reshaping): the marks are placed from them
+ const E=[[0,0,0],[0,0,0]];{const n=[0,0];for(let i=0;i<fa.count;i++)if(isEye(i)){const k=fa.getX(i)<0?0:1;n[k]++;E[k][0]+=fa.getX(i);E[k][1]+=fa.getY(i);E[k][2]+=fa.getZ(i)}for(const k of[0,1])for(const j of[0,1,2])E[k][j]/=n[k]||1}
+ if(V.eye){const[sx,sy]=V.eye,sz=Math.max(sx,sy);side(fg,isEye,(x,y,z)=>[x*sx,y*sy,z*Math.max(1,sz)+(sz-1)*.06])}
+ out.face=fg;
+ if(V.brow&&bs){const[t,th,ly]=V.brow,bg=flt(bs.geometry);side(bg,()=>true,(x,y,z,s)=>{const a=t*s,c=Math.cos(a),n=Math.sin(a);y*=th;return[x*c-y*n,x*n+y*c+ly,z]});out.brows=bg}
+ if(V.mk)out.mk=faceMarks(V.mk,fg,E,fs.geometry.attributes.skinIndex.getX(0));
+ return FGEO[f]=out}
+// the marks: small flat dots laid onto the skin where a ray from the front meets it, in one mesh skinned to the head
+function faceMarks(k,fg,E,bone){const d=Math.abs(E[1][0]-E[0][0]),ey=(E[0][1]+E[1][1])/2,ez=Math.max(E[0][2],E[1][2]),ray=new T.Raycaster(),hm=new T.Mesh(fg),gs=[],R=rng(k.length*977+13);
+ const dot=(x,y,r,sx=1,sy=1,rot=0)=>{ray.set(new T.Vector3(x,y,ez+5),new T.Vector3(0,0,-1));const h=ray.intersectObject(hm)[0];if(!h)return;const n=h.face.normal.clone();
+  const g=new T.CircleGeometry(r,10);g.scale(sx,sy,1);g.rotateZ(rot);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,0,1),n));const p=h.point.addScaledVector(n,d*.012);g.translate(p.x,p.y,p.z);g.deleteAttribute('uv');gs.push(g)};
+ const line=(x0,y0,x1,y1,w)=>{const L=Math.hypot(x1-x0,y1-y0),n=Math.ceil(L/(w*.7)),a=Math.atan2(y1-y0,x1-x0);for(let i=0;i<=n;i++)dot(x0+(x1-x0)*i/n,y0+(y1-y0)*i/n,w,1.6,.6,a)};
+ let col='#8a4e2e',op=1;
+ if(k=='freckle'){col='#9a5a36';for(const s of[0,1]){const cx=E[s][0]*1.05,cy=ey-d*.3;for(let i=0;i<7;i++){const a=R()*6.28,r=Math.sqrt(R())*d*.13;dot(cx+Math.cos(a)*r*1.3,cy+Math.sin(a)*r*.8,d*(.016+R()*.008))}}
+  for(let i=0;i<4;i++)dot((R()-.5)*d*.22,ey-d*.2+(R()-.5)*d*.06,d*.014)}
+ else if(k=='blush'){col='#ff6a86';op=.5;for(const s of[0,1])dot(E[s][0]*1.12,ey-d*.3,d*.15,1.25,.7)}
+ else if(k=='mole'){col='#2e1a12';dot(E[1][0]*1.18,ey-d*.36,d*.032)}
+ else if(k=='scar'){col='#b8584e';const x0=E[0][0],w=d*.022;line(x0+d*.12,ey+d*.42,x0-d*.1,ey-d*.4,w);for(let i=0;i<3;i++){const t=.25+i*.25,cx=x0+d*.12+(-d*.22)*t,cy=ey+d*.42-d*.82*t;line(cx-d*.07,cy-d*.02,cx+d*.07,cy+d*.02,w*.7)}}
+ if(!gs.length)return null;const g=mergeGeometries(gs),n=g.attributes.position.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=bone;sw[i*4]=1}
+ g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
+ g.userData.mat=new T.MeshStandardMaterial({color:col,roughness:.9,transparent:op<1,opacity:op,depthWrite:op>=1,polygonOffset:true,polygonOffsetFactor:-2});return g}
 // accessories (model units, built at rest pose)
 function accMesh(type,L){const g=new T.Group(),S_=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o)),add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m);return m};
  if(type=='halo'){add(new T.TorusGeometry(.36,.045,10,40),S_('#ffd860',{emissive:'#ffc840',emissiveIntensity:1.8,metalness:.3,roughness:.3}),0,2.5,-.05,Math.PI/2);g.userData.bob=1}
@@ -60,12 +96,13 @@ function partOf(c,name){let m=null;CHR[c].traverse(o=>{if(o.name===name)m=o});re
 function buildLook(L,{zombie=false,items=false}={}){
  const base=SU.clone(CHR.Rogue);const rm=[];base.traverse(o=>{if(o.isMesh)rm.push(o)});rm.forEach(o=>o.parent.remove(o));
  base.updateMatrixWorld(true);const bones={};base.traverse(o=>{if(o.isBone)bones[o.name]=o});
- const skin=(c,name,mat)=>{const src=partOf(c,name);if(!src||!src.isSkinnedMesh)return null;const m=new T.SkinnedMesh(src.geometry,mat||src.material);m.name=name;m.position.copy(src.position);m.quaternion.copy(src.quaternion);m.scale.copy(src.scale);(base.getObjectByName(src.parent.name)||base).add(m);m.bind(new T.Skeleton(src.skeleton.bones.map(b=>bones[b.name]),src.skeleton.boneInverses),src.bindMatrix);m.castShadow=true;skinCull(m);return m};
+ const skin=(c,name,mat,geo)=>{const src=partOf(c,name);if(!src||!src.isSkinnedMesh)return null;const m=new T.SkinnedMesh(geo||src.geometry,mat||src.material);m.name=name;m.position.copy(src.position);m.quaternion.copy(src.quaternion);m.scale.copy(src.scale);(base.getObjectByName(src.parent.name)||base).add(m);m.bind(new T.Skeleton(src.skeleton.bones.map(b=>bones[b.name]),src.skeleton.boneInverses),src.bindMatrix);m.castShadow=true;skinCull(m);return m};
  const rigid=(c,name)=>{const src=partOf(c,name);if(!src)return null;const m=src.clone();m.castShadow=true;const par=bones[src.parent.name]||base;par.add(m);return m};
  const o=L.outfit,U=L.uni&&UNI[L.uni],bm=U?null:bodyMat(o,L.skin,L.outC,zombie);
  for(const p of['Body','ArmLeft','ArmRight','LegLeft','LegRight']){if(U)uniUP(o,p);skin(o,o+'_'+p,U?uniMat(L.uni,o,p,L.skin,zombie):bm)}
- skin(L.face,L.face+'_Face',bodyMat(L.face,L.skin,null,zombie));
- const hc=zombie?'#6a6a60':L.hairC;skin(L.face,L.face+'_Brows',hairMat(L.face,hc));
+ const FB=faceB(L.face),FG=FACEV[L.face]?faceGeo(L.face):{};
+ skin(FB,FB+'_Face',bodyMat(FB,L.skin,null,zombie),FG.face);if(FG.mk){const m=skin(FB,FB+'_Face',FG.mk.userData.mat,FG.mk);m.castShadow=false}
+ const hc=zombie?'#6a6a60':L.hairC;skin(FB,FB+'_Brows',hairMat(FB,hc),FG.brows);
  const hideHair=L.uhat||L.hat=='Knight'||L.hat=='Barbarian'||L.hat=='Hood';
  if(L.hair!='none'&&!hideHair)skin(L.hair,L.hair+'_Hair',hairMat(L.hair,hc));
  if(L.beard!='none')skin(L.beard,L.beard+'_Beard',hairMat(L.beard,hc));
@@ -103,12 +140,12 @@ const UNIK=['sol','pol','med','min'],UNI={
   Arm:{'0,1':['#2c3a50'],'1,1':[0,'s'],'5,0':['#2c3a50'],'5,2':['#3a3632']},
   Leg:{'7,1':['#2c3a50'],'0,0':['#2c3a50'],'3,2':['#3a2a1c']}}};
 function uniMat(k,o,part,skin,zom){const P=part.replace(/Left|Right/,''),key=['u',k,o,P,zom?'z':skin].join('|');if(TEXC[key])return TEXC[key];
- const spec=UNI[k][P]||{},src=srcMat(o),cv=texCanvas(o),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=new T.Color(zom?'#8fae76':skin),skh={},tc={},mean={};sk.getHSL(skh);
+ const spec=UNI[k][P]||{},src=srcMat(o),cv=texCanvas(o),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=skinC(skin,zom),skh={},tc={},mean={};sk.getHSL(skh);
  // each new colour keeps the cell's shading: lightness moves around the new colour as it did around the cell's mean
  for(const c in spec){const[cx,cy]=c.split(',').map(Number);let s=0;for(let y=cy*64;y<cy*64+64;y++)for(let x=cx*32;x<cx*32+32;x++){const i=(y*256+x)*4;col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);s+=col.getHSL(hsl).l}
   mean[c]=s/2048;if(spec[c][0])tc[c]=new T.Color(spec[c][0]).getHSL({},T.SRGBColorSpace)}
  for(let i=0;i<p.length;i+=4){const px=(i>>2)&255,py=(i>>2)>>8,c=(px>>5)+','+(py>>6),s=spec[c];col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);col.getHSL(hsl);
-  if(UNI[k].bare){col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*hsl.l),0,1));p[i+3]=254}
+  if(UNI[k].bare){col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.97+.16*(hsl.l-.5)),0,1));p[i+3]=254}// all skin, the shading of the clothes it replaces only faintly kept, so it matches the face
   else if(s?s[1]=='s':px<32&&py<64)col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*hsl.l),0,1));
   else if(s){const t=tc[c];col.setHSL(t.h,t.s*(zom?.85:1),clamp((t.l+(hsl.l-mean[c])*.8)*(zom?.92:1),.03,.96));if(s[1]=='p')p[i+3]=254}
   else if(zom)col.setHSL(hsl.h,hsl.s*.45,hsl.l*.72);

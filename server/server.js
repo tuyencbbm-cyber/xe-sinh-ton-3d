@@ -172,7 +172,7 @@ function partyCmd(me, m) {
 }
 
 /* ---------- sanitizing ---------- */
-const LOOK_KEYS = ['g', 'face', 'skin', 'hair', 'hairC', 'beard', 'outfit', 'outC', 'hat', 'cape', 'top', 'back', 'eyes'];
+const LOOK_KEYS = ['g', 'face', 'skin', 'hair', 'hairC', 'beard', 'outfit', 'outC', 'hat', 'cape', 'top', 'back', 'eyes', 'uni'];
 function cleanLook(l) {
   const o = {};
   if (!l || typeof l !== 'object') return o;
