@@ -115,6 +115,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Sân trường lát gạch, hàng rào sơn vàng có cổng mang tên trường, cột cờ đỏ sao vàng, cây trong bồn tròn, ghế đá, nhà để xe đạp
   - Dãy nhà 2 tầng tường vàng mái ngói đỏ, hành lang có cột phía trước (tầng trên là ban công), dòng chữ "Tiên học lễ, hậu học văn". Mỗi tầng 3 lớp học (bảng đen, bục giảng, bàn ghế học sinh, quạt trần), tầng trệt có phòng hội đồng (tủ hồ sơ, tủ y tế), tầng trên là thư viện. Cầu thang ở sảnh đầu dãy
   - Lục bàn giáo viên, ngăn bàn học sinh, tủ lớp, giá sách, tủ hồ sơ. Vào trường có thể gặp zombie trong lớp học
+- **Zombie tìm đường qua cửa**: zombie không còn đâm vào tường khi bạn trốn trong nhà. Chúng biết từng căn phòng và lối ra vào của nhà dân, cửa hàng, trạm y tế, đồn công an, gara, nhà kho, doanh trại, lều, sân trường (vào bằng cổng), hành lang và từng lớp học (cả tầng 2), sảnh nhà cao tầng: đi vòng quanh nhà, vào đúng cửa, lên xuống cầu thang và vòng qua miệng cầu thang, bồn nước trên sân thượng để đuổi theo bạn. Chòi cầu thang trên sân thượng để trống mặt trước
 - Bản đồ nhỏ hình tròn xoay theo hướng nhìn: thấy địa hình, rừng, ao hồ, đường, phố và từng ngôi nhà, biểu tượng trạm xăng, tạp hóa, trạm y tế, công an, gara, nghĩa địa, zombie, thú, bạn bè, thùng tiếp tế. Mũi tên ở viền chỉ về xe và thùng tiếp tế khi ở xa, chữ B chỉ hướng Bắc, ban đêm bản đồ tối lại. Chạm vào bản đồ nhỏ để mở bản đồ toàn cảnh có tên các khu phố và chú thích
 - Dẫn đường: trên bản đồ lớn, chạm vào một điểm hoặc biểu tượng (trạm xăng, tạp hóa, trạm y tế, công an, gara, khu phố, thùng tiếp tế), hoặc bấm nút nhanh (trạm xăng gần nhất, khu phố gần nhất, về xe...). Đường đi bám theo đường nhựa hiện trên cả hai bản đồ, ô dưới bản đồ nhỏ ghi điểm đến và quãng đường còn lại, ngoài thế giới có cột sáng vàng đánh dấu đích. Đến nơi thì tự tắt
 - La bàn ở giữa phía trên màn hình xoay theo hướng nhìn (B, Đ, N, T và các hướng phụ). Hình thoi vàng chỉ hướng điểm đến kèm quãng đường còn lại, hình thoi xanh chỉ hướng đường đi phía trước (khoảng 45 m), ngoài ra còn chỉ hướng xe và thùng tiếp tế. Điểm đến ở phía sau thì hiện mũi tên ở mép la bàn
@@ -312,7 +313,7 @@ Cấu trúc:
 - `src/p3e.js` — dựng hình cảng biển và căn cứ quân sự
 - `src/p3f.js` — khu hầm mỏ: núi đá vôi, hầm đi vào được, bãi mỏ, mạch quặng, zombie thợ mỏ
 - `src/p3g.js` — dựng hình các địa danh Việt Nam (vị trí, địa hình và va chạm nằm trong `src/p2.js`)
-- `src/p3h.js` — dựng hình nhà nhiều tầng: các tầng trên, cầu thang, sân thượng của nhà cao tầng và toàn bộ trường học (sàn, cầu thang, va chạm theo tầng nằm trong `src/p2.js`: `mfY`, `mfStep`, `mfNav`)
+- `src/p3h.js` — dựng hình nhà nhiều tầng: các tầng trên, cầu thang, sân thượng của nhà cao tầng và toàn bộ trường học (sàn, cầu thang, va chạm theo tầng nằm trong `src/p2.js`: `mfY`, `mfStep`, `mfNav`; bản đồ phòng và cửa cho zombie tìm đường: `ZNAV`, `regNav`)
 - `src/p4.js` — trạm xăng, nhân vật, hoạt ảnh, chiếc xe
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse)
 - `src/p4c.js` — các loại xe nhà di động và đồ độ xe

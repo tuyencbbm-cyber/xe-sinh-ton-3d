@@ -85,12 +85,13 @@ function towerUp(b,bg,rg){const M=b.mf,fh=M.fh,nf=M.nf,hw=b.w/2,hd=b.d/2,sty=b.t
   for(const[a,bb,c,d]of[[-hw,hw,-hd,-hd+.25],[-hw,hw,hd-.25,hd],[-hw,-hw+.25,-hd,hd],[hw-.25,hw,-hd,hd]])K.LB(a,bb,y,y+1.1,c,d,tc);
   if(((nf-1)&1)==0){K.rail('u',1,6.2,3.38,y+.1);K.rail('n',3.4,4.8,1,y+.1)}else K.rail('n',4.8,6.2,6.2,y+.1);
   // the stair head: a little hut over the last flight's landing
-  const hut=((nf-1)&1)==0;if(hut){K.LB(6.2,hw-.25,y+.1,y+2.6,3.2,3.4,tc);K.LB(6.2,hw-.25,y+2.5,y+2.7,3.2,hd-.25,tc)}
+  const hut=((nf-1)&1)==0;if(hut){K.LB(6.2,6.36,y+.1,y+2.2,3.2,3.36,tc);K.LB(hw-.41,hw-.25,y+.1,y+2.2,3.2,3.36,tc);K.LB(6.2,hw-.25,y+2.2,y+2.6,3.2,3.4,tc);K.LB(6.2,hw-.25,y+2.5,y+2.7,3.2,hd-.25,tc)}
   for(const u of[-5,-2.6]){K.LB(u-.7,u+.7,y+.1,y+.9,1.6,3.4,'#6a6e76');const[x,z]=W(u,2.5);K.add(new T.CylinderGeometry(.85,.85,1.6,16).translate(x,y+1.7,z),'#d8dde2')}
   for(const u of[2.8,5])K.LB(u-.8,u+.8,y+.1,y+1,-4.2,-2.8,'#c8ccd0');
   {const[x,z]=W(hw-.8,-hd+.8);K.add(new T.CylinderGeometry(.05,.07,6,6).translate(x,y+3,z),'#8a8e96');for(let i=0;i<3;i++)K.LB(hw-1.4,hw-.2,y+4+i*.7,y+4.05+i*.7,-hd+.75,-hd+.85,'#8a8e96')}
   K.meshes(rg);
-  const P0=b.box(-6.2,-1.4,1.6,3.4),P1=b.box(2,5.8,-4.2,-2.8),P2=b.box(6.2,hw-.25,3.1,3.45);for(const q of hut?[P0,P1,P2]:[P0,P1])objs.push(Object.assign({t:'box',fur:1,h:2,fy:y},q))}
+  const P0=b.box(-6.2,-1.4,1.6,3.4),P1=b.box(2,5.8,-4.2,-2.8);b.obsR=[];   // (the stair hut is open to the roof in front, on two posts)
+  for(const q of[P0,P1]){const o=Object.assign({t:'box',fur:1,h:2,fy:y},q);objs.push(o);b.obsR.push(o)}}
  mfVis(b,null)}
 
 /* ===== the schools: a walled yard with the flag and trees, a two-storey yellow block with a red roof ===== */

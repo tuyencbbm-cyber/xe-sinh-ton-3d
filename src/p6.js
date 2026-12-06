@@ -202,7 +202,8 @@ function update(dt){
   let tx=P.inCar?C.x:SWM.hid?SWM.hx:P.x,tz=P.inCar?C.z:SWM.hid?SWM.hz:P.z,tgt='p';   // a diver deep down is lost: they mill about where it went under
   if(comp&&!P.inCar&&dist(q.x,q.z,comp.x,comp.z)<dist(q.x,q.z,tx,tz)){tx=comp.x;tz=comp.z;tgt='c'}
   const zp=zPeer(q.x,q.z);if(zp&&zp[3]<dist(q.x,q.z,tx,tz)){tx=zp[1];tz=zp[2];tgt='r';q.rp=zp[0]}
-  const tfy=tgt=='p'?P.fy||0:tgt=='r'?Math.max(0,(q.rp.s.y||0)-.6):0,same=Math.abs((q.fy||0)-tfy)<1.2,nv=MFB.length?mfNav(q,tx,tz,tfy):null;
+  const tfy=tgt=='p'?P.fy||0:tgt=='r'?Math.max(0,(q.rp.s.y||0)-.6):0,same=Math.abs((q.fy||0)-tfy)<1.2,nv0=MFB.length?mfNav(q,tx,tz,tfy):null;
+  if(!((q.nvT-=dt)>0)){q.nvT=.1;q.wp=regNav(q,nv0?nv0[0]:tx,nv0?nv0[1]:tz,nv0?q.fy||0:tfy)}const nv=q.wp||nv0;   // (rooms and doors: ten times a second)
   let dx=(nv?nv[0]:tx)-q.x,dz=(nv?nv[1]:tz)-q.z;const d0=Math.hypot(dx,dz)||1;dx/=d0;dz/=d0;const d=same?dist(q.x,q.z,tx,tz):99;
   const sf=inSafe(tx,tz,1.5);if(sf){dx=q.x-SZ.x;dz=q.z-SZ.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}
   for(const f of fires){const fd=dist(q.x,q.z,f.x,f.z);if(fd<9){dx+=(q.x-f.x)/fd*2;dz+=(q.z-f.z)/fd*2}}

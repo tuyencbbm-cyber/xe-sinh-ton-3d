@@ -54,14 +54,75 @@ function mfNav(e,tx,tz,tfy){const fy=e.fy||0,b=mfAt(e.x,e.z,-.3),tb=tfy>.3?mfAt(
  const B=b||tb,M=B.mf,lv=mfLv(B,fy),tl=b===tb?mfLv(B,tfy):0;
  if(!b)return dist(e.x,e.z,B.dout[0],B.dout[1])>1.2?B.dout:B.din;   // outside: to the door, then in
  if(b!==tb&&lv==0&&Math.abs(fy)<.15)return dist(tx,tz,b.x,b.z)<Math.max(b.hx,b.hz)+3?null:dist(e.x,e.z,b.din[0],b.din[1])<1?b.dout:b.din;   // on the ground floor, going out
- if(lv==tl&&Math.abs(fy-tl*M.fh)<.15)return null;
+ const onF=M.st.some(S=>S&&inStrip(S,e.x,e.z));
+ // just up a flight onto a floor (and staying up): step clear of its head first, not back over the stairwell
+ if(onF){e._mfo=-1;e._mfoT=60}
+ if(lv>0&&b===tb&&tl==lv&&!onF&&e._mfo!==lv&&Math.abs(fy-lv*M.fh)<.15){const i=(lv-1)&1,S=M.st[i];
+  if(!(S&&e.x>S.x0-.6&&e.x<S.x1+.6&&e.z>S.z0-.6&&e.z<S.z1+.6)||(e._mfoT=(e._mfoT??60)-1)<0)e._mfo=lv;else{   // (a short while at most: a roof's stair hut may stand there)
+  const s=Math.sign(S.t1-S.t0),to=(i?S.t0:S.t1)+(i?-s:s)*1.2,c=S.ax=='x'?(S.z0+S.z1)/2:(S.x0+S.x1)/2;return S.ax=='x'?[to,c]:[c,to]}}
+ if(lv==tl&&Math.abs(fy-tl*M.fh)<(onF?.03:.15))return null;   // (at the top of a flight: off it first)
  const up=(b===tb?tfy:0)>fy;
  // on a flight already: on to its far end
- for(let i=0;i<2;i++){const S=M.st[i];if(!S||!inStrip(S,e.x,e.z)||Math.abs(fy-lv*M.fh)<.15)continue;const c=S.ax=='x'?(S.z0+S.z1)/2:(S.x0+S.x1)/2,goT=(up!=!!i)?S.t1+Math.sign(S.t1-S.t0)*1.2:S.t0-Math.sign(S.t1-S.t0)*1.2;return S.ax=='x'?[goT,c]:[c,goT]}
+ for(let i=0;i<2;i++){const S=M.st[i];if(!S||!inStrip(S,e.x,e.z)||Math.abs(fy-lv*M.fh)<.03)continue;const c=S.ax=='x'?(S.z0+S.z1)/2:(S.x0+S.x1)/2,goT=(up!=!!i)?S.t1+Math.sign(S.t1-S.t0)*1.2:S.t0-Math.sign(S.t1-S.t0)*1.2;return S.ax=='x'?[goT,c]:[c,goT]}
  // to the foot of the flight up (or the top of the flight down), then onto it
  const k=up?lv:lv-1,i=k&1,S=M.st[i];if(!S)return null;const c=S.ax=='x'?(S.z0+S.z1)/2:(S.x0+S.x1)/2,s=Math.sign(S.t1-S.t0),foot=i?S.t1:S.t0,head=i?S.t0:S.t1,
   from=up?foot-(i?-s:s)*.9:head+(i?-s:s)*.9,to=up?head+(i?-s:s)*1.2:foot-(i?-s:s)*1.2,p=S.ax=='x'?[from,c]:[c,from],q=S.ax=='x'?[to,c]:[c,to];
- return inStrip(S,e.x,e.z)||dist(e.x,e.z,p[0],p[1])<.7?q:p}
+ const al=S.ax=='x'?e.x:e.z,cr=S.ax=='x'?e.z:e.x;   // past the foot (head) already, in line with the flight: on up it
+ return inStrip(S,e.x,e.z)||dist(e.x,e.z,p[0],p[1])<.7||((al-from)*Math.sign(to-from)>-.1&&Math.abs(cr-c)<(S.ax=='x'?S.z1-S.z0:S.x1-S.x0)*.35)?q:p}
+/* rooms and doors, for whoever walks after a target (the zombies): every walled place you can walk into is a region (a house,
+   a shop, a hollow shed, barracks or tent, a schoolyard, a school block's floor, a classroom) with the doors out of it; the
+   space outside all of them is ZNAV.O. Built on first use, once the world is laid out. */
+const ZNAV={R:null,O:{adj:[]},G:new Map(),C:40};
+const navK=(i,j)=>i*4096+j;
+function navAt(x,z,fy){const L=ZNAV.G.get(navK(Math.floor(x/ZNAV.C),Math.floor(z/ZNAV.C)));if(!L)return null;let best=null;
+ for(const r of L)if(!r.obs&&x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1&&Math.abs(fy-r.fy)<1&&(!best||r.area<best.area))best=r;return best}
+function navBuild(){const R=[];ZNAV.R=R;
+ const add=(o,fy,dr)=>{const r={x0:o.x-o.hx,x1:o.x+o.hx,z0:o.z-o.hz,z1:o.z+o.hz,fy,area:o.hx*o.hz,dr,adj:[]};R.push(r);return r};
+ for(const b of blds)add(b,0,[b.mf?[b.din,b.dout]:[b.W(0,-b.d/2+1.1),b.W(0,-b.d/2-1.4)]]);
+ for(const o of SHELLS)if(o.segs&&o.doors&&o.doors.length)add(o,0,o.doors.map(d=>{const ax=d.s[0]=='x',sg=d.s[1]=='+'?1:-1,h=ax?o.hx:o.hz,ins=Math.min(1.1,h*.6),m=(ax?o.z:o.x)+d.o;
+  return ax?[[o.x+sg*(h-ins),m],[o.x+sg*(h+1.4),m]]:[[m,o.z+sg*(h-ins)],[m,o.z+sg*(h+1.4)]]}));
+ for(const sc of SCHOOLS){const W=sc.W;
+  add(sc.lot,0,[[W(sc.LU/2,sc.N0+1.2),W(sc.LU/2,sc.N0-1.4)]]);
+  add(sc,0,[6.5,15.2,23.9,32.6,41.3].map(u=>[W(u,sc.F0+1.2),W(u,sc.F0-1.4)]));   // the open veranda, between its columns
+  for(let fl=0;fl<sc.nf;fl++){if(fl)add(sc,fl*sc.fh,[]);
+   sc.rooms.forEach(([r0,r1],i)=>{const[d0,d1]=sc.doors[i],u=(d0+d1)/2;add(sc.box(r0,r1,sc.CW,sc.F1),fl*sc.fh,[[W(u,sc.CW+1.1),W(u,sc.CW-1.3)]])})}}
+ // the stairs of the multi-floor buildings, on each floor: the hole over the flight arriving and the flight leaving it, to be walked round
+ for(const B of MFB){for(const o of B.obsR||[])R.push({x0:o.x-o.hx,x1:o.x+o.hx,z0:o.z-o.hz,z1:o.z+o.hz,fy:o.fy,area:o.hx*o.hz,obs:1,adj:[]});   // the tanks and the stair hut on a roof
+  const M=B.mf,top=mfTop(B);for(let k=0;k<=top;k++)for(const i of[k>0?(k-1)&1:-1,k<top?k&1:-1]){const S=i<0?null:M.st[i];
+  if(S)R.push({x0:S.x0,x1:S.x1,z0:S.z0,z1:S.z1,fy:k*M.fh,area:(S.x1-S.x0)*(S.z1-S.z0)/4,obs:1,adj:[]})}}
+ for(const r of R)for(let i=Math.floor(r.x0/ZNAV.C);i<=Math.floor(r.x1/ZNAV.C);i++)for(let j=Math.floor(r.z0/ZNAV.C);j<=Math.floor(r.z1/ZNAV.C);j++){const k=navK(i,j);if(!ZNAV.G.has(k))ZNAV.G.set(k,[]);ZNAV.G.get(k).push(r)}
+ for(const r of R)if(r.dr)for(const[a,b]of r.dr){const t=navAt(b[0],b[1],r.fy)||ZNAV.O;r.adj.push({to:t,a,b});t.adj.push({to:r,a:b,b:a})}}
+// the region one should go to next from R0 on the way to R1, or null
+function navNext(R0,R1){const prev=new Map([[R0,null]]),q=[R0];
+ for(let i=0;i<q.length;i++){const n=q[i];if(n===R1){let c=n;while(prev.get(c)!==R0)c=prev.get(c);return c}for(const e of n.adj)if(!prev.has(e.to)){prev.set(e.to,n);q.push(e.to)}}return null}
+const navOff=f=>f>.3&&Math.abs(f-Math.round(f/3.4)*3.4)>.3;   // halfway up a flight: the stairs (mfNav) lead
+// does the segment p-q cross region r's rect grown by m
+function navHit(px,pz,qx,qz,r,m){let t0=0,t1=1;const dx=qx-px,dz=qz-pz;
+ for(const[p,d,lo,hi]of[[px,dx,r.x0-m,r.x1+m],[pz,dz,r.z0-m,r.z1+m]]){if(Math.abs(d)<1e-9){if(p<=lo||p>=hi)return false;continue}
+  let a=(lo-p)/d,b=(hi-p)/d;if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>=t1)return false}return t0}
+const navIn=(r,x,z)=>x>r.x0&&x<r.x1&&z>r.z0&&z<r.z1,navGrow=(r,x,z,m)=>x>r.x0-m&&x<r.x1+m&&z>r.z0-m&&z<r.z1+m;
+// round the walled place in the way between e and w (one at a time: the nearest), by its corners; w itself if none is
+function navRound(e,w,fy,R0){const x0=Math.min(e.x,w[0]),x1=Math.max(e.x,w[0]),z0=Math.min(e.z,w[1]),z1=Math.max(e.z,w[1]),C=ZNAV.C;let X=null,bt=2;
+ for(let i=Math.floor(x0/C);i<=Math.floor(x1/C);i++)for(let j=Math.floor(z0/C);j<=Math.floor(z1/C);j++){const L=ZNAV.G.get(navK(i,j));if(L)for(const r of L){
+  if(r===R0||Math.abs(r.fy-fy)>=1||(R0!==ZNAV.O&&r.area>=R0.area)||navIn(r,e.x,e.z)||navIn(r,w[0],w[1]))continue;
+  if(r.obs&&navGrow(r,e.x,e.z,1.6)&&navGrow(r,w[0],w[1],1.6))continue;const t=navHit(e.x,e.z,w[0],w[1],r,.3);if(t!==false&&t<bt){bt=t;X=r}}}
+ if(!X)return w;const m=1,K=[[X.x0-m,X.z0-m],[X.x1+m,X.z0-m],[X.x1+m,X.z1+m],[X.x0-m,X.z1+m]],vis=(p,q,m=.3)=>navHit(p[0],p[1],q[0],q[1],X,m)===false,E=[e.x,e.z];
+ const inR=c=>R0===ZNAV.O||(c[0]>R0.x0+.4&&c[0]<R0.x1-.4&&c[1]>R0.z0+.4&&c[1]<R0.z1-.4);   // not out through the walls of the room it is in
+ let best=w,bc=1e9;for(let i=0;i<4;i++){const c=K[i],d=dist(e.x,e.z,c[0],c[1]);if(d<.8||!inR(c)||!vis(E,c,.05))continue;
+  let k=vis(c,w)?dist(c[0],c[1],w[0],w[1]):1e9;for(const j of[(i+1)&3,(i+3)&3])if(inR(K[j])&&vis(K[j],w))k=Math.min(k,dist(c[0],c[1],K[j][0],K[j][1])+dist(K[j][0],K[j][1],w[0],w[1]));
+  if(d+k<bc){bc=d+k;best=c}}
+ return best}
+// a waypoint for e on its way to (gx,gz) at height gfy: the door out of its room and through it, round any walled place in the
+// way; null to go straight at it
+function regNav(e,gx,gz,gfy){if(!ZNAV.R)navBuild();const fy=e.fy||0;if(navOff(fy)||navOff(gfy))return null;
+ if(e._nb){if(dist(e.x,e.z,e._nb[0],e._nb[1])<.5||--e._nbT<=0)e._nb=null;else return e._nb}   // through a doorway: all the way
+ const R0=navAt(e.x,e.z,fy)||ZNAV.O,R1=navAt(gx,gz,gfy)||ZNAV.O;let w=null;
+ if(R0===R1)e._nv=null;
+ else{let c=e._nv;if(!c||c.R0!==R0||c.R1!==R1){const nx=navNext(R0,R1);let ed=null,bc=1e9;
+   if(nx)for(const q of R0.adj)if(q.to===nx){const k=dist(e.x,e.z,q.a[0],q.a[1])+dist(q.b[0],q.b[1],gx,gz);if(k<bc){bc=k;ed=q}}c=e._nv={R0,R1,ed}}
+  if(c.ed){const{a,b}=c.ed,vx=b[0]-a[0],vz=b[1]-a[1],L2=vx*vx+vz*vz,wx=e.x-a[0],wz=e.z-a[1],t=(wx*vx+wz*vz)/L2,lat=Math.abs(wx*vz-wz*vx)/Math.sqrt(L2);
+   w=wx*wx+wz*wz<.5||(t>0&&t<1.3&&lat<.6)?b:a;if(w===b){e._nb=b;e._nbT=150}}}
+ const g=w||[gx,gz],r=navRound(e,g,fy,R0);return r===g?w:r}
 /* green zone (safe zone): no fighting, no zombies or wild animals inside */
 const SZ={x:330,z:326,r:65,name:'Vùng Xanh'};
 const inSafe=(x,z,m=0)=>dist(x,z,SZ.x,SZ.z)<SZ.r+m;
