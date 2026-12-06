@@ -142,5 +142,5 @@ function fireShotgun(x,y,z,a){const ns=nearSeen(allT(),x,z,15),near=ns&&ns[1];
  return aa}
 
 /* ---------- per-frame hook ---------- */
-function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updMil(dt);updMV(dt);updFish(dt);updDrop(dt);updTraps(dt)}
+function updExtra(dt,isN){updAnims(dt,isN);updSea(dt);updMil(dt);updRadar(dt);updMV(dt);updFish(dt);updDrop(dt);updTraps(dt)}
 function labelOf(o){if(o.t=='cont')return(o.sunk&&!sunkReach(o)?'Lặn xuống lục ':'Lục ')+CONTN[o.ck];if(o.t=='ore')return o.k=='gold'?'Đào quặng vàng':'Đào quặng sắt';if(o.t=='pond')return o.sea?(S.tools.rod?'Câu cá biển':'Nước biển mặn'):S.tools.rod&&S.water>=70?'Câu cá':'Uống nước';return LABEL[o.t]}

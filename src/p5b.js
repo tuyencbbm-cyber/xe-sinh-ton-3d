@@ -8,7 +8,7 @@ function mkNpcs(){for(const n of npcs)removeChar(n.c);npcs=[];const r=rng(77),pk
  const wc=[];for(const rd of ROADS)if(!rd.ring&&(rd.k=='M'||rd.k=='S'))for(let s=60;s<rd.len-60;s+=30){const[x,z]=roadPt(rd,s);if(x>40&&x<OLD-40&&z>40&&z<OLD-40&&!inRing(x,z,25)&&dist(x,z,SZ.x,SZ.z)>SZ.r+15)wc.push([rd,s])}
  for(let i=0;i<8;i++){const[rd,s]=wc[r()*wc.length|0];r();const side=r()<.5?-1:1,p=s+(r()-.5)*30,look=randLook(['m','f','f','m','m','f','m','f'][i],r,true),c=buildLook(look),lo=Math.max(25,p-45),hi=Math.min(rd.len-25,p+45);
   const n={name:WANN[i],kind:'wand',look,c,rd,off:side*(rd.hw+3.5),lo,hi,p:(lo+hi)/2,dir:1,x:0,z:0,a:0,q:null,emo:4+r()*6};wandPos(n);npcs.push(n)}
- npcs.push({name:'Lão Hắc',kind:'arms',look:Object.assign(randLook('m',r,false),{hat:'none',beard:'Barbarian'}),x:346.9,z:349.2,a:-Math.PI/2,q:null,emo:3},{name:'Anh Phát',kind:'cars',look:randLook('m',r,false),x:331,z:370.2,a:Math.PI,q:null,emo:5});
+ npcs.push({name:'Lão Hắc',kind:'arms',look:Object.assign(randLook('m',r,false),{hat:'none',beard:'Barbarian'}),x:SZARM.x+2.4,z:SZARM.z-1.5,a:-Math.PI/2,q:null,emo:3},{name:'Anh Phát',kind:'cars',look:randLook('m',r,false),x:331,z:370.2,a:Math.PI,q:null,emo:5});
  for(const n of npcs)if(!n.c)n.c=buildLook(n.look);
  npcs.forEach(n=>{if(n.kind=='keep'||n.kind=='wand')newQuest(n)})}
 // a wanderer's spot on the verge: arc length n.p along road n.rd, n.off to the side, facing the way it walks

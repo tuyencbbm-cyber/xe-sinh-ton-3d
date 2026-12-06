@@ -18,7 +18,7 @@ function buildStations(){
   for(const[x,z,ry]of[[-27,-21,0],[24,-21,Math.PI]]){const l=place('streetlight',s.x+x,s.z+z,{s:6,ry,y:0});const b=META.streetlight.box;_v.set(b.max.x*6*.86,b.max.y*6*.93,0).applyAxisAngle(new T.Vector3(0,1,0),ry);glow(s.x+x+_v.x,_v.y,s.z+z+_v.z,4.5);objs.push({t:'post',x:s.x+x,z:s.z+z,r:.3})}
   glow(s.x-10,6.6,s.z-8,7,'#fff3d0');if(!sz)glow(s.x+9,3.6,s.z+2.6,4,'#ffe6b0',false);
   place('bench',s.x+3.5,s.z+1.6,{s:6,ry:Math.PI,y:.1});place('trash_A',s.x+6.5,s.z+1.6,{s:6,y:.1});place('hydrant',s.x-3,s.z+1.5,{s:6,y:.1});
-  place('dumpster',s.x+21,s.z+13,{s:6,ry:-Math.PI/2,y:.1});objs.push({t:'box',x:s.x+21,z:s.z+13,hx:1.2,hz:1.9});
+  {const dx=sz?33:21;place('dumpster',s.x+dx,s.z+13,{s:6,ry:-Math.PI/2,y:.1});objs.push({t:'box',x:s.x+dx,z:s.z+13,hx:1.2,hz:1.9})}   // in the green zone, out behind the arms shop
   place('crate_big',s.x+17,s.z+2.5,{s:7,ry:.4,y:.1});place('barrel',s.x+18.6,s.z+4.2,{s:7,y:.1});place('sack',s.x+16.6,s.z+4.4,{s:7,ry:1,y:.1});objs.push({t:'post',x:s.x+17.6,z:s.z+3.4,r:1.3});
   {const w=mkWreck('car_taxi','#2f8a4c');w.position.set(s.x-3,.1,s.z+12);w.rotation.y=.35;scene.add(w)}objs.push({t:'box',x:s.x-3,z:s.z+12,hx:1.6,hz:2.3});
  }

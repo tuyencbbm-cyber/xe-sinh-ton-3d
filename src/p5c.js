@@ -168,7 +168,7 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b
    landscape and a portrait screen. A moved button stays inside its own group (so its look is unchanged) but is placed
    from that group's bottom edge, and from its right edge (left edge for the left group), which do not move when other
    buttons of the group appear or hide. */
-var CTRL=['bShoot','bAct','bJump','bCar','bMenu','bWC','bRun','bSit','bWpn','bRel','bChat','bNade','bStun','bDet'];
+var CTRL=['bShoot','bAct','bJump','bCar','bMenu','bWC','bRun','bSit','bWpn','bRel','bChat','bNade','bStun','bDet','bMsl'];
 var BLAY={},edSel=null,edDrag=null,editing=false;
 const blKey=()=>'xs4_btn_'+(W>H?'land':'port');
 function applyBtns(){try{BLAY=JSON.parse(store.get(blKey())||'{}')||{}}catch(e){BLAY={}}for(const id of CTRL)placeBtn(id)}

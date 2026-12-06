@@ -25,8 +25,16 @@ const wkCrack=()=>wkTex('crack',(g,w,h)=>{let s=11;const r=()=>(s=(s*16807)%2147
   g.lineWidth=1.5+r()*1.5;g.beginPath();pts.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}
  g.lineWidth=1.2;for(const k of[1,2,4]){g.beginPath();rays.forEach((pts,j)=>{const p=pts[Math.min(k,pts.length-1)];j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.stroke()}
  g.fillStyle='rgba(240,244,248,.9)';g.beginPath();g.arc(cx,cy,7,0,Math.PI*2);g.fill()});
-const wkPlate=()=>wkTex('plate',(g,w,h)=>{g.fillStyle='#ecebe4';g.fillRect(0,0,w,h);g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(3,3,w-6,h-6);g.fillStyle='#161616';
- g.font='800 36px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('29A-417.06',w/2,h/2+2)},256,56);
+const wkPlate=()=>wkTex('plate',g=>{const r=rng(SEED+515);for(let i=0;i<16;i++)vPlateDraw(g,vRandPlate(false,r),i*64,64,false)},256,1024);
+// picks the plate's row from the wreck's position (stable as instances are culled and re-packed)
+function wkPlateMat(){const m=new T.MeshStandardMaterial({map:wkPlate(),roughness:.5});m.customProgramCacheKey=()=>'wkplate';
+ m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <uv_vertex>',`#include <uv_vertex>
+#ifdef USE_INSTANCING
+ vec2 pq=(modelMatrix*instanceMatrix[3]).xz;
+#else
+ vec2 pq=modelMatrix[3].xz;
+#endif
+ vMapUv.y=(vMapUv.y+floor(fract(sin(dot(floor(pq*.5),vec2(12.9898,78.233)))*43758.5453)*16.))/16.;`)};return m}
 const wkDecal=(t,bg,fg,w=512,h=96,fs=54)=>WKX[t+bg]||(WKX[t+bg]=txtTex(t,bg,fg,w,h,fs));
 
 // a worn tyre and rim at (x,z); flat: the tyre is squashed onto the road
@@ -147,7 +155,7 @@ function wkParts(m,heavy=false){const key=m+(heavy?'#':'');if(WKP[key])return WK
    for(let i=0;i<n;i++){const y=p.getY(i),u=clamp((y-y0)/(y1-y0),0,1),e=u*u*(3-2*u);t.copy(d).lerp(w,e);col[i*3]=t.r;col[i*3+1]=t.g;col[i*3+2]=t.b}g.setAttribute('color',new T.BufferAttribute(col,3));out.push({geo:g,mat:heavy?WKM.paintH:WKM.paint})}
   else out.push({geo:g,mat:typeof mt=='string'?WKM[mt]:mt,nc:true})}
  // textured decals keep their uv, so they are built apart from the kit
- const DM={plate:()=>new T.MeshStandardMaterial({map:wkPlate(),roughness:.5}),crack:()=>new T.MeshStandardMaterial({map:wkCrack(),alphaTest:.35,roughness:.25,metalness:.2}),
+ const DM={plate:wkPlateMat,crack:()=>new T.MeshStandardMaterial({map:wkCrack(),alphaTest:.35,roughness:.25,metalness:.2}),
   taxi:()=>new T.MeshStandardMaterial({map:wkDecal('TAXI','#f3f0e2','#1b7a3c',256,64,46),roughness:.3,emissive:'#ffffff',emissiveMap:wkDecal('TAXI','#f3f0e2','#1b7a3c',256,64,46),emissiveIntensity:.15}),
   taxis:()=>new T.MeshStandardMaterial({map:wkDecal('TAXI  ·  1900 1010','#1b7a3c','#ffffff',768,64,40),roughness:.4}),
   police:()=>new T.MeshStandardMaterial({map:wkDecal('CẢNH SÁT GIAO THÔNG','#1d4fa8','#ffffff',1024,80,50),roughness:.4})};

@@ -317,7 +317,7 @@ function minimap(){
  for(const a of anims)if(a.st!='dead'&&inV(a.x,a.z))mmDot(g,...M(a.x,a.z),2.2,'#e8c88a');
  for(const a of seas)if(a.st!='dead'&&inV(a.x,a.z))mmDot(g,...M(a.x,a.z),a.k=='orca'?3.2:2.4,'#4ab0ff');
  for(const n of npcs)if(n.c.g.visible&&inV(n.x,n.z))mmDot(g,...M(n.x,n.z),3,'#ffffff');
- for(const q of allZ())if(q.st!='dead'&&inV(q.x,q.z))mmDot(g,...M(q.x,q.z),q.brute?4.2:3,q.brute?'#b01a10':'#ff4a3a');
+ if(radOn())radarMM(g,M,R,inV);else for(const q of allZ())if(q.st!='dead'&&inV(q.x,q.z))mmDot(g,...M(q.x,q.z),q.brute?4.2:3,q.brute?'#b01a10':'#ff4a3a');
  for(const p of NET.peers.values())if(p.init){const pt=inParty(p.id);if(inV(p.cx,p.cz))mmCar(g,...M(p.cx,p.cz),ang(p.ca),pt?'#7ce88a':'#c8c2b2',5);if(!p.s.in&&p.s.an!='d'&&inV(p.x,p.z))mmDot(g,...M(p.x,p.z),pt?4.5:3.5,pt?'#3ee86a':'#ffd23a')}
  if(comp&&!P.inCar&&inV(comp.x,comp.z))mmDot(g,...M(comp.x,comp.z),3.5,'#6fd68a');
  if(NAV){navDraw(g,M,2.2/1);const[a,b]=M(NAV.x,NAV.z);if(inV(NAV.x,NAV.z))mmIcon(g,'flag',a,b)}

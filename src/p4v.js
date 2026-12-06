@@ -226,11 +226,62 @@ k.box(VM.blk,.82,2.1,.01,0,1.8,-3.652);k.box(ye,.78,2.06,.012,0,1.8,-3.655,.01);
   wheels:[{x:1.0,z:fz,sp:{r:R,w:.28,st:'steel'}},{x:-1.0,z:fz,sp:{r:R,w:.28,st:'steel'}},{x:.9,z:rz,sp:{r:R,w:.26,st:'steel',dual:1}},{x:-.9,z:rz,sp:{r:R,w:.26,st:'steel',dual:1}}],
   plates:[[0,.72,3.765,0],[0,.98,-3.668,Math.PI]],signs:[['NHÀ DI ĐỘNG','#1b1f26','#ffcf4a',0,2.79,2.635,1.1,.2,0],['XE BUÝT NHÀ DI ĐỘNG',V.c1,'#1b1f26',1.233,1.515,-.5,2.6,.24,Math.PI/2],['XE BUÝT NHÀ DI ĐỘNG',V.c1,'#1b1f26',-1.233,1.515,-.5,2.6,.24,-Math.PI/2]]});return A};
 
+// Xe Quân Sự Rada: an armoured 4x4 (MRAP type) in camouflage: armoured hull, slab-sided cabin, radar mast, roof gun ring and rocket pods
+VB.mil=(k,V)=>{const ol=paintM(V.c1),dg=paintM(V.c2),tn=paintM(V.c3),A={win:[]};const R=.6,fz=2.05,rz=-1.85,a=Math.asin((.9-R)/.74);
+ k.side(ol,[[-3.1,.9],...archB(rz,R,.74,.9),...archB(fz,R,.74,.9),[3.12,.9],[3.22,1.05],[3.22,1.62],[3.08,1.74],[1.78,1.88],[1.32,2.66],[1.18,2.74],[-2.98,2.74],[-3.1,2.62]],2.44,0,.06);
+ // armoured windscreen in two panes
+ k.seg('GL',1.8,1.92,1.34,2.62,0,2.0,.03,.012);k.seg(VM.blk,1.8,1.92,1.34,2.62,0,.08,.035,.025);for(const s of[-1,1])k.seg(VM.blk,1.8,1.92,1.34,2.62,s*1.02,.07,.035,.025);
+ // camouflage patches on the sides and roof
+ const CM=[[-2.4,2.25,1.1,.38,dg],[-1.5,1.62,1.3,.3,tn],[-.15,1.7,.9,.26,dg],[.65,1.3,1.2,.36,dg],[-.6,1.13,.7,.2,tn],[2.55,1.48,.9,.16,tn],[-2.75,1.42,.5,.3,tn],[1.15,1.72,.5,.22,tn]];
+ for(const s of[-1,1])for(const[z,y,l,h,m]of CM)k.box(m,.012,h,l,s*1.226,y,z*(s>0?1:.96)+(s>0?0:.08),Math.min(h,l)*.45);
+ for(const[x,z,w,l,m]of[[-.55,-2.4,.9,.8,dg],[.6,-.2,.7,1.1,tn],[-.4,.7,.8,.5,dg]])k.box(m,w,.012,l,x,2.746,z,Math.min(w,l)*.45);
+ for(const s of[-1,1]){
+  // doors, armoured windows, handles, mirrors
+  vSeams(k,s,1.22,.2,1.28,1.0,2.62);vSeams(k,s,1.22,-1.28,.12,1.0,2.62);
+  vWin(k,A,s,1.22,.38,1.08,1.98,2.45,{fr:.07,r:.04});vWin(k,A,s,1.22,-1.06,-.36,1.98,2.45,{fr:.07,r:.04});vWin(k,A,s,1.22,-2.7,-2.05,2.14,2.42,{fr:.05,r:.03});
+  for(const z of[.42,-1.02])k.box(VM.chr,.03,.04,.16,s*1.24,1.82,z);
+  k.box(VM.blk,.22,.03,.03,s*1.32,2.2,1.55);k.box(VM.blk,.06,.24,.15,s*1.45,2.2,1.55,.02);
+  // fender flares and wheel-well liners, side step, stowage box
+  for(const c of[fz,rz])k.ring(VM.blk,c,R,.74,.84,a,Math.PI-a,.22,s*1.13);
+  k.box(VM.blk,.22,.05,2.2,s*1.28,.98,.08,.01);for(const z of[-.8,.95])k.box(VM.blk,.08,.18,.06,s*1.2,1.05,z);
+  k.box(dg,.16,.5,1.0,s*1.3,1.35,-2.6,.03);for(const z of[-2.95,-2.25])k.box(VM.blk,.17,.04,.06,s*1.3,1.5,z);
+  // front: lamps behind guards; rear: lamps
+  k.box(VM.blk,.34,.26,.04,s*.92,1.42,3.23,.03);k.box('head',.26,.18,.03,s*.92,1.42,3.245,.03);for(const o of[-.08,.08])k.box(VM.blk,.03,.26,.03,s*.92+o,1.42,3.28);
+  k.box(VM.amb,.12,.08,.03,s*.62,1.2,3.235,.01);
+  k.box('tail',.16,.12,.03,s*1.0,1.3,-3.115,.01);k.box(VM.amb,.16,.08,.03,s*1.0,1.17,-3.115,.01);
+  // whip antennas at the rear corners
+  k.cyl(VM.blk,.05,.06,.12,s*1.02,2.8,-2.9,'y',8);k.cyl(VM.blk,.01,.016,2.4,s*1.02,4.06,-2.9,'y',5)}
+ // grille, bumpers, winch, tow hooks
+ k.box(VM.blk,1.3,.5,.03,0,1.32,3.225);for(let i=0;i<6;i++)k.box(VM.tex,.05,.44,.02,-.5+i*.2,1.32,3.24);
+ k.box(VM.blk,2.5,.32,.3,0,.98,3.32,.04);k.cyl(VM.stl,.09,.09,.5,0,.98,3.43,'x',12);for(const s of[-1,1])k.box(paintM('#b8321e'),.06,.14,.12,s*1.05,.98,3.5,.02);
+ k.box(VM.blk,2.4,.26,.24,0,.92,-3.2,.03);k.box(VM.blk,.92,1.5,.01,0,1.85,-3.105);k.box(ol,.88,1.46,.012,0,1.85,-3.108,.01);k.box(VM.chr,.04,.16,.04,.36,1.7,-3.125);
+ for(const x of[-.7,.7])k.box(VM.blk,.06,.06,.08,x,.98,3.5);
+ // hood: vents and lifting eyes
+ for(let i=0;i<5;i++)k.seg(VM.tex,3.0-i*.12,1.75+i*.013,2.94-i*.12,1.755+i*.013,0,1.1,.02,.01);
+ // chassis, axles and differentials under the hull
+ for(const s of[-1,1])k.box(VM.und,.16,.24,6.0,s*.55,.78,0);for(const z of[fz,rz]){k.cyl(VM.und,.11,.11,1.85,0,R,z,'x',10);k.box(VM.und,.45,.4,.42,0,R,z,.15)}
+ k.cyl(VM.und,.05,.05,3.6,0,.66,.1,'z',8);vLiner(k,fz,R,.74,2.1);vLiner(k,rz,R,.74,2.1);
+ // roof: rails, gun ring, radar base and mast, the rocket pods
+ for(const s of[-1,1])k.box(VM.blk,.05,.06,4.1,s*1.1,2.79,-.95);k.cyl(VM.blk,.44,.44,.06,0,2.77,.45,'y',18);
+ k.cyl(VM.blk,.22,.26,.14,0,2.82,-2.35,'y',12);k.cyl(VM.stl,.05,.05,.66,0,3.2,-2.35,'y',8);
+ const pods=[];for(const s of[-1,1]){const px=s*.78;k.box(VM.blk,.3,.12,.7,px,2.83,-.75,.02);k.box(dg,.56,.46,1.3,px,3.12,-.75,.05);k.box(VM.blk,.58,.06,.06,px,3.12,-1.15);
+  for(const dx of[-.13,.13])for(const dy of[-.11,.11]){k.cyl(VM.blk,.095,.095,.03,px+dx,3.12+dy,-.095,'z',12);k.cyl(paintM('#c8402e'),.04,.07,.05,px+dx,3.12+dy,-.11,'z',10);pods.push([px+dx,3.12+dy,0])}}
+ Object.assign(A,{wr:R,hw:1.22,roof:2.76,mg:[0,2.78,.45],solar:[2.78,-1.6,.9],led:[2.76,1.1,1.6],ram:{z:3.36,w:2.5,y:.82},stk:[[1.26,-2.95,1.2,3.05],[-1.26,-2.95,1.2,3.05]],tanks:[[1.06,.62,.1,1.2],[-1.06,.62,.1,1.2]],
+  arm:[[1.22,-1.3,1.3,1.0,1.85]],spot:[2.9,1.3],pods,radar:[0,3.53,-2.35],
+  wheels:[{x:.98,z:fz,sp:{r:R,w:.42,st:'bead',tr:.05,nb:16}},{x:-.98,z:fz,sp:{r:R,w:.42,st:'bead',tr:.05,nb:16}},{x:.98,z:rz,sp:{r:R,w:.42,st:'bead',tr:.05,nb:16}},{x:-.98,z:rz,sp:{r:R,w:.42,st:'bead',tr:.05,nb:16}}],
+  spare:{x:0,y:1.85,z:-3.36,sp:{r:R,w:.42,st:'bead',tr:.05,nb:16}},plates:[[-.75,.98,3.476,0],[.66,.92,-3.326,Math.PI]]});return A};
+
 /* ---------- number plates and painted signs ---------- */
+// a random plate: civil cars in the province-letter-number style, army ones red with white letters
+const PLP=[11,12,14,15,17,18,19,20,21,22,23,24,25,26,27,28,29,30,34,35,36,37,38,43,47,48,49,50,51,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,81,82,83,84,85,86,88,89,90,92,93,94,95,97,98,99];
+function vRandPlate(mil,r=Math.random){const d=n=>String(r()*10**n|0).padStart(n,'0');
+ if(mil)return['KA','KB','KC','KD','QA','QB','QK','TC','TH','BB','BC','HB'][r()*12|0]+'-'+d(2)+'-'+d(2);
+ return PLP[r()*PLP.length|0]+'ABCDEFGHKLMNPSTVX'[r()*17|0]+'-'+d(3)+'.'+d(2)}
+function vPlateDraw(g,t,y,h,mil){g.fillStyle=mil?'#b8221c':'#f4f4f0';g.fillRect(0,y,256,h);g.strokeStyle=mil?'#f4f4f0':'#111';g.lineWidth=4;g.strokeRect(3,y+3,250,h-6);
+ g.fillStyle=mil?'#ffffff':'#111';g.font='800 '+(mil?38:36)+'px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(t,128,y+h/2+2,236)}
 const VTX={};
-function vPlateTex(){if(VTX.plate)return VTX.plate;const c=document.createElement('canvas');c.width=256;c.height=56;const g=c.getContext('2d');
- g.fillStyle='#f4f4f0';g.fillRect(0,0,256,56);g.strokeStyle='#111';g.lineWidth=4;g.strokeRect(3,3,250,50);g.fillStyle='#111';g.font='800 36px "Be Vietnam Pro",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('51K-368.12',128,30);
- const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return VTX.plate=t}
+function vPlateTex(t,mil){const key='pl'+t;if(VTX[key])return VTX[key];const c=document.createElement('canvas');c.width=256;c.height=56;vPlateDraw(c.getContext('2d'),t,0,56,mil);
+ const x=new T.CanvasTexture(c);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;return VTX[key]=x}
 const vSignTex=(t,bg,fg)=>VTX[t+bg]||(VTX[t+bg]=txtTex(t,bg,fg,512,64,34));
 
 /* ---------- bolt-on mods, placed from each body's anchor points ---------- */
@@ -253,7 +304,7 @@ function vModParts(cp,A,M){const T2=Math.PI/2;
  grp('xtank',k=>{for(const[x,y,z,l]of A.tanks){k.cyl(VM.tank,.2,.2,l,x,y,z,'z',14);for(const o of[-.35,.35])k.cyl(VM.blk,.21,.21,.04,x,y,z+o*l,'z',14);k.cyl(VM.alu,.05,.05,.06,x,y+.2,z+l*.3,'y',8)}})}
 
 /* ---------- assemble a van ---------- */
-const VBC={};
+const VBC={},RADARS=[];   // RADARS: [dish group, van root] of every military vehicle's radar (turned in p6r.js)
 function mkVanModel(type,{own=true}={}){
  if(!VB[type])type='van';const V=VT[type],root=new T.Group(),body=new T.Group();root.add(body);const cp=new T.Group();body.add(cp);
  if(!VBC[type]){const k=vkit(),A=VB[type](k,V);VBC[type]={geos:k.geos(),A}}
@@ -266,7 +317,9 @@ function mkVanModel(type,{own=true}={}){
  for(const{g,m}of geos){const me=new T.Mesh(g,typeof m=='string'?IM[m]:m);me.castShadow=true;me.receiveShadow=true;cp.add(me)}
  const wheels=A.wheels.map(w=>{const p=new T.Group();p.rotation.order='YXZ';p.position.set(w.x,A.wr,w.z);const m=vWheel(w.sp);if(w.x<0)m.rotation.y=Math.PI;p.add(m);cp.add(p);return p});
  if(A.spare){const s=vWheel(A.spare.sp);s.position.set(A.spare.x,A.spare.y,A.spare.z);s.rotation.y=Math.PI/2;cp.add(s)}
- const pm=new T.MeshStandardMaterial({map:vPlateTex(),roughness:.4});for(const[x,y,z,ry]of A.plates){const p=new T.Mesh(new T.PlaneGeometry(.52,.115),pm);p.position.set(x,y,z);p.rotation.y=ry;cp.add(p)}
+ // its plate: your own vans keep theirs in the save, the others get a new one
+ const pt=own&&S?(S.plates||(S.plates={}))[type]||(S.plates[type]=vRandPlate(!!V.mil)):vRandPlate(!!V.mil);
+ const pm=new T.MeshStandardMaterial({map:vPlateTex(pt,!!V.mil),roughness:.4});for(const[x,y,z,ry]of A.plates){const p=new T.Mesh(new T.PlaneGeometry(.52,.115),pm);p.position.set(x,y,z);p.rotation.y=ry;cp.add(p)}
  for(const[t,bg,fg,x,y,z,w,h,ry]of A.signs||[]){const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:vSignTex(t,bg,fg)}));p.position.set(x,y,z);p.rotation.y=ry;cp.add(p)}
  // furniture shown on the outside: solar panels, side armour, LED light bar
  const solar=new T.Group();cp.add(solar);{const k=vkit(),[y,z,w]=A.solar,pw=(w-.06)/2;for(const s of[-1,1]){const x=s*(pw/2+.03);k.box(VM.alu,pw,.04,1.0,x,y+.06,z,.01);k.box(VM.cell,pw-.04,.02,.96,x,y+.085,z);
@@ -276,7 +329,13 @@ function mkVanModel(type,{own=true}={}){
   const r=A.ram;k.box(VM.arm,r.w*.92,.34,.07,0,r.y+.3,r.z+.03,.03);for(const{g,m}of k.geos()){const me=new T.Mesh(g,m);me.castShadow=true;armor.add(me)}}
  const led=new T.Group();cp.add(led);{const[y,z,w]=A.led;const hs=new T.Mesh(new RoundedBoxGeometry(w+.06,.16,.14,2,.03),VM.blk);hs.position.set(0,y+.1,z-.02);const lm=new T.Mesh(new RoundedBoxGeometry(w,.11,.04,2,.015),LED);lm.position.set(0,y+.1,z+.05);led.add(hs,lm)}
  const M={};vModParts(cp,A,M);
- const v={type,root,body,wheels,wr:A.wr,solar,armor,led,LED,GL,head,tail,M,spin:0};
+ const v={type,root,body,wheels,wr:A.wr,solar,armor,led,LED,GL,head,tail,M,spin:0,plate:pt};
+ // the military vehicle: a turning radar dish (RADARS, p6r.js) and the rocket pods' muzzles
+ if(A.radar){const g=new T.Group();g.position.set(...A.radar);cp.add(g);const sm=STD('#c4cabd',{roughness:.5,metalness:.3}),dk=STD('#2a2e2a');
+  const dish=new T.Mesh(new T.SphereGeometry(.46,18,8,0,Math.PI*2,0,.62).rotateX(-Math.PI/2).translate(0,.1,.44),new T.MeshStandardMaterial({color:'#c4cabd',roughness:.5,metalness:.3,side:T.DoubleSide}));dish.castShadow=true;
+  const arm=new T.Mesh(new T.BoxGeometry(.08,.08,.5).translate(0,.1,.12),dk),hub=new T.Mesh(new T.CylinderGeometry(.09,.11,.2,10),dk),feed=new T.Mesh(new T.CylinderGeometry(.02,.02,.42,6).rotateX(Math.PI/2).translate(0,.1,.32),dk);
+  const tip=new T.Mesh(new T.SphereGeometry(.045,8,6),new T.MeshBasicMaterial({color:'#ff3a2a'}));tip.position.set(0,.24,0);g.add(dish,arm,hub,feed,tip);v.radar=g;RADARS.push([g,root])}
+ if(A.pods)v.pods=A.pods;
  if(own){const spot=new T.SpotLight('#fff1cc',0,45,.5,.45,1.1);spot.position.set(0,A.spot[0],A.spot[1]);spot.target.position.set(0,0,24);root.add(spot,spot.target);
   const marker=new T.Mesh(new T.ConeGeometry(.45,1,8),new T.MeshBasicMaterial({color:'#ff7a1a'}));marker.rotation.x=Math.PI;marker.position.y=4.6;root.add(marker);v.spot=spot;v.marker=marker}
  return v}
