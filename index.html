@@ -151,6 +151,10 @@ body.menu #msg{z-index:30;top:auto;bottom:14px}
 #dlg p{margin:0 0 10px;font-size:15px}
 #dlg .opts{display:grid;gap:6px}
 #dlg .opts .btn{text-align:left;white-space:normal}
+#dlg .frw{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:min(52vh,420px);overflow-y:auto}
+#dlg .frw p{margin:0 0 6px;font-size:13px;color:#9fb0c0;position:sticky;top:0;background:#161b22}
+#dlg .fr{display:flex;align-items:center;gap:4px;margin-bottom:4px;font-size:13px}#dlg .fr span{flex:1;min-width:0}#dlg .fr .btn{padding:5px 7px;font-size:12px;min-height:0}
+@media(max-width:520px){#dlg .frw{grid-template-columns:1fr}}
 
 
 .ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:linear-gradient(#1b1630 0%,#5a2a4a 38%,#e0662e 64%,#f2a641 74%,#2c2a24 74.2%,#1a1916 100%);overflow:auto}

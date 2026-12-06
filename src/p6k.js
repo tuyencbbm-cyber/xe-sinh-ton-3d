@@ -27,12 +27,20 @@ function buildHomes(){const LW=(u,v)=>[u,v];
   // inside: the bedroom's partition, the bed, the wardrobe; the living room's sofa, the altar shelf, the TV; the kitchen and its table
   K.wall('n',-8,-4.4,1.1,1.3,0,FH,[],INW);K.wall('u',1.1,5,-4.5,-4.3,0,FH,[[1.4,2.4,0,2.2,0]],INW);
   LB(2.95,4.85,0,.35,-7.75,-5.6,WOOD);LB(3,4.8,.35,.55,-7.7,-5.65,'#f4f0e8');LB(3,4.8,.55,.6,-6.9,-5.65,'#c84a5a');LB(3.2,3.85,.55,.7,-7.65,-7.25,'#ffffff');LB(3.95,4.6,.55,.7,-7.65,-7.25,'#ffffff');LB(2.95,4.85,0,1,-7.75,-7.68,'#6a4028');
-  LB(1.3,1.9,0,2,-7.75,-6.3,'#9a6a3a');LB(1.88,1.92,.9,1.2,-7.1,-7.05,'#d8c070');LB(1.88,1.92,.9,1.2,-6.9,-6.85,'#d8c070');
+  LB(4.15,4.75,0,2,-5.5,-4.5,'#9a6a3a');LB(4.11,4.15,.9,1.2,-5.05,-5.01,'#d8c070');LB(4.11,4.15,.9,1.2,-4.99,-4.95,'#d8c070');
+  // the bathroom in the bedroom's back-left corner: tiled, a toilet, a basin under a mirror, a shower, a bucket and a towel
+  K.wall('u',2.35,2.95,-6,-5.85,0,FH,[],INW);K.wall('n',-7.75,-6,2.8,2.95,0,FH,[],INW);LB(1.3,2.35,2.2,FH,-6,-5.85,INW);
+  {const TL='#cfe3e8',TF='#9fb4bc';LB(1.3,2.8,.08,.1,-7.75,-6,TF);LB(1.3,2.8,.1,1.5,-7.75,-7.72,TL);LB(1.3,1.33,.1,1.5,-7.75,-6,TL);LB(2.77,2.8,.1,1.5,-7.75,-6,TL);
+   LB(1.45,1.95,.1,.95,-7.72,-7.5,'#f4f4f4');LB(1.55,1.85,.1,.42,-7.5,-7.05,'#eeeeee');LB(1.5,1.9,.42,.47,-7.5,-6.95,'#ffffff');LB(1.62,1.68,.95,1,-7.65,-7.57,'#b8c0c8');
+   LB(2.25,2.75,.82,.9,-7.72,-7.32,'#ffffff');LB(2.44,2.56,.1,.82,-7.7,-7.5,'#e8eaec');LB(2.46,2.54,.9,1.02,-7.7,-7.62,'#a8b0b8');LB(2.28,2.72,1.2,1.75,-7.72,-7.7,'#bcd6e0');
+   LB(2.72,2.76,.9,2.1,-6.42,-6.38,'#a8b0b8');LB(2.5,2.76,2.06,2.1,-6.52,-6.28,'#b8c0c8');LB(2.48,2.58,.1,.11,-6.45,-6.35,'#555');
+   K.add(new T.CylinderGeometry(.18,.15,.34,10).translate(2.35,.27,-6.6),'#3a7ad8');LB(1.3,1.34,1.1,1.6,-6.85,-6.35,'#e85a7a')}
   LB(-2.6,-.2,0,.45,-7.75,-7,'#5a7a9a');LB(-2.6,-.2,.45,.95,-7.75,-7.5,'#4a6a8a');LB(-2.6,-2.35,.45,.7,-7.75,-7,'#4a6a8a');LB(-.45,-.2,.45,.7,-7.75,-7,'#4a6a8a');
   LB(-2.1,-.7,.4,.45,-5.9,-5.1,WOOD);for(const[a,b]of[[-2,-5.8],[-.8,-5.8],[-2,-5.2],[-.8,-5.2]])LB(a-.03,a+.03,0,.4,b-.03,b+.03,'#5a3a22');
   LB(-1.8,-1,1.6,1.66,-7.75,-7.45,'#8a2a1a');LB(-1.6,-1.2,1.66,1.9,-7.7,-7.6,'#c83a2a');LB(-1.45,-1.35,1.66,1.78,-7.55,-7.48,'#d8b040');
   LB(-2.2,-.6,0,.5,-1.65,-1.3,WOOD);LB(-2,-.8,.55,1.2,-1.5,-1.44,'#15171a');
-  LB(4.25,4.75,0,.9,-4.25,-1.3,'#d8d0c0');LB(4.2,4.75,.9,.95,-4.3,-1.25,'#5a5e64');LB(4.3,4.7,.95,.97,-3.9,-3.4,'#222');LB(4.3,4.7,.95,.97,-3.2,-2.7,'#222');
+  LB(4.25,4.75,0,.9,-3.55,-1.3,'#d8d0c0');LB(4.2,4.75,.9,.95,-3.58,-1.25,'#5a5e64');LB(4.3,4.7,.95,.97,-3.3,-2.85,'#222');LB(4.3,4.7,.95,.97,-2.6,-2.15,'#222');
+  LB(4.1,4.75,.08,1.85,-4.28,-3.62,'#eef2f4');LB(4.08,4.1,1.24,1.27,-4.26,-3.64,'#b8bec4');LB(4.04,4.08,.85,1.15,-3.76,-3.72,'#8a9096');LB(4.04,4.08,1.35,1.6,-3.76,-3.72,'#8a9096');
   LB(2.2,3.4,.72,.77,-3.3,-2.3,'#a8784a');for(const[a,b]of[[2.3,-3.2],[3.3,-3.2],[2.3,-2.4],[3.3,-2.4]])LB(a-.03,a+.03,0,.72,b-.03,b+.03,'#6a4a2a');
   for(const[a,b]of[[1.85,-2.8],[3.75,-2.8]])LB(a-.18,a+.18,0,.45,b-.18,b+.18,'#7a5232');
   // the stairs up to the hatch, their railing on the open side
@@ -80,7 +88,7 @@ function homePush(e,m=.45){const H=homeAt(e.x,e.z,m);if(!H)return;const dx=e.x-H
  if(px<pz)e.x=H.x+Math.sign(dx||1)*(H.lhx+m);else e.z=H.z+Math.sign(dz||1)*(H.lhz+m)}
 const homeName=H=>HOMEN[H.id]||'Nhà riêng';
 function homeLabel(o){const H=o.home,own=homeOwn(H);
- if(o.t=='hgate')return own?'Nhà của bạn':'Mua nhà $500.000';if(o.t=='hbed')return own?'Ngủ':'Giường';return own?'Dùng súng máy':'Súng máy'}
+ if(o.t=='hgate')return own?'Nhà của bạn':'Mua nhà $500.000';if(o.t=='hbed')return own?'Ngủ':'Giường';if(o.t=='hfridge')return own?'Mở tủ lạnh':'Tủ lạnh';return own?'Dùng súng máy':'Súng máy'}
 function homeAct(o){const H=o.home,own=homeOwn(H);
  if(o.t=='hgate'){
   if(own){msg(homeName(H)+' là nhà của bạn: cổng tự mở khi bạn tới gần (đi bộ hoặc lái xe). Cầu thang trong nhà dẫn lên mái có súng máy');return}
@@ -90,7 +98,23 @@ function homeAct(o){const H=o.home,own=homeOwn(H);
   msg('Đã mua '+homeName(H)+'! Cổng mở cho bạn, súng máy trên mái được tặng 300 viên đạn');snd(.3,.3,700);snd(.5,.25,1100);save();return}
  if(!own){msg('Nhà này chưa phải của bạn: mua ở cổng, giá $500.000');return}
  if(o.t=='hbed'){homeSleep(H);return}
+ if(o.t=='hfridge'){fridgeOpen(H);return}
  homeMan(H)}
+// the fridge: each house keeps its own store (S.hstore[id]); open it to put things in from your bag or take them out
+let fridgeH=null;
+const fridgeOf=H=>{S.hstore=S.hstore||{};return S.hstore[H.id]=S.hstore[H.id]||{}};
+function fridgeOpen(H){fridgeH=H;paused=true;inp.shoot=inp.act=0;fridgeDraw()}
+function fridgeDraw(){const H=fridgeH;if(!H)return;const F=fridgeOf(H),nm=k=>(ICO[k]||'📦')+' '+((ITEMS[k]&&ITEMS[k].n)||k),
+  row=(k,n,w)=>`<div class="fr"><span>${nm(k)} <b>${n}</b></span><button class="btn" data-f="${w}:${k}:1">${w=='put'?'Cất':'Lấy'} 1</button><button class="btn" data-f="${w}:${k}:a">${w=='put'?'Cất':'Lấy'} hết</button></div>`,
+  bag=Object.keys(S.inv).filter(k=>S.inv[k]>0&&ITEMS[k]),box=Object.keys(F).filter(k=>F[k]>0);
+ $('dlg').innerHTML=`<h4>🧊 Tủ lạnh · ${homeName(H)}</h4><div class="frw"><div><p>Trong tủ</p>${box.map(k=>row(k,F[k],'get')).join('')||'<i>Tủ trống</i>'}</div><div><p>Túi đồ của bạn</p>${bag.map(k=>row(k,S.inv[k],'put')).join('')||'<i>Túi trống</i>'}</div></div>`
+  +`<div class="opts" style="margin-top:8px">${box.length?'<button class="btn" data-f="getall">Lấy hết mọi thứ ra</button>':''}<button class="btn" data-f="bye" style="background:#3a4452">Đóng tủ</button></div>`;
+ $('dlg').classList.remove('hide')}
+$('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||!fridgeH)return;const d=b.dataset.f,F=fridgeOf(fridgeH);
+ if(d=='bye'){closeDlg();return}
+ if(d=='getall'){for(const k in F){if(F[k]>0)add(k,F[k]);delete F[k]}}
+ else{const[w,k,q]=d.split(':'),from=w=='put'?S.inv:F,to=w=='put'?F:S.inv,n=Math.min(from[k]||0,q=='a'?1e9:1);if(n>0){from[k]-=n;to[k]=(to[k]||0)+n;if(!(from[k]>0)){if(from===F)delete F[k];else from[k]=0}}}
+ snd(.06,.08,500);save();fridgeDraw()});
 function homeSleep(H){
  if(allZ().some(q=>q.st!='dead'&&homeAt(q.x,q.z,1)===H)){msg('Không ngủ được, có zombie trong sân!');return}
  if(NET.on)msg('Chơi trực tuyến: thời gian là chung nên giấc ngủ chỉ hồi sức, không tua nhanh');else if(S.time>=17){S.day++;S.time=6.5}else if(S.time<6)S.time=6.5;else S.time+=3;

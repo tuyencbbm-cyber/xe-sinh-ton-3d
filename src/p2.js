@@ -403,8 +403,10 @@ function rawH(x,z,walk=true){
   // the bedroom's partition (a doorway at u 1.4..2.4), furniture that stops you, the bed you can sleep in
   const fb=(u0,u1,v0,v1,h=1)=>objs.push(Object.assign({t:'box',fur:1,h},box(u0,u1,v0,v1)));
   fb(1.1,1.3,-8,-4.4,FH);fb(1.1,1.4,-4.5,-4.3,FH);fb(2.4,5,-4.5,-4.3,FH);
-  fb(2.95,4.85,-7.85,-5.6,.6);fb(1.3,1.9,-7.85,-6.3,2);fb(-2.6,-.2,-7.85,-7,.8);fb(-2.1,-.7,-5.9,-5.1,.45);fb(4.25,4.85,-4.25,-1.15,.9);fb(2.2,3.4,-3.3,-2.3,.75);
+  fb(2.95,4.85,-7.85,-5.6,.6);fb(4.15,4.85,-5.5,-4.5,2);fb(2.35,2.95,-6,-5.85,FH);fb(2.8,2.95,-7.85,-6,FH);fb(1.45,1.95,-7.85,-7.5,1);fb(2.25,2.75,-7.85,-7.32,.9);fb(4.1,4.85,-4.28,-3.62,1.85);fb(-2.6,-.2,-7.85,-7,.8);fb(-2.1,-.7,-5.9,-5.1,.45);fb(4.25,4.85,-3.55,-1.15,.9);fb(2.2,3.4,-3.3,-2.3,.75);
   {const[bx,bz]=W(3.9,-6.7);H.bed={t:'hbed',x:bx,z:bz,r:1,home:H};objs.push(H.bed)}
+  // the toilet (the game's toilet: relieve yourself) and the fridge, where an owner keeps things
+  {const[wx,wz]=W(1.7,-7.2);objs.push({t:'wc',x:wx,z:wz,r:.3});const[fx_,fz_]=W(3.75,-3.95);H.fridge={t:'hfridge',x:fx_,z:fz_,r:.45,home:H};objs.push(H.fridge)}
   // on the roof: the machine gun (manned from behind), the water tank
   {const[mx,mz]=W(1,-2.4);H.mg={t:'hmg',x:mx,z:mz,r:.9,fy:FH,home:H};objs.push(H.mg);objs.push({t:'post',x:mx,z:mz,r:.35,fy:FH});const[sx,sz]=W(1,-3.35);H.seat=[sx,sz];
    const[tx,tz]=W(3.4,-6.6);objs.push({t:'post',x:tx,z:tz,r:1,fy:FH})}}}

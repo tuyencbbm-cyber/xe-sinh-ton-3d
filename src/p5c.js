@@ -55,7 +55,7 @@ function target(){
  const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
-const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ',hgate:'Nhà riêng',hbed:'Giường',hmg:'Súng máy'};
+const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ',hgate:'Nhà riêng',hfridge:'Tủ lạnh',hbed:'Giường',hmg:'Súng máy'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
  if(P.boat){boatAct();return}
@@ -110,7 +110,7 @@ function wc(){
  if(s=='van'&&!P.inCar){P.inCar=true}
  busy=s=='bush'?3.5:2.5;busy0=busy;wcKind=s;
  if(s=='bush'){P.sit=true;oneA(pl,'Sit_Floor_Down',{dur:.7,hold:true,onEnd:()=>{pl.one=null}})}
- msg(s=='bush'?'Đi vệ sinh sau bụi cây... coi chừng zombie':s=='wc'?'Vào nhà vệ sinh trạm xăng...':'Dùng toilet mini trong xe...');
+ msg(s=='bush'?'Đi vệ sinh sau bụi cây... coi chừng zombie':s=='wc'?(homeAt(P.x,P.z,0)?'Vào nhà vệ sinh...':'Vào nhà vệ sinh trạm xăng...'):'Dùng toilet mini trong xe...');
 }
 function useItem(k){
  const it=ITEMS[k];if(!(S.inv[k]>0))return;
@@ -153,7 +153,7 @@ function dlg(t){const n=dN,q=n.q;let o='';
  if(n.kind=='wand'){o+=`<button class="btn" data-d="tip">Có kinh nghiệm gì không?</button>`;if(!comp)o+=`<button class="btn" data-d="hire" ${S.money>=100?'':'disabled'}>Rủ đi cùng làm đồng đội ($100)</button>`}
  o+=`<button class="btn" data-d="bye" style="background:#3a4452">Tạm biệt</button>`;
  $('dlg').innerHTML=`<h4>${n.name}</h4><p>${t}</p><div class="opts">${o}</div>`;$('dlg').classList.remove('hide')}
-function closeDlg(){$('dlg').classList.add('hide');paused=false;dN=null}
+function closeDlg(){$('dlg').classList.add('hide');paused=false;dN=null;fridgeH=null}
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled||!dN)return;const d=b.dataset.d,n=dN,q=n.q;
  if(d=='bye')closeDlg();
  else if(d=='shop'){closeDlg();openMenu('shop')}else if(d=='arms'||d=='cars'){closeDlg();openMenu(d)}else if(d=='fash'){closeDlg();openFash()}
