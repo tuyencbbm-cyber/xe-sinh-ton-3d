@@ -249,7 +249,7 @@ function tbar(){const b=$('tbar'),o=curTg;if(!o||P.inCar||!o.max||o.max<2||o.gon
  b.classList.remove('hide');b.style.transform=`translate(${(_v.x*.5+.5)*W-30}px,${(-_v.y*.5+.5)*H}px)`;b.firstElementChild.style.width=Math.max(0,o.hp/o.max*100)+'%'}
 /* ---------- minimap: pre-rendered world (1px = 1m), heading-up, tap for full map ---------- */
 let MMBG=null,bigOpen=false;
-const BCOL={shop:'#2a9d8f',clinic:'#e04a3a',police:'#3a62b8',garage:'#8a6a3a'},BGLY={shop:'T',clinic:'+',police:'★',garage:'G'};
+const BCOL={shop:'#2a9d8f',clinic:'#e04a3a',police:'#3a62b8',garage:'#8a6a3a',school:'#d89a1a'},BGLY={shop:'T',clinic:'+',police:'★',garage:'G',school:'H'};
 function mmBuild(){
  const N=HN-1,tc=document.createElement('canvas');tc.width=tc.height=N;const tg=tc.getContext('2d'),id=tg.createImageData(N,N),d=id.data;
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const h=HGR[j*HN+i],sh=clamp(1+(h-HGR[(j+1)*HN+i+1])*.45,.62,1.35),t=clamp((h+2)/7,0,1),k=(j*N+i)*4;
@@ -272,6 +272,7 @@ function mmBuild(){
  g.fillStyle='rgba(62,232,106,.2)';g.beginPath();g.arc(SZ.x,SZ.z,SZ.r,0,6.283);g.fill();g.strokeStyle='#3ee86a';g.lineWidth=3;g.setLineDash([7,5]);g.stroke();g.setLineDash([]);
  for(const s of stations){g.fillStyle='#8a8c90';g.fillRect(s.x-27,s.z-22,54,44);g.fillStyle='#d8682a';g.fillRect(s.x-12,s.z-9,24,18)}
  for(const b of blds){g.fillStyle=BCOL[b.k]||b.roof;g.fillRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(b.x-b.hx,b.z-b.hz,b.hx*2,b.hz*2)}
+ for(const s of SCHOOLS){const l=s.lot;g.fillStyle='#c8c3b6';g.fillRect(l.x-l.hx,l.z-l.hz,l.hx*2,l.hz*2);g.fillStyle='#b5452e';g.fillRect(s.x-s.hx,s.z-s.hz,s.hx*2,s.hz*2);g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(l.x-l.hx,l.z-l.hz,l.hx*2,l.hz*2)}
  // the mine: gravel yard, the peaks shaded by height and slope, the tunnel dark, buildings and rails
  g.fillStyle='#8a8476';g.fillRect(MINE.x0,MINE.z0,MINE.x1-MINE.x0,MINE.z1-MINE.z0);
  for(let z=1568;z<1776;z+=2)for(let x=24;x<192;x+=2){const h=hillH(x+1,z+1);if(h<=.5)continue;const sh=clamp(1+(hillH(x,z)-hillH(x+2,z+2))*.1,.62,1.3),t=clamp(h/28,0,1);
@@ -307,6 +308,7 @@ function minimap(){
  if(inV(SZ.x,SZ.z,SZ.r))mmIcon(g,'safe',...M(SZ.x+14,SZ.z+34));
  for(const y of yards)if(inV(y.x,y.z,20))mmIcon(g,'grave',...M(y.x,y.z));
  for(const b of blds)if(BCOL[b.k]&&inV(b.x,b.z,10))mmIcon(g,b.k,...M(b.x,b.z),.9);
+ for(const s of SCHOOLS)if(inV(s.lot.x,s.lot.z,10))mmIcon(g,'school',...M(s.lot.x,s.lot.z),.9);
  g.font='bold 11px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.75)';g.fillStyle='#fff';
  for(const t of towns){const x=(t.x0+t.x1)/2,z=(t.z0+t.z1)/2;if(inV(x,z,60)){const[a,b]=M(x,z);g.strokeText(t.name,a,b-14);g.fillText(t.name,a,b-14)}}
  g.fillStyle='#ffe9a8';for(const L of LMK)if(inV(L.x,L.z,40)){const[a,b]=M(L.x,L.z+(L.k=='hoguom'?34:0));g.strokeText('🏛 '+L.n,a,b);g.fillText('🏛 '+L.n,a,b)}g.fillStyle='#fff';
@@ -336,6 +338,7 @@ function bigMap(){
  const M=(x,z)=>[x*s,z*s];
  for(const st of stations)mmIcon(g,'fuel',...M(st.x,st.z),1.2);{const[a,b]=M(SZ.x,SZ.z+SZ.r),[c0,c1]=M(SZ.x,SZ.z);g.strokeStyle='#3ee86a';g.lineWidth=2.5;g.setLineDash([5,4]);g.beginPath();g.arc(c0,c1,SZ.r*s,0,6.283);g.stroke();g.setLineDash([]);g.font='bold 12px system-ui,sans-serif';g.textAlign='center';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.fillStyle='#7cf0a0';g.strokeText('🛡 '+SZ.name,a,b+9);g.fillText('🛡 '+SZ.name,a,b+9)}for(const y of yards)mmIcon(g,'grave',...M(y.x,y.z),1.1);
  for(const b of blds)if(BCOL[b.k])mmIcon(g,b.k,...M(b.x,b.z),1);
+ for(const s of SCHOOLS)mmIcon(g,'school',...M(s.lot.x,s.lot.z),1);
  g.font='bold 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.8)';g.fillStyle='#fff';
  for(const t of towns){const[a,b]=M((t.x0+t.x1)/2,t.z0);g.strokeText(t.name,a,b-9);g.fillText(t.name,a,b-9)}
  g.font='bold 10px system-ui,sans-serif';for(const rd of ROADS)if(rd.o.lb){const ql=rd.id.startsWith('ql'),t=(ql?'QL':'ĐT')+rd.o.lb,w=g.measureText(t).width+8;

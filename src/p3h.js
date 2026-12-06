@@ -70,7 +70,7 @@ function towerUp(b,bg,rg){const M=b.mf,fh=M.fh,nf=M.nf,hw=b.w/2,hd=b.d/2,sty=b.t
   // the lifts on the back wall
   K.LB(-4.5,-1.3,k*fh+.1,k*fh+2.5,hd-th-.06,hd-th,'#4a4e56');for(const u of[-3.7,-2.1])K.LB(u-.7,u+.7,k*fh+.12,k*fh+2.3,hd-th-.09,hd-th-.05,'#a8acb4');K.LB(-2.98,-2.82,k*fh+2.32,k*fh+2.44,hd-th-.1,hd-th-.06,'#e0a030')};
  // the upper floors from outside, merged
- const E=mfKit(W,ax);for(let k=1;k<nf;k++)shell(E,k);E.meshes(b.ext);
+ b.fg=[null];b.ext=new T.Group();bg.add(b.ext);const E=mfKit(W,ax);for(let k=1;k<nf;k++)shell(E,k);E.meshes(b.ext);
  // each floor on its own, for when you are inside
  for(let k=1;k<nf;k++){const g=new T.Group(),K=mfKit(W,ax);shell(K,k);inside(K,k);stairs(K,k);K.meshes(g);g.visible=false;bg.add(g);b.fg[k]=g}
  // the lobby: the first flight, the closet under the second, the mailboxes, a canopy over the door, the name
