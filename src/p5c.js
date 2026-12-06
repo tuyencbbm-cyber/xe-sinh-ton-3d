@@ -144,9 +144,9 @@ function sleep(){
 /* ---------- dialog ---------- */
 let dN=null;
 function talk(n){dN=n;paused=true;inp.shoot=inp.act=0;n.a=Math.atan2(P.x-n.x,P.z-n.z);n.c.g.rotation.y=n.a;oneA(n.c,'Interact',{dur:1});updChar(n.c,.016);
- dlg(n.kind=='keep'?`Chào ${S.char.name}! Ở đây có xăng, đồ ăn, đạn và đồ nội thất cho xe.`:n.kind=='arms'?`Hàng nóng đủ loại đây ${S.char.name}: súng lục, tiểu liên, súng săn, súng trường, súng bắn tỉa và đạn. Trong Vùng Xanh cấm bắn, ra ngoài hẵng thử nhé!`:n.kind=='cars'?`Đại lý xe nhà di động đây! Có xe bán tải cắm trại, xe địa hình 4x4, xe buýt nhà. Độ xe thì có cản húc zombie, súng máy trên nóc, lưới thép, tăng áp, bình xăng phụ.`:`Mình là ${n.name}. Đang lang thang tìm chỗ an toàn...`)}
+ dlg(n.kind=='keep'?`Chào ${S.char.name}! Ở đây có xăng, đồ ăn, đạn và đồ nội thất cho xe.`:n.kind=='arms'?`Hàng nóng đủ loại đây ${S.char.name}: súng lục, tiểu liên, súng săn, súng trường, súng bắn tỉa và đạn. Trong Vùng Xanh cấm bắn, ra ngoài hẵng thử nhé!`:n.kind=='fash'?`Chào ${S.char.name}! Ghé thử đồ đi em: đồ thợ săn, áo giáp hiệp sĩ, áo choàng pháp sư, quân phục rằn ri, mũ, áo choàng, kính, vòng hoa, cánh thiên thần... Mua một lần, lúc nào thay lại cũng miễn phí.`:n.kind=='cars'?`Đại lý xe nhà di động đây! Có xe bán tải cắm trại, xe địa hình 4x4, xe buýt nhà. Độ xe thì có cản húc zombie, súng máy trên nóc, lưới thép, tăng áp, bình xăng phụ.`:`Mình là ${n.name}. Đang lang thang tìm chỗ an toàn...`)}
 function dlg(t){const n=dN,q=n.q;let o='';
- if(n.kind=='keep')o+=`<button class="btn o" data-d="shop">Mua bán và nội thất</button>`;if(n.kind=='arms')o+=`<button class="btn o" data-d="arms">Xem súng và đạn</button>`;if(n.kind=='cars')o+=`<button class="btn o" data-d="cars">Xem xe và độ xe</button>`;
+ if(n.kind=='keep')o+=`<button class="btn o" data-d="shop">Mua bán và nội thất</button>`;if(n.kind=='arms')o+=`<button class="btn o" data-d="arms">Xem súng và đạn</button>`;if(n.kind=='cars')o+=`<button class="btn o" data-d="cars">Xem xe và độ xe</button>`;if(n.kind=='fash')o+=`<button class="btn o" data-d="fash">Thử quần áo và phụ kiện</button>`;
  if(q)o+=`<button class="btn" data-d="q">Nhờ việc gì không?</button>`;
  if(n.kind=='wand'){o+=`<button class="btn" data-d="tip">Có kinh nghiệm gì không?</button>`;if(!comp)o+=`<button class="btn" data-d="hire" ${S.money>=100?'':'disabled'}>Rủ đi cùng làm đồng đội ($100)</button>`}
  o+=`<button class="btn" data-d="bye" style="background:#3a4452">Tạm biệt</button>`;
@@ -154,7 +154,7 @@ function dlg(t){const n=dN,q=n.q;let o='';
 function closeDlg(){$('dlg').classList.add('hide');paused=false;dN=null}
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled||!dN)return;const d=b.dataset.d,n=dN,q=n.q;
  if(d=='bye')closeDlg();
- else if(d=='shop'){closeDlg();openMenu('shop')}else if(d=='arms'||d=='cars'){closeDlg();openMenu(d)}
+ else if(d=='shop'){closeDlg();openMenu('shop')}else if(d=='arms'||d=='cars'){closeDlg();openMenu(d)}else if(d=='fash'){closeDlg();openFash()}
  else if(d=='tip')dlg(TIPS[R()*TIPS.length|0]);
  else if(d=='q'){const nd=Object.entries(q.need).map(([k,v])=>`${v} ${ITEMS[k].n.toLowerCase()} (có ${S.inv[k]||0})`).join(', '),rw=Object.entries(q.rw).map(([k,v])=>k=='money'?'$'+v:v+' '+ITEMS[k].n.toLowerCase()).join(' + ');
   $('dlg').innerHTML=`<h4>${n.name}</h4><p>${q.t}<br><small style="color:#a3acb5">Cần: ${nd}. Thưởng: ${rw}</small></p><div class="opts"><button class="btn o" data-d="give" ${hasNeed(q.need)?'':'disabled'}>Giao đồ</button><button class="btn" data-d="back" style="background:#3a4452">Để sau</button></div>`}

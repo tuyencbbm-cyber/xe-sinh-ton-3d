@@ -106,6 +106,47 @@ function buildSzShops(){
   for(const[px,pz]of[[x-hx+.9,bz-.9],[x+hx-.9,bz-.9]])for(let j=0;j<3;j++)add(new T.TorusGeometry(.42,.2,8,16).rotateX(Math.PI/2).translate(px,.3+j*.38,pz),'#1e1f22');
   for(let i=0;i<6;i++)glow(x-20+i*8,5.1,z,3,'#ffffff',i==2)}
 
+ /* ===== Chị Mai's boutique: shop windows with four dressed mannequins (p5f.js), racks of clothes, cubbies of folded
+    shirts, two fitting rooms with curtains, a mirror, a hat stand and the counter at the back ===== */
+ {const sh=SZFASH,y=.1,{x,z,hx,hz}=sh,fz=z-hz,bz=z+hz-.3,wx=x-hx+.3,ex=x+hx-.3,r=rng(SEED+3131);
+  walls(sh,0,'#f6eef0',.55,3.25,0,'z-');flatRoof(sh,0,'#e4d4da','#c8457a');
+  // the floor: pale tiles, a long pink rug from the door to the counter
+  {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#f3ece4';g.fillRect(0,0,128,128);g.fillStyle='#ead8d8';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);
+   const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(hx*2/1.6,hz*2/1.6);tx.colorSpace=T.SRGBColorSpace;
+   const fl=new T.Mesh(new T.PlaneGeometry(hx*2-.6,hz*2-.6).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tx,roughness:.35}));fl.position.set(x,y-.02,z);fl.receiveShadow=true;scene.add(fl)}
+  B(2.2,.02,9.6,x,y,z-.4,'#c8457a');B(1.9,.022,9.3,x,y+.002,z-.4,'#e07a9c');
+  // outside: the forecourt to the pad, the name over the windows, a striped awning, flower tubs
+  B(23,.06,7,372.5,.03,fz-3.5,'#d9d2c4');for(let i=0;i<12;i++)B(.04,.065,7,362+i*1.9,.03,fz-3.5,'#c4bcae');
+  B(hx*2+.4,.95,.22,x,3.82,fz-.12,'#c8457a');sign('THỜI TRANG · CHỊ MAI','#c8457a','#ffffff',10,.85,x,3.82,fz-.24,Math.PI,1024);
+  for(let i=0;i<7;i++)B(.58,.1,1.6,x-1.74+i*.58,3.05,fz-.8,i%2?'#ffffff':'#e0507e');B(4.1,.22,.05,x,2.95,fz-1.6,'#e0507e');
+  for(const s of[-1,1]){const px=x+s*2.2,pz=fz-.7;B(.9,.5,.5,px,.25,pz,'#f6eef0');for(let i=0;i<5;i++)add(new T.IcosahedronGeometry(.16,0).translate(px-.32+i*.16,.62+(i%2)*.08,pz),['#ff6a9a','#ffd23a','#ff9ac0','#ffffff','#e0507e'][i]);
+   add(new T.IcosahedronGeometry(.3,1).scale(1.4,.6,.8).translate(px,.55,pz),'#3a8a4a');objs.push({t:'post',x:px,z:pz,r:.45})}
+  // the shop windows: a white stage either side of the door, a spotlight over each mannequin
+  for(const s of[-1,1]){B(4.4,.25,2.2,x+s*3.9,y+.12,fz+1.55,'#ffffff');B(4.42,.04,2.22,x+s*3.9,y+.26,fz+1.55,'#f0c8d8');B(.06,1.1,2.2,x+s*1.68,y+.55,fz+1.55,'#ffffff')}
+  for(const dx of[-5,-2.8,2.8,5])CY(.08,.12,.15,x+dx,4.25,fz+1.6,'#2a2e34',10);
+  // racks: a chrome rail on two legs, garments hanging off it both sides
+  const GC=['#c8457a','#2f6fbf','#2a9d6f','#e0a020','#8a4fc0','#f4efe4','#3a3a42','#e86a4a','#7fb2bc','#f0c8d8'];
+  for(const[rx,rz]of[[x-3.4,z-.6],[x+3,z-.6]]){B(3.4,.04,.04,rx,y+1.62,rz,'#c8ccd0');for(const s of[-1,1]){B(.05,1.62,.05,rx+s*1.68,y+.81,rz,'#c8ccd0');B(.06,.04,.8,rx+s*1.68,y+.02,rz,'#c8ccd0')}
+   for(let i=0;i<14;i++){const gx=rx-1.5+i*.22,c=GC[r()*GC.length|0],long=r()<.4;B(.05,.12,.04,gx,y+1.55,rz,'#e8e4dc');add(new RoundedBoxGeometry(.06,long?1.05:.72,.62,1,.02).translate(gx,y+1.48-(long?.53:.36),rz),c)}}
+  // the west wall: cubbies of folded shirts and jeans
+  B(.5,2.2,6.6,wx+.25,y+1.1,z+3.4,'#f4efe4');
+  for(let j=0;j<4;j++){B(.52,.04,6.6,wx+.26,y+.2+j*.62,z+3.4,'#d8cfc4');for(let i=0;i<6;i++){const cz=z+.6+i*1.1,n=1+(r()*3|0);for(let k=0;k<n;k++)B(.4,.09,.7,wx+.28,y+.27+j*.62+k*.1,cz,GC[r()*GC.length|0])}}
+  for(let i=0;i<=6;i++)B(.52,2.2,.04,wx+.26,y+1.1,z+.1+i*1.1,'#d8cfc4');
+  // a mirror on the west wall by the door, a hat stand with hats
+  B(.05,2,1.1,wx+.09,y+1.2,z-2.6,'#d6e6ee');B(.08,2.12,1.22,wx+.03,y+1.2,z-2.6,'#c8a24a');
+  {const hx0=x-3.6,hz0=z+3.2;CY(.04,.04,1.8,hx0,y+.9,hz0,'#5a3a22',8);CY(.35,.38,.06,hx0,y+.03,hz0,'#5a3a22',16);
+   for(let i=0;i<4;i++){const a=i*Math.PI/2,px=hx0+Math.cos(a)*.22,pz=hz0+Math.sin(a)*.22,c=['#c8457a','#2a2e34','#e0a020','#8a4fc0'][i];CY(.13,.15,.12,px,y+1.62-i%2*.15,pz,c,12);CY(.24,.24,.02,px,y+1.56-i%2*.15,pz,c,16)}}
+  // two fitting rooms in the south-east corner, curtains half drawn
+  {const fx0=ex-2.1;B(.06,2.5,6.4,fx0,y+1.25,z+3.7,'#f6eef0');B(2.1,2.5,.06,ex-1.05,y+1.25,z+3.7,'#f6eef0');B(.04,.04,6.4,fx0-.05,y+2.45,z+3.7,'#c8ccd0');
+   for(const cz of[z+1.3,z+5.8])for(let i=0;i<6;i++)B(.05,2.2,.28,fx0-.08+(i%2)*.04,y+1.25,cz-.75+i*.3,'#c8457a');
+   B(.06,.5,2,fx0,y+2.72,z+3.7,'#f6eef0');sign('PHÒNG THỬ ĐỒ','#ffffff','#c8457a',1.6,.32,fx0-.05,y+2.72,z+3.7,-Math.PI/2,512)}
+  // the counter: white with a pink front, a till, folded bags; shelves of shoe boxes behind it
+  B(3.6,1,.9,x,y+.5,z+4.6,'#f6eef0');B(3.7,.06,1,x,y+1.03,z+4.6,'#2a2e34');B(3.2,.6,.02,x,y+.55,z+4.14,'#e0507e');
+  B(.45,.25,.35,x+1,y+1.18,z+4.6,'#3a3a42');B(.35,.18,.03,x+1,y+1.38,z+4.5,'#1e2830');for(let i=0;i<3;i++)B(.3,.4,.12,x-1.2+i*.18,y+1.26,z+4.75,['#c8457a','#ffffff','#e0a020'][i]);
+  for(const h of[.6,1.3,2])B(4.4,.04,.5,x,y+h,bz-.25,'#d8cfc4');for(const h of[.6,1.3,2])for(let i=0;i<8;i++)if(r()<.8)B(.42,.24,.36,x-1.9+i*.54,y+h+.14,bz-.25,['#f4efe4','#c8457a','#3a3a42','#e0a020'][r()*4|0]);
+  sign('NEW · MỐT MỚI VỀ','#c8457a','#ffffff',3.4,.55,x,y+2.95,bz-.02,Math.PI,768);
+  for(const[a,b]of[[-3,-3.5],[3,-3.5],[-3,2.5],[3,2.5]])glow(x+a,4.2,z+b,2.2,'#fff4f6',a<0&&b<0)}
+
  for(const m of pmeshes(P))scene.add(m);
  if(GL.length){const g=new T.Mesh(mergeGeometries(GL),new T.MeshStandardMaterial({color:'#a8d4e6',transparent:true,opacity:.3,roughness:.05,metalness:.3,depthWrite:false}));scene.add(g)}
  shGroups(sh=>!!sh.szs)}

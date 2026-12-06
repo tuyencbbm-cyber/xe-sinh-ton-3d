@@ -1,0 +1,41 @@
+/* ---------- the fashion shop: Chị Mai's boutique in the green zone, beside the arms shop (layout SZFASH in p2.js, the
+   building in p3c.js). A new character wears next to nothing; clothes and accessories are bought here, tried on in the
+   character screen first. What you have bought stays yours (S.ward) and can be put back on for free. ---------- */
+const FKEYS=['outfit','outC','hat','cape','top','back','eyes'];
+const FASH={outfit:{bare:0,Rogue:150,Barbarian:180,Mage:200,Knight:250,pol:220,sol:300},outC:40,
+ hat:{Hood:60,Mage:90,Barbarian:120,Knight:150},cape:{Rogue:100,Barbarian:110,Knight:120,Mage:120},
+ top:{flower:70,cat:90,horns:150,halo:200,crown:250},back:{bag:80,fairy:300,angel:400,devil:400},eyes:{blush:30,patch:40,glasses:50,shades:70}};
+// the outfits on sale: the plain one you start in, the four suits, and two uniforms
+const FWEAR=g=>[{id:'bare',n:g=='f'?'Bra và quần chip':'Quần đùi, dép tông'}].concat(LK.outfit,[{id:'pol',n:'Đồng phục bảo vệ'},{id:'sol',n:'Quân phục rằn ri'}]);
+const wearOf=L=>L.uni=='swm'||L.uni=='swf'?'bare':L.uni||L.outfit;
+function setWear(L,id){if(id=='bare'){L.uni=L.g=='f'?'swf':'swm';L.outfit=UNI[L.uni].o}else if(UNI[id]){L.uni=id;L.outfit=UNI[id].o}else{delete L.uni;L.outfit=id}}
+const fashVal=(L,k)=>k=='outfit'?wearOf(L):L[k];
+const pkOpts=k=>k=='outfit'&&fashOn?FWEAR(look.g):LK[k];
+// what a choice costs: nothing for the plain ones or what you bought before
+function fashCost(k,v){if(v==null||v=='none'||v=='bare')return 0;const w=S.ward&&S.ward[k];if(w&&w[v])return 0;const t=FASH[k];return typeof t=='number'?t:t&&t[v]||0}
+const fashTotal=()=>FKEYS.reduce((a,k)=>a+(k=='outC'&&UNI[look.uni||'']?0:fashCost(k,fashVal(look,k))),0);
+let fashOn=false;
+function openFash(){if(fashOn)return;S.ward=S.ward||{};
+ for(const k of FKEYS){const v=fashVal(S.char,k);if(v!=null&&v!='none')(S.ward[k]=S.ward[k]||{})[v]=1}   // what you have on is yours already
+ fashOn=true;paused=true;inp.shoot=inp.act=0;look=Object.assign({},S.char);pTab='wear';
+ document.body.classList.add('off','fash');$('pick').querySelector('h2').textContent='Thời trang Chị Mai';
+ const pt=$('ptab');pt.innerHTML='<button data-t="wear" class="on">Quần áo</button><button data-t="acc">Phụ kiện</button>';pt.classList.remove('hide');
+ $('bRand').textContent='Quay lại';$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
+function closeFash(){if(!fashOn)return;fashOn=false;picking=false;pTab='face';
+ document.body.classList.remove('off','fash');$('pick').classList.add('hide');$('pick').querySelector('h2').textContent='Tạo nhân vật';
+ const pt=$('ptab');pt.innerHTML='<button data-t="face" class="on">Mặt &amp; tóc</button>';pt.classList.add('hide');
+ $('bRand').textContent='Ngẫu nhiên';$('bGo').textContent='Bắt đầu';$('bGo').disabled=false;paused=false}
+function fashBtn(){const c=fashTotal(),b=$('bGo');b.textContent=c?'Mua và mặc · $'+c:'Mặc bộ này';b.disabled=c>S.money}
+function fashBuy(){const c=fashTotal();if(c>S.money)return;S.money-=c;
+ for(const k of FKEYS){const v=fashVal(look,k);if(v!=null&&v!='none')(S.ward[k]=S.ward[k]||{})[v]=1}
+ const ch=S.char;for(const k of FKEYS)if(k!='outfit')ch[k]=look[k];setWear(ch,wearOf(look));if(UNI[ch.uni||''])ch.outC=null;
+ buildPlayer();showItem(pl,handItem());if(NET.on)netSend({t:'look',look:S.char});
+ closeFash();msg(c?`Đã mua đồ mới (-$${c}). Đẹp lắm!`:'Đã thay đồ');snd(.15,.3,1200);save()}
+
+// the window display: four mannequins in clothes from the shop, posed once and left still
+let DOLLS=null;
+function fashDolls(){if(DOLLS)return;DOLLS=[];const sh=SZFASH,y=.35,
+  base={face:'Knight',skin:'#ece7df',hair:'none',hairC:'#2a1d16',beard:'none',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'};
+ const L=[[sh.x-5,{g:'f',outfit:'Mage',outC:'#8a4fc0',hat:'Mage',back:'fairy'},.35],[sh.x-2.8,{g:'m',outfit:'Knight',hat:'Knight',cape:'Knight'},-.2],
+  [sh.x+2.8,{g:'f',outfit:'Rogue',outC:'#2a9d6f',top:'flower',eyes:'glasses',back:'bag'},.2],[sh.x+5,{g:'m',uni:'sol',outfit:'Rogue',eyes:'shades'},-.35]];
+ for(const[x,o,ry]of L){const c=buildLook(Object.assign({},base,o));c.g.position.set(x,y,sh.z-sh.hz+1.6);c.g.rotation.y=Math.PI+ry;loopA(c,'Idle');updChar(c,.7);DOLLS.push(c)}}

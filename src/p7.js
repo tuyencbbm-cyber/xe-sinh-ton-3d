@@ -18,7 +18,7 @@ function updGrass(cx,cz){const GR=QL[qual].gr;for(const p of iGrass.parts.concat
  if(dist(cx,cz,grassC.x,grassC.z)<6)return;grassC.x=cx;grassC.z=cz;const SP=1.5,n=Math.ceil(GR/SP),ox=Math.floor(cx/SP),oz=Math.floor(cz/SP);let gi=0,fi=0;
  const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);const nl=LMK.filter(L=>L.k!='hoguom'&&L.k!='cauvang'&&dist(L.x,L.z,cx,cz)<GR+L.r);
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const gx=ox+a,gz=oz+b,h=hash(gx,gz);if(h>.8)continue;const x=(gx+hash(gx+7,gz))*SP,z=(gz+hash(gx,gz+9))*SP;
-  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3||inPort(x,z,2)||inBase(x,z,1)))||inStation(x,z,1)||(x>310&&x<361&&z>351&&z<359)||(inTown(x,z)&&inBld(x,z,-.6))||SCHOOLS.some(s=>s.town&&Math.abs(x-s.lot.x)<s.lot.hx&&Math.abs(z-s.lot.z)<s.lot.hz)||SHELLS.some(b=>Math.abs(x-b.x)<b.hx+.6&&Math.abs(z-b.z)<b.hz+.6)||inYard(x,z,-3)||inMine(x,z,-1.5)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8)||nl.some(L=>dist(x,z,L.x,L.z)<L.r+4)||lmDeck(x,z)>-1e8)continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
+  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3||inPort(x,z,2)||inBase(x,z,1)))||inStation(x,z,1)||(x>310&&x<361&&z>351&&z<359)||(x>360&&x<385&&z>331&&z<340.5)||(inTown(x,z)&&inBld(x,z,-.6))||SCHOOLS.some(s=>s.town&&Math.abs(x-s.lot.x)<s.lot.hx&&Math.abs(z-s.lot.z)<s.lot.hz)||SHELLS.some(b=>Math.abs(x-b.x)<b.hx+.6&&Math.abs(z-b.z)<b.hz+.6)||inYard(x,z,-3)||inMine(x,z,-1.5)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8)||nl.some(L=>dist(x,z,L.x,L.z)<L.r+4)||lmDeck(x,z)>-1e8)continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
   if(h<.045){iFlow.color(fi,FLC[(h*400|0)%5]);iFlow.set(fi++,x,y,z,h*60,s)}else{_c.setHSL(.23+hash(gx*3,gz)*.07,.5,.36+hash(gx,gz*3)*.2);for(const p of iGrass.parts)p.im.setColorAt(gi,_c);iGrass.set(gi++,x,y,z,h*40,s,0,0,.8+h*.6)}}
  for(const p of iGrass.parts){p.im.count=gi;if(p.im.instanceColor)p.im.instanceColor.needsUpdate=true}for(const p of iFlow.parts)p.im.count=fi}
 const _q2=new T.Quaternion(),_e2=new T.Euler(0,0,0,'YXZ');
@@ -97,10 +97,10 @@ function pvSetup(){pv.background=new T.Color('#1d1a2c');pv.add(new T.HemisphereL
 const ROWS={face:[['face','Gương mặt','sel'],['skin','Màu da','sw'],['hair','Kiểu tóc','sel'],['hairC','Màu tóc','sw'],['beard','Râu','sel']],
  wear:[['outfit','Bộ đồ','sel'],['outC','Màu đồ','sw'],['hat','Mũ','sel'],['cape','Áo choàng','sel']],
  acc:[['top','Trên đầu','sel'],['back','Sau lưng','sel'],['eyes','Trên mặt','sel']]};
-function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&look.g=='f')).map(([k,n,t])=>{
- if(t=='sel'){const o=LK[k].find(x=>x.id==look[k])||LK[k][0];return`<div class="opt"><span>${n}</span><div class="sty"><button data-k="${k}" data-d="-1" aria-label="${n} trước">‹</button><b>${o.n}</b><button data-k="${k}" data-d="1" aria-label="${n} sau">›</button></div></div>`}
- return`<div class="opt"><span>${n}</span><div class="sw">${LK[k].map(c=>`<button data-k="${k}" data-c="${c||''}" class="${(look[k]||'')==(c||'')?'on':''}${c?'':' gc'}" style="${c?'background:'+c:''}" aria-label="${n}">${c?'':'Gốc'}</button>`).join('')}</div></div>`}).join('');
- for(const b of $('ptab').children)b.classList.toggle('on',b.dataset.t==pTab);for(const b of $('pg').children)b.classList.toggle('on',b.dataset.g==look.g)}
+function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&look.g=='f')&&!(k=='outC'&&fashOn&&UNI[look.uni||''])).map(([k,n,t])=>{const v=fashVal(look,k),pr=fashOn?fashCost(k,v):0;
+ if(t=='sel'){const L=pkOpts(k),o=L.find(x=>x.id==v)||L[0];return`<div class="opt"><span>${n}</span><div class="sty"><button data-k="${k}" data-d="-1" aria-label="${n} trước">‹</button><b>${o.n}${pr?`<i class="pr">$${pr}</i>`:''}</b><button data-k="${k}" data-d="1" aria-label="${n} sau">›</button></div></div>`}
+ return`<div class="opt"><span>${n}${pr?`<i class="pr">$${pr}</i>`:''}</span><div class="sw">${LK[k].map(c=>`<button data-k="${k}" data-c="${c||''}" class="${(look[k]||'')==(c||'')?'on':''}${c?'':' gc'}" style="${c?'background:'+c:''}" aria-label="${n}">${c?'':'Gốc'}</button>`).join('')}</div></div>`}).join('');
+ for(const b of $('ptab').children)b.classList.toggle('on',b.dataset.t==pTab);for(const b of $('pg').children)b.classList.toggle('on',b.dataset.g==look.g);if(fashOn)fashBtn()}
 function pvBuild(cheer){clearTimeout(pvT);pvT=setTimeout(()=>{const rot=pvC?pvC.g.rotation.y:.35;if(pvC){pv.remove(pvC.g);pvC.mixer.stopAllAction()}pvC=buildLook(look);pv.add(pvC.g);pvC.g.rotation.y=rot;pvC.flap=2.2;if(cheer)oneA(pvC,'Cheer',{dur:1.6})},20)}
 function showPick(){const a=NET.acct,n=$('pname');n.disabled=!!a;if(a)n.value=a.user;$('start').classList.add('hide');$('over').classList.add('hide');$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
 function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));applyBtns();running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;camPit=0;joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
@@ -113,24 +113,25 @@ function loop(t){requestAnimationFrame(loop);
  const iv=1000/fpsCap;frAcc+=Math.min(t-rafT,100);rafT=t;if(frAcc<iv-1.5)return;frAcc=Math.max(0,Math.min(frAcc-iv,iv));
  const dt=Math.min(.05,(t-last)/1000||0);last=t;const w0=performance.now();
  updAudio(dt);
- if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);updTowns(dt);updNav(dt);drawCompass(dt);render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
- else if(picking&&pvC){pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
-  const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);
-  pvCam.aspect=W/H;pvCam.position.set(0,ty+lerp(.35,.12,pvF),dd);pvCam.lookAt(0,ty-(W<H?lerp(.55,.25,pvF):0),0);if(W>H)pvCam.setViewOffset(W,H,W*.21,0,W,H);else pvCam.clearViewOffset();pvCam.updateProjectionMatrix();renderer.render(pv,pvCam)}
+ if(running){if(!paused&&!deadT)update(dt);if(deadT){deadT+=dt;updChar(pl,dt);if(deadT>2.4){deadT=0;gameOver()}}netFrame(dt);updTowns(dt);updNav(dt);drawCompass(dt);if(fashOn&&pvC)pvFrame(dt);else render(paused?0:dt);mmT-=dt;if(mmT<=0){mmT=.3;minimap()}}
+ else if(picking&&pvC)pvFrame(dt);
  fpsTick(t,w0)}
+function pvFrame(dt){{pvTm+=dt;const gy=pvC.g.rotation;if(drag.id!=null){gy.y-=camYaw-pvLY;pvAim=gy.y;pvAimT=3}else if(pvAimT>0){pvAimT-=dt;gy.y+=angd(pvAim,gy.y)*Math.min(1,dt*4)}else if(pTab=='face'){gy.y+=angd(Math.sin(pvTm*.7)*.35,gy.y)*Math.min(1,dt*2.5)}else gy.y+=dt*.35;pvLY=camYaw;if(!pvC.one)loopA(pvC,'Idle');updChar(pvC,dt);
+  const fo=pTab=="face"?1:0;pvF+=(fo-pvF)*Math.min(1,dt*5);const ty=lerp(.9,1.3,pvF),dd=lerp(W<H?7.6:6.2,W<H?4.6:3.7,pvF);
+  pvCam.aspect=W/H;pvCam.position.set(0,ty+lerp(.35,.12,pvF),dd);pvCam.lookAt(0,ty-(W<H?lerp(.55,.25,pvF):0),0);if(W>H)pvCam.setViewOffset(W,H,W*.21,0,W,H);else pvCam.clearViewOffset();pvCam.updateProjectionMatrix();renderer.render(pv,pvCam)}}
 // on-screen counter (Cài đặt → Hiện số khung hình): frames drawn a second, and the game's own work per frame in ms (the graphics chip's time is not in it)
 let fpsN=0,fpsW=0,fpsT0=0;
 function fpsTick(t,w0){if(!fpsShow)return;fpsN++;fpsW+=performance.now()-w0;if(t-fpsT0>=500){const e=$('fpsI');e.classList.remove('hide');e.textContent=`${Math.round(fpsN*1000/(t-fpsT0))} FPS · ${(fpsW/fpsN).toFixed(1)} ms`;fpsN=fpsW=0;fpsT0=t}}
 $('pg').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||b.dataset.g==look.g)return;look=startLook(b.dataset.g);const n=$('pname');if(!n.disabled&&(n.value=='Minh'||n.value=='Lan'))n.value=look.g=='f'?'Lan':'Minh';pkRows();pvBuild(true)});
 $('ptab').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;pTab=b.dataset.t;pkRows()});
 $('pkRows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
- if(b.dataset.d){const L=LK[k],i=L.findIndex(x=>x.id==look[k]);look[k]=L[(i+ +b.dataset.d+L.length)%L.length].id}else look[k]=b.dataset.c||null;
+ if(b.dataset.d){const L=pkOpts(k),i=L.findIndex(x=>x.id==fashVal(look,k)),id=L[(i+ +b.dataset.d+L.length)%L.length].id;if(k=='outfit'&&fashOn)setWear(look,id);else look[k]=id}else look[k]=b.dataset.c||null;
  if(k=='back'||k=='cape'){pvAim=Math.PI*.82;pvAimT=2.8}else if(pTab!='face'){pvAim=.2;pvAimT=2.4}
  pkRows();pvBuild(k=='top'||k=='back')});
-$('bRand').onclick=()=>{const r=randLook(look.g,R,false);look=Object.assign(startLook(look.g),{face:r.face,skin:r.skin,hair:r.hair,hairC:r.hairC,beard:r.beard});pkRows();pvBuild(true)};
+$('bRand').onclick=()=>{if(fashOn){closeFash();return}const r=randLook(look.g,R,false);look=Object.assign(startLook(look.g),{face:r.face,skin:r.skin,hair:r.hair,hairC:r.hairC,beard:r.beard});pkRows();pvBuild(true)};
 $('bNew').onclick=()=>{const a=NET.acct;if(a&&a.save&&!confirm('Chơi mới sẽ xóa tiến trình online của tài khoản '+a.user+'. Tiếp tục?'))return;au();tryLandscape();showPick()};
 const accG=()=>{const a=NET.acct;ACCG=a?{k:a.k,user:a.user,srv:NET.want?NET.want.srv:''}:null};
-$('bGo').onclick=()=>{au();TESTM=false;accG();newGame(Object.assign({},look,{name:ACCG?ACCG.user:($('pname').value.trim()||'Bạn').slice(0,14)}));begin()};
+$('bGo').onclick=()=>{if(fashOn){fashBuy();return}au();TESTM=false;accG();newGame(Object.assign({},look,{name:ACCG?ACCG.user:($('pname').value.trim()||'Bạn').slice(0,14)}));begin()};
 $('bLoad').onclick=()=>{au();TESTM=false;accG();const a=NET.acct;if(load(a&&a.save)){if(a)S.char.name=a.user;begin()}else showPick()};
 $('bAgain').onclick=()=>{showPick()};
 // "Chạy thử": a play-alone test character holding everything in the game (all items, guns, tools, furniture, vans, mods,
