@@ -2,7 +2,7 @@
 /* ---------- towns: buildings you can walk into and loot ---------- */
 const GLASS=new T.MeshStandardMaterial({color:'#24323e',roughness:.15,metalness:.3}),GLASSL=new T.MeshStandardMaterial({color:'#3a3428',roughness:.2,emissive:'#ffc878',emissiveIntensity:0});
 const SIGN={shop:['TẠP HÓA','#2a9d8f'],clinic:['TRẠM Y TẾ','#d8402a'],police:['CÔNG AN','#2a4a8a'],garage:['GARA SỬA XE','#5a5a5a']};
-const BNAME={house:'Nhà dân',shop:'Cửa hàng tạp hóa',clinic:'Trạm y tế',police:'Đồn công an',garage:'Gara sửa xe'};
+const BNAME={tower:'Tòa nhà cao tầng',house:'Nhà dân',shop:'Cửa hàng tạp hóa',clinic:'Trạm y tế',police:'Đồn công an',garage:'Gara sửa xe'};
 function buildTowns(){
  for(const b of blds){const bg=new T.Group(),rg=new T.Group(),geos={},mats={wall:STD(b.wall),floor:STD(b.k=='house'?'#8a6a4a':'#b8b6ae',{roughness:.8}),trim:STD(b.k=='house'?'#6a5444':'#5a5e66'),glass:b.lit?GLASSL:GLASS,inner:STD(shade(b.wall,.86))};
   const hw=b.w/2,hd=b.d/2,th=.3,H=b.H;
@@ -20,17 +20,20 @@ function buildTowns(){
   // roof
   if(b.k=='house'){const rh=1.9,c=new T.ConeGeometry(1,rh,4,1).rotateY(Math.PI/4);const sx=(b.ax==0?hw:hd)+.55,sz=(b.ax==0?hd:hw)+.55;c.scale(sx/.7071,1,sz/.7071);c.translate(b.x,H+rh/2,b.z);const m=new T.Mesh(c,STD(b.roof,{flatShading:true}));m.castShadow=true;rg.add(m)
    const e=new T.Mesh(new T.BoxGeometry(sx*2,.12,sz*2),STD(shade(b.roof,.8)));e.position.set(b.x,H+.02,b.z);e.castShadow=true;rg.add(e)}
+  else if(b.k=='tower')towerUp(b,bg,rg);
   else{const s=new T.Mesh(new T.BoxGeometry(b.hx*2+.4,.25,b.hz*2+.4),STD('#6a6c70'));s.position.set(b.x,H+.1,b.z);s.castShadow=true;rg.add(s);
    const sg=SIGN[b.k],tx=txtTex(sg[0],sg[1],'#fff',512,96,58),pl2=new T.Mesh(new T.PlaneGeometry(Math.min(8,b.w-3),1.5),new T.MeshBasicMaterial({map:tx}));const[x,z]=b.W(0,-b.d/2-.08),[x2,z2]=b.W(0,-b.d/2-1);pl2.position.set(x,H-.7,z);pl2.lookAt(x2,H-.7,z2);bg.add(pl2);
    if(b.k=='clinic'){const cr=new T.Group();for(const[w,h]of[[.9,.28],[.28,.9]]){const q=new T.Mesh(new T.BoxGeometry(w,h,.1),STD('#e02a2a',{emissive:'#e02a2a',emissiveIntensity:.4}));cr.add(q)}cr.position.set(b.x,H+1.1,b.z);cr.rotation.y=b.ax==0?0:Math.PI/2;rg.add(cr)}
    if(b.k=='shop'){const aw=new T.Mesh(new T.BoxGeometry(b.ax==0?b.w-1:1.6,.12,b.ax==0?1.6:b.w-1),STD('#2a9d8f'));const[x3,z3]=b.W(0,-b.d/2-.75);aw.position.set(x3,2.85,z3);aw.castShadow=true;bg.add(aw)}}
   bg.add(rg);
   // furniture
-  for(const f of b.furn){if(f.m[0]=='#'){const o=procItem(f,blds.indexOf(b)*31+b.furn.indexOf(f));o.position.set(f.p[0],f.y!=null?f.y:.15,f.p[1]);o.rotation.y=f.ry;bg.add(o);continue}
+  for(const f of b.furn){const fl=f.fl||0,FY=fl&&b.mf?fl*b.mf.fh-.05:0,gr=!fl||!b.mf?bg:fl>=b.mf.nf?rg:b.fg[fl];
+   if(f.m[0]=='#'){const o=procItem(f,blds.indexOf(b)*31+b.furn.indexOf(f));o.position.set(f.p[0],(f.y!=null?f.y:.15)+FY,f.p[1]);o.rotation.y=f.ry;gr.add(o);continue}
    if(WKT[f.m]){const o=mkWreck(f.m,wkColor(f.m,blds.indexOf(b)));o.scale.setScalar(f.sz/4.6);o.position.set(f.p[0],f.y!=null?f.y:.15,f.p[1]);o.rotation.y=f.ry;bg.add(o);continue}
    const L0=LIB[f.m],M=META[f.m];if(!L0||!M)continue;const o=L0.clone(),mx=Math.max(M.size.x,M.size.y,M.size.z)||1,sc=f.sz/mx;o.scale.setScalar(sc);
-   o.position.set(f.p[0],(f.y!=null?f.y:.15)-M.box.min.y*sc,f.p[1]);o.rotation.y=f.ry;o.traverse(q=>{if(q.isMesh){q.castShadow=!f.flat;q.receiveShadow=true}});bg.add(o)}
+   o.position.set(f.p[0],(f.y!=null?f.y:.15)-M.box.min.y*sc+FY,f.p[1]);o.rotation.y=f.ry;o.traverse(q=>{if(q.isMesh){q.castShadow=!f.flat;q.receiveShadow=true}});gr.add(o)}
   scene.add(bg);b.g=bg;b.rg=rg}
+ buildSchools();
  // street furniture and town signs
  for(const t of towns){const P0=(u,s)=>t.ax==0?[u,t.road+s]:[t.road+s,u];
   for(const[u,s]of[[t.a+2,10.2],[t.b-2,-10.2],[(t.a+t.b)/2,10.2],[(t.a+t.b)/2+8,-10.2]]){const[x,z]=P0(u,s),ry=t.ax==0?(s>0?Math.PI:0):(s>0?-Math.PI/2:Math.PI/2);const l=place('streetlight',x,z,{s:6,ry,y:0});const bx=META.streetlight.box;_v.set(bx.max.x*6*.86,bx.max.y*6*.93,0).applyAxisAngle(new T.Vector3(0,1,0),ry);glow(x+_v.x,_v.y,z+_v.z,4.5);objs.push({t:'post',x,z,r:.3});void l}
@@ -43,9 +46,10 @@ let curLmk=null;const LMSUB={hoguom:'Tháp Rùa, đền Ngọc Sơn, cầu Thê 
  benthanh:'vào chợ lục sạp hàng',ducba:'Sài Gòn',thienmu:'tháp Phước Duyên, Huế',cauvang:'Bà Nà, Đà Nẵng',thapcham:'Nha Trang'};
 function updTowns(dt){townT-=dt;if(townT>0)return;townT=.25;
  const cx=camera.position.x,cz=camera.position.z,nk=S?1-dayAmt():0;GLASSL.emissiveIntensity=nk*1.8;
- for(const b of blds){const v=dist(b.x,b.z,cx,cz)<(mobile?170:240);if(b.g.visible!=v)b.g.visible=v}
+ for(const b of blds){const v=dist(b.x,b.z,cx,cz)<(mobile?170:240)*(b.mf?1.7:1);if(b.g.visible!=v)b.g.visible=v}
+ for(const s of SCHOOLS){const v=dist(s.x,s.z,cx,cz)<(mobile?260:360);if(s.g.visible!=v)s.g.visible=v}
  const nb=S&&!P.inCar?inBld(P.x,P.z,-.1):null;
- if(nb!==curB){if(curB)curB.rg.visible=true;if(nb){nb.rg.visible=false;if(!nb.shell)enterBld(nb)}curB=nb}
+ if(nb!==curB){if(curB){curB.rg.visible=true;if(curB.mf)mfVis(curB,null)}if(nb){nb.rg.visible=false;if(!nb.shell)enterBld(nb);else if(nb.sch)mfEnter(nb)}curB=nb}
  const t=S?towns.find(q=>rectD(fx(),fz(),q)<2):null;if(t!==curTown){curTown=t;if(t&&running)msg('Đến '+t.name+'. Vào nhà lục tủ, kệ, rương để tìm đồ')}
  for(const L of LMK)if(L.roofG){const on=S&&!P.inCar&&dist(P.x,P.z,L.x,L.z)<2.6&&hAt(P.x,P.z)>L.h+3;if(L.roofG.visible==on)L.roofG.visible=!on}
  const lm=S?inLmk(fx(),fz(),-4):null;if(lm!==curLmk){curLmk=lm;if(lm&&running)msg('Đến '+lm.n+(LMSUB[lm.k]?' · '+LMSUB[lm.k]:'')+'. Coi chừng zombie lảng vảng quanh đây!')}}
@@ -55,8 +59,12 @@ function enterBld(b){const now=performance.now()/1000;if((b.amb||0)>now)return;b
  msg('Có tiếng động trong '+BNAME[b.k].toLowerCase()+'... cẩn thận!')}
 
 /* loot */
-const CONTN={stall:'sạp hàng',lmdon:'hòm công đức',sunk:'thùng hàng chìm',wbox:'rương tàu đắm',mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',whs:'kệ hàng',pdesk:'bàn làm việc',ctnx:'container mở',mdesk:'bàn chỉ huy',msafe:'két sắt',mtent:'ba lô lính',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
-const LOOT={stall:[['can',.6,1,3],['bottle',.6,1,3],['cloth',.55,1,3],['berry',.35,2,4],['soup',.2,1,1],['bandage',.25,1,2],['money',.5,10,40],['gold',.05,1,1]],
+const CONTN={mailbox:'hộp thư',tdesk:'bàn giáo viên',sdesk:'ngăn bàn học sinh',slocker:'tủ lớp học',books:'giá sách thư viện',scab:'tủ hồ sơ',stall:'sạp hàng',lmdon:'hòm công đức',sunk:'thùng hàng chìm',wbox:'rương tàu đắm',mlock:'tủ đồ thợ mỏ',mfirst:'tủ sơ cứu',mtoolb:'hòm dụng cụ',mcart:'xe goòng',mboom:'hòm thuốc nổ',mdump:'xe ben',ctn:'container hàng',mammo:'thùng đạn quân dụng',marms:'hòm vũ khí',mlocker:'tủ đồ lính',mtruck:'xe tải quân sự',whs:'kệ hàng',pdesk:'bàn làm việc',ctnx:'container mở',mdesk:'bàn chỉ huy',msafe:'két sắt',mtent:'ba lô lính',heli:'trực thăng',boat:'thuyền',fridge:'tủ lạnh',shelf:'tủ đồ',chest:'rương',shopshelf:'kệ hàng',register:'quầy thu ngân',medcab:'tủ thuốc',desk:'bàn làm việc',armory:'tủ vũ khí',crate:'thùng gỗ',tools:'bàn sửa xe',goods:'kệ đồ gia dụng',pharmacy:'quầy thuốc',gunrack:'giá súng',locker:'tủ cá nhân',ammobox:'thùng đạn',safe:'két sắt',toolwall:'tường dụng cụ',trolley:'xe đẩy thuốc',reception:'quầy tiếp đón',kitchen:'tủ bếp',wardrobe:'tủ quần áo',nightstand:'tủ đầu giường',fuel:'kệ can xăng',parts:'kệ phụ tùng'};
+const LOOT={mailbox:[['money',.7,5,30],['flare',.06,1,1],['cloth',.2,1,1]],
+ tdesk:[['money',.6,5,25],['bandage',.3,1,1],['bottle',.35,1,1],['flare',.05,1,1]],sdesk:[['can',.3,1,1],['bottle',.35,1,1],['berry',.2,1,2],['money',.3,2,10],['cloth',.15,1,1]],
+ slocker:[['cloth',.5,1,2],['bandage',.35,1,1],['bottle',.3,1,1],['can',.25,1,1],['kit',.08,1,1]],books:[['money',.3,5,20],['cloth',.3,1,2],['bandage',.15,1,1],['flare',.05,1,1]],
+ scab:[['money',.55,10,40],['bandage',.25,1,1],['ammo',.1,2,6]],
+ stall:[['can',.6,1,3],['bottle',.6,1,3],['cloth',.55,1,3],['berry',.35,2,4],['soup',.2,1,1],['bandage',.25,1,2],['money',.5,10,40],['gold',.05,1,1]],
  lmdon:[['money',.9,20,90],['gold',.12,1,1],['flare',.08,1,1]],
 whs:[['cloth',.6,2,4],['can',.55,1,3],['bottle',.5,1,3],['scrap',.5,2,5],['wood',.35,2,4],['jerry',.25,1,1],['kit',.2,1,1],['money',.3,10,40]],
  pdesk:[['money',.75,15,60],['bandage',.35,1,2],['bottle',.35,1,1],['flare',.15,1,1],['ammo',.25,4,10],['gold',.08,1,1]],
@@ -94,7 +102,7 @@ whs:[['cloth',.6,2,4],['can',.55,1,3],['bottle',.5,1,3],['scrap',.5,2,5],['wood'
 function lootCont(o){if(o.gone)return;o.gone=600+R()*300;const g=[];
  for(const[k,p,a=1,b=1]of LOOT[o.ck]||[]){if(R()>p)continue;const n=a+(R()*(b-a+1)|0);
   if(k=='money'){S.money+=n;g.push('$'+n)}else if(GUNS[k]){if(!giveGun(k)){if(!GUNS[k].rare)continue;const a2=GUNS[k].am,n2=a2=='mshell'?3:60;add(a2,n2);g.push(n2+' '+ITEMS[a2].n.toLowerCase());continue}g.push(GUNS[k].n.toUpperCase())}else{add(k,n);g.push(n+' '+ITEMS[k].n.toLowerCase())}}
- const y=hAt(o.x,o.z);snd(.2,.35,900);if(o.sunk)bubble(o.x,y+.8,o.z,6);else dust(o.x,y+.8,o.z,3,'#b0a090',.6);
+ const y=hAt(o.x,o.z)+(o.fy||0);snd(.2,.35,900);if(o.sunk)bubble(o.x,y+.8,o.z,6);else dust(o.x,y+.8,o.z,3,'#b0a090',.6);
  if(g.length){msg('Lục '+CONTN[o.ck]+': '+g.join(', '));ftext(g[0],o.x,y+2,o.z,g[0][0]=='$'?'#ffd84a':'#e8e8e8')}else msg(CONTN[o.ck][0].toUpperCase()+CONTN[o.ck].slice(1)+' trống trơn, ai đó lục trước rồi');
  if(night()&&R()<.1){spawnZ();msg('Tiếng lục lọi đã đánh thức xác sống gần đây!')}}
 

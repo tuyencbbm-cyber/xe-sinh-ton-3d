@@ -21,6 +21,47 @@ const rectD=(x,z,r)=>Math.hypot(Math.max(r.x0-x,0,x-r.x1),Math.max(r.z0-z,0,z-r.
 const inTown=(x,z,m=0)=>towns.some(t=>rectD(x,z,t)<=m);
 var SHELLS=[];
 const inBld=(x,z,m=0)=>blds.find(b=>Math.abs(x-b.x)<b.hx-m&&Math.abs(z-b.z)<b.hz-m)||SHELLS.find(b=>Math.abs(x-b.x)<b.hx-m&&Math.abs(z-b.z)<b.hz-m)||null;
+/* ---------- multi-floor buildings (the towns' tower blocks, the schools): floors you walk up by switchback stairs ----------
+   b.mf={nf,fh,roof,st:[A,B]}: nf storeys (level 0 is the ground floor), each fh high; with roof set, the roof is walkable as level nf.
+   A stair strip is an axis-aligned rect walked along ax ('x' or 'z') from t0 to t1: strip A carries the even flights (climbing
+   t0 to t1), strip B the odd ones (climbing t1 to t0), so a flight's top lands next to the next flight's foot. Flight k rises from
+   level k to k+1. Anyone in one keeps a height fy above the ground floor: on a strip, the flight nearest that height; elsewhere the
+   nearest level. A step that would change fy by more than a stair's rise is a railing (or the drop into the stairwell) */
+const MFB=[],SCHOOLS=[];
+const mfAt=(x,z,m=0)=>{for(const b of MFB)if(Math.abs(x-b.x)<b.hx-m&&Math.abs(z-b.z)<b.hz-m)return b;return null};
+const mfTop=b=>b.mf.roof?b.mf.nf:b.mf.nf-1;
+const inStrip=(S,x,z)=>x>S.x0&&x<S.x1&&z>S.z0&&z<S.z1;
+// a strip from a building's local frame: W(u,n) gives world x,z; along 'u' or 'n' from a0 to a1, across c0..c1; ax = the frame's axis
+function mfStrip(W,ax,al,a0,a1,c0,c1){const p=al=='u'?[W(a0,c0),W(a1,c1)]:[W(c0,a0),W(c1,a1)],wa=(al=='u')==(ax==0)?0:1;
+ return{x0:Math.min(p[0][0],p[1][0]),x1:Math.max(p[0][0],p[1][0]),z0:Math.min(p[0][1],p[1][1]),z1:Math.max(p[0][1],p[1][1]),ax:wa?'z':'x',t0:p[0][wa],t1:p[1][wa]}}
+// the stair's fraction of the way up at (x,z) on strip i (0 at the foot of its flights, 1 at the top)
+const mfFrac=(S,i,x,z)=>{const t=((S.ax=='x'?x:z)-S.t0)/(S.t1-S.t0);return clamp(i?1-t:t,0,1)};
+function mfY(b,x,z,fy){const M=b.mf,top=mfTop(b);
+ for(let i=0;i<2;i++){const S=M.st[i];if(!S||!inStrip(S,x,z))continue;const f=mfFrac(S,i,x,z);let best=null;
+  for(let k=i;k<top;k+=2){const h=(k+f)*M.fh;if(best==null||Math.abs(h-fy)<Math.abs(best-fy))best=h}
+  if(M.roof&&(top&1)==i&&Math.abs(top*M.fh-fy)<Math.abs((best==null?1e9:best)-fy))best=top*M.fh;
+  if(best!=null)return best}
+ return clamp(Math.round(fy/M.fh),0,top)*M.fh}
+// after e (the player, a zombie) moved from (ox,oz): keep it on its floor or stair, inside the walls above the ground floor
+function mfStep(e,ox,oz){const fy=e.fy||0;let b=mfAt(e.x,e.z);if(!b&&fy>.05)b=mfAt(ox,oz,-1);if(!b){e.fy=0;return}
+ if(fy>.3){const m=.45;e.x=clamp(e.x,b.x-b.hx+m,b.x+b.hx-m);e.z=clamp(e.z,b.z-b.hz+m,b.z+b.hz-m)}
+ let y=mfY(b,e.x,e.z,fy);
+ if(Math.abs(y-fy)>.6){y=fy;let ok=false;for(const[x,z]of[[e.x,oz],[ox,e.z]]){const y2=mfY(b,x,z,fy);if(Math.abs(y2-fy)<=.6){e.x=x;e.z=z;y=y2;ok=true;break}}if(!ok){e.x=ox;e.z=oz}}
+ e.fy=y}
+const mfLv=(b,fy)=>Math.round((fy||0)/b.mf.fh);
+// a waypoint for someone at e heading for (tx,tz) at height tfy through multi-floor buildings, or null to go straight at it
+function mfNav(e,tx,tz,tfy){const fy=e.fy||0,b=mfAt(e.x,e.z,-.3),tb=tfy>.3?mfAt(tx,tz):null;if(!b&&!tb)return null;
+ const B=b||tb,M=B.mf,lv=mfLv(B,fy),tl=b===tb?mfLv(B,tfy):0;
+ if(!b)return dist(e.x,e.z,B.dout[0],B.dout[1])>1.2?B.dout:B.din;   // outside: to the door, then in
+ if(b!==tb&&lv==0&&Math.abs(fy)<.15)return dist(tx,tz,b.x,b.z)<Math.max(b.hx,b.hz)+3?null:dist(e.x,e.z,b.din[0],b.din[1])<1?b.dout:b.din;   // on the ground floor, going out
+ if(lv==tl&&Math.abs(fy-tl*M.fh)<.15)return null;
+ const up=(b===tb?tfy:0)>fy;
+ // on a flight already: on to its far end
+ for(let i=0;i<2;i++){const S=M.st[i];if(!S||!inStrip(S,e.x,e.z)||Math.abs(fy-lv*M.fh)<.15)continue;const c=S.ax=='x'?(S.z0+S.z1)/2:(S.x0+S.x1)/2,goT=(up!=!!i)?S.t1+Math.sign(S.t1-S.t0)*1.2:S.t0-Math.sign(S.t1-S.t0)*1.2;return S.ax=='x'?[goT,c]:[c,goT]}
+ // to the foot of the flight up (or the top of the flight down), then onto it
+ const k=up?lv:lv-1,i=k&1,S=M.st[i];if(!S)return null;const c=S.ax=='x'?(S.z0+S.z1)/2:(S.x0+S.x1)/2,s=Math.sign(S.t1-S.t0),foot=i?S.t1:S.t0,head=i?S.t0:S.t1,
+  from=up?foot-(i?-s:s)*.9:head+(i?-s:s)*.9,to=up?head+(i?-s:s)*1.2:foot-(i?-s:s)*1.2,p=S.ax=='x'?[from,c]:[c,from],q=S.ax=='x'?[to,c]:[c,to];
+ return inStrip(S,e.x,e.z)||dist(e.x,e.z,p[0],p[1])<.7?q:p}
 /* green zone (safe zone): no fighting, no zombies or wild animals inside */
 const SZ={x:330,z:326,r:65,name:'Vùng Xanh'};
 const inSafe=(x,z,m=0)=>dist(x,z,SZ.x,SZ.z)<SZ.r+m;
@@ -40,24 +81,25 @@ const lmMtnH=(x,z)=>{for(const L of LMK)if(L.cv&&dist(x,z,L.x,L.z)<140){const[u,
 // raised walkways (Thê Húc and the Golden Bridge): their height, or -1e9 off them
 function lmDeck(x,z){for(const D of LMD){if(x<D.x0||x>D.x1||z<D.z0||z>D.z1)continue;const[u,v]=lmL(D.L,x,z),y=D.f(u,v);if(y>-1e8)return y}return -1e9}
 function safePush(e,m=1){const dx=e.x-SZ.x,dz=e.z-SZ.z,d=Math.hypot(dx,dz),R_=SZ.r+m;if(d>=R_)return false;const k=d>.01?R_/d:0;if(k){e.x=SZ.x+dx*k;e.z=SZ.z+dz*k}else e.x=SZ.x+R_;return true}
-{const rt=rng(SEED+99),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rt()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+{const rt=rng(SEED+99),rtw=rng(SEED+515),shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rt()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
  for(let i=0;i<23;i++)rt();   // (the draws that used to pick the towns, so every building stays as it was)
  // the towns stand along straight stretches of the road plan (p2r.js)
  for(const[ax,road,a,name,nw]of[[0,300,78,'Phố Hoa Sữa'],[0,900,978,'Thị trấn Bến Đò'],[0,900,78,'Xóm Cầu Tre'],[0,600,978,'Phố Chợ Cũ'],[0,1500,678,'Phố Cầu Mới',1],[1,1500,378,'Thị trấn Cửa Biển',1],[1,1500,78,'Làng Chài',1]]){
   const D=32,b=a+144,r=ax==0?{x0:a,x1:b,z0:road-D,z1:road+D}:{x0:road-D,x1:road+D,z0:a,z1:b};towns.push(Object.assign(r,{ax,road,a,b,name,bl:[]},nw?{nw}:{}))}
  const SPEC=['shop','clinic','police','garage'];
  for(const t of towns){const sp=shuf(SPEC.slice()).slice(0,3);
-  for(const side of[-1,1]){let u=t.a+5;const list=[],mine=side<0?sp.splice(0,1+(rt()<.5?1:0)):sp.splice(0),ks=shuf(mine.concat(['house','house']));
-   for(let i=0;;i++){const k=ks[i]||'house',big=k!='house',w=big?15:9+(rt()*2|0),d=big?12:8;if(u+w>t.b-4)break;list.push({k,w,d,u:u+w/2});u+=w+3+rt()*5}
+  for(const side of[-1,1]){let u=t.a+5;const list=[],mine=side<0?sp.splice(0,1+(rt()<.5?1:0)):sp.splice(0),ks=shuf(mine.concat(['house','house'],side<0||rtw()<.55?['tower']:['tower','tower']));
+   for(let i=0;;i++){const k=ks[i]||'house',big=k!='house',w=k=='tower'?16:big?15:9+(rt()*2|0),d=k=='tower'?13:big?12:8;if(u+w>t.b-4)break;list.push({k,w,d,u:u+w/2});u+=w+3+rt()*5}
    for(const q of list)blds.push(mkBld(t,side,q,rt))}
   for(const s of[-1,1])for(let i=0;i<2;i++){const u=t.a+20+rt()*(t.b-t.a-40),x=t.ax==0?u:t.road+s*10.6,z=t.ax==0?t.road+s*10.6:u,m=CARM[rt()*5|0];
    const o={t:'wreck',m,r:2,max:1,sc:1,x,z,ry:(t.ax==0?Math.PI/2:0)+(rt()<.5?Math.PI:0)+(rt()-.5)*.2,hp:1,gone:0,y:0};o.i=take(m);objs.push(o)}}
+ for(const[tn,nm]of[['Phố Hoa Sữa','TRƯỜNG THCS HOA SỮA'],['Phố Cầu Mới','TRƯỜNG TIỂU HỌC CẦU MỚI'],['Thị trấn Cửa Biển','TRƯỜNG THPT CỬA BIỂN']]){const t=towns.find(q=>q.name==tn);if(t)SCHOOLS.push(mkSchool(t,nm))}
 }
 for(let k=0;k<40&&yards.length<4;k++){const x=80+r0()*(OLD-160),z=80+r0()*(OLD-160);if(roadD(x,z)<45||stAll.some(s=>dist(x,z,s.x,s.z)<90)||yards.some(y=>dist(x,z,y.x,y.z)<250)||dist(x,z,RD,RD)<120||inTown(x,z,45)||inRing(x,z,40))continue;yards.push({x,z})}
 for(let k=0;k<40;k++){const x=40+r0()*(OLD-80),z=40+r0()*(OLD-80),r=8+r0()*8;if(roadD(x,z)<r+18||stAll.some(s=>dist(x,z,s.x,s.z)<r+50)||yards.some(y=>dist(x,z,y.x,y.z)<r+30)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+r+20)||inTown(x,z,r+12)||inRing(x,z,r+12))continue;ponds.push({t:'pond',x,z,r})}
 yards.push({x:1050,z:1650,nw:1});
 function mkBld(t,side,q,rt){
- const{k,w,d}=q,H=k=='house'?3.2:4.3,dc=t.road+side*(13.2+d/2);
+ const{k,w,d}=q,FH=3.4,H=k=='house'?3.2:k=='tower'?FH:4.3,dc=t.road+side*(13.2+d/2);let FL=0;
  const cx=t.ax==0?q.u:dc,cz=t.ax==0?dc:q.u;
  // local (u along road, n away from road) -> world
  const W=(u,n)=>t.ax==0?[cx+u,cz+n*side]:[cx+n*side,cz+u];
@@ -66,8 +108,8 @@ function mkBld(t,side,q,rt){
  const walls=[box(-hw,hw,hd-th,hd),box(-hw,-hw+th,-hd,hd),box(hw-th,hw,-hd,hd),box(-hw,-dg/2,-hd,-hd+th),box(dg/2,hw,-hd,-hd+th)];
  const yaw=dir=>{const v={f:[0,-1],b:[0,1],l:[-1,0],r:[1,0]}[dir],[x1,z1]=W(v[0],v[1]);return Math.atan2(x1-cx,z1-cz)};
  const L=a=>-hw+a,Rr=a=>hw-a,Bk=a=>hd-a,Fr=a=>-hd+a,f=[],c=[],fb=[];
- const F=(m,u,n,dir,sz,o={})=>{f.push(Object.assign({m,p:W(u,n),ry:yaw(dir),sz},o));if(o.bx){const[a,e]=o.bx,lr=dir=='l'||dir=='r';fb.push(lr?box(u-e,u+e,n-a,n+a):box(u-a,u+a,n-e,n+e))}};
- const K=(kind,m,u,n,dir,sz,r=.7,o)=>{const[x,z]=W(u,n);c.push({t:'cont',ck:kind,x,z,r,max:1,hp:1,gone:0,y:0});F(m,u,n,dir,sz,o)};
+ const F=(m,u,n,dir,sz,o={})=>{f.push(Object.assign({m,p:W(u,n),ry:yaw(dir),sz,fl:FL},o));if(o.bx){const[a,e]=o.bx,lr=dir=='l'||dir=='r';fb.push(Object.assign(lr?box(u-e,u+e,n-a,n+a):box(u-a,u+a,n-e,n+e),FL?{fy:FL*FH}:{}))}};
+ const K=(kind,m,u,n,dir,sz,r=.7,o)=>{const[x,z]=W(u,n);c.push(Object.assign({t:'cont',ck:kind,x,z,r,max:1,hp:1,gone:0,y:0},FL?{fy:FL*FH}:{}));F(m,u,n,dir,sz,o)};
  const G=(kind,m,u,n,dir,L,dp,r=.3,o={})=>K(kind,'#'+m,u,n,dir,L,r,Object.assign({bx:[L/2,dp/2]},o));
  if(k=='house'){const M=rt()<.5?1:-1,X=u=>u*M,D=d=>M<0?{l:'r',r:'l'}[d]||d:d,Hf=(m,u,n,dir,sz,o)=>F(m,X(u),n,D(dir),sz,o),Hk=(kd,m,u,n,dir,sz,r,o)=>K(kd,m,X(u),n,D(dir),sz,r,o),Hg=(kd,m,u,n,dir,L,dp,r,o)=>Hk(kd,'#'+m,u,n,dir,L,r,Object.assign({bx:[L/2,dp/2]},o));
   Hf('#dbed',L(1.1),Bk(1.35),'f',1.6,{bx:[.8,1.05]});Hk('nightstand','#nightstand',L(2.25),Bk(.55),'f',.45,.3,{bx:[.23,.23]});Hg('wardrobe','wardrobe',L(.6),.5,'r',1.4,.6,.3);
@@ -89,10 +131,84 @@ function mkBld(t,side,q,rt){
  else{F('#lift',-1.2,.6,'r',4.6,{y:.15});F(CARM[rt()*5|0],-1.2,.6,'r',4.4,{col:2.2,y:.85});G('toolwall','toolwall',L(.45),1.5,'r',3,.8,.4);G('tools','workbench',Rr(.45),-.4,'l',2.4,.8,.4);
   G('fuel','fuelrack',Rr(.55),3.4,'l',1.9,.5,.3);G('parts','wallshelf',3.4,Bk(.55),'f',2.6,.5,.3,{tint:'#5a6470'});K('crate','crate_big',L(1),Bk(1),'f',1.3,.8);K('crate','crate_big',Rr(1),Fr(1.3),'f',1.3,.8);
   F('#tires',5.6,Bk(1.2),'f',1,{col:.45});F('#tires',L(.8),Fr(1),'f',1,{col:.45});F('barrel',L(1.9),Fr(.8),'f',1,{col:.5});F('keg',-4.6,Bk(.7),'f',.9,{col:.45})}
- const b={k,x:cx,z:cz,hx:t.ax==0?hw:hd,hz:t.ax==0?hd:hw,w,d,H,side,ax:t.ax,town:t,walls,furn:f,conts:c,dg,lit:rt()<.5,roof:['#a84a32','#6a4a3a','#4a5a6a','#8a3a2a','#3a5a4a'][rt()*5|0],wall:k=='house'?['#e8dcc4','#d8c8a8','#c8d0c0','#e4d0b8','#cfc2b0'][rt()*5|0]:{shop:'#e6e0d4',clinic:'#f0f0ec',police:'#d4dae4',garage:'#a8a49c'}[k]};
- b.W=W;for(const wl of walls)objs.push(Object.assign({t:'box',h:H},wl));for(const wl of fb)objs.push(Object.assign({t:'box',fur:1,h:2},wl));for(const o of c){o.bld=b;objs.push(o)}
- for(const fu of f)if(fu.col)objs.push({t:'post',x:fu.p[0],z:fu.p[1],r:typeof fu.col=='number'&&fu.col>1?fu.col:.8});
+ // a tower block (16 x 13 m): the stairs climb along the back right corner (u 1..6.2, n 3.4..6.2, landings at both ends), the rest of
+ // each floor is furnished by the building's kind
+ let tw=null;
+ if(k=='tower'){const sty=['apt','apt','office','hotel'][rt()*4|0],nf=5+(rt()*4|0);tw={sty,nf};
+  // the lobby: the porter's counter, mailboxes, a sitting area, the lifts (drawn in p3h.js) on the back wall
+  G('reception','counter',-4.4,Fr(2.2),'f',3,.7,.4,{tint:'#d8cfc0'});F('couch',4.4,Fr(1.5),'b',2.2,{col:.7});F('couch',Rr(1),-1.6,'l',2.2,{col:.7});F('rug',4.4,-2.4,'f',2.2,{flat:1});
+  F('lamp',Rr(.5),Fr(.5),'f',1.5);F('lamp',L(.5),Fr(.5),'f',1.5);G('locker','locker',L(.4),3.4,'r',1.6,.5);
+  {const[x,z]=W(L(.35),.4);c.push({t:'cont',ck:'mailbox',x,z,r:.5,max:1,hp:1,gone:0,y:0});fb.push(box(L(.5),L(.2),-.9,1.7))}
+  for(FL=1;FL<=nf;FL++){
+   if(FL==nf){K('crate','crate_big',-5.4,-3.6,'f',1.3,.8);continue}   // the roof: tanks and fans are drawn (and collide) in p3h.js
+   const v=sty=='apt'?(FL&1):sty=='office'?2+(FL%3==0?1:0):4;
+   if(v<2){   // a flat: bedroom at the back left, living room in front, kitchen on the right
+    F('#dbed',L(1.1),Bk(1.35),'f',1.6,{bx:[.8,1.05]});K('nightstand','#nightstand',L(2.25),Bk(.55),'f',.45,.3,{bx:[.23,.23]});G('wardrobe','wardrobe',L(.6),1.4,'r',1.4,.6,.3);
+    K('fridge','fridge',-1.6,Bk(.6),'f',1.9,.5);G('kitchen','kitchen',4.4,Fr(.63),'b',2.7,.62,.3);F('#dtable',4.2,-2.4,'f',1.4,{bx:[.7,.45]});
+    F('couch',L(.8),-2.6,'r',2,{col:.7});F('#tvstand',-3.4,-2.6,'l',1.2,{bx:[.6,.23]});F('rug',-5.5,-2.6,'f',1.8,{flat:1});if(v)F('lamp',L(.5),Fr(.5),'f',1.5)}
+   else if(v<4){   // offices: desks in rows, a filing wall, the boss's safe on some floors
+    for(const[u,n,i]of[[-5.6,-3.6,0],[-2.6,-3.6,1],[-5.6,-.8,2],[-2.6,-.8,3],[-5.6,2,4]])if(i==1||i==4)G('desk','desk',u,n,'f',1.6,.8,.4);else F('#desk',u,n,'f',1.6,{bx:[.8,.4]});
+    G('locker','locker',Rr(.4),-3.4,'l',1.6,.5);G('goods','wallshelf',Rr(.55),-.6,'l',2.3,.5,.3,{tint:'#5a6470'});F('#chairs',3.6,Fr(.7),'b',3.3,{bx:[1.65,.25]});
+    if(v==3)G('safe','safe',L(.6),Bk(.6),'f',.9,.8,.35);else F('lamp',L(.5),Bk(.5),'f',1.5)}
+   else{   // hotel rooms: two beds, a wardrobe, a minibar
+    F('#dbed',L(1.1),Bk(1.35),'f',1.6,{bx:[.8,1.05]});F('#dbed',-4,Bk(1.35),'f',1.6,{bx:[.8,1.05]});K('nightstand','#nightstand',L(2.5),Bk(.55),'f',.45,.3,{bx:[.23,.23]});
+    G('wardrobe','wardrobe',L(.6),-.6,'r',1.4,.6,.3);K('fridge','fridge',-1.6,Bk(.5),'f',1.1,.4);F('couch',4.2,Fr(1.3),'b',2,{col:.7});F('rug',-4,1,'f',2,{flat:1});F('lamp',Rr(.5),Fr(.5),'f',1.5)}}
+  FL=0}
+ const b={k,x:cx,z:cz,hx:t.ax==0?hw:hd,hz:t.ax==0?hd:hw,w,d,H,side,ax:t.ax,town:t,walls,furn:f,conts:c,dg,lit:rt()<.5,tw,roof:['#a84a32','#6a4a3a','#4a5a6a','#8a3a2a','#3a5a4a'][rt()*5|0],wall:k=='house'?['#e8dcc4','#d8c8a8','#c8d0c0','#e4d0b8','#cfc2b0'][rt()*5|0]:tw?(tw.sty=='office'?'#aab6c2':tw.sty=='hotel'?'#ece2d2':['#e6d2b0','#d4dcd0','#e8cfc0','#d8d0e2'][tw.nf&3]):{shop:'#e6e0d4',clinic:'#f0f0ec',police:'#d4dae4',garage:'#a8a49c'}[k]};
+ b.W=W;b.box=box;
+ if(tw){b.TH=tw.nf*FH+1.4;b.mf={nf:tw.nf,fh:FH,roof:1,st:[mfStrip(W,t.ax,'u',1,6.2,3.4,4.8),mfStrip(W,t.ax,'u',1,6.2,4.8,6.2)]};b.din=W(0,-hd+1.2);b.dout=W(0,-hd-1.4);MFB.push(b)}
+ for(const wl of walls)objs.push(Object.assign({t:'box',h:b.TH||H},wl,tw?{all:1}:{}));for(const wl of fb)objs.push(Object.assign({t:'box',fur:1,h:2},wl));for(const o of c){o.bld=b;objs.push(o)}
+ for(const fu of f)if(fu.col)objs.push(Object.assign({t:'post',x:fu.p[0],z:fu.p[1],r:typeof fu.col=='number'&&fu.col>1?fu.col:.8},fu.fl?{fy:fu.fl*FH}:{}));
  return b}
+/* a school at the end of a town, on the right of the road as you leave it: a walled schoolyard with a flagpole and a two-storey
+   block at the back, four rooms a floor behind an open veranda (a balcony upstairs), the stairs in the hall at its left end.
+   Local frame: u along the road from the lot's start, n away from the road's centre line */
+function mkSchool(t,name){const side=1,U0=t.b+8,LU=52,N0=12,N1=46,road=t.road,ax=t.ax;
+ const W=(u,n)=>ax==0?[U0+u,road+side*n]:[road+side*n,U0+u];
+ const box=(u0,u1,n0,n1)=>{const[a,b]=W(u0,n0),[c,d]=W(u1,n1);return{x:(a+c)/2,z:(b+d)/2,hx:Math.abs(c-a)/2,hz:Math.abs(d-b)/2}};
+ const fh=3.4,nf=2,TH=nf*fh+2.6,B0=4,B1=48,F0=33.5,F1=44,CW=36.2,th=.3;
+ const sc=Object.assign(box(B0,B1,F0,F1),{lot:box(0,LU,N0,N1),k:'school',name,town:t,W,box,ax,side,U0,LU,N0,N1,fh,nf,TH,B0,B1,F0,F1,CW,shell:1,H:fh,sch:1,lit:[]});
+ // the lot joins the town's area
+ {const l=box(0,LU,N0-2,N1+2);t.x0=Math.min(t.x0,l.x-l.hx);t.x1=Math.max(t.x1,l.x+l.hx);t.z0=Math.min(t.z0,l.z-l.hz);t.z1=Math.max(t.z1,l.z+l.hz)}
+ const wall=(u0,u1,n0,n1,o={})=>{const w=Object.assign({t:'box',h:TH,all:1},box(u0,u1,n0,n1),o);objs.push(w);return w};
+ sc.walls=[wall(B0,B1,F1-th,F1),wall(B0,B0+th,F0,F1),wall(B1-th,B1,F0,F1)];
+ // the classrooms' front wall, a door into each; partitions between the rooms (the hall at the left end is open to the veranda)
+ const rooms=[[11,21],[21,31],[31,41],[41,B1-th]];sc.rooms=rooms;sc.doors=[];
+ for(const[r0,r1]of rooms){const d0=r0+1.2,d1=d0+1.4;sc.doors.push([d0,d1]);sc.walls.push(wall(r0,d0,CW-.12,CW+.12),wall(d1,r1,CW-.12,CW+.12))}
+ for(const u of[11,21,31,41])sc.walls.push(wall(u-.12,u+.12,CW,F1-th));
+ // the veranda's columns
+ sc.cols=[];for(let u=B0+.3;u<=B1-.2;u+=(B1-B0-.5)/10){const[x,z]=W(u,F0+.25);sc.cols.push([x,z]);objs.push({t:'post',x,z,r:.22,all:1})}
+ // the stairs: in the hall, climbing away from the veranda
+ sc.mf={nf,fh,roof:0,st:[mfStrip(W,ax,'n',37,42.3,5.2,6.8),null]};
+ {const[x,z]=W(8,F0-1.4),[x2,z2]=W(8,F0+1.2);sc.dout=[x,z];sc.din=[x2,z2]}
+ // furniture: each storey's rooms; f = boxes drawn and collided at that floor, c = loot
+ sc.f=[];const r=rng(SEED+7100+U0|0),fbox=(fl,u0,u1,n0,n1,h,kind)=>{const o=Object.assign({t:'box',fur:1,h,fy:fl*fh},box(u0,u1,n0,n1));objs.push(o);sc.f.push({fl,u0,u1,n0,n1,h,kind});return o},
+  cont=(fl,ck,u,n,rad=.5)=>{const[x,z]=W(u,n);const o={t:'cont',ck,x,z,r:rad,max:1,hp:1,gone:0,y:0,fy:fl*fh,bld:sc};objs.push(o);return o};
+ for(let fl=0;fl<nf;fl++){
+  for(let ri=0;ri<3;ri++){const[r0,r1]=rooms[ri];
+   // the board on the room's left wall, the teacher's platform and desk in front of it, the pupils' desks in rows facing it
+   fbox(fl,r0+.15,r0+1.5,37.2,42.8,.2,'stage');fbox(fl,r0+.5,r0+1.2,39.2,40.6,.8,'tdesk');cont(fl,'tdesk',r0+.85,39.9,.55);
+   const sd=[];for(let row=0;row<4;row++)for(let col=0;col<3;col++){const u=r0+2.9+row*1.65,n=37.6+col*2.15;fbox(fl,u-.25,u+.25,n-.6,n+.6,.75,'sdesk');sd.push([u,n])}
+   for(const i of[r()*12|0,r()*12|0]){const[u,n]=sd[i];cont(fl,'sdesk',u,n,.45)}
+   fbox(fl,r1-.75,r1-.25,F1-1.5,F1-.35,1.8,'cab');cont(fl,'slocker',r1-.5,F1-.9,.5)}
+  const[r0,r1]=rooms[3];
+  if(fl==0){   // the staff room: a long table, the head's desk, filing cabinets and the first-aid cupboard
+   fbox(fl,r0+1.6,r1-1.4,39.4,40.8,.78,'table');fbox(fl,r1-1.6,r1-.4,42.2,43.4,.8,'hdesk');cont(fl,'pdesk',r1-1,42.8,.6);
+   for(const u of[r0+.8,r0+1.6])fbox(fl,u-.35,u+.35,F1-.95,F1-.35,1.5,'file');cont(fl,'scab',r0+1.2,F1-.65,.6);
+   fbox(fl,r0+.4,r0+.9,37.2,38.4,1.7,'medcab');cont(fl,'medcab',r0+.65,37.8,.5)}
+  else{   // the library: shelves along the walls, a reading table
+   for(const n of[37.6,39.6,41.6])fbox(fl,r0+.35,r0+.85,n-.85,n+.85,2,'books');for(const n of[38.6,41.6])cont(fl,'books',r0+.6,n,.55);
+   fbox(fl,r1-.85,r1-.35,37.6,43,2,'books');cont(fl,'books',r1-.6,40.3,.55);fbox(fl,r0+2.6,r1-1.9,39.2,41.4,.78,'table')}
+  // the hall: a notice board and a bench; upstairs the railings round the stairwell are drawn in p3h.js
+  if(fl==0)fbox(fl,B0+.5,B0+1.1,38,41,.45,'bench')}
+ // the schoolyard: a fence with a gate on the road side, the flagpole, trees in round planters, the bicycle shed, benches
+ const fence=(u0,u1,n0,n1)=>objs.push(Object.assign({t:'box',h:1.7},box(u0,u1,n0,n1)));
+ fence(0,LU/2-3,N0,N0+.25);fence(LU/2+3,LU,N0,N0+.25);fence(0,.25,N0,N1);fence(LU-.25,LU,N0,N1);fence(0,LU,N1-.25,N1);
+ {const[x,z]=W(LU/2,25);sc.flag=[x,z];objs.push({t:'post',x,z,r:.5})}
+ sc.trees=[[10,19],[42,19],[10,28],[42,28]].map(([u,n])=>{const[x,z]=W(u,n);objs.push({t:'post',x,z,r:1});return[x,z]});
+ sc.shed=box(1,3.6,14,28);objs.push(Object.assign({t:'box',h:1.2,fur:1},box(1.3,2.2,15,27)));
+ sc.benches=[[18,30],[34,30]].map(([u,n])=>{objs.push(Object.assign({t:'box',fur:1,h:.5},box(u-1,u+1,n-.25,n+.25)));return W(u,n)});
+ SHELLS.push(sc);MFB.push(sc);return sc}
 /* rivers: a main river crossing the south from the west edge to the sea, and a branch from the north */
 const RIVERS=[{w:14,pts:[[-140,1350],[-60,1350],[150,1300],[330,1390],[520,1330],[700,1290],[880,1370],[1060,1410],[1250,1340],[1420,1300],[1560,1350],[1700,1380],[1900,1395]]},
  {w:9,pts:[[1370,-140],[1370,-60],[1330,150],[1410,330],[1350,520],[1300,700],[1390,880],[1450,1060],[1435,1200],[1420,1300]]}];
@@ -429,7 +545,8 @@ const solid=o=>o.t=='wreck'||o.t=='box'||(o.t=='cont'&&!o.sunk)||o.t=='post'||o.
 function pushOut(e,rad,o){
  if(o.t=='box'){const dx=e.x-o.x,dz=e.z-o.z,px=o.hx+rad-Math.abs(dx),pz=o.hz+rad-Math.abs(dz);if(px>0&&pz>0){if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;return true}return false}
  const m=o.r+rad,d=dist(e.x,e.z,o.x,o.z);if(d<m&&d>0){e.x=o.x+(e.x-o.x)/d*m;e.z=o.z+(e.z-o.z)/d*m;return true}return false}
-function collide(e,rad,ub){near(e.x,e.z,o=>{if(solid(o)&&!(ub&&o.br))pushOut(e,rad,o)})}
+const mfSame=(o,e)=>o.all||Math.abs((o.fy||0)-(e.fy||0))<1;
+function collide(e,rad,ub){near(e.x,e.z,o=>{if(solid(o)&&!(ub&&o.br)&&mfSame(o,e))pushOut(e,rad,o)})}
 // ground under someone who is in the water: below a bridge that is the river bed, not the deck
 const lowH=(x,z)=>bridgeZone(x,z)?rawH(x,z,false):hAt(x,z);
 

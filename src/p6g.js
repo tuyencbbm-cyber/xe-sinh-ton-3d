@@ -75,7 +75,7 @@ function mvUpdate(dt,kb,mx,my,wdx,wdz){const V=P.mv,T_=mvT(V);mvBump-=dt;
   V.f=Math.max(0,V.f-dt*T_.burn);if(V.f<=0&&!mvUpdate.nf){mvUpdate.nf=1;msg('Hết xăng! Máy bay đang lượn xuống, tìm chỗ hạ cánh');setTimeout(()=>mvUpdate.nf=0,6000)}
   // trees and buildings
   // walls, fences, buildings and trees stop the plane: it is put back where it was and glances off, the hit hurts once a second
-  if(alt<12){let hit=null;near(V.x,V.z,o=>{if(hit)return;if(o.t=='box'&&!o.fur&&Math.abs(V.x-o.x)<o.hx+1&&Math.abs(V.z-o.z)<o.hz+1&&alt<(o.h||8)+.3)hit=o;else if(o.t=='tree'&&!o.gone&&alt<7&&dist(V.x,V.z,o.x,o.z)<o.r+1.5)hit=o});
+  if(alt<34){let hit=null;near(V.x,V.z,o=>{if(hit)return;if(o.t=='box'&&!o.fur&&Math.abs(V.x-o.x)<o.hx+1&&Math.abs(V.z-o.z)<o.hz+1&&alt<(o.h||8)+.3)hit=o;else if(o.t=='tree'&&!o.gone&&alt<7&&dist(V.x,V.z,o.x,o.z)<o.r+1.5)hit=o});
    if(hit){V.x=ox;V.z=oz;const fx=Math.sin(V.a),fz=Math.cos(V.a);
     if(hit.t=='box'){const sx=Math.abs(V.x-hit.x)/(hit.hx+1)>=Math.abs(V.z-hit.z)/(hit.hz+1);V.a=sx?Math.atan2(-fx,fz):Math.atan2(fx,-fz)}else V.a=Math.atan2(-fx,-fz);
     V.v*=V.air?.6:.2;if(mvBump<=0){mvBump=1;mvHurt(V,18+V.v*.4);V.vy=Math.max(V.vy,V.air?6:0);shake=.6;snd(.3,.6,140);msg('Đâm phải vật cản!')}}}

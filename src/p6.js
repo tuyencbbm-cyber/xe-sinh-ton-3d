@@ -32,10 +32,10 @@ function killZ(q,by){q.st='dead';q.dt=0;oneA(q.c,q.sk?'Death_C_Skeletons':'Death
 function spawnZ(at,uni){const sol=uni=='sol';
  const ox=fx(),oz=fz();let x,z;if(at){x=at.x;z=at.z}else{const yd=yards.find(y=>dist(y.x,y.z,ox,oz)<160);
  if(yd&&R()<.45){x=yd.x+(R()-.5)*20;z=yd.z-3-R()*12}else{const a=R()*6.28,rr=34+R()*16;x=clamp(ox+Math.sin(a)*rr,5,WS-5);z=clamp(oz+Math.cos(a)*rr,5,WS-5)}}
- const n={x,z};collide(n,.5);x=n.x;z=n.z;if(inSafe(x,z,at?6:30)||hAt(x,z)<WL-.2||inHill(x,z))return;
+ const n={x,z,fy:at&&at.fy||0};collide(n,.5);x=n.x;z=n.z;if(inSafe(x,z,at?6:30)||hAt(x,z)<WL-.2||inHill(x,z))return;
  const brute=!uni&&S.day>=3&&((bloodNight()&&!zs.some(q=>q.brute&&q.st!='dead')&&R()<.4)||R()<.04),sk=!uni&&!brute&&R()<.28+Math.min(.25,S.day*.03),run=!sk&&!brute&&R()<(sol?.35:.15);
  const seed=R()*1e9|0,skT=sk?(R()<.5?1:2):0,c=sk?makeChar(skT==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(uni?uniLook(uni,seed):zLook(seed),{zombie:true});const hp=sol?60+S.day*8:(30+S.day*6+(sk?10:0))*(brute?7:1);if(brute){c.g.scale.setScalar(1.6);if(dist(x,z,ox,oz)<70)msg('Một con zombie khổng lồ vừa trồi lên gần đây!')}
- const q={id:++NET.zid,seed,skT,c,x,z,y:hAt(x,z),a:R()*6,hp,max:hp,sk,run,brute,sol:sol?1:0,uni:uni||0,sp:sol&&!run?2.3+R()*.5+S.day*.05:brute?1.3+S.day*.03:run?4.4+R()*.6:1.6+R()*.6+S.day*.06,cd:0,st:'rise',dt:0};
+ const q={id:++NET.zid,seed,skT,c,x,z,fy:n.fy,y:hAt(x,z)+n.fy,a:R()*6,hp,max:hp,sk,run,brute,sol:sol?1:0,uni:uni||0,sp:sol&&!run?2.3+R()*.5+S.day*.05:brute?1.3+S.day*.03:run?4.4+R()*.6:1.6+R()*.6+S.day*.06,cd:0,st:'rise',dt:0};
  c.g.position.set(x,q.y,z);oneA(c,'Spawn_Ground_Skeletons',{dur:2.2,onEnd:()=>{if(q.st=='rise')q.st='walk'}});dust(x,q.y+.2,z,6,'#7a6a50',1.2);zs.push(q);return q}
 // military base: soldier zombies stand guard day and night
 let baseT=0,baseWas=false;
@@ -70,11 +70,14 @@ function wallT(x1,z1,x2,z2){const dx=x2-x1,dz=z2-z1,L=Math.hypot(dx,dz);let tm=1
  return tm}
 const canSee=(x,z,q)=>wallT(x,z,q.x,q.z)>.999;
 // the nearest target in range that no wall hides (checks the closest few only)
-function nearSeen(list,x,z,rng,ok=()=>true){const c=[];for(const q of list){if(q.st=='dead'||!ok(q))continue;const d=dist(x,z,q.x,q.z);if(d<rng)c.push([d,q])}c.sort((a,b)=>a[0]-b[0]);
- for(let i=0;i<c.length&&i<8;i++)if(canSee(x,z,c[i][1]))return c[i];return null}
+function nearSeen(list,x,z,rng,ok=()=>true){const c=[];for(const q of list){if(q.st=='dead')continue;const v=ok(q);if(!v)continue;const d=dist(x,z,q.x,q.z);if(d<rng)c.push([d,q,v])}c.sort((a,b)=>a[0]-b[0]);
+ for(let i=0;i<c.length&&i<8;i++)if(c[i][2]===2||canSee(x,z,c[i][1]))return c[i];return null}
+// who the player may aim at: 2 = over the parapet from a roof (no wall check)
+function mfAim(q){const pf=P.fy||0,qf=q.fy||0;if(pf<.5&&qf<.5)return true;const b=mfAt(P.x,P.z,-1);if(!b)return qf<.5;
+ if(mfAt(q.x,q.z)===b)return Math.abs(qf-pf)<1.5;return b.mf.roof&&mfLv(b,pf)==b.mf.nf&&qf<.5?2:false}
 // where a shot with no target ends: 30 m out, or at the first wall
 function shotEnd(x,z,a,r=30){const ex=x+Math.sin(a)*r,ez=z+Math.cos(a)*r,t=wallT(x,z,ex,ez);return[x+(ex-x)*t,z+(ez-z)*t]}
-function shootFrom(c,x,y,z,a,rng,dmg,acc){const ns=nearSeen(c===pl?allT():allZ(),x,z,rng),tz=ns&&ns[1],bd=ns?ns[0]:rng;
+function shootFrom(c,x,y,z,a,rng,dmg,acc){const ns=nearSeen(c===pl?allT():allZ(),x,z,rng,c===pl?mfAim:undefined),tz=ns&&ns[1],bd=ns?ns[0]:rng;
  const aa=tz?Math.atan2(tz.x-x,tz.z-z):a,[ex,ez]=tz?[tz.x,tz.z]:shotEnd(x,z,aa),ey=tz?tz.y+1.1:y;
  if(tz&&(bd<14||R()<acc))hurtZ(tz,dmg,Math.sin(aa),Math.cos(aa));
  shootFx(x+Math.sin(aa)*.7,y,z+Math.cos(aa)*.7,ex,ey,ez);netEv({k:'s',p:c===pl?1:0,x1:r2(x+Math.sin(aa)*.7),y1:r2(y),z1:r2(z+Math.cos(aa)*.7),x2:r2(ex),y2:r2(ey),z2:r2(ez)});return aa}
@@ -117,13 +120,14 @@ function update(dt){
   if(kb){th=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0);st=(K.KeyA||K.ArrowLeft?1:0)-(K.KeyD||K.ArrowRight?1:0)}
   else{const m=Math.hypot(wdx,wdz);if(m>.2){const ta=Math.atan2(wdx,wdz),d=angd(ta,C.a);if(Math.abs(d)<2.2||C.v>5){th=Math.min(1,m);st=clamp(d*2,-1,1)}else{th=-Math.min(1,m)*.8;st=clamp(-angd(ta,C.a+Math.PI)*2,-1,1)}}}
   carPhys(dt,th,st);P.x=C.x;P.z=C.z;
+ P.fy=0;
   if(C.hp<=0){P.inCar=false;P.x=C.x+2.6;msg('Xe hỏng nặng! Bạn phải ra ngoài')}
   if(C.fuel<=0&&th&&!update.nf){msg('Hết xăng! Mua ở trạm hoặc chế can xăng');update.nf=1;setTimeout(()=>update.nf=0,4000)}
  }else if(P.mv){
-  carPhys(dt,0,0);mvUpdate(dt,kb,mx,my,wdx,wdz);if(P.mv){P.x=P.mv.x;P.z=P.mv.z;P.a=P.mv.a}P.spd=0;P.swim=P.wade=false;P.under=false;
+  carPhys(dt,0,0);mvUpdate(dt,kb,mx,my,wdx,wdz);if(P.mv){P.x=P.mv.x;P.z=P.mv.z;P.a=P.mv.a}P.fy=0;P.spd=0;P.swim=P.wade=false;P.under=false;
  }else if(P.boat){
   const B=P.boat;if(P.seat==0){let[th,st]=driveIn(kb,wdx,wdz,B.a,B.v);if(P.act)th=st=0;boatPhys(B,dt,th,st)}
-  carPhys(dt,0,0);P.x=B.x;P.z=B.z;P.spd=0;P.swim=P.wade=false;P.under=bridgeZone(P.x,P.z);if(aimT<=0&&P.act!='fish')P.a=B.a;
+  carPhys(dt,0,0);P.x=B.x;P.z=B.z;P.fy=0;P.spd=0;P.swim=P.wade=false;P.under=bridgeZone(P.x,P.z);if(aimT<=0&&P.act!='fish')P.a=B.a;
  }else{
   carPhys(dt,0,0);
   let m=Math.hypot(wdx,wdz);if(m>1){wdx/=m;wdz/=m;m=1}
@@ -136,8 +140,9 @@ function update(dt){
   if(P.running){S.energy-=dt*.7;S.water-=dt*.07;update.rd=(update.rd||0)-dt;if(update.rd<=0&&!P.wade){update.rd=.12;dust(P.x-Math.sin(P.a)*.3,hAt(P.x,P.z)+.05,P.z-Math.cos(P.a)*.3,1,'#b8a888',.3)}}
   if(P.sit){S.energy+=dt*(nearFire(P.x,P.z)?2.2:1.3);if(S.food>30&&S.water>30)S.hp+=dt*.4}
   P.spd=m>.15?sp*m:0;
+  const ox=P.x,oz=P.z;
   if(m>.15){P.x+=wdx*sp*dt;P.z+=wdz*sp*dt;if(aimT<=0){const ta=Math.atan2(wdx,wdz);P.a+=angd(ta,P.a)*Math.min(1,dt*12)}}
-  P.x=clamp(P.x,2,WS-2);P.z=clamp(P.z,2,WS-2);P.under=bridgeZone(P.x,P.z)&&(P.under||P.swim);collide(P,.45,P.under);carPush(P,.45);netPush(P,.45);
+  P.x=clamp(P.x,2,WS-2);P.z=clamp(P.z,2,WS-2);P.under=bridgeZone(P.x,P.z)&&(P.under||P.swim);collide(P,.45,P.under);carPush(P,.45);netPush(P,.45);mfStep(P,ox,oz);
   {const dep=WL-(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z)),sw=dep>1.05;P.wade=dep>.35;if(sw&&!P.swim)msg(SWM.t0?(S.tools.jacket?'Đang bơi... áo khoác da ướt sũng!':'Đang bơi'):(SWM.t0=1,'Đang bơi: giữ Chạy để bơi nhanh (tốn sức), bấm Space / nút Lặn để lặn xuống'));P.swim=sw;if(sw){S.energy-=dt*.3;if(P.sit)P.sit=false}}
   if(P.jy>0||P.vy>0){P.vy-=19*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;if(P.wade){splashIn(P.x,P.z,P.swim?14:6);snd(.1,.22,300);if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}else{dust(P.x,hAt(P.x,P.z)+.05,P.z,4,'#b8a888',.6);snd(.06,.2,500);if(P.spd<.3&&!P.act){oneA(pl,'Jump_Land',{dur:.3,onEnd:()=>{pl.one=null}})}else if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}}}
  }
@@ -157,7 +162,7 @@ function update(dt){
   const w=curW(),G=GUNS[w],ak=G.am,mg=magOf(w);
   if(RLD.w===w&&!(MAGS[w][2]&&mg>0)){}   // still reloading (a pump shotgun with a shell in may fire and stop loading)
   else if(!(mg>0)){if(!(S.inv[ak]>0)){msg('Hết '+ITEMS[ak].n.toLowerCase()+'! Mua ở trạm xăng, Vùng Xanh, chế bằng bàn thợ, hoặc đổi vũ khí');shotCd=.8}else startReload(w)}
-  else{if(RLD.w)stopReload();const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25);const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:P.a):G.mo?fireMortar(fx(),y,fz(),P.inCar?C.a:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:P.a,G.rng,G.dmg,G.acc);
+  else{if(RLD.w)stopReload();const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25+(P.fy||0));const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:P.a):G.mo?fireMortar(fx(),y,fz(),P.inCar?C.a:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:P.a,G.rng,G.dmg,G.acc);
    if(!P.inCar){P.a=a;aimT=.45;showItem(pl,w);gunT=1.6;shootAnim(pl)}S.mag[w]--;if(!S.mag[w]&&S.inv[ak]>0)startReload(w,true);shotCd=G.cd;flashT=G.fl;gunSnd(w);shake=Math.max(shake,G.sh)}
  }
  if(!P.act&&!P.inCar){if(SWM.w>.3)showItem(pl,null);else if(!P.swim){const w=handItem();if(pl.it[w]&&!pl.it[w].visible)showItem(pl,w)}}
@@ -165,7 +170,7 @@ function update(dt){
  actCd-=dt;const tg=target();curTg=tg;
  if(inp.act&&actCd<=0&&busy<=0&&!(P.jy>0)){actCd=.3;doAct(tg);if(P.inCar||P.mv||(tg&&tg.kind))inp.act=0}
  // player model
- const py=P.inCar?hAt(P.x,P.z):Math.max(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z),WL-1.2);
+ const py=P.inCar?hAt(P.x,P.z):Math.max(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z),WL-1.2)+(P.fy||0);
  if(!P.inCar){const hideP=busy>0&&wcKind=='wc';pl.g.visible=!hideP&&!P.mv;if(P.boat){const[sx,sy,sz]=seatPos(P.boat,P.seat);pl.g.position.set(sx,sy,sz)}else if(SWM.w>.01)swimPlace(pl.g,P.x,P.z,P.a,py+(P.jy||0),SWM,SWM.dd);else pl.g.position.set(P.x,py+(P.jy||0),P.z);pl.g.rotation.y=P.a;
   if(!pl.one&&!deadT){if(P.boat)loopA(pl,'Sit_Floor_Idle');else if(P.swim&&!(P.jy>0))loopA(pl,'Idle');else if(P.jy>0)loopA(pl,'Jump_Idle',1,.12);else if(P.sit)loopA(pl,'Sit_Floor_Idle');else if(P.spd>5.5)loopA(pl,'Running_A',clamp(P.spd/4.6,.8,1.6));else if(P.spd>.3)loopA(pl,'Walking_A',clamp(P.spd/2.3,.6,1.7));else loopA(pl,'Idle')}
   updChar(pl,dt);if(!P.boat)swimPose(pl,SWM)}else pl.g.visible=false;
@@ -197,20 +202,22 @@ function update(dt){
   let tx=P.inCar?C.x:SWM.hid?SWM.hx:P.x,tz=P.inCar?C.z:SWM.hid?SWM.hz:P.z,tgt='p';   // a diver deep down is lost: they mill about where it went under
   if(comp&&!P.inCar&&dist(q.x,q.z,comp.x,comp.z)<dist(q.x,q.z,tx,tz)){tx=comp.x;tz=comp.z;tgt='c'}
   const zp=zPeer(q.x,q.z);if(zp&&zp[3]<dist(q.x,q.z,tx,tz)){tx=zp[1];tz=zp[2];tgt='r';q.rp=zp[0]}
-  let dx=tx-q.x,dz=tz-q.z;const d=Math.hypot(dx,dz)||1;dx/=d;dz/=d;
+  const tfy=tgt=='p'?P.fy||0:tgt=='r'?Math.max(0,(q.rp.s.y||0)-.6):0,same=Math.abs((q.fy||0)-tfy)<1.2,nv=MFB.length?mfNav(q,tx,tz,tfy):null;
+  let dx=(nv?nv[0]:tx)-q.x,dz=(nv?nv[1]:tz)-q.z;const d0=Math.hypot(dx,dz)||1;dx/=d0;dz/=d0;const d=same?dist(q.x,q.z,tx,tz):99;
   const sf=inSafe(tx,tz,1.5);if(sf){dx=q.x-SZ.x;dz=q.z-SZ.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l}
   for(const f of fires){const fd=dist(q.x,q.z,f.x,f.z);if(fd<9){dx+=(q.x-f.x)/fd*2;dz+=(q.z-f.z)/fd*2}}
   const m=Math.hypot(dx,dz)||1,reach=(P.mv&&tgt=='p')?(P.mv.air?0:2.4+mvT(P.mv).w/2):(P.inCar&&tgt=='p')||(tgt=='r'&&q.rp.s.in)?3:q.brute?2.1:1.35;
   q.a+=angd(Math.atan2(dx,dz),q.a)*Math.min(1,dt*6);q.cd-=dt;
-  if(q.st=='walk'){if(sf||d>reach*.85){const zv=q.sp*(sf?.6:1)*(q.y<WL-.4?.5:1);q.x+=dx/m*zv*dt;q.z+=dz/m*zv*dt}
+  const qox=q.x,qoz=q.z;
+  if(q.st=='walk'){if(sf||d>reach*.85||nv){const zv=q.sp*(sf?.6:1)*(q.y<WL-.4?.5:1);q.x+=dx/m*zv*dt;q.z+=dz/m*zv*dt}
    if(!c.one)q.run?loopA(c,'Running_A',q.sp/4.6):loopA(c,'Walking_D_Skeletons',q.sp/1.5);
-   if(!sf&&d<reach&&q.cd<=0){q.st='atk';q.cd=1.5;zVoice(q,'a');oneA(c,R()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1,hitAt:.5,onHit:()=>{if(q.st=='dead')return;if(tgt=='r'){const rp=q.rp;if(rp&&rp.s&&NET.peers.has(rp.id)){const[rx,rz]=peerPos(rp);if(dist(q.x,q.z,rx,rz)<=reach+.9&&!inSafe(rx,rz)){netSend({t:'dmg',to:rp.id,n:r2((7+S.day*.7)*(q.brute?2.5:1))});snd(.12,.3,700)}}return}const dd=dist(q.x,q.z,tgt=='c'&&comp?comp.x:P.inCar?C.x:P.x,tgt=='c'&&comp?comp.z:P.inCar?C.z:P.z);if(dd>reach+.9||(tgt=='c'&&comp?inSafe(comp.x,comp.z):P.safe)||(tgt=='p'&&SWM.hid&&!P.inCar))return;
+   if(!sf&&d<reach&&q.cd<=0){q.st='atk';q.cd=1.5;zVoice(q,'a');oneA(c,R()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1,hitAt:.5,onHit:()=>{if(q.st=='dead')return;if(tgt=='r'){const rp=q.rp;if(rp&&rp.s&&NET.peers.has(rp.id)){const[rx,rz]=peerPos(rp);if(dist(q.x,q.z,rx,rz)<=reach+.9&&!inSafe(rx,rz)){netSend({t:'dmg',to:rp.id,n:r2((7+S.day*.7)*(q.brute?2.5:1))});snd(.12,.3,700)}}return}const dd=dist(q.x,q.z,tgt=='c'&&comp?comp.x:P.inCar?C.x:P.x,tgt=='c'&&comp?comp.z:P.inCar?C.z:P.z);if(dd>reach+.9||(tgt=='p'&&Math.abs((q.fy||0)-(P.fy||0))>1.2)||(tgt=='c'&&comp?inSafe(comp.x,comp.z):P.safe)||(tgt=='p'&&SWM.hid&&!P.inCar))return;
      if(tgt=='c'&&comp){comp.hp-=8}else if(P.mv){if(!P.mv.air)mvHurt(P.mv,(P.mv.k=='tank'?2:6)*(q.brute?2:1));shake=.15}else if(P.inCar){C.hp-=(S.furn.armor?2.5:6)*(q.brute?2:1)*(hasMod('cage')?.5:1);shake=.15}else{S.hp-=(7+S.day*.7)*(q.brute?2.5:q.sol?1.4:1)*(S.tools.jacket?.7:1);hurtT=.5;shake=.2;if(busy>0){busy=0;$('prog').classList.add('hide');msg('Bị tấn công! Chạy đi!');standUp()}if(!P.act&&!P.sit&&!pl.one)oneA(pl,'Hit_A',{dur:.35})}snd(.12,.3,700)},onEnd:()=>{if(q.st=='atk')q.st='walk'}})}}
   if(P.sit&&tgt=='p'&&d<6&&!sf){standUp();msg('Zombie! Đứng dậy!')}
-  collide(q,.4);safePush(q,1);if(!P.inCar)carPush(q,.4);else mvPush(q,.4);
+  collide(q,.4);safePush(q,1);if(!P.inCar)carPush(q,.4);else mvPush(q,.4);if(MFB.length)mfStep(q,qox,qoz);
   if(cs>ramMin()&&carHit(q.x,q.z,2.7)){const rk=hasMod('ram')?2:1;q.x+=C.vx*.15*rk;q.z+=C.vz*.15*rk;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
   if(!isN&&!storm&&!q.sol&&!lmHome(q)&&!inBld(q.x,q.z)&&!inTun(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
-  q.y=Math.max(hAt(q.x,q.z),WL-1.3);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
+  q.y=Math.max(hAt(q.x,q.z),WL-1.3)+(q.fy||0);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
  if(cs>ramMin())for(const q of NET.rzl)if(q.st!='dead'&&q.hitCd<=0&&carHit(q.x,q.z,2.7)){q.hitCd=.5;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
  for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.st=='dead'||b.st=='dead')continue;const d=dist(a.x,a.z,b.x,b.z);if(d<.9&&d>0){const p=(.9-d)/2,nx=(a.x-b.x)/d,nz=(a.z-b.z)/d;a.x+=nx*p;a.z+=nz*p;b.x-=nx*p;b.z-=nz*p}}
  const ox=fx(),oz=fz();zs=zs.filter(q=>{if((q.st=='dead'&&q.dt>4.2)||dist(q.x,q.z,ox,oz)>130){removeChar(q.c);return false}return true});

@@ -36,10 +36,10 @@ function jump(){if(!running||paused||P.inCar||P.boat||P.mv||busy>0||deadT||P.jy>
  P.vy=6.4;P.jy=.001;S.energy-=.8;pl.one=null;oneA(pl,'Jump_Start',{dur:.2,onEnd:()=>{pl.one=null}});snd(.08,.18,700)}
 function swapW(){if(!running||paused)return;const L=['knife'].concat(GUNK.filter(k=>S.tools[k]));if(L.length<2){msg('Chưa có súng. Mua ở trạm xăng hoặc cửa hàng vũ khí trong Vùng Xanh');return}S.wpn=L[(L.indexOf(curW())+1)%L.length];if(!P.act&&!P.inCar)showItem(pl,handItem());msg('Cầm '+WPN_N[handItem()].toLowerCase());snd(.05,.2,3000)}
 let meleeI=0;
-function melee(){const t=allT().filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
+function melee(){const t=allT().filter(q=>q.st!='dead'&&dist(P.x,P.z,q.x,q.z)<3.2&&mfSame(q,P)).sort((a,b)=>dist(P.x,P.z,a.x,a.z)-dist(P.x,P.z,b.x,b.z))[0];if(t)P.a=Math.atan2(t.x-P.x,t.z-P.z);
  const an=['1H_Melee_Attack_Slice_Diagonal','1H_Melee_Attack_Stab','1H_Melee_Attack_Slice_Horizontal'][meleeI++%3];
  P.act='melee';showItem(pl,S.tools.bat?'bat':'knife');S.energy-=.25;snd(.09,.16,1800);
- oneA(pl,an,{dur:.52,hitAt:.42,onHit:()=>{let n=0;for(const q of allT()){if(q.st=='dead')continue;const d=dist(P.x,P.z,q.x,q.z);if(d>2.15)continue;const a=Math.atan2(q.x-P.x,q.z-P.z);if(d>.9&&Math.abs(angd(a,P.a))>1.2)continue;hurtZ(q,(20+R()*10)*(S.tools.bat?1.5:1),Math.sin(a)*2.4,Math.cos(a)*2.4);n++}if(n){snd(.1,.45,420);shake=Math.max(shake,.1)}},onEnd:()=>{P.act=null}})}
+ oneA(pl,an,{dur:.52,hitAt:.42,onHit:()=>{let n=0;for(const q of allT()){if(q.st=='dead'||!mfSame(q,P))continue;const d=dist(P.x,P.z,q.x,q.z);if(d>2.15)continue;const a=Math.atan2(q.x-P.x,q.z-P.z);if(d>.9&&Math.abs(angd(a,P.a))>1.2)continue;hurtZ(q,(20+R()*10)*(S.tools.bat?1.5:1),Math.sin(a)*2.4,Math.cos(a)*2.4);n++}if(n){snd(.1,.45,420);shake=Math.max(shake,.1)}},onEnd:()=>{P.act=null}})}
 function toggleRun(){if(!running||paused)return;P.run=!P.run;if(P.run&&P.sit)standUp();msg(P.run?'Chế độ chạy: BẬT':'Chế độ chạy: TẮT')}
 
 /* ---------- actions ---------- */
@@ -51,7 +51,7 @@ function target(){
  if(best)return best;
  if(AD&&AD.landed&&!AD.open&&dist(P.x,P.z,AD.x,AD.z)<2.8)return AD;
  if(MD&&MD.landed&&!MD.open&&dist(P.x,P.z,MD.x,MD.z)<3.2)return MD;
- near(P.x,P.z,o=>{if(o.gone||o.sunk||!LABEL[o.t])return;if(o.lake&&hAt(P.x,P.z)>.45)return;   // Hồ Gươm: from the shore, not the island or the temple
+ near(P.x,P.z,o=>{if(o.gone||o.sunk||!LABEL[o.t]||!mfSame(o,P))return;if(o.lake&&hAt(P.x,P.z)>.45)return;   // Hồ Gươm: from the shore, not the island or the temple
  const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }

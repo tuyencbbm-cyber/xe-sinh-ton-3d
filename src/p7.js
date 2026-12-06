@@ -18,7 +18,7 @@ function updGrass(cx,cz){const GR=QL[qual].gr;for(const p of iGrass.parts.concat
  if(dist(cx,cz,grassC.x,grassC.z)<6)return;grassC.x=cx;grassC.z=cz;const SP=1.5,n=Math.ceil(GR/SP),ox=Math.floor(cx/SP),oz=Math.floor(cz/SP);let gi=0,fi=0;
  const np=ponds.filter(p=>dist(p.x,p.z,cx,cz)<GR+30);const nl=LMK.filter(L=>L.k!='hoguom'&&L.k!='cauvang'&&dist(L.x,L.z,cx,cz)<GR+L.r);
  for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const gx=ox+a,gz=oz+b,h=hash(gx,gz);if(h>.8)continue;const x=(gx+hash(gx+7,gz))*SP,z=(gz+hash(gx,gz+9))*SP;
-  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3||inPort(x,z,2)||inBase(x,z,1)))||inStation(x,z,1)||(x>310&&x<352&&z>351&&z<359)||(inTown(x,z)&&inBld(x,z,-.6))||SHELLS.some(b=>Math.abs(x-b.x)<b.hx+.6&&Math.abs(z-b.z)<b.hz+.6)||inYard(x,z,-3)||inMine(x,z,-1.5)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8)||nl.some(L=>dist(x,z,L.x,L.z)<L.r+4)||lmDeck(x,z)>-1e8)continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
+  if(x<1||z<1||x>WS-1||z>WS-1||roadD(x,z)<10||(isNew(x,z)&&(x>coastX(z)-44||riverE(x,z)<3||inPort(x,z,2)||inBase(x,z,1)))||inStation(x,z,1)||(x>310&&x<352&&z>351&&z<359)||(inTown(x,z)&&inBld(x,z,-.6))||SCHOOLS.some(s=>s.town&&Math.abs(x-s.lot.x)<s.lot.hx&&Math.abs(z-s.lot.z)<s.lot.hz)||SHELLS.some(b=>Math.abs(x-b.x)<b.hx+.6&&Math.abs(z-b.z)<b.hz+.6)||inYard(x,z,-3)||inMine(x,z,-1.5)||np.some(p=>dist(x,z,p.x,p.z)<p.r+2.8)||nl.some(L=>dist(x,z,L.x,L.z)<L.r+4)||lmDeck(x,z)>-1e8)continue;const s=.6+hash(gz,gx)*.5,y=hAt(x,z);
   if(h<.045){iFlow.color(fi,FLC[(h*400|0)%5]);iFlow.set(fi++,x,y,z,h*60,s)}else{_c.setHSL(.23+hash(gx*3,gz)*.07,.5,.36+hash(gx,gz*3)*.2);for(const p of iGrass.parts)p.im.setColorAt(gi,_c);iGrass.set(gi++,x,y,z,h*40,s,0,0,.8+h*.6)}}
  for(const p of iGrass.parts){p.im.count=gi;if(p.im.instanceColor)p.im.instanceColor.needsUpdate=true}for(const p of iFlow.parts)p.im.count=fi}
 const _q2=new T.Quaternion(),_e2=new T.Euler(0,0,0,'YXZ');
@@ -64,7 +64,7 @@ function render(dt){
  if(P.boat&&drag.t<=0&&Math.abs(P.boat.v)>1.5)camYaw+=angd(P.boat.a,camYaw)*Math.min(1,dt*1.8);
  if(P.mv&&drag.t<=0&&(P.mv.air||Math.abs(P.mv.v)>1.5))camYaw+=angd(P.mv.a,camYaw)*Math.min(1,dt*(P.mv.air?2.6:2));
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;let hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
+ const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1)+(P.fy||0);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;let hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
  const lk=P.mv?2.4:P.inCar?1.9:swD?.2:1.35;
  // vertical drag tilts the camera around the player: same distance, higher or lower angle; vehicles ease it back while moving
  if((P.inCar&&Math.abs(C.v)>1.5||P.boat&&Math.abs(P.boat.v)>1.5||P.mv&&(P.mv.air||Math.abs(P.mv.v)>1.5))&&drag.t<=0)camPit+=(0-camPit)*Math.min(1,dt*1.5);
@@ -80,7 +80,8 @@ function render(dt){
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
  camera.lookAt(fx(),gy+lk,fz());
  // the roof is hidden while the camera looks down into a building; tilted below it, the ceiling comes back
- if(curB&&curB.rg)curB.rg.visible=camera.position.y<gy+curB.H-.3;
+ if(curB&&curB.mf)mfVis(curB,P.fy||0,camera.position.y-gy);
+ else if(curB&&curB.rg)curB.rg.visible=camera.position.y<gy+curB.H-.3;
  const fv=baseFov()+(P.running&&!P.inCar?6:0);if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
  sky.position.copy(camera.position);
  updText(dt);tbar();uwView(da);updInst();farCull(dt);

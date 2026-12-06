@@ -119,14 +119,14 @@ function netZs(owner,list){if(!Array.isArray(list))return;const now=performance.
  for(const e of list.slice(0,40)){if(!Array.isArray(e)||e.length<8)continue;const[id,seed,sk,x,z,a,st,run,br]=e;if(![id,seed,x,z,a].every(v=>typeof v=='number'&&isFinite(v)))continue;
   const key=owner+':'+id;let q=NET.rz.get(key);
   if(!q){const c=sk?makeChar(sk==1?'Skeleton_Minion':'Skeleton_Rogue'):buildLook(UNIK[br-2]?uniLook(UNIK[br-2],seed|0):zLook(seed|0),{zombie:true});if(br==1)c.g.scale.setScalar(1.6);q={remote:true,owner,id,c,brute:br==1,sol:br==2?1:0,uni:UNIK[br-2]||0,sk:!!sk,run:!!run,x:x/10,z:z/10,a:a/100,y:hAt(x/10,z/10),st:'',tx:0,tz:0,ta:0,seen:0,hitCd:0};NET.rz.set(key,q)}
-  q.tx=x/10;q.tz=z/10;q.ta=a/100;q.seen=now;const ns=ZST[st]||'walk';
+  q.tx=x/10;q.tz=z/10;q.ta=a/100;q.fy=typeof e[9]=='number'&&isFinite(e[9])?clamp(e[9]/10,0,60):0;q.seen=now;const ns=ZST[st]||'walk';
   if(ns!=q.st){const c=q.c;q.st=ns;c.one=null;
    if(ns=='rise')oneA(c,'Spawn_Ground_Skeletons',{dur:2.2});else if(ns=='atk')oneA(c,Math.random()<.5?'Unarmed_Melee_Attack_Punch_A':'Unarmed_Melee_Attack_Punch_B',{dur:1});else if(ns=='hit')oneA(c,'Hit_A',{dur:.42});else if(ns=='dead'){q.dt=0;oneA(c,q.sk?'Death_C_Skeletons':'Death_A',{hold:true,dur:q.sk?1.5:1})}}}
  NET.rzl=[...NET.rz.values()]}
 function dropOwnerZ(owner){for(const[k,q]of NET.rz)if(q.owner===owner){removeChar(q.c);NET.rz.delete(k)}NET.rzl=[...NET.rz.values()]}
 function updRZ(dt){const now=performance.now(),k=Math.min(1,dt*9);let ch=false;
  for(const[key,q]of NET.rz){if(now-q.seen>1500){removeChar(q.c);NET.rz.delete(key);ch=true;continue}
-  const mv=dist(q.x,q.z,q.tx,q.tz);if(mv>15){q.x=q.tx;q.z=q.tz}else{q.x+=(q.tx-q.x)*k;q.z+=(q.tz-q.z)*k}q.a+=angd(q.ta,q.a)*k;q.y=hAt(q.x,q.z);q.hitCd-=dt;
+  const mv=dist(q.x,q.z,q.tx,q.tz);if(mv>15){q.x=q.tx;q.z=q.tz}else{q.x+=(q.tx-q.x)*k;q.z+=(q.tz-q.z)*k}q.a+=angd(q.ta,q.a)*k;q.y=hAt(q.x,q.z)+(q.fy||0);q.hitCd-=dt;
   let sink=0;if(q.st=='dead'){q.dt+=dt;if(q.dt>2.4)sink=(q.dt-2.4)*.7}
   if(q.st=='walk'&&!q.c.one)q.run?loopA(q.c,'Running_A',1):loopA(q.c,'Walking_D_Skeletons',1.2);
   q.c.g.position.set(q.x,q.y-sink,q.z);q.c.g.rotation.y=q.a;if(dist(q.x,q.z,fx(),fz())<120)updChar(q.c,dt)}
@@ -134,10 +134,10 @@ function updRZ(dt){const now=performance.now(),k=Math.min(1,dt*9);let ch=false;
 
 /* per-frame */
 function netState(){const an=deadT||S.hp<=0?'d':P.sit?'s':P.jy>0?'j':P.spd>5.5?'r':P.spd>.3?'w':'i';
- return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2(P.jy||0),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:boatNetState(),mv:mvNet(),sw:P.swim?1:0,dd:P.swim?r2(SWM.dd):0}}
+ return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2((P.jy||0)+(P.fy||0)),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:boatNetState(),mv:mvNet(),sw:P.swim?1:0,dd:P.swim?r2(SWM.dd):0}}
 function netFrame(dt){if(!NET.on||!S)return;
  NET.stT-=dt;if(NET.stT<=0){NET.stT=.1;netSend({t:'st',s:netState()})}
- NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:q.uni?2+UNIK.indexOf(q.uni):0])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}
+ NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:q.uni?2+UNIK.indexOf(q.uni):0,Math.round((q.fy||0)*10)])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}
  updPeers(dt);updRZ(dt)}
 const nearPeers=(r=70)=>{if(!NET.on)return 0;let n=0;for(const p of NET.peers.values())if(fresh(p)){const[x,z]=peerPos(p);if(dist(x,z,fx(),fz())<r)n++}return n};
 // nearest living peer for a zombie at (x,z): [peer,x,z,d]
