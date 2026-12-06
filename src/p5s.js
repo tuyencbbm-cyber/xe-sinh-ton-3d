@@ -12,7 +12,7 @@ function mix(){if(!MIXN){const w=AC.createWaveShaper(),n=2048,cv=new Float32Arra
   const pre=AC.createGain();pre.gain.value=1/3;const post=AC.createGain();post.gain.value=1;pre.connect(w);w.connect(post);post.connect(sndOut());MIXN=pre;MIXN.gain.value=1/3}return MIXN}
 function setVol(v){sndVol=v;store.set('xs4_vol',String(v));if(MAST)MAST.gain.setTargetAtTime(v,AC.currentTime,.05)}
 // where a sound at (x,z) sits for the listener: gain, stereo pan, lowpass cutoff; null when out of earshot
-function spot(x,z,own){if(own)return{g:1,pan:0,lp:20000,d:0};const d=dist(x,z,fx(),fz());if(d>=HEAR)return null;
+function spot(x,z,own){if(own)return{g:1,pan:0,lp:20000,d:0};const d=dist(x,z,fx(),fz());if(!(d<HEAR))return null;   // also drops a position that is not a number
  const e=camera.matrixWorld.elements,dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1,k=1-d/HEAR;
  return{g:(1-(d/HEAR)**2)/(1+d/20),pan:clamp((dx*e[0]+dz*e[2])/l,-1,1)*.75*Math.min(1,d/3),lp:500+19000*k*k*k,d}}
 // one sound's way out: lowpass (distance) → gain → pan → the mix
