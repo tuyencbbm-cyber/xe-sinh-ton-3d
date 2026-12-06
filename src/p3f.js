@@ -67,7 +67,7 @@ function buildMine(){
  // the portal: a heavy frame and its board; the cutting's walls stay bare rock
  for(const z of[1676.45,1683.55])B(.7,5.1,.7,156.4,my+2.55,z,wood2);B(.9,.9,9.4,156.4,my+5.1,1680,wood2);for(const s of[-1,1])add(new T.BoxGeometry(.3,2.2,.3).rotateX(s*.7).translate(156.6,my+4.2,1680+s*3.1),wood);
  sign('HẦM MỎ SỐ 1','#2a2622','#ffd23a',5,1.1,156.95,my+6.2,1680,Math.PI/2,768);
- sign('NGUY HIỂM · ĐÁ LỞ','#f2c81e','#1a1a1a',3.4,.8,166.8,my+2.2,1671.2,Math.PI/2,768);for(const dz of[-1.3,1.3])B(.1,2.6,.1,166.75,my+1.3,1671.2+dz,'#4a4e54');
+ sign('NGUY HIỂM · ĐÁ LỞ','#f2c81e','#1a1a1a',3.4,.8,166.8,my+2.2,1671.2,Math.PI/2,768);for(const dz of[-1.3,1.3])B(.1,2.6,.1,166.68,my+1.3,1671.2+dz,'#4a4e54');
  // chamber: two rock pillars left standing, rubble in the corners
  for(const z of[1671,1689]){add(new T.CylinderGeometry(1.5,1.85,6,7).translate(98,my+3,z),'#6a645a');add(new T.CylinderGeometry(1.95,1.95,.4,7).translate(98,my+.2,z),'#57524a')}
  for(const[x,z,s]of[[84.5,1666.5,1.4],[112,1696,1.2],[84.5,1696,1],[112,1666.5,1.1],[104.5,1640.5,.8]])add(new T.DodecahedronGeometry(s,0).scale(1.4,.55,1.2).translate(x,my+.25,z),'#5a554c');
@@ -213,7 +213,7 @@ function buildMine(){
   for(const h of[2.6,5.3])for(const[a,b,c2,d]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){const s0=1.8-h/H*.45,s1=1.8-(h+2.6)/H*.45;beam(x+a*s0,y+h-2.6+.3,z+b*s0,x+c2*s1,y+h,z+d*s1,.08,.08,steel)}
   B(3.4,.2,3.4,x,y+H+.1,z,'#4c5258');CYL(2.1,2.1,3.4,x,y+H+1.9,z,'#6f7f86',20);for(const h of[.9,1.9,2.9])CYL(2.13,2.13,.08,x,y+H+.2+h,z,'#5a686e',20);
   add(new T.ConeGeometry(2.25,1,20).translate(x,y+H+4.1,z),'#58666c');CYL(.12,.12,H+.3,x+.6,y+(H+.3)/2,z+1.5,'#4a5054',8);
-  for(const s of[-.25,.25])B(.06,H+3.4,.06,x+s,y+(H+3.4)/2,z-2.2,steel);for(let h=.5;h<H+3.4;h+=.4)B(.5,.04,.04,x,y+h,z-2.2,steel);sign('NƯỚC','#2f5a8a','#fff',1.8,.5,x,y+H+2,z-2.14,Math.PI,256)}
+  for(const s of[-.25,.25])B(.06,H+3.4,.06,x+s,y+(H+3.4)/2,z-2.2,steel);for(let h=.5;h<H+3.4;h+=.4)B(.5,.04,.04,x,y+h,z-2.2,steel);sign('NƯỚC','#2f5a8a','#fff',1.8,.5,x+2.14,y+H+2,z,Math.PI/2,256)}
  // generator set: skid, enclosure with louvres, exhaust stack with a cap, cable to the hoist house
  {const{x,z}=MEQ.gen,y=my;B(6.2,.25,2.8,x,y+.13,z,'#3a3e44');B(5.6,2.2,2.3,x,y+1.35,z,'#3f6b4a');B(5.66,.12,2.36,x,y+2.5,z,'#2f5038');
   for(let k=0;k<7;k++)for(const sd of[-1,1])B(.5,.06,.02,x-2.2+k*.7,y+1.6,z+sd*1.16,'#2a4a33');for(let k=0;k<6;k++)B(.03,1.5,1.8,x+2.81,y+1.3,z-.9+k*.36,'#2a4a33');
@@ -251,8 +251,8 @@ function buildMine(){
  // gate signs: a 5 km/h limit and a yellow trucks-turning warning, on posts
  {const{x,z}=MEQ.signs,y=my,cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(128,128,124,0,6.283);g.fill();g.fillStyle='#d42a22';g.beginPath();g.arc(128,128,124,0,6.283);g.moveTo(220,128);g.arc(128,128,92,0,6.283);g.fill('evenodd');
   g.fillStyle='#111';g.font='900 120px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('5',128,120);g.font='700 30px sans-serif';g.fillText('km/h',128,190);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
-  const m=new T.Mesh(new T.CircleGeometry(.45,28),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}));m.position.set(x,y+2.2,z);m.rotation.y=Math.PI/2;scene.add(m);B(.08,2.2,.08,x+.06,y+1.1,z,'#8a8f94');
-  sign('XE TẢI RA VÀO','#f0c020','#111',2.4,.5,x,y+2.1,z+3,Math.PI/2,512);for(const s of[-.9,.9])B(.08,2.4,.08,x+.06,y+1.2,z+3+s,'#8a8f94')}
+  const m=new T.Mesh(new T.CircleGeometry(.45,28),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}));m.position.set(x,y+2.2,z);m.rotation.y=Math.PI/2;scene.add(m);B(.08,2.2,.08,x-.06,y+1.1,z,'#8a8f94');
+  sign('XE TẢI RA VÀO','#f0c020','#111',2.4,.5,x,y+2.1,z+3,Math.PI/2,512);for(const s of[-.9,.9])B(.08,2.4,.08,x-.06,y+1.2,z+3+s,'#8a8f94')}
  for(const m of pmeshes(P))scene.add(m);shGroups(sh=>sh.mine)}
 
 /* ore veins: hits give stone, iron gives scrap, gold now and then a gold nugget; a worked-out vein shows again later */
