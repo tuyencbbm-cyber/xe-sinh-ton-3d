@@ -57,6 +57,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
     - Lái máy bay: giữ tiến trên một đoạn đường thẳng, đủ tốc độ là tự cất cánh. Trên không: lên = bay cao, xuống = hạ thấp, trái/phải = rẽ, máy bay tự giữ tốc độ. Hạ thấp sát mặt đất là hạ cánh (máy bay tự giảm tốc độ rơi gần đất), đang nghiêng quá thì hạ cánh mạnh và hỏng. Đâm cây, nhà hay rơi xuống nước thì hỏng hoặc nổ; hết xăng thì máy bay lượn xuống
     - Bay thấp đâm vào tường rào, nhà, container hay cây thì máy bay bị chặn lại, bật ngược hướng và mất máu (không bay xuyên qua được). Muốn qua thì bay cao hơn vật cản
     - Đổ xăng và sửa bằng can xăng, bộ sửa chữa trong túi đồ khi ngồi trong hoặc đứng gần phương tiện. Phương tiện bị phá hủy thì mất
+    - Mô hình dựng theo xe thật: xe tăng kiểu T-54/55 (tháp pháo vòm đúc, 5 bánh chịu lực lớn mỗi bên, xích có mấu, thùng dầu phụ sau đuôi, súng máy phòng không 12,7 mm, đèn hồng ngoại, số hiệu trên tháp); máy bay chiến đấu kiểu MiG-21 (cửa hút gió có nón giữa, cánh tam giác, đuôi đứng vuốt nhọn, buồng lái giọt nước, tên lửa dưới cánh, thùng dầu phụ, phù hiệu sao vàng nền đỏ, số hiệu trên mũi); máy bay nhỏ cánh cao 4 chỗ (thanh giằng cánh, càng có ốp bánh, cánh quạt 2 lá, đèn hàng không đỏ/xanh, số đăng ký VN-)
   - **Khu hầm mỏ** ở góc tây nam (dưới bên trái bản đồ), đi qua cầu phía tây của Sông Cái rồi rẽ vào đường đất tới cổng:
     - Cụm núi đá vôi vách dựng đứng, trên đỉnh có cây, không leo lên được. Bãi mỏ rải sỏi có hàng rào lưới thép gai và cổng "KHU HẦM MỎ"
     - Tháp giếng mỏ có bánh xe tời và cáp nối sang nhà tời, phễu quặng trên đường ray, máy xúc bên đống than, xe ben, đống quặng sắt, đống sỏi, đèn pha, nhà kho, văn phòng mỏ, kho thuốc nổ
@@ -291,6 +292,8 @@ Cấu trúc:
 - `src/p4b.js` — hệ thống tạo hình nhân vật và phụ kiện, đồng phục zombie (quân phục rằn ri, đồ công an, áo blouse)
 - `src/p4c.js` — các loại xe nhà di động và đồ độ xe
 - `src/p4v.js` — dựng hình 3D các xe nhà di động (thân xe, kính, bánh xe, đồ độ)
+- `src/p4w.js` — dựng hình 3D xe hỏng ven đường (sedan, taxi, xe nhỏ, xe Cảnh sát giao thông, SUV)
+- `src/p4m.js` — dựng hình 3D xe tăng, máy bay chiến đấu, máy bay nhỏ
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ
 - `src/p5b.js` — trạng thái game, lưu/tải, âm thanh, hiệu ứng
 - `src/p5c.js` — điều khiển, hành động, chiến đấu, hội thoại, chế độ tự sắp xếp nút bấm

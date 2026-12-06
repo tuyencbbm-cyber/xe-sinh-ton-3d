@@ -27,6 +27,7 @@ function buildTowns(){
   bg.add(rg);
   // furniture
   for(const f of b.furn){if(f.m[0]=='#'){const o=procItem(f,blds.indexOf(b)*31+b.furn.indexOf(f));o.position.set(f.p[0],f.y!=null?f.y:.15,f.p[1]);o.rotation.y=f.ry;bg.add(o);continue}
+   if(WKT[f.m]){const o=mkWreck(f.m,wkColor(f.m,blds.indexOf(b)));o.scale.setScalar(f.sz/4.6);o.position.set(f.p[0],f.y!=null?f.y:.15,f.p[1]);o.rotation.y=f.ry;bg.add(o);continue}
    const L0=LIB[f.m],M=META[f.m];if(!L0||!M)continue;const o=L0.clone(),mx=Math.max(M.size.x,M.size.y,M.size.z)||1,sc=f.sz/mx;o.scale.setScalar(sc);
    o.position.set(f.p[0],(f.y!=null?f.y:.15)-M.box.min.y*sc,f.p[1]);o.rotation.y=f.ry;o.traverse(q=>{if(q.isMesh){q.castShadow=!f.flat;q.receiveShadow=true}});bg.add(o)}
   scene.add(bg);b.g=bg;b.rg=rg}

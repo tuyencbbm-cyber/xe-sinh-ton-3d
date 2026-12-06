@@ -10,40 +10,8 @@ LOOT.mammo.push(['tshell',.15,2,4]);LOOT.heli.push(['rocket',.1,2,3]);
 const mvMeshes=new Map();
 
 /* models: one merged mesh per moving part */
-function lathZ(L,rf,n,seg){const pts=[];for(let i=0;i<=n;i++){const t=i/n;pts.push(new T.Vector2(Math.max(.004,rf(t)),(t-.5)*L))}return new T.LatheGeometry(pts,seg||14).rotateX(Math.PI/2)}
 const bxg=(w,h,d,x,y,z)=>new T.BoxGeometry(w,h,d).translate(x,y,z),cyg=(r1,r2,l,x,y,z,ax='x',seg=10)=>{const g=new T.CylinderGeometry(r1,r2,l,seg);if(ax=='x')g.rotateX(Math.PI/2);else if(ax=='z')g.rotateZ(Math.PI/2);return g.translate(x,y,z)};
-function mvMesh(k){const root=new T.Group();root.rotation.order='YXZ';const o={k,root};
- if(k=='tank'){const ol='#5c6742',od='#48512f',tr='#26261f',wh='#3a3b33';
-  const P_=[[bxg(3,.9,6.4,0,1.05,0),ol],[bxg(3,.6,1.3,0,1.05,3.5).rotateX(0),od],[bxg(.82,1.05,7,1.5,.55,0),tr],[bxg(.82,1.05,7,-1.5,.55,0),tr],[bxg(.95,.08,7.1,1.5,1.12,0),ol],[bxg(.95,.08,7.1,-1.5,1.12,0),ol],
-   [bxg(2.2,.25,1.6,0,1.6,-2.4),od],[bxg(.5,.35,.5,1,1.65,-3.1),'#2e2e2a'],[bxg(.5,.35,.5,-1,1.65,-3.1),'#2e2e2a']];
-  for(const s of[-1,1])for(let i=0;i<6;i++)P_.push([cyg(.42,.42,.12,s*1.93,.5,-2.6+i*1.04,'z',12),wh]);
-  for(const s of[-1,1]){P_.push([cyg(.32,.32,.12,s*1.93,.85,3.25,'z',10),wh],[cyg(.32,.32,.12,s*1.93,.85,-3.3,'z',10),wh])}
-  root.add(pmesh(P_));
-  const tur=new T.Group();tur.position.set(0,1.5,-.2);const TP=[[bxg(2.3,.78,2.9,0,.4,0),ol],[bxg(2.1,.5,.9,0,.36,1.75).rotateX(.25),ol],[bxg(2.4,.12,3,0,.8,0),od],[cyg(.34,.34,.25,.55,.95,-.4,'y',12),od],[bxg(.12,.12,.6,.55,1.12,-.1),'#22221e'],
-   [bxg(.02,.36,.36,1.16,.45,.2),'#e8e8e0'],[bxg(.02,.36,.36,-1.16,.45,.2),'#e8e8e0'],[bxg(.25,.5,.7,-.8,.95,-1.1),od]];
-  tur.add(pmesh(TP));const bar=new T.Group();bar.position.set(0,.45,1.6);bar.add(pmesh([[cyg(.1,.13,4.3,0,0,2.15),od],[cyg(.17,.17,.5,0,0,4.2),'#3a4128'],[cyg(.16,.16,.6,0,0,.2),ol]]));tur.add(bar);
-  root.add(tur);o.tur=tur;o.bar=bar}
- else if(k=='jet'){const gb='#8c959e',gd='#6b747c',L=12;
-  const body=seaCol(lathZ(L,t=>t<.07?.55+t/.07*.17:t<.68?.72:.72*Math.pow((1-t)/.32,.6),30,14),(x,y,z,c)=>c.set(z>5.2?'#5a6168':y<-.35?'#a8b0b8':gb));body.translate(0,1.3,0);
-  const wing=(pts,th,y,z)=>{const f=finSide(pts,th);f.translate(0,y,z);return f};
-  const W=[[0,2.3],[4.7,-1.4],[4.7,-2.3],[0,-2.6]],Wl=W.map(([a,b])=>[-a,b]).reverse(),Tl=[[0,.9],[2.1,-.5],[2.1,-1.1],[0,-1.2]],Tll=Tl.map(([a,b])=>[-a,b]).reverse();
-  const parts=[[wing(W,.14,1.15,-.6),gb],[wing(Wl,.14,1.15,-.6),gb],[wing(Tl,.1,1.35,-4.7),gb],[wing(Tll,.1,1.35,-4.7),gb],[new T.SphereGeometry(1,14,10).scale(.5,.45,1.7).translate(0,1.95,3),'#2e4660'],
-   [bxg(.5,.55,2.6,.85,1.2,1.2),gd],[bxg(.5,.55,2.6,-.85,1.2,1.2),gd],[cyg(.6,.5,.7,0,1.3,-6.15),'#3a3e42']];
-  for(const s of[-1,1]){const f=finUp([[0,0],[1.7,0],[.3,2.1],[-.4,2.1]],.1);f.rotateZ(s*.28).translate(s*.75,1.85,-5.4);parts.push([f,gd]);parts.push([cyg(.11,.11,2.2,s*3.2,.95,-.8),'#e8e8e8'],[cyg(.11,.11,2.2,s*2.2,.95,-.4),'#e8e8e8'])}
-  root.add(new T.Mesh(mergeGeometries([body].concat(parts.map(([g,c])=>seaFlat(g,c)))),PMAT));root.children[0].castShadow=true;
-  const gear=pmesh([[cyg(.07,.07,1,0,.6,3.6,'y'),'#2a2a2a'],[cyg(.3,.3,.22,0,.3,3.6,'z'),'#1a1a1a'],[cyg(.08,.08,1,1.2,.6,-1,'y'),'#2a2a2a'],[cyg(.36,.36,.26,1.2,.36,-1,'z'),'#1a1a1a'],[cyg(.08,.08,1,-1.2,.6,-1,'y'),'#2a2a2a'],[cyg(.36,.36,.26,-1.2,.36,-1,'z'),'#1a1a1a']]);
-  root.add(gear);o.gear=gear;
-  const glow=new T.Mesh(new T.CircleGeometry(.46,16),new T.MeshBasicMaterial({color:'#ff9a3a',transparent:true,opacity:.85}));glow.position.set(0,1.3,-6.52);glow.rotation.y=Math.PI;root.add(glow);o.glow=glow}
- else{const wt='#f2f1ec',rd='#c8302a',L=7.6;
-  const body=seaCol(lathZ(L,t=>t<.55?.13+.44*Math.pow(t/.55,.8):t<.85?.57+.05*Math.sin((t-.55)/.3*Math.PI):.57-(t-.85)/.15*.17,26,12),(x,y,z,c)=>c.set(y>-.08&&y<.08&&z<2.6?rd:y>.3&&z>-.2&&z<1.6&&Math.abs(x)>.25?'#2c3e52':wt));
-  body.scale(.95,1.15,1).translate(0,1.25,0);
-  const parts=[[bxg(10.6,.14,1.5,0,2.08,.55),wt],[bxg(10.6,.02,.3,0,2.16,.0),rd],[bxg(3.4,.08,.95,0,1.5,-3.4),wt],[bxg(.06,1.25,.6,.75,1.45,.75).rotateZ(-.55),'#bcbcb6'],[bxg(.06,1.25,.6,-.75,1.45,.75).rotateZ(.55),'#bcbcb6'],[new T.SphereGeometry(1,12,8).scale(.48,.4,.9).translate(0,1.85,1.4),'#2c3e52']];
-  const fin=finUp([[0,0],[1.3,0],[.2,1.35],[-.4,1.35]],.08);fin.translate(0,1.5,-3.6);parts.push([fin,rd]);
-  root.add(new T.Mesh(mergeGeometries([body].concat(parts.map(([g,c])=>seaFlat(g,c)))),PMAT));root.children[0].castShadow=true;
-  const gear=pmesh([[cyg(.05,.05,.8,.75,.45,.8,'y'),'#444'],[cyg(.28,.28,.16,.8,.28,.8,'z'),'#1a1a1a'],[cyg(.05,.05,.8,-.75,.45,.8,'y'),'#444'],[cyg(.28,.28,.16,-.8,.28,.8,'z'),'#1a1a1a'],[cyg(.04,.04,.8,0,.5,3.2,'y'),'#444'],[cyg(.22,.22,.14,0,.22,3.2,'z'),'#1a1a1a']]);
-  root.add(gear);o.gear=gear;
-  const prop=new T.Group();prop.position.set(0,1.25,3.95);prop.add(pmesh([[bxg(.14,2,.05,0,0,0),'#2a2a2a'],[new T.ConeGeometry(.16,.35,10).rotateX(Math.PI/2).translate(0,0,.12),rd]]));root.add(prop);o.prop=prop}
- scene.add(root);return o}
+function mvMesh(k){const o=mvBuild(k);o.k=k;scene.add(o.root);return o}
 
 /* the vehicles I own */
 const mvT=V=>MVT[V.k];
