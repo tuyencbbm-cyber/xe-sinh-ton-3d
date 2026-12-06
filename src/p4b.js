@@ -51,10 +51,12 @@ function mainHue(c){if(HUE[c]!=null)return HUE[c];const cv=texCanvas(c),d=cv.get
  const uv=body.geometry.attributes.uv;for(let i=0;i<uv.count;i++){const x=Math.min(255,uv.getX(i)*256|0),y=Math.min(255,uv.getY(i)*256|0);if(x<32&&y<64)continue;const k=(y*256+x)*4;col.setRGB(d[k]/255,d[k+1]/255,d[k+2]/255);col.getHSL(hsl);if(hsl.s>.28&&hsl.l>.15&&hsl.l<.85)bins[hsl.h*24|0]++}
  let b=0;for(let i=1;i<24;i++)if(bins[i]>bins[b])b=i;return HUE[c]=(b+.5)/24}
 function mkTex(cv,ref){const t=new T.CanvasTexture(cv);t.flipY=ref.flipY;t.colorSpace=T.SRGBColorSpace;t.magFilter=T.LinearFilter;return t}
-function bodyMat(c,skin,outC,zom){const k=[c,skin,outC,zom].join('|');if(TEXC[k])return TEXC[k];const src=srcMat(c),cv=texCanvas(c),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=skinC(skin,zom),skh={};sk.getHSL(skh);
+// even: the skin's light and shade kept only faintly (the barbarian's face takes its jaw from the light end of the skin square, so the chin looked pale)
+function bodyMat(c,skin,outC,zom,even){const k=[c,skin,outC,zom,even?1:''].join('|');if(TEXC[k])return TEXC[k];const src=srcMat(c),cv=texCanvas(c),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=skinC(skin,zom),skh={};sk.getHSL(skh);
+ let ml=0;if(even){for(let y=0;y<64;y++)for(let x=0;x<32;x++){const i=(y*256+x)*4;col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);ml+=col.getHSL(hsl).l}ml/=2048}
  const mh=outC?mainHue(c):0,th=outC?new T.Color(outC).getHSL({}):null;
  for(let i=0;i<p.length;i+=4){const px=(i>>2)&255,py=(i>>2)>>8;col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);col.getHSL(hsl);
-  if(px<32&&py<64){col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*hsl.l),0,1))}
+  if(px<32&&py<64){const l=even?ml+(hsl.l-ml)*.2:hsl.l;col.setHSL(skh.h,skh.s*(zom?1:.95),clamp(skh.l*(.62+.5*l),0,1))}
   else{if(th&&hsl.s>.2){let dh=Math.abs(hsl.h-mh);dh=Math.min(dh,1-dh);if(dh<.075)col.setHSL(th.h,Math.max(.25,Math.min(th.s,hsl.s+.15)),clamp(hsl.l*(.55+th.l),0,.95))}
    if(zom){col.getHSL(hsl);col.setHSL(hsl.h,hsl.s*.45,hsl.l*.72)}}
   p[i]=col.r*255;p[i+1]=col.g*255;p[i+2]=col.b*255}
@@ -80,7 +82,7 @@ const sideG=(g,pick,fn)=>{const a=g.attributes.position;for(const s of[-1,1]){co
 const FTOP={Knight:1.999,Mage:1.894,Rogue:1.867,Barbarian:2.186},HTOP={Knight:1.999,Mage:1.894,Rogue:1.867},FFIT={};
 function fitFace(geo,fb,hair,key){const t=HTOP[hair];if(!t||FTOP[fb]<=t+.004)return geo;const k=key+'|'+hair;if(FFIT[k])return FFIT[k];
  const g=fltG(geo),a=g.attributes.position;let lo=1e9;for(let i=0;i<a.count;i++)lo=Math.min(lo,a.getY(i));const S=.543,y0=1.8,kk=(t-.012-y0)/(FTOP[fb]-y0);
- for(let i=0;i<a.count;i++){const y=1.216+(a.getY(i)-lo)*S;if(y>y0)a.setY(i,lo+(y0+(y-y0)*kk-1.216)/S)}g.computeVertexNormals();return FFIT[k]=g}
+ const nar=fb=='Barbarian'&&HWIDE[hair];for(let i=0;i<a.count;i++){const y=1.216+(a.getY(i)-lo)*S;if(nar&&y>1.7){const f=1-.09*Math.min(1,(y-1.7)/.1);a.setX(i,a.getX(i)*f);if(a.getZ(i)>0)a.setZ(i,a.getZ(i)*f)}if(y>y0)a.setY(i,lo+(y0+(y-y0)*kk-1.216)/S)}return FFIT[k]=g}   // under the rogue's and mage's hair his broad brow is drawn in a little   // normals kept: worked out anew they broke at the seams into light streaks
 // the mage's and rogue's brows carry two stray strands that only blend into their own fringe: kept are the pieces of some size
 const BCLEAN=new Map();
 function cleanBrows(geo){if(BCLEAN.has(geo))return BCLEAN.get(geo);const a=geo.attributes.position,ix=geo.index,n=ix?ix.count:a.count,I=j=>ix?ix.getX(j):j,par=[...Array(a.count).keys()],f=i=>par[i]==i?i:(par[i]=f(par[i]));
@@ -181,7 +183,29 @@ function accMesh(type,L){const g=new T.Group(),S_=(c,o={})=>new T.MeshStandardMa
   const pm=new T.Mesh(new T.SphereGeometry(.05,8,6),S_('#c8a24a',{metalness:.8,roughness:.3}));pm.position.y=.86;gr.add(pm)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 function attachAcc(base,bone,acc){const bm=new T.Matrix4().copy(base.matrixWorld).invert().multiply(bone.matrixWorld),inv=bm.clone().invert();const p=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3();inv.decompose(p,q,s);acc.applyMatrix4(inv);bone.add(acc)}
-function partOf(c,name){let m=null;CHR[c].traverse(o=>{if(o.name===name)m=o});return m}
+function partOf(c,name){let m=null;CHR[c].traverse(o=>{if(o.name===name)m=o});if(m&&name=='Barbarian_Face'&&!m.userData.jaw){m.userData.jaw=1;m.userData.open=m.geometry;m.geometry=barbJaw(m.geometry)}return m}
+/* the barbarian's head is open below the nose, where his beard sat: without one the inside of the back of the head showed through as a pale chin.
+   The hole's rim is found (edges used by one triangle only) and closed with a rounded patch of skin from the cheeks down to the chin rim. */
+function barbJaw(geo){const P=geo.attributes.position,ix=geo.index,key=i=>Math.round(P.getX(i)*500)+','+Math.round(P.getY(i)*500)+','+Math.round(P.getZ(i)*500),id={},rep=[];
+ const vid=i=>{const k=key(i);if(id[k]==null){id[k]=rep.length;rep.push(i)}return id[k]},E={};
+ for(let t=0;t<ix.count;t+=3){const v=[vid(ix.getX(t)),vid(ix.getX(t+1)),vid(ix.getX(t+2))];for(let k=0;k<3;k++){const a=v[k],c=v[(k+1)%3],e=a<c?a+'_'+c:c+'_'+a;E[e]=(E[e]||0)+1}}
+ const adj={};for(const e in E)if(E[e]==1){const[a,c]=e.split('_').map(Number);(adj[a]=adj[a]||[]).push(c);(adj[c]=adj[c]||[]).push(a)}
+ const V=w=>new T.Vector3().fromBufferAttribute(P,rep[w]),seen=new Set();let L=null;
+ for(const s0 in adj){const s=+s0;if(seen.has(s))continue;const l=[];let cur=s,pr=-1;while(cur!=null&&!seen.has(cur)){seen.add(cur);l.push(cur);const nx=adj[cur].find(n=>n!=pr&&!seen.has(n));pr=cur;cur=nx}
+  if(l.length>16&&Math.min(...l.map(w=>V(w).y))<-.6&&(!L||l.length>L.length))L=l}
+ if(!L)return geo;const pts=L.map(V);let iL=0,iR=0;pts.forEach((q,i)=>{if(q.x<pts[iL].x)iL=i;if(q.x>pts[iR].x)iR=i});
+ const walk=d=>{const r=[];for(let i=iL;;i=(i+d+pts.length)%pts.length){r.push(pts[i]);if(i==iR)break}return r},a1=walk(1),a2=walk(-1);
+ const yAt=a=>a.reduce((m,q)=>m+q.y,0)/a.length,up=yAt(a1)>yAt(a2)?a1:a2,lo=up==a1?a2:a1;
+ const rs=(a,n)=>{const d=[0];for(let i=1;i<a.length;i++)d.push(d[i-1]+a[i].distanceTo(a[i-1]));const o=[];for(let j=0;j<=n;j++){const t=d[d.length-1]*j/n;let i=1;while(i<a.length-1&&d[i]<t)i++;o.push(a[i-1].clone().lerp(a[i],(t-d[i-1])/Math.max(1e-6,d[i]-d[i-1])))}return o};
+ const N=24,M=6,U=rs(up,N),D=rs(lo,N),C=new T.Vector3(0,-.25,-.15),src=rep[L.reduce((b,w)=>V(w).z>V(b).z?w:b,L[0])],nv=P.count,add=(N+1)*(M+1),grid=[];
+ for(let j=0;j<=N;j++)for(let r=0;r<=M;r++){const t=r/M,q=U[j].clone().lerp(D[j],t),ch=U[j].distanceTo(D[j]);q.add(q.clone().sub(C).normalize().multiplyScalar(.28*ch*Math.sin(Math.PI*t)));grid.push(q)}
+ const g=new T.BufferGeometry();for(const nm in geo.attributes){const A=geo.attributes[nm],gc=(i,c)=>A[['getX','getY','getZ','getW'][c]](i),B=new T.BufferAttribute(new Float32Array((nv+add)*A.itemSize),A.itemSize);for(let i=0;i<nv;i++)for(let c=0;c<A.itemSize;c++)B.array[i*A.itemSize+c]=gc(i,c);
+  for(let v=0;v<add;v++){const o=nv+v;if(nm=='position')B.setXYZ(o,grid[v].x,grid[v].y,grid[v].z);else for(let c=0;c<A.itemSize;c++)B.array[o*A.itemSize+c]=gc(src,c)}g.setAttribute(nm,B)}
+ const I=Array.from(ix.array),tri=[];for(let j=0;j<N;j++)for(let r=0;r<M;r++){const a=nv+j*(M+1)+r,b=a+1,c=a+M+1,d=c+1;tri.push([a,c,b],[b,c,d])}
+ const e1=new T.Vector3(),e2=new T.Vector3();for(const[a,b,c]of tri){const pa=grid[a-nv],nn=e1.subVectors(grid[b-nv],pa).cross(e2.subVectors(grid[c-nv],pa));if(nn.dot(pa.clone().sub(C))<0)I.push(a,c,b);else I.push(a,b,c)}
+ g.setIndex(I);const tmp=new T.BufferGeometry();tmp.setAttribute('position',new T.BufferAttribute(new Float32Array(grid.flatMap(q=>[q.x,q.y,q.z])),3));tmp.setIndex(I.slice(ix.count).map(i=>i-nv));tmp.computeVertexNormals();
+ const Nn=g.attributes.normal,tn=tmp.attributes.normal;for(let v=0;v<add;v++)Nn.setXYZ(nv+v,tn.getX(v),tn.getY(v),tn.getZ(v));
+ g.morphAttributes=geo.morphAttributes;g.boundingBox=geo.boundingBox;g.boundingSphere=geo.boundingSphere;return g}
 function buildLook(L,{zombie=false,items=false}={}){
  const base=SU.clone(CHR.Rogue);const rm=[];base.traverse(o=>{if(o.isMesh)rm.push(o)});rm.forEach(o=>o.parent.remove(o));
  base.updateMatrixWorld(true);const bones={};base.traverse(o=>{if(o.isBone)bones[o.name]=o});
@@ -190,12 +214,12 @@ function buildLook(L,{zombie=false,items=false}={}){
  const o=L.outfit,U=L.uni&&UNI[L.uni],bm=U?null:bodyMat(o,L.skin,L.outC,zombie);
  for(const p of['Body','ArmLeft','ArmRight','LegLeft','LegRight']){if(U)uniUP(o,p);skin(o,o+'_'+p,U?uniMat(L.uni,o,p,L.skin,zombie,U.bare?clothes(L):U.cam||null):bm)}
  const FB=faceB(L.face),FG=FACEV[L.face]?faceGeo(L.face):{};
- skin(FB,FB+'_Face',bodyMat(FB,L.skin,null,zombie),fitFace(FG.face||partOf(FB,FB+'_Face').geometry,FB,L.hair,L.face));if(FG.mk){const m=skin(FB,FB+'_Face',FG.mk.userData.mat,FG.mk);m.castShadow=false}
+ skin(FB,FB+'_Face',bodyMat(FB,L.skin,null,zombie,FB=='Barbarian'),fitFace(FG.face||(FB=='Barbarian'&&L.beard&&L.beard!='none'?partOf(FB,FB+'_Face').userData.open:partOf(FB,FB+'_Face').geometry),FB,L.hair,L.face+(L.beard&&L.beard!='none'?'b':'')));   // a beard covers the open chin as it was made toif(FG.mk){const m=skin(FB,FB+'_Face',FG.mk.userData.mat,FG.mk);m.castShadow=false}
  const hc=zombie?'#6a6a60':L.hairC;{const bg=cleanBrows(FG.brows||partOf(FB,FB+'_Brows').geometry);skin(FB,FB+'_Brows',hairMat(FB,hc),L.g=='f'?thinBrows(L.face,bg):bg)}
  const uhh=L.ua?L.uhat:U&&U.hh,hideHair=uhh||L.hat=='Knight'||L.hat=='Barbarian'||L.hat=='Hood'||HATHIDE.has(L.hat);
- if(L.hair!='none'&&!hideHair)skin(L.hair,L.hair+'_Hair',hairMat(L.hair,hc));
+ if(L.hair!='none'&&!hideHair)skin(L.hair,L.hair+'_Hair',hairMat(L.hair,hc),FB=='Barbarian'&&HWIDE[L.hair]?wideHair(L.hair):undefined);
  // the other heads are open at the back, closed by their own hair: with no hair, or another hero's, a closed head goes inside
- if(FB!='Barbarian'&&(L.hair=='none'||L.hair=='Barbarian'||hideHair||L.hair!=FB))skin('Barbarian','Barbarian_Face',bodyMat('Barbarian',L.skin,null,zombie),skullGeo(hideHair?null:L.hair));   // only that head is closed at the back: a little smaller, inside, it fills the bald head
+ if(FB!='Barbarian'&&(L.hair=='none'||L.hair=='Barbarian'||hideHair||L.hair!=FB))skin('Barbarian','Barbarian_Face',skullMat(bodyMat('Barbarian',L.skin,null,zombie)),skullGeo(hideHair?null:L.hair));   // only that head is closed at the back: a little smaller, inside, it fills the bald head
  if(L.beard!='none'&&!(U&&U.nobeard))skin(L.beard,L.beard+'_Beard',hairMat(L.beard,hc));
  if(uhh&&!L.ua);else if(L.hat=='Hood'){skin('Rogue_Hooded','Rogue_Hooded_Hood',L.outC?bodyMat('Rogue_Hooded',L.skin,L.outC,zombie):null);skin('Rogue_Hooded','Rogue_Hooded_HoodFringe',hairMat('Rogue_Hooded',hc))}
  else if(PHAT.has(L.hat)){if(bones.head)attachAcc(base,bones.head,accMesh(L.hat,L))}
@@ -230,10 +254,18 @@ function skirtMesh(type,c){const g=new T.Group(),m=new T.MeshStandardMaterial({c
 // a high heel behind each foot, standing on the ground
 let HEELG=null;
 function heelMesh(c){HEELG=HEELG||new T.CylinderGeometry(.05,.025,.16,10).translate(0,.08,-.17);const m=new T.Mesh(HEELG,new T.MeshStandardMaterial({color:c,roughness:.35}));m.castShadow=true;return m}
-// the closed head, shrunk about its middle so it stays behind the face worn
+// the barbarian's face is broader than the rogue's and the mage's: their fringe is pulled out a little so his forehead stays under it
+const HWIDE={Rogue:[1.03,1.06],Mage:[1.03,1.06]},WHAIR={};
+function wideHair(h){if(WHAIR[h])return WHAIR[h];const g=fltG(partOf(h,h+'_Hair').geometry),a=g.attributes.position,[sx,sz]=HWIDE[h];
+ for(let i=0;i<a.count;i++){a.setX(i,a.getX(i)*sx);if(a.getZ(i)>0)a.setZ(i,a.getZ(i)*sz)}return WHAIR[h]=g}
+// the closed head, shrunk about its middle so it stays behind the face worn (without the patched chin, which would poke through it)
 const SKULL={};
-function skullGeo(hair){const k=hair||'-';if(SKULL[k])return SKULL[k];const g=fltG(fitFace(partOf('Barbarian','Barbarian_Face').geometry,'Barbarian',hair,'skull'));g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());
- g.translate(-c.x,-c.y,-c.z).scale(.95,.95,.95).translate(c.x,c.y,c.z);return SKULL[k]=g}
+function skullGeo(hair){const k=hair||'-';if(SKULL[k])return SKULL[k];const g=fltG(fitFace(partOf('Barbarian','Barbarian_Face').userData.open,'Barbarian',hair,'skull'));g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());
+ g.translate(-c.x,-c.y,-c.z).scale(.95,.95,.95).translate(c.x,c.y,c.z);
+ const a=g.attributes.position,ix=g.index.array,keep=[],C=i=>[a.getX(ix[i]),a.getY(ix[i]),a.getZ(ix[i])];   // its own nose and eyes would poke through the face worn
+ for(let t=0;t<ix.length;t+=3){const p=[C(t),C(t+1),C(t+2)],m=j=>(p[0][j]+p[1][j]+p[2][j])/3;if(!(m(2)>.45&&m(1)<.05&&m(1)>-.6&&Math.abs(m(0))<.6))keep.push(ix[t],ix[t+1],ix[t+2])}g.setIndex(keep);return SKULL[k]=g}
+// it is drawn a little deeper than it lies, so wherever it grazes the face worn the face wins and no patches of it show
+const SKMAT=new Map();function skullMat(m){if(!SKMAT.has(m)){const c=m.clone();c.polygonOffset=true;c.polygonOffsetFactor=4;c.polygonOffsetUnits=24;SKMAT.set(m,c)}return SKMAT.get(m)}
 function animAcc(c,t){for(const a of c.anim){if(a.t=='bob')a.o.position.y=a.y+Math.sin(t*2.2)*.03;else{a.o.rotation.y=a.ry-a.s*(.25+Math.sin(t*(c.flap||3))*.35)}}}
 /* ---------- zombie uniforms: soldiers in camo, police in uniform and cap, doctors in white coats ---------- */
 // per outfit part, atlas cell "col,row" -> [new colour, flag]; flag s = bare skin, p = cloth that takes the pattern (camo or blood)
