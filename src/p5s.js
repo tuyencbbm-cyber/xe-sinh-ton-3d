@@ -24,27 +24,58 @@ function nz(t,type,f,q,peak,att,dec,out){const s=AC.createBufferSource(),fl=AC.c
 function tone(t,type,f0,f1,dur,peak,out,att=.002){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(15,f1),t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0004,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05);return o}
 
-/* gunshots: the crack at the muzzle (bright noise, a few ms), the blast (band of noise), the thump (a falling low tone)
-   and the tail, the shot coming back off the surroundings. Far shots keep mostly the blast and the tail */
-const GSND={gun:{c:.8,b:.75,bf:1500,bd:.09,t:150,tg:.55,td:.06,tl:.4,tv:.2},
- smg:{c:.6,b:.6,bf:1800,bd:.06,t:165,tg:.4,td:.04,tl:.25,tv:.14},
- rifle:{c:1,b:.9,bf:1150,bd:.13,t:110,tg:.75,td:.08,tl:.6,tv:.28},
- shotgun:{c:.7,b:1.1,bf:750,bd:.22,t:85,tg:1,td:.13,tl:.75,tv:.34},
- sniper:{c:1.1,b:1.05,bf:900,bd:.24,t:72,tg:1,td:.16,tl:1.2,tv:.4},
- mg:{c:.85,b:.85,bf:1050,bd:.1,t:95,tg:.75,td:.07,tl:.45,tv:.24},
- gatling:{c:.65,b:.7,bf:1300,bd:.06,t:125,tg:.55,td:.05,tl:.28,tv:.16},
- mortar:{c:.15,b:.8,bf:420,bd:.22,t:68,tg:1,td:.2,tl:.8,tv:.3},
- tank:{c:.5,b:1.2,bf:330,bd:.55,t:48,tg:1.3,td:.38,tl:1.9,tv:.55},
- rocket:{c:.3,b:.9,bf:650,bd:.7,t:60,tg:.7,td:.3,tl:1,tv:.35}};
+/* gunshots, built the way a real one reaches the ear:
+   - the crack: a supersonic bullet (rifles, machine guns, the sniper, the tank round) drags a shock wave, an "N" shaped
+     pressure jump a fraction of a millisecond long, heard as a sharp snap just before the muzzle blast. Pistols, the SMG
+     and the shotgun are slow enough to have none: theirs is a fatter "pop"
+   - the blast: the gas leaving the muzzle, a burst of noise that dies in a few hundredths of a second, plus a falling
+     low tone, the thump you feel in the chest. Big guns are lower and longer
+   - the action: the slide, the bolt, the pump, the clatter of a mounted machine gun's breech, a brass case tinkling down
+   - the surroundings: the shot comes back off the ground, the trees and the buildings (one shared reverb). The further
+     away, the less of the shot itself and the more of its echo, the duller, and the later (sound travels 343 m/s) */
+let RVB=null;
+function rvb(){if(!RVB){const sr=AC.sampleRate,n=sr*1.5|0,b=AC.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let lp=0;
+   for(let i=0;i<n;i++){const t=i/sr,k=.08+.9*Math.exp(-t*5);lp+=((Math.random()*2-1)-lp)*k;d[i]=lp*Math.exp(-t*4.2)*(t<.006?t/.006:1)*.5}
+   for(const[ms,a]of[[11,.55],[19,.4],[31,.35],[47,.28],[68,.2],[96,.14],[140,.1]]){const i=(ms*(1+(c?.13:-.09)+Math.random()*.1))*sr/1000|0;if(i<n)d[i]+=a*(Math.random()<.5?-1:1)}
+   let e=0;for(let i=0;i<n;i++)e+=d[i]*d[i];const k=1/Math.sqrt(e);for(let i=0;i<n;i++)d[i]*=k}   // unit energy: as loud going in as coming out
+  const cv=AC.createConvolver();cv.normalize=false;cv.buffer=b;const g=AC.createGain();g.gain.value=1.4;cv.connect(g);g.connect(mix());RVB=cv}return RVB}
+// the bullet's N-wave: a jump up, a straight fall to the same depth below, a jump back (ms long), cached per length
+const NWB={};
+function nwave(t,ms,peak,out){const sr=AC.sampleRate,key=Math.round(ms*20);let b=NWB[key];if(!b){const n=Math.max(3,ms/1000*sr|0);b=AC.createBuffer(1,n+2,sr);const d=b.getChannelData(0);for(let i=0;i<=n;i++)d[i]=1-2*i/n;NWB[key]=b}
+ const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=peak;s.connect(g);g.connect(out);s.start(t)}
+// a struck bit of steel: three inharmonic partials that die fast
+function clank(t,f,amp,out,dec=.05){for(const[m,a]of[[1,1],[2.76,.55],[5.4,.3]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f*m*(.97+Math.random()*.06);
+ g.gain.setValueAtTime(amp*a,t);g.gain.exponentialRampToValueAtTime(.0004,t+dec/m**.5);o.connect(g);g.connect(out);o.start(t);o.stop(t+dec+.02)}}
+/* per weapon: s crack (0 = subsonic), nw its length in ms, b/bf/bd blast loudness, brightness, decay, t/tg/td thump
+   pitch, loudness, decay, w how much of it comes back as echo, m the mechanism */
+const GSND={gun:{s:0,b:.95,bf:2600,bd:.07,t:170,tg:.5,td:.05,w:.35,m:'slide'},
+ smg:{s:0,b:.8,bf:2900,bd:.05,t:180,tg:.4,td:.035,w:.28,m:'tick'},
+ rifle:{s:.8,nw:.35,b:1,bf:1700,bd:.11,t:105,tg:.8,td:.08,w:.45},
+ shotgun:{s:0,b:1.25,bf:1100,bd:.2,t:75,tg:1.1,td:.14,w:.55,m:'pump'},
+ sniper:{s:.95,nw:.5,b:1.1,bf:1300,bd:.2,t:68,tg:1.1,td:.15,w:.7,m:'bolt'},
+ mg:{s:.9,nw:.5,b:1.1,bf:950,bd:.13,t:60,tg:1.2,td:.12,w:.5,m:'mg'},   // the mounted heavy gun: a .50 calibre's pounding
+ gatling:{s:.65,nw:.3,b:.75,bf:1600,bd:.05,t:110,tg:.6,td:.04,w:.3},
+ mortar:{s:0,b:.9,bf:380,bd:.3,t:55,tg:1.1,td:.22,w:.7},
+ tank:{s:.5,nw:.9,b:1.3,bf:300,bd:.5,t:40,tg:1.4,td:.4,w:1},
+ rocket:{s:0,b:.9,bf:600,bd:.6,t:55,tg:.7,td:.3,w:.7}};
 let gunLast=0;
-function gunSnd(k,x,z){if(!AC)return;const own=x==null,sp=spot(x,z,own);if(!sp)return;const G=GSND[k]||GSND.gun,t=AC.currentTime+.005,far=Math.min(1,sp.d/HEAR);
- // a burst of shots stacks fewer layers, so a Gatling does not pile up hundreds of nodes
- const busy=t-gunLast<.07;gunLast=t;const out=chain(sp,1.3*(1+far*1.6));   // a shot carries: it fades slower than the rest
- if(G.c>0&&far<.6)nz(t,'highpass',2600,.7,G.c*(1-far*1.5),.001,.025,out);
- nz(t,'bandpass',G.bf*(.9+Math.random()*.2),.6,G.b,.002,G.bd,out);
- tone(t,'sine',G.t,G.t*.38,G.td*2,G.tg,out);
- if(!busy||Math.random()<.3)nz(t+.02+far*.04,'lowpass',G.bf*.6,.5,G.tv*(1+far*.8),.03,G.tl*(1+far*.5),out);
- if(k=='rocket')nz(t,'bandpass',1200,1.2,.5,.08,.9,out)}
+function gunSnd(k,x,z){if(!AC)return;const own=x==null,sp=spot(x,z,own);if(!sp)return;const G=GSND[k]||GSND.gun,far=Math.min(1,sp.d/HEAR);
+ const t=AC.currentTime+.005+sp.d/343,busy=t-gunLast<.07;gunLast=t;   // a burst stacks fewer layers, so a Gatling does not pile up nodes
+ const out=chain(sp,1.15*(1+far*1.4)*(1-far*.45)),wet=AC.createGain();wet.gain.value=sp.g*1.15*(1+far*1.4)*G.w*(.6+far*1.6);out.connect(wet);wet.connect(rvb());
+ if(G.s>0&&far<.7){const cr=AC.createBiquadFilter();cr.type='lowpass';cr.frequency.value=9000-far*6000;cr.connect(out);
+  const c0=t-Math.min(.02,sp.d/2500);nwave(c0,G.nw*(1+far*2),G.s*(1-far*1.3),cr);nz(c0,'highpass',3200,.7,G.s*.35*(1-far),.0005,.012,out)}
+ if(!G.s)nz(t,'bandpass',G.bf*1.5,1.1,G.b*.45,.0008,G.bd*.5,out);   // the pop of a slower round
+ nz(t,'lowpass',G.bf*(.9+Math.random()*.2),.7,G.b,.0006,G.bd,out);
+ tone(t,'sine',G.t,G.t*.38,G.td*2,G.tg,out,.001);
+ if(!busy)tone(t,'triangle',G.t*2.1,G.t*.9,G.td,G.tg*.25,out,.001);
+ if(far<.5&&(!busy||Math.random()<.25)){const m=G.m;
+  if(m=='slide')clank(t+.012,2300,.12,out,.04);
+  else if(m=='tick')clank(t+.01,2800,.08,out,.03);
+  else if(m=='mg'){clank(t+.018,1250,.22,out,.07);if(own&&Math.random()<.35)clank(t+.25+Math.random()*.2,5200,.05,out,.12)}
+  else if(m=='pump')for(const d of[.34,.5]){nz(t+d,'bandpass',1700,1.5,.25,.004,.05,out);clank(t+d+.01,1500,.13,out,.05)}
+  else if(m=='bolt')for(const d of[.55,.78]){nz(t+d,'bandpass',2200,1.8,.15,.003,.04,out);clank(t+d+.006,1900,.1,out,.05)}}
+ if(k=='rocket'){nz(t,'bandpass',900,.9,.45,.05,1,out);nz(t,'lowpass',260,.7,.5,.1,1.2,out)}}
 
 /* zombies: a groan is a buzzing (sawtooth) voice through two vowel formants, rasped by a fast tremolo, with breath noise.
    Each zombie has its own pitch (from its seed); the big ones are deep, the skeletons thin and hollow.
@@ -65,15 +96,26 @@ function zVoice(q,kind='g'){if(!AC||zvN>=5)return;const sp=spot(q.x,q.z);if(!sp)
 function updZAudio(dt){if(!AC)return;const lx=fx(),lz=fz();for(const q of allZ()){if(q.st=='dead'||q.st=='rise'||q.animal)continue;const d=dist(q.x,q.z,lx,lz);if(d>HEAR)continue;
  if(q.gT==null)q.gT=.5+Math.random()*5;q.gT-=dt;if(q.gT<=0){q.gT=(d<12?2.2:d<30?3.8:6)+Math.random()*4;zVoice(q,'g')}}}
 
-/* engines: up to three running at once, the nearest ones within earshot. A voice is a sawtooth at the firing rate, a
-   square an octave down, and a band of noise (intake, tracks, water, the jet's roar), through a lowpass that opens with
-   the revs. Cars and boats shift through gears, so the revs climb, drop and climb again as they speed up */
-const ENG=[],ENGP=new Map();
-function engVoice(){const v={o1:AC.createOscillator(),o2:AC.createOscillator(),n:AC.createBufferSource(),nf:AC.createBiquadFilter(),ng:AC.createGain(),g1:AC.createGain(),g2:AC.createGain(),lp:AC.createBiquadFilter(),g:AC.createGain(),key:null,kind:null};
- v.o1.type='sawtooth';v.o2.type='square';v.n.buffer=noiseBuf();v.n.loop=true;v.nf.type='bandpass';v.nf.Q.value=.8;v.lp.type='lowpass';v.lp.Q.value=1.5;
- v.o1.connect(v.g1);v.o2.connect(v.g2);v.n.connect(v.nf);v.nf.connect(v.ng);v.g1.connect(v.lp);v.g2.connect(v.lp);v.ng.connect(v.lp);v.lp.connect(v.g);
+/* engines: up to three running at once, the nearest ones within earshot.
+   A piston engine's sound is its exhaust: one pressure pulse per cylinder firing. A four-cylinder four-stroke fires twice
+   per turn of the crank, so its note is rpm/30 (idle 800 rpm ≈ 27 Hz, 5000 rpm ≈ 167 Hz); a six-cylinder diesel fires
+   rpm/20. The pulses are a waveform rich in harmonics, shaped by the exhaust's resonance (a peaking filter), with a
+   half-rate rumble from the crank and a little unsteadiness at idle. Over it: road and tyre noise rising with speed,
+   tracks clattering, water slapping. Opening the throttle makes it louder and brighter.
+   A propeller plane drones at the blades' passing rate (rpm × blades / 60, about 70–95 Hz), soft and low.
+   A jet is mostly broadband roar from its exhaust, low and wide, with only a faint fan whine on top */
+const ENG=[],ENGP=new Map(),EWV={};
+function engWave(k){if(!EWV[k]){const n=40,re=new Float32Array(n+1),im=new Float32Array(n+1);let s=k=='prop'?777:k=='dsl'?4242:1234;
+  for(let i=1;i<=n;i++){s=s*16807%2147483647;const ph=s/2147483647*6.2832,a=k=='prop'?1/i**1.35:k=='dsl'?Math.exp(-i/18)/i**.45:Math.exp(-i/11)/i**.55*(i%2?1:1.25);re[i]=a*Math.cos(ph);im[i]=a*Math.sin(ph)}
+  EWV[k]=AC.createPeriodicWave(re,im)}return EWV[k]}
+function engVoice(){const v={o1:AC.createOscillator(),o2:AC.createOscillator(),jit:AC.createOscillator(),jg:AC.createGain(),n:AC.createBufferSource(),nf:AC.createBiquadFilter(),ng:AC.createGain(),
+  g1:AC.createGain(),g2:AC.createGain(),res:AC.createBiquadFilter(),lp:AC.createBiquadFilter(),g:AC.createGain(),key:null,kind:null};
+ v.o2.type='sine';v.jit.type='triangle';v.n.buffer=noiseBuf();v.n.loop=true;v.nf.type='bandpass';v.nf.Q.value=.8;v.res.type='peaking';v.res.Q.value=1.2;v.lp.type='lowpass';v.lp.Q.value=.9;
+ v.jit.connect(v.jg);v.jg.connect(v.o1.frequency);v.jg.connect(v.o2.frequency);v.jg.gain.value=0;
+ v.o1.connect(v.g1);v.o2.connect(v.g2);v.g1.connect(v.res);v.g2.connect(v.res);v.res.connect(v.lp);v.n.connect(v.nf);v.nf.connect(v.ng);v.ng.connect(v.lp);v.lp.connect(v.g);
  if(AC.createStereoPanner){v.p=AC.createStereoPanner();v.g.connect(v.p);v.p.connect(mix())}else v.g.connect(mix());
- v.g.gain.value=0;v.o1.start();v.o2.start();v.n.start();return v}
+ v.g.gain.value=0;v.g1.gain.value=0;v.g2.gain.value=0;v.ng.gain.value=0;for(const o of[v.o1,v.o2,v.jit,v.n])o.start();return v}
+// where in its rev range an engine is (0..1): it climbs through a gear, drops at the shift, climbs again
 const revs=(v,G)=>{if(v<.3)return 0;const gr=Math.min(4,v/G|0);return gr<4?.3+.7*(v-gr*G)/G:Math.min(1,.3+.7*(v-4*G)/(G*2))};
 // what runs near you: your own car, war machine or boat, and other players' (their speed from how far they moved)
 function engSrc(dt){const L=[];
@@ -94,15 +136,17 @@ function updEngines(dt){if(!AC)return;const on=running&&!paused&&!deadT,now=AC.c
  const free=ENG.filter(v=>!L.some(s=>s.key==v.key));
  for(const s of L){let v=ENG.find(v=>v.key==s.key);if(!v){v=free.shift();if(!v)continue;v.key=s.key;v.kind=null}
   const r=clamp(s.v/s.vm,0,1.2),k=s.kind,acc=clamp((s.v-(v.lv??s.v))/Math.max(dt,.001)/4,0,1);v.lv=s.v;
-  if(v.kind!=k){v.kind=k;v.o1.type=k=='jet'?'sine':'sawtooth';v.o2.type=k=='plane'?'sawtooth':'square'}
-  let f,a1,a2,nf,na,lp,gn;
-  if(k=='tank'){const rv=revs(s.v,3.5);f=17+rv*26;a1=.55;a2=.5;nf=110+s.v*14;na=.55+r*.4;lp=170+rv*520;gn=.5}
-  else if(k=='jet'){f=520+r*1100;a1=.05;a2=0;nf=900+r*1800;na=.95;lp=2400+r*7000;gn=.42}
-  else if(k=='plane'){f=24+r*32;a1=.45;a2=.35;nf=320;na=.25;lp=500+r*1300;gn=.45}
-  else if(k=='boat'){const rv=revs(s.v,4);f=30+rv*48;a1=.45;a2=.3;nf=420+s.v*25;na=.35+r*.3;lp=260+rv*1300;gn=.38}
-  else{const rv=revs(s.v,k=='heavy'?5:6.5),hv=k=='heavy';f=(hv?22:27)+rv*(hv?40:58);a1=.5;a2=.35;nf=f*5;na=.12+r*.2;lp=(hv?200:240)+rv*(hv?900:1500)+acc*500;gn=.33}
-  const T_=.06;v.o1.frequency.setTargetAtTime(f,now,T_);v.o2.frequency.setTargetAtTime(k=='plane'?f*2:f*.5,now,T_);v.g1.gain.setTargetAtTime(a1,now,T_);v.g2.gain.setTargetAtTime(a2,now,T_);
+  if(v.kind!=k){v.kind=k;if(k=='jet')v.o1.type='sine';else v.o1.setPeriodicWave(engWave(k=='plane'?'prop':k=='heavy'||k=='tank'?'dsl':'eng'));v.nf.type=k=='jet'||k=='plane'?'lowpass':'bandpass';v.nf.Q.value=k=='tank'?1.6:k=='jet'?.5:.8}
+  let f,f2,a1,a2,nf,na,rf,rg,lp,gn,jf,jd;
+  if(k=='tank'){const rv=revs(s.v,3.5);f=24+rv*40;f2=f*.5;a1=.5;a2=.45;nf=140+s.v*30;na=.18+r*.5;rf=60;rg=8;lp=200+rv*600+acc*300;gn=.5;jf=3.2;jd=.05}
+  else if(k=='jet'){f=1100+r*700;f2=36+r*22;a1=.012;a2=.22;nf=260+r*700;na=1;rf=150;rg=4;lp=700+r*1300;gn=.48;jf=.7;jd=.004}
+  else if(k=='plane'){f=40+r*46;f2=f*.5;a1=.6;a2=.25;nf=420;na=.06+r*.18;rf=95;rg=5;lp=380+r*520;gn=.46;jf=1.3;jd=.008}
+  else if(k=='boat'){const rv=revs(s.v,4);f=30+rv*150;f2=f*.5;a1=.5;a2=.2;nf=500+s.v*30;na=.1+r*.3;rf=120;rg=6;lp=220+rv*1400+acc*400;gn=.38;jf=6.5;jd=.03*(1-rv*.7)}
+  else if(k=='heavy'){const rv=revs(s.v,5);f=32+rv*83;f2=f*.5;a1=.6;a2=.25;nf=200+s.v*10;na=.03+r*.3;rf=70;rg=7;lp=160+rv*700+acc*500;gn=.38;jf=4;jd=.04*(1-rv*.6)}
+  else{const rv=revs(s.v,6.5);f=26.7+rv*140;f2=f*.5;a1=.55;a2=.18;nf=250+s.v*14;na=.02+r*.28;rf=95;rg=7;lp=180+rv*1100+acc*700;gn=.36;jf=5.7;jd=.03*(1-rv*.7)}
+  const T_=.06;v.o1.frequency.setTargetAtTime(f,now,T_);v.o2.frequency.setTargetAtTime(f2,now,T_);v.g1.gain.setTargetAtTime(a1,now,T_);v.g2.gain.setTargetAtTime(a2,now,T_);
+  v.jit.frequency.setTargetAtTime(jf,now,T_);v.jg.gain.setTargetAtTime(f2*jd,now,T_);v.res.frequency.setTargetAtTime(rf,now,T_);v.res.gain.setTargetAtTime(rg,now,T_);
   v.nf.frequency.setTargetAtTime(nf,now,T_);v.ng.gain.setTargetAtTime(na,now,T_);v.lp.frequency.setTargetAtTime(Math.min(lp,s.sp.lp),now,T_);
-  v.g.gain.setTargetAtTime(gn*s.sp.g*(.75+.25*Math.min(1,r+acc))*(s.own?.7:1),now,.08);if(v.p)v.p.pan.setTargetAtTime(s.sp.pan,now,.08)}
+  v.g.gain.setTargetAtTime(gn*s.sp.g*(.72+.28*Math.min(1,r+acc))*(s.own?.7:1),now,.08);if(v.p)v.p.pan.setTargetAtTime(s.sp.pan,now,.08)}
  for(const v of free){v.key=null;v.g.gain.setTargetAtTime(0,now,.12)}}
 function updAudio(dt){if(!AC)return;updEngines(dt);if(running&&!paused&&!deadT)updZAudio(dt)}

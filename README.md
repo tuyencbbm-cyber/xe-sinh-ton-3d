@@ -121,8 +121,10 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
 - Tự lưu tiến trình trên trình duyệt
 - **Âm thanh theo vị trí**, tạo ngay trong trình duyệt (không tải file âm thanh), nghe được trong **bán kính 50 m**: càng xa càng nhỏ và trầm hơn, lệch trái/phải theo hướng nhìn, quá 50 m thì không nghe thấy
-  - Tiếng súng riêng từng loại: súng lục, tiểu liên, súng trường, súng săn, bắn tỉa, súng máy, Gatling, cối, pháo xe tăng, tên lửa (tiếng nổ đầu nòng, tiếng dội lại). Nghe được cả tiếng súng của người chơi khác và đồng đội thuê
-  - Tiếng máy xe chạy liên tục, đổi theo tốc độ và sang số: xe thường, xe buýt/nhà di động (trầm hơn), xe tăng, máy bay chiến đấu, máy bay cánh quạt, tàu/ca nô. Nghe cả xe của người chơi khác ở gần (tối đa 3 tiếng máy cùng lúc, ưu tiên xe gần nhất)
+  - Tiếng súng riêng từng loại, dựng theo cách tiếng súng thật đến tai: đạn siêu thanh (súng trường, bắn tỉa, súng máy, Gatling, pháo xe tăng) có **tiếng "chát" của sóng xung kích** đi trước tiếng nổ; súng lục, tiểu liên, súng săn đạn chậm hơn nên chỉ có tiếng "đoàng" đầu nòng. Thêm tiếng nện trầm, tiếng cơ khí (trượt khóa nòng súng lục, lên đạn súng săn, kéo khóa nòng súng bắn tỉa) và **tiếng vọng** từ xung quanh. Càng xa càng nghe ít tiếng súng mà nhiều tiếng vọng, đục hơn và đến trễ hơn (âm thanh đi 343 m/giây). Nghe được cả tiếng súng của người chơi khác và đồng đội thuê
+  - Súng máy gắn trên xe, tàu và máy bay: tiếng đại liên nặng, nện trầm, kèm tiếng khóa nòng lách cách và vỏ đạn rơi leng keng
+  - Tiếng máy xe dựng theo xung khí xả: máy 4 xi lanh nổ ở tần số vòng tua/30 (nổ máy không tải ~800 vòng/phút, lên tới ~5000), xe buýt/nhà di động máy dầu 6 xi lanh trầm hơn. Vòng tua lên theo từng số rồi tụt khi sang số, đạp ga thì tiếng to và gắt hơn, chạy nhanh có thêm tiếng lốp và gió. Xe tăng có tiếng xích, tàu có tiếng nước. Nghe cả xe của người chơi khác ở gần (tối đa 3 tiếng máy cùng lúc, ưu tiên xe gần nhất)
+  - Máy bay: máy bay cánh quạt kêu ù ù trầm theo nhịp cánh quạt (~70–95 Hz); máy bay chiến đấu là tiếng gầm luồng phụt trầm và rộng, chỉ có tiếng rít quạt rất nhỏ, không còn chói tai
   - Zombie gầm gừ khi lảng vảng (càng gần càng hay gầm), gào khi lao vào cắn, rên khi gục. Mỗi con một giọng; zombie khổng lồ giọng trầm, bộ xương giọng mỏng và kêu lách cách
   - Cài đặt → **Âm lượng**: Tắt / Nhỏ / Vừa / To
 - **Thế giới chung trực tuyến**: mọi người chơi trên cùng một bản đồ (mặc định tối đa 50 người, đổi bằng biến `MAX_PLAYERS`), chung ngày đêm và thời tiết, thấy nhau và xe của nhau, cùng đánh zombie, chat chung
@@ -303,7 +305,7 @@ Cấu trúc:
 - `src/p4m.js` — dựng hình 3D xe tăng, máy bay chiến đấu, máy bay nhỏ
 - `src/p5a.js` — dữ liệu: vật phẩm, công thức, nội thất, cửa hàng, nhiệm vụ
 - `src/p5b.js` — trạng thái game, lưu/tải, âm thanh giao diện, hiệu ứng
-- `src/p5s.js` — âm thanh theo vị trí trong bán kính 50 m: tiếng súng, tiếng máy xe, tiếng zombie, âm lượng
+- `src/p5s.js` — âm thanh theo vị trí trong bán kính 50 m: tiếng súng (sóng xung kích, nổ đầu nòng, cơ khí, tiếng vọng), tiếng máy xe theo vòng tua, tiếng máy bay, tiếng zombie, âm lượng
 - `src/p5c.js` — điều khiển, hành động, chiến đấu, hội thoại, chế độ tự sắp xếp nút bấm
 - `src/p5d.js` — menu túi đồ, chế tạo, nhà xe, cửa hàng, cài đặt
 - `src/p6.js` — thời tiết, vật lý xe, zombie, vòng lặp cập nhật, HUD
