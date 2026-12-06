@@ -13,7 +13,7 @@ $('mbody').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  else if(a=='vol'){au();if(AC)setVol(+k);else{sndVol=+k;store.set('xs4_vol',k)}if(sndVol>0)snd(.08,.3,1200)}else if(a=='fpsv'){fpsShow=k=='1';store.set('xs4_fpsv',k);$('fpsI').classList.toggle('hide',!fpsShow)}
  else if(a=='land'){land=k=='1';store.set('xs4_land',land?'1':'0');layout();if(land)tryLandscape()}
  else if(a=='tp')tpTo(+k);else if(a=='inv8')copyInvite();else if(a=='leave'){netLeave();msg('Đã thoát thế giới chung, quay về chơi một mình')}else if(a=='join')showJoin();else if(/^ac(pw|out|quit|re)$/.test(a))accAct(a);else if(a[0]=='p'&&/^p(new|join|inv|leave|kick)$/.test(a))partyAct(a,k);
- else if(a=='buy')buy(k);else if(a=='furn')buyFurn(k);else if(a=='arm')buyArm(k);else if(a=='van')setVan(k);else if(a=='mod')buyMod(k);
+ else if(a=='buy')buy(k);else if(a=='furn')buyFurn(k);else if(a=='arm')buyArm(k);else if(a=='van')setVan(k);else if(a=='tow')towCar();else if(a=='mod')buyMod(k);
  else if(a=='sell1'||a=='sellall'){const n=a=='sell1'?1:S.inv[k]||0;if(n>0&&S.inv[k]>=n){S.inv[k]-=n;S.money+=n*SELL[k];snd(.1,.2,2400)}}
  if(running&&paused)renderMenu()});
 function gotGun(k){if(!giveGun(k)){msg('Bạn đã có '+GUNS[k].n.toLowerCase()+' rồi');return false}S.wpn=k;if(!P.act&&!P.inCar)showItem(pl,k);msg('Đã mua '+GUNS[k].n.toLowerCase()+' (tặng '+GUNS[k].gift+' viên)! Bấm nút vũ khí cạnh nút Ngồi để đổi');return true}
@@ -22,7 +22,10 @@ function buy(k){const g=SHOP_BUY.find(x=>x.k==k);if(!g||S.money<g.p)return msg('
  S.money-=g.p;snd(.1,.2,2400)}
 function buyArm(k){const g=ARMS.find(x=>x.k==k);if(!g)return;if(!P.safe)return msg('Chỉ mua được trong Vùng Xanh');if(S.money<g.p)return msg('Không đủ tiền');
  if(GUNS[k]){if(!gotGun(k))return}else{add(k,g.q);msg('Đã mua '+g.n.toLowerCase())}S.money-=g.p;snd(.1,.2,2400)}
-const carAtLot=()=>inSafe(C.x,C.z);
+const carAtLot=()=>inSafe(C.x,C.z),TOW=150;
+// a tow truck brings the van to the lot in front of the dealer, wherever it was left
+function towCar(){if(carAtLot()||P.inCar||!P.safe)return;if(S.money<TOW)return msg('Không đủ tiền thuê xe kéo');S.money-=TOW;
+ C.x=331;C.z=352;C.a=Math.PI/2;C.v=C.vx=C.vz=0;collide(C,1.3);msg('Xe đã được kéo về bãi đại lý: -$'+TOW);snd(.3,.3,500)}
 function setVan(k){const V=VT[k];if(!V||S.van==k)return;if(!carAtLot())return msg('Lái xe vào Vùng Xanh để đổi xe');
  if(!S.vans[k]){if(S.money<V.p)return msg('Không đủ tiền');S.money-=V.p;S.vans[k]=1;msg('Đã mua '+V.n+'! Nội thất và đồ độ được chuyển sang xe mới')}else msg('Đã đổi sang '+V.n);
  S.van=k;buildVehicle(k);C.hp=carMax();C.fuel=Math.min(C.fuel,fuelMax());snd(.3,.3,500)}
@@ -94,7 +97,7 @@ function renderMenu(){
   const lot=carAtLot();
   if(!P.safe)h+=`<div class="empty">Đại lý xe chỉ mở trong Vùng Xanh.<br>Mở bản đồ và bấm "🛡 Vùng xanh" để được dẫn đường.</div>`;
   else{h+=`<div class="stats">${mbar('Xăng',C.fuel,fuelMax(),'#e0a526')}${mbar('Thân xe',Math.max(0,C.hp),carMax(),'#2a9d8f')}</div>`;
-   if(!lot)h+=`<div class="empty">Xe của bạn đang ở ngoài Vùng Xanh. Lái xe vào trong để đổi xe hoặc độ xe.</div>`;
+   if(!lot)h+=`<div class="empty">Xe của bạn đang ở ngoài Vùng Xanh. Lái xe vào đây, hoặc thuê xe kéo về bãi đại lý để đổi xe và độ xe.<br><button class="btn o" data-a="tow:1" style="margin-top:8px" ${S.money>=TOW?"":"disabled"}>🚛 Kéo xe về đại lý · $${TOW}</button></div>`;
    h+=`<h3>Xe nhà di động</h3><div class="grid lg">`;
    for(const k of VTK){const V=VT[k],own=S.vans[k],cur=S.van==k;
     h+=`<div class="card col ${cur?'on':''}"><div class="hd">${vanIcon(k)}<div class="t"><b>${V.n}</b><small>${V.d}</small><small>Thân xe ${V.hp} · xăng ${V.fuel} lít · ${Math.round(V.spd*3.6)} km/h đường nhựa · ${Math.round(V.off*3.6)} km/h đường rừng</small></div></div><div class="cf"><span class="q">${own?'Đã sở hữu':'$'+V.p}</span><button class="btn o" data-a="van:${k}" ${!cur&&lot&&(own||S.money>=V.p)?'':'disabled'}>${cur?'Đang dùng':own?'Lấy xe':'Mua'}</button></div></div>`}

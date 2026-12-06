@@ -130,10 +130,10 @@ const ENG=[],ENGP=new Map(),EWV={};
 function engWave(k){if(!EWV[k]){const n=40,re=new Float32Array(n+1),im=new Float32Array(n+1);let s=k=='prop'?777:k=='dsl'?4242:1234;
   for(let i=1;i<=n;i++){s=s*16807%2147483647;const ph=s/2147483647*6.2832,a=k=='prop'?1/i**1.35:k=='dsl'?Math.exp(-i/18)/i**.45:Math.exp(-i/11)/i**.55*(i%2?1:1.25);re[i]=a*Math.cos(ph);im[i]=a*Math.sin(ph)}
   EWV[k]=AC.createPeriodicWave(re,im)}return EWV[k]}
-function engVoice(){const v={o1:AC.createOscillator(),o2:AC.createOscillator(),jit:AC.createOscillator(),jg:AC.createGain(),n:AC.createBufferSource(),nf:AC.createBiquadFilter(),ng:AC.createGain(),
+function engVoice(){const v={o1:AC.createOscillator(),o2:AC.createOscillator(),jit:AC.createOscillator(),jg:AC.createGain(),jn:AC.createGain(),n:AC.createBufferSource(),nf:AC.createBiquadFilter(),ng:AC.createGain(),
   g1:AC.createGain(),g2:AC.createGain(),res:AC.createBiquadFilter(),lp:AC.createBiquadFilter(),g:AC.createGain(),key:null,kind:null};
  v.o2.type='sine';v.jit.type='triangle';v.n.buffer=noiseBuf();v.n.loop=true;v.nf.type='bandpass';v.nf.Q.value=.8;v.res.type='peaking';v.res.Q.value=1.2;v.lp.type='lowpass';v.lp.Q.value=.9;
- v.jit.connect(v.jg);v.jg.connect(v.o1.frequency);v.jg.connect(v.o2.frequency);v.jg.gain.value=0;
+ v.jit.connect(v.jg);v.jg.connect(v.o1.frequency);v.jg.connect(v.o2.frequency);v.jg.gain.value=0;v.jit.connect(v.jn);v.jn.connect(v.ng.gain);v.jn.gain.value=0;
  v.o1.connect(v.g1);v.o2.connect(v.g2);v.g1.connect(v.res);v.g2.connect(v.res);v.res.connect(v.lp);v.n.connect(v.nf);v.nf.connect(v.ng);v.ng.connect(v.lp);v.lp.connect(v.g);
  if(AC.createStereoPanner){v.p=AC.createStereoPanner();v.g.connect(v.p);v.p.connect(mix())}else v.g.connect(mix());
  v.g.gain.value=0;v.g1.gain.value=0;v.g2.gain.value=0;v.ng.gain.value=0;for(const o of[v.o1,v.o2,v.jit,v.n])o.start();return v}
@@ -143,10 +143,11 @@ const revs=(v,G)=>{if(v<.3)return 0;const gr=Math.min(4,v/G|0);return gr<4?.3+.7
 function engSrc(dt){const L=[];
  if(P.inCar&&C.fuel>0){const V=vt();L.push({key:'own',kind:S.van=='bus'||S.van=='camper'?'heavy':'car',x:C.x,z:C.z,v:Math.abs(C.v),vm:V.spd||25,own:1})}
  if(P.mv){const V=P.mv,T_=MVT[V.k];L.push({key:'own',kind:V.k,x:V.x,z:V.z,v:Math.abs(V.v||0),vm:T_.spd||T_.cruise||30,own:1})}
- if(P.boat&&!P.boat.T.row)L.push({key:'own',kind:'boat',x:P.boat.x,z:P.boat.z,v:Math.abs(P.boat.v||0),vm:P.boat.T.spd,own:1});
+ const bk=B=>B.k=='big'?'ship':B.k=='mil'?'patrol':'boat';
+ if(P.boat&&!P.boat.T.row)L.push({key:'own',kind:bk(P.boat),x:P.boat.x,z:P.boat.z,v:Math.abs(P.boat.v||0),vm:P.boat.T.spd,own:1});
  if(NET.on)for(const[id,p]of NET.peers){if(!fresh(p))continue;const s=p.s;let kind=null,x=0,z=0,vm=25;
   if(Array.isArray(s.mv)){kind=MVK[s.mv[0]];x=+s.mv[1];z=+s.mv[3];vm=kind=='tank'?11:kind=='jet'?55:30}
-  else if(Array.isArray(s.bt)){const B=FLEET[s.bt[0]];if(B&&!B.T.row){kind='boat';x=+s.bt[1];z=+s.bt[2];vm=B.T.spd}}
+  else if(Array.isArray(s.bt)){const B=FLEET[s.bt[0]];if(B&&!B.T.row){kind=bk(B);x=+s.bt[1];z=+s.bt[2];vm=B.T.spd}}
   else if(s.in){kind=s.vt=='bus'||s.vt=='camper'?'heavy':'car';x=+p.cx;z=+p.cz}
   if(!kind||!isFinite(x)||!isFinite(z)){ENGP.delete(id);continue}
   const o=ENGP.get(id)||{x,z,v:0};const sv=dt>0?Math.min(80,dist(x,z,o.x,o.z)/dt):0;o.v+=(sv-o.v)*Math.min(1,dt*3);o.x=x;o.z=z;ENGP.set(id,o);
@@ -158,16 +159,19 @@ function updEngines(dt){if(!AC)return;const on=running&&!paused&&!deadT,now=AC.c
  const free=ENG.filter(v=>!L.some(s=>s.key==v.key));
  for(const s of L){let v=ENG.find(v=>v.key==s.key);if(!v){v=free.shift();if(!v)continue;v.key=s.key;v.kind=null}
   const r=clamp(s.v/s.vm,0,1.2),k=s.kind,acc=clamp((s.v-(v.lv??s.v))/Math.max(dt,.001)/4,0,1);v.lv=s.v;
-  if(v.kind!=k){v.kind=k;if(k=='jet')v.o1.type='sine';else v.o1.setPeriodicWave(engWave(k=='plane'?'prop':k=='heavy'||k=='tank'?'dsl':'eng'));v.nf.type=k=='jet'||k=='plane'?'lowpass':'bandpass';v.nf.Q.value=k=='tank'?1.6:k=='jet'?.5:.8}
-  let f,f2,a1,a2,nf,na,rf,rg,lp,gn,jf,jd;
+  if(v.kind!=k){v.kind=k;if(k=='jet')v.o1.type='sine';else v.o1.setPeriodicWave(engWave(k=='plane'?'prop':k=='heavy'||k=='tank'||k=='ship'||k=='patrol'?'dsl':'eng'));
+   if(k=='patrol')v.o2.setPeriodicWave(engWave('dsl'));else v.o2.type='sine';v.nf.type=k=='jet'||k=='plane'||k=='ship'?'lowpass':'bandpass';v.nf.Q.value=k=='tank'?1.6:k=='jet'?.5:k=='patrol'?.6:.8}
+  let f,f2,a1,a2,nf,na,rf,rg,lp,gn,jf,jd,jn=0;
   if(k=='tank'){const rv=revs(s.v,3.5);f=24+rv*40;f2=f*.5;a1=.5;a2=.45;nf=140+s.v*30;na=.18+r*.5;rf=60;rg=8;lp=200+rv*600+acc*300;gn=.5;jf=3.2;jd=.05}
   else if(k=='jet'){f=1100+r*700;f2=36+r*22;a1=.012;a2=.22;nf=260+r*700;na=1;rf=150;rg=4;lp=700+r*1300;gn=.48;jf=.7;jd=.004}
   else if(k=='plane'){f=40+r*46;f2=f*.5;a1=.6;a2=.25;nf=420;na=.06+r*.18;rf=95;rg=5;lp=380+r*520;gn=.46;jf=1.3;jd=.008}
-  else if(k=='boat'){const rv=revs(s.v,4);f=30+rv*150;f2=f*.5;a1=.5;a2=.2;nf=500+s.v*30;na=.1+r*.3;rf=120;rg=6;lp=220+rv*1400+acc*400;gn=.38;jf=6.5;jd=.03*(1-rv*.7)}
+  else if(k=='boat'){const rv=revs(s.v,4);f=30+rv*150;f2=f*.5;a1=.5;a2=.2;nf=500+s.v*30;na=.1+r*.3;rf=120;rg=6;lp=220+rv*1400+acc*400;gn=.38;jf=6.5;jd=.03*(1-rv*.7);jn=na*.25}
+  else if(k=='ship'){const rv=revs(s.v,2.6);f=30+rv*60;f2=f*.5;a1=.6;a2=.55;nf=260+s.v*35;na=.12+r*.45;rf=55;rg=9;lp=150+rv*500+acc*300;gn=.4;jf=2.2;jd=.05;jn=na*.4}
+  else if(k=='patrol'){const rv=revs(s.v,4);f=36+rv*100;f2=f*1.013;a1=.5;a2=.42;nf=600+s.v*40;na=.15+r*.5;rf=80;rg=7;lp=220+rv*1100+acc*400;gn=.5;jf=3;jd=.02;jn=na*.3}
   else if(k=='heavy'){const rv=revs(s.v,5);f=32+rv*83;f2=f*.5;a1=.6;a2=.25;nf=200+s.v*10;na=.03+r*.3;rf=70;rg=7;lp=160+rv*700+acc*500;gn=.38;jf=4;jd=.04*(1-rv*.6)}
   else{const rv=revs(s.v,6.5);f=26.7+rv*140;f2=f*.5;a1=.55;a2=.18;nf=250+s.v*14;na=.02+r*.28;rf=95;rg=7;lp=180+rv*1100+acc*700;gn=.36;jf=5.7;jd=.03*(1-rv*.7)}
   const T_=.06;v.o1.frequency.setTargetAtTime(f,now,T_);v.o2.frequency.setTargetAtTime(f2,now,T_);v.g1.gain.setTargetAtTime(a1,now,T_);v.g2.gain.setTargetAtTime(a2,now,T_);
-  v.jit.frequency.setTargetAtTime(jf,now,T_);v.jg.gain.setTargetAtTime(f2*jd,now,T_);v.res.frequency.setTargetAtTime(rf,now,T_);v.res.gain.setTargetAtTime(rg,now,T_);
+  v.jit.frequency.setTargetAtTime(jf,now,T_);v.jn.gain.setTargetAtTime(jn,now,T_);v.jg.gain.setTargetAtTime(f2*jd,now,T_);v.res.frequency.setTargetAtTime(rf,now,T_);v.res.gain.setTargetAtTime(rg,now,T_);
   v.nf.frequency.setTargetAtTime(nf,now,T_);v.ng.gain.setTargetAtTime(na,now,T_);v.lp.frequency.setTargetAtTime(Math.min(lp,s.sp.lp),now,T_);
   v.g.gain.setTargetAtTime(gn*s.sp.g*(.72+.28*Math.min(1,r+acc))*(s.own?.7:1),now,.08);if(v.p)v.p.pan.setTargetAtTime(s.sp.pan,now,.08)}
  for(const v of free){v.key=null;v.g.gain.setTargetAtTime(0,now,.12)}}
