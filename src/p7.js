@@ -95,9 +95,10 @@ let look=startLook('m'),pTab='face';
 function pvSetup(){pv.background=new T.Color('#1d1a2c');pv.add(new T.HemisphereLight('#ffe8d0','#302840',1.5));const a=new T.DirectionalLight('#fff0dd',2.6);a.position.set(2,4,3);const b=new T.DirectionalLight('#7ab0ff',1.5);b.position.set(-3,2,-3);pv.add(a,b);
  const d=new T.Mesh(new T.CylinderGeometry(1.15,1.25,.14,48),STD('#ff7a1a',{roughness:.6}));d.position.y=-.07;pv.add(d);const r=new T.Mesh(new T.TorusGeometry(1.55,.02,6,64).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:'#ffb35a'}));pv.add(r)}
 const ROWS={face:[['face','Gương mặt','sel'],['skin','Màu da','sw'],['hair','Kiểu tóc','sel'],['hairC','Màu tóc','sw'],['beard','Râu','sel']],
- wear:[['outfit','Bộ đồ','sel'],['outC','Màu đồ','sw'],['hat','Mũ','sel'],['cape','Áo choàng','sel']],
- acc:[['top','Trên đầu','sel'],['back','Sau lưng','sel'],['eyes','Trên mặt','sel']]};
-function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&look.g=='f')&&!(k=='outC'&&fashOn&&UNI[look.uni||''])).map(([k,n,t])=>{const v=fashVal(look,k),pr=fashOn?fashCost(k,v):0;
+ wear:[['outfit','Bộ đồ','sel'],['outC','Màu đồ','sw'],['shirt','Áo','sel'],['shirtC','Màu áo','sw'],['pants','Quần, váy','sel'],['pantsC','Màu quần','sw'],['cape','Áo choàng','sel']],
+ shoe:[['shoes','Giày dép','sel'],['shoesC','Màu giày','sw'],['hat','Mũ','sel']],
+ acc:[['top','Trên đầu','sel'],['neck','Ở cổ','sel'],['eyes','Trên mặt','sel'],['back','Sau lưng','sel']]};
+function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&look.g=='f')&&!(fashOn&&!fashShown(k))).map(([k,n,t])=>{const v=fashVal(look,k),pr=fashOn?fashCost(k,v):0;
  if(t=='sel'){const L=pkOpts(k),o=L.find(x=>x.id==v)||L[0];return`<div class="opt"><span>${n}</span><div class="sty"><button data-k="${k}" data-d="-1" aria-label="${n} trước">‹</button><b>${o.n}${pr?`<i class="pr">$${pr}</i>`:''}</b><button data-k="${k}" data-d="1" aria-label="${n} sau">›</button></div></div>`}
  return`<div class="opt"><span>${n}${pr?`<i class="pr">$${pr}</i>`:''}</span><div class="sw">${LK[k].map(c=>`<button data-k="${k}" data-c="${c||''}" class="${(look[k]||'')==(c||'')?'on':''}${c?'':' gc'}" style="${c?'background:'+c:''}" aria-label="${n}">${c?'':'Gốc'}</button>`).join('')}</div></div>`}).join('');
  for(const b of $('ptab').children)b.classList.toggle('on',b.dataset.t==pTab);for(const b of $('pg').children)b.classList.toggle('on',b.dataset.g==look.g);if(fashOn)fashBtn()}

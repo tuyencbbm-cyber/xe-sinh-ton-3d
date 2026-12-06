@@ -6,18 +6,34 @@ const LK={
  hair:[{id:'Knight',n:'Ngắn vuốt'},{id:'Mage',n:'Búi sau'},{id:'Rogue',n:'Dài tết'},{id:'Barbarian',n:'Hói hai bên'},{id:'none',n:'Trọc'}],
  beard:[{id:'none',n:'Không'},{id:'Barbarian',n:'Râu quai nón'}],
  outfit:[{id:'Knight',n:'Hiệp sĩ'},{id:'Barbarian',n:'Chiến binh'},{id:'Mage',n:'Pháp sư'},{id:'Rogue',n:'Thợ săn'}],
- hat:[{id:'none',n:'Không'},{id:'Hood',n:'Mũ trùm'},{id:'Mage',n:'Mũ phù thủy'},{id:'Knight',n:'Mũ sắt'},{id:'Barbarian',n:'Mũ gấu'}],
+ hat:[{id:'none',n:'Không'},{id:'Hood',n:'Mũ trùm'},{id:'Mage',n:'Mũ phù thủy'},{id:'Knight',n:'Mũ sắt'},{id:'Barbarian',n:'Mũ gấu'},{id:'nonla',n:'Nón lá'},{id:'cap',n:'Mũ lưỡi trai'},{id:'helmet',n:'Mũ bảo hiểm'},
+  {id:'beanie',n:'Mũ len'},{id:'coi',n:'Mũ cối'},{id:'bucket',n:'Mũ tai bèo'},{id:'straw',n:'Mũ rơm'},{id:'fedora',n:'Mũ phớt'},{id:'cowboy',n:'Mũ cao bồi'}],
+ // clothes painted on the body (the plain outfit): a top, a bottom, shoes, each in its own colour
+ shirt:[{id:'none',n:'Không'},{id:'bra',n:'Áo bra'},{id:'tank',n:'Áo ba lỗ'},{id:'tee',n:'Áo thun'},{id:'shirt',n:'Sơ mi'},{id:'jersey',n:'Áo bóng đá'},{id:'sweater',n:'Áo len sọc'},{id:'hoodie',n:'Áo hoodie'},{id:'jacket',n:'Áo khoác'},{id:'dress',n:'Váy liền'},{id:'aodai',n:'Áo dài'}],
+ pants:[{id:'board',n:'Quần đùi'},{id:'brief',n:'Quần chip'},{id:'short',n:'Quần short jean'},{id:'sport',n:'Quần thể thao'},{id:'jeans',n:'Quần jean'},{id:'trouser',n:'Quần tây'},{id:'skirt',n:'Chân váy ngắn'},{id:'lskirt',n:'Váy dài'}],
+ shoes:[{id:'bare',n:'Chân trần'},{id:'flip',n:'Dép tông'},{id:'sandal',n:'Dép quai hậu'},{id:'sneak',n:'Giày thể thao'},{id:'leather',n:'Giày da'},{id:'boots',n:'Giày bốt'},{id:'rain',n:'Ủng cao su'}],
+ neck:[{id:'none',n:'Không'},{id:'scarf',n:'Khăn quàng đỏ'},{id:'tie',n:'Cà vạt'},{id:'bow',n:'Nơ cổ'},{id:'chain',n:'Dây chuyền vàng'},{id:'phones',n:'Tai nghe'},{id:'medal',n:'Huy chương'}],
  cape:[{id:'none',n:'Không'},{id:'Knight',n:'Đỏ thắm'},{id:'Mage',n:'Tím hồng'},{id:'Rogue',n:'Xanh lá'},{id:'Barbarian',n:'Nâu da'}],
  top:[{id:'none',n:'Không'},{id:'halo',n:'Hào quang'},{id:'flower',n:'Vòng hoa'},{id:'crown',n:'Vương miện'},{id:'horns',n:'Sừng quỷ'},{id:'cat',n:'Tai mèo'}],
- back:[{id:'none',n:'Không'},{id:'angel',n:'Cánh thiên thần'},{id:'devil',n:'Cánh ác quỷ'},{id:'fairy',n:'Cánh tiên'},{id:'bag',n:'Ba lô'}],
- eyes:[{id:'none',n:'Không'},{id:'glasses',n:'Kính tròn'},{id:'shades',n:'Kính râm'},{id:'patch',n:'Bịt mắt'},{id:'blush',n:'Má hồng'}],
+ back:[{id:'none',n:'Không'},{id:'angel',n:'Cánh thiên thần'},{id:'devil',n:'Cánh ác quỷ'},{id:'fairy',n:'Cánh tiên'},{id:'bag',n:'Ba lô'},{id:'school',n:'Cặp sách'},{id:'guitar',n:'Đàn ghi-ta'},{id:'sword',n:'Thanh kiếm'}],
+ eyes:[{id:'none',n:'Không'},{id:'glasses',n:'Kính tròn'},{id:'shades',n:'Kính râm'},{id:'patch',n:'Bịt mắt'},{id:'blush',n:'Má hồng'},{id:'mask',n:'Khẩu trang'}],
  skin:['#f8dcc2','#f1c9a5','#eebd98','#e0b088','#d29a70','#b98258','#a06a44','#7c5236','#5e3c26','#45291a'],
  hairC:['#2a1d16','#5a3520','#9a5a2a','#e0b060','#ece6da','#0d0d10','#c0622a','#c9b08a','#f4ecc8','#8a8a90','#c8382a','#7a1a30','#7a4ad8','#b89ae8','#3a8ad8','#1fb5b0','#ec74b0','#3aa86a'],
  outC:[null,'#c8452e','#2f6fbf','#2a9d6f','#8a4fc0','#e0a020','#3a3a42']};
+LK.shirtC=LK.pantsC=LK.shoesC=[null,'#f4f4f0','#2a2a30','#c8302a','#e86a2a','#f2c21e','#3aa86a','#2f6fbf','#1f3a6a','#8a4fc0','#ec74b0','#8a5a32','#b8a888'];
+// the pieces as the shader knows them, and each one's own colour ("Gốc")
+const CL_T={none:0,bra:1,tank:2,tee:3,shirt:4,hoodie:5,aodai:6,sweater:7,jersey:8,jacket:9,dress:10},CL_B={board:1,brief:2,short:3,jeans:4,trouser:5,skirt:6,lskirt:7,sport:8},
+ CL_F={bare:0,flip:1,sneak:2,boots:3,sandal:4,leather:5,rain:6},
+ CL_C={bra:'#ce6191',tank:'#f4f4f0',tee:'#f4f4f0',shirt:'#dfe8f4',hoodie:'#4a4a52',aodai:'#f4f0f8',sweater:'#c8302a',jersey:'#c8302a',jacket:'#2a2a30',dress:'#ec74b0',
+  board:'#5d99ce',brief:'#ce6191',short:'#7a9ac8',jeans:'#34507e',trouser:'#b8a888',skirt:'#2a2a30',lskirt:'#8a4fc0',sport:'#2a2a30',sandal:'#8a5a32',sneak:'#f4f4f0',leather:'#3a2418',boots:'#6a4428',rain:'#f2c21e'};
+// what a plain-outfit character has on: what was picked, else what a new one starts in
+function clothes(L){const f=L.g=='f',sh=CL_T[L.shirt]!=null?L.shirt:f?'bra':'none',pa=CL_B[L.pants]?L.pants:f?'brief':'board',so=CL_F[L.shoes]!=null?L.shoes:'flip',
+  col=(v,d)=>new T.Color(v||d),fc=so=='flip'?(f?'#ee82b3':'#4f95ee'):CL_C[so]||'#888888',t=col(L.shirtC,CL_C[sh]||'#888888'),b=col(L.pantsC,CL_C[pa]),s=col(L.shoesC,fc);
+ return{t:[t.r,t.g,t.b,CL_T[sh]],b:[b.r,b.g,b.b,CL_B[pa]],s:[s.r,s.g,s.b,CL_F[so]],k:[sh,L.shirtC,pa,L.pantsC,so,L.shoesC].join(',')}}
 const LOOKDEF={m:{g:'m',face:'Knight',skin:'#eebd98',hair:'Knight',hairC:'#2a1d16',beard:'none',outfit:'Barbarian',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'},
  f:{g:'f',face:'Rogue',skin:'#f8dcc2',hair:'Rogue',hairC:'#5a3520',beard:'none',outfit:'Rogue',outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'}};
 // a new character starts with only this on (male: board shorts and flip-flops; female: bra, briefs and flip-flops)
-const startLook=g=>Object.assign({},LOOKDEF[g],{uni:g=='f'?'swf':'swm',outfit:UNI[g=='f'?'swf':'swm'].o,outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none'});
+const startLook=g=>Object.assign({},LOOKDEF[g],{uni:g=='f'?'swf':'swm',outfit:UNI[g=='f'?'swf':'swm'].o,outC:null,hat:'none',cape:'none',top:'none',back:'none',eyes:'none',neck:'none'});
 function randLook(g,r=R,fancy=true){const p=a=>a[r()*a.length|0],L=Object.assign({},LOOKDEF[g]);L.face=g=='f'?p(['Rogue','Rogue','Mage','Knight','Wide','Blush','Freckle','Mole','Sleepy','Worry']):p(['Knight','Mage','Barbarian','Knight','Freckle','Sleepy','Worry','Grumpy','Bold','Scar']);L.skin=p(LK.skin);L.hair=g=='f'?p(['Rogue','Rogue','Mage','Knight']):p(['Knight','Mage','Barbarian','none','Knight']);L.hairC=p(LK.hairC.slice(0,10).concat(r()<.3?LK.hairC:[]));L.beard=g=='m'&&r()<.35?'Barbarian':'none';L.outfit=p(LK.outfit).id;L.outC=r()<.5?null:p(LK.outC);L.hat=r()<.35?p(LK.hat).id:'none';L.cape=r()<.3?p(LK.cape).id:'none';
  if(fancy){L.top=r()<.2?p(LK.top).id:'none';L.back=r()<.15?p(LK.back).id:'none';L.eyes=r()<.25?p(LK.eyes).id:'none'}return L}
 // textures
@@ -75,6 +91,8 @@ function faceMarks(k,fg,E,bone){const d=Math.abs(E[1][0]-E[0][0]),ey=(E[0][1]+E[
  if(!gs.length)return null;const g=mergeGeometries(gs),n=g.attributes.position.count,si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=bone;sw[i*4]=1}
  g.setAttribute('skinIndex',new T.BufferAttribute(si,4));g.setAttribute('skinWeight',new T.BufferAttribute(sw,4));
  g.userData.mat=new T.MeshStandardMaterial({color:col,roughness:.9,transparent:op<1,opacity:op,depthWrite:op>=1,polygonOffset:true,polygonOffsetFactor:-2});return g}
+// hats made here (the others are the pack's own models); the ones that sit low hide the hair
+const PHAT=new Set(['nonla','cap','helmet','beanie','coi','bucket','straw','fedora','cowboy']),HATHIDE=new Set(['helmet','beanie','coi','bucket','cap','fedora']);
 // accessories (model units, built at rest pose)
 function accMesh(type,L){const g=new T.Group(),S_=(c,o={})=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.5},o)),add=(geo,mat,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,rz);m.castShadow=true;g.add(m);return m};
  if(type=='halo'){add(new T.TorusGeometry(.36,.045,10,40),S_('#ffd860',{emissive:'#ffc840',emissiveIntensity:1.8,metalness:.3,roughness:.3}),0,2.5,-.05,Math.PI/2);g.userData.bob=1}
@@ -90,6 +108,40 @@ function accMesh(type,L){const g=new T.Group(),S_=(c,o={})=>new T.MeshStandardMa
    else if(type=='devil'){const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(.25,.5);sh.lineTo(.85,.62);sh.quadraticCurveTo(.78,.35,.9,.1);sh.quadraticCurveTo(.68,.18,.62,-.08);sh.quadraticCurveTo(.45,.05,.36,-.22);sh.quadraticCurveTo(.2,-.05,0,0);const geo=new T.ShapeGeometry(sh,6);const mm=new T.Mesh(geo,S_('#5a1a30',{side:T.DoubleSide,roughness:.6}));mm.scale.set(s,1,1);w.add(mm);for(const[x,y]of[[.85,.62],[.9,.1],[.62,-.08],[.36,-.22]]){const b=new T.Mesh(new T.CylinderGeometry(.018,.025,Math.hypot(x-.22,y-.48),5),S_('#2a0a14'));b.position.set(s*(x+.22)/2,(y+.48)/2,.01);b.rotation.z=Math.atan2(-(x-.22)*s,y-.48);w.add(b)}}
    else{const cols=['#7ae0f0','#f09ad8'];for(const[k,sx,sy,yy,rot]of[[0,.42,.3,.28,.5],[1,.3,.22,-.08,-.4]]){const sh=new T.Shape();sh.absellipse(0,0,sx,sy,0,6.283);const mm=new T.Mesh(new T.ShapeGeometry(sh,16),S_(cols[k],{transparent:true,opacity:.62,side:T.DoubleSide,emissive:cols[k],emissiveIntensity:.45,roughness:.2,depthWrite:false}));mm.position.set(s*sx*.95,yy,0);mm.rotation.z=s*rot;w.add(mm)}}}}
  else if(type=='bag'){const b=new T.Mesh(new RoundedBoxGeometry(.5,.56,.28,2,.06),S_('#8a5a32',{roughness:.85}));b.position.set(0,.95,-.46);g.add(b);const f=new T.Mesh(new RoundedBoxGeometry(.46,.18,.3,2,.05),S_('#6a4224'));f.position.set(0,1.18,-.46);g.add(f);const r=new T.Mesh(new T.CylinderGeometry(.08,.08,.5,8),S_('#3a6a8a'));r.rotation.z=Math.PI/2;r.position.set(0,1.3,-.46);g.add(r)}
+ // ----- hats (the head is about a ball of .58 round (0,1.72,0), the face forward at z .55) -----
+ else if(PHAT.has(type)){const dome=(r,sy,y,c,o={})=>{const m=add(new T.SphereGeometry(r,24,12,0,6.283,0,Math.PI/2),S_(c,o),0,y,0);m.scale.set(1,sy,1.04);return m},
+   lathe=(pts,y,c,o={})=>add(new T.LatheGeometry(pts.map(([a,b])=>new T.Vector2(a,b)),32),S_(c,Object.assign({side:T.DoubleSide},o)),0,y,0);
+  if(type=='nonla'){add(new T.ConeGeometry(.98,.62,28,1,true),S_('#e8d49a',{side:T.DoubleSide,roughness:.9}),0,2.24,0);for(let i=1;i<5;i++)add(new T.TorusGeometry(.98*i/5,.008,4,28),S_('#c8b478'),0,2.55-.62*i/5,0,Math.PI/2);
+   add(new T.TorusGeometry(.98,.018,5,32),S_('#c8b478'),0,1.94,0,Math.PI/2);for(const s of[-1,1])add(new T.CylinderGeometry(.018,.018,.55,5),S_('#c8457a'),s*.5,1.62,.2,.35,0,s*.25)}
+  else if(type=='cap'){const c=L.shirtC||'#c8302a';dome(.62,.82,1.8,c);add(new T.CylinderGeometry(.44,.44,.05,20,1,false,-Math.PI/2,Math.PI),S_(c),0,1.83,.4,.22).scale.set(1,1,1.2);add(new T.SphereGeometry(.05,8,6),S_('#ffffff'),0,2.31,0)}
+  else if(type=='helmet'){dome(.67,.9,1.74,'#e8402a',{roughness:.3});add(new T.TorusGeometry(.66,.03,6,40),S_('#2a2a30'),0,1.75,0,Math.PI/2);
+   add(new T.CylinderGeometry(.5,.5,.025,20,1,false,-Math.PI/2.6,Math.PI/1.3),S_('#2a2a30'),0,1.8,.36);for(const s of[-1,1])add(new T.BoxGeometry(.03,.5,.04),S_('#2a2a30'),s*.52,1.5,.12)}
+  else if(type=='beanie'){const c=L.shirtC||'#3a6a8a';dome(.63,.98,1.74,c,{roughness:.95});add(new T.CylinderGeometry(.65,.65,.2,24,1,true),S_(c,{side:T.DoubleSide,roughness:.95}),0,1.8,0);add(new T.IcosahedronGeometry(.13,1),S_('#f4f4f0',{roughness:1}),0,2.38,0)}
+  else if(type=='coi'){dome(.68,.86,1.8,'#7a7a4a',{roughness:.7});lathe([[.6,0],[.86,-.07],[.9,-.1]],1.82,'#6a6a3e');add(new T.CylinderGeometry(.08,.08,.05,10),S_('#6a6a3e'),0,2.38,0);
+   add(new T.CircleGeometry(.09,16),S_('#c8302a'),0,2.05,.64,-.35);add(new T.CircleGeometry(.05,5),S_('#f2c21e'),0,2.05,.645,-.35)}
+  else if(type=='bucket'){add(new T.CylinderGeometry(.5,.62,.36,24),S_('#5a6640',{roughness:.9}),0,2.04,0);lathe([[.6,0],[.82,-.12],[.9,-.2]],1.88,'#4e5a36',{roughness:.9})}
+  else if(type=='straw'){add(new T.CylinderGeometry(.48,.54,.3,22),S_('#e6c87a',{roughness:.95}),0,2.12,0);add(new T.CylinderGeometry(.545,.55,.08,22),S_('#c8302a'),0,2.02,0);lathe([[.54,0],[.95,0],[1.02,.04]],1.98,'#dcbe6e',{roughness:.95})}
+  else if(type=='fedora'){add(new T.CylinderGeometry(.42,.52,.42,22),S_('#4a4a52',{roughness:.7}),0,2.16,0);add(new T.CylinderGeometry(.525,.53,.09,22),S_('#1e1e22'),0,2.0,0);lathe([[.52,0],[.82,.02],[.86,.06]],1.96,'#4a4a52',{roughness:.7})}
+  else{add(new T.CylinderGeometry(.42,.5,.5,22),S_('#8a5a32',{roughness:.8}),0,2.2,0);add(new T.CylinderGeometry(.505,.51,.08,22),S_('#3a2418'),0,2.0,0);lathe([[.5,0],[.8,.0],[.98,.18],[1.02,.26]],1.96,'#8a5a32',{roughness:.8})}}
+ // ----- round the neck (on the chest; the collar is at about y 1.22, the chest's front at z .34) -----
+ else if(type=='scarf'){const m=S_('#d0202a',{roughness:.9});add(new T.TorusGeometry(.3,.07,8,24),m,0,1.24,.02,Math.PI/2);const a=add(new T.BoxGeometry(.12,.36,.03),m,.06,1.06,.36,.12,0,.25);const b=add(new T.BoxGeometry(.12,.3,.03),m,-.05,1.08,.37,.1,0,-.3)}
+ else if(type=='tie'){const c=S_('#1f3a6a',{roughness:.6});add(new T.BoxGeometry(.11,.1,.06),c,0,1.18,.34);add(new T.CylinderGeometry(.075,.02,.42,4),c,0,.94,.37,0,Math.PI/4).scale.set(1,1,.35);add(new T.TorusGeometry(.29,.02,4,24),S_('#f4f4f0'),0,1.23,.02,Math.PI/2)}
+ else if(type=='bow'){const c=S_('#c8302a',{roughness:.5});for(const s of[-1,1])add(new T.ConeGeometry(.08,.17,4),c,s*.09,1.18,.35,0,0,s*Math.PI/2);add(new T.SphereGeometry(.04,8,6),c,0,1.18,.37)}
+ else if(type=='chain'){const g2=S_('#f2c44a',{metalness:.9,roughness:.25,emissive:'#3a2a00'});add(new T.TorusGeometry(.3,.022,6,30),g2,0,1.2,.06,Math.PI/2+.45);add(new T.OctahedronGeometry(.07),g2,0,1.0,.36)}
+ else if(type=='phones'){const k=S_('#2a2a30',{roughness:.4});add(new T.TorusGeometry(.34,.035,6,24,Math.PI),k,0,1.2,.02,Math.PI/2+.2,0,0);for(const s of[-1,1])add(new T.CylinderGeometry(.11,.11,.08,16),S_(s<0?'#c8302a':'#2a2a30',{roughness:.4}),s*.34,1.18,.08,0,0,Math.PI/2)}
+ else if(type=='medal'){add(new T.BoxGeometry(.09,.3,.02),S_('#c8302a'),0,1.08,.36,-.08);add(new T.CylinderGeometry(.1,.1,.025,16),S_('#f2c44a',{metalness:.85,roughness:.25,emissive:'#3a2a00'}),0,.9,.375,Math.PI/2-.08);add(new T.TorusGeometry(.29,.015,4,24),S_('#c8302a'),0,1.22,.03,Math.PI/2+.3)}
+ // ----- on the face -----
+ else if(type=='mask'){const m=S_('#cfe6f2',{roughness:.95,side:T.DoubleSide});add(new T.CylinderGeometry(.57,.57,.27,20,1,true,-.85,1.7),m,0,1.5,-.02);for(const s of[-1,1])add(new T.BoxGeometry(.012,.012,.5),S_('#e8f2f8'),s*.46,1.56,.05,0,s*.25,0)}
+ // ----- on the back (the back is at about z -.32) -----
+ else if(type=='school'){const b=new T.Mesh(new RoundedBoxGeometry(.56,.6,.22,2,.05),S_('#c8302a',{roughness:.7}));b.position.set(0,.95,-.44);g.add(b);const f=new T.Mesh(new RoundedBoxGeometry(.4,.26,.06,2,.03),S_('#1f3a6a'));f.position.set(0,.88,-.57);g.add(f);
+  for(const s of[-1,1]){const st=new T.Mesh(new T.BoxGeometry(.07,.6,.04),S_('#2a2a30'));st.position.set(s*.18,1.0,.0);g.add(st)}}
+ else if(type=='guitar'){const w=S_('#b8742a',{roughness:.5}),gr=new T.Group();gr.position.set(0,.9,-.42);gr.rotation.z=.6;g.add(gr);
+  for(const[r,y]of[[.24,0],[.18,.3]]){const m=new T.Mesh(new T.CylinderGeometry(r,r,.12,20),w);m.rotation.x=Math.PI/2;m.position.y=y;gr.add(m)}
+  const h=new T.Mesh(new T.CircleGeometry(.07,14),S_('#1e1408'));h.position.set(0,.1,-.065);h.rotation.y=Math.PI;gr.add(h);const n=new T.Mesh(new T.BoxGeometry(.07,.62,.05),S_('#5a3a22'));n.position.y=.72;gr.add(n);
+  const hd=new T.Mesh(new T.BoxGeometry(.1,.14,.05),S_('#2a1a10'));hd.position.y=1.08;gr.add(hd);const st=new T.Mesh(new T.BoxGeometry(.04,.9,.02),S_('#2a2a30'));st.position.set(0,.2,.1);st.rotation.z=-1.2;gr.add(st)}
+ else if(type=='sword'){const gr=new T.Group();gr.position.set(0,1.0,-.4);gr.rotation.z=-.7;g.add(gr);const sc=new T.Mesh(new T.BoxGeometry(.09,1.0,.05),S_('#2a2a30',{roughness:.4}));gr.add(sc);
+  const gd=new T.Mesh(new T.BoxGeometry(.24,.04,.08),S_('#c8a24a',{metalness:.8,roughness:.3}));gd.position.y=.52;gr.add(gd);const hl=new T.Mesh(new T.CylinderGeometry(.035,.035,.3,8),S_('#8a2a2a'));hl.position.y=.69;gr.add(hl);
+  const pm=new T.Mesh(new T.SphereGeometry(.05,8,6),S_('#c8a24a',{metalness:.8,roughness:.3}));pm.position.y=.86;gr.add(pm)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 function attachAcc(base,bone,acc){const bm=new T.Matrix4().copy(base.matrixWorld).invert().multiply(bone.matrixWorld),inv=bm.clone().invert();const p=new T.Vector3(),q=new T.Quaternion(),s=new T.Vector3();inv.decompose(p,q,s);acc.applyMatrix4(inv);bone.add(acc)}
 function partOf(c,name){let m=null;CHR[c].traverse(o=>{if(o.name===name)m=o});return m}
@@ -99,19 +151,21 @@ function buildLook(L,{zombie=false,items=false}={}){
  const skin=(c,name,mat,geo)=>{const src=partOf(c,name);if(!src||!src.isSkinnedMesh)return null;const m=new T.SkinnedMesh(geo||src.geometry,mat||src.material);m.name=name;m.position.copy(src.position);m.quaternion.copy(src.quaternion);m.scale.copy(src.scale);(base.getObjectByName(src.parent.name)||base).add(m);m.bind(new T.Skeleton(src.skeleton.bones.map(b=>bones[b.name]),src.skeleton.boneInverses),src.bindMatrix);m.castShadow=true;skinCull(m);return m};
  const rigid=(c,name)=>{const src=partOf(c,name);if(!src)return null;const m=src.clone();m.castShadow=true;const par=bones[src.parent.name]||base;par.add(m);return m};
  const o=L.outfit,U=L.uni&&UNI[L.uni],bm=U?null:bodyMat(o,L.skin,L.outC,zombie);
- for(const p of['Body','ArmLeft','ArmRight','LegLeft','LegRight']){if(U)uniUP(o,p);skin(o,o+'_'+p,U?uniMat(L.uni,o,p,L.skin,zombie):bm)}
+ for(const p of['Body','ArmLeft','ArmRight','LegLeft','LegRight']){if(U)uniUP(o,p);skin(o,o+'_'+p,U?uniMat(L.uni,o,p,L.skin,zombie,U.bare?clothes(L):null):bm)}
  const FB=faceB(L.face),FG=FACEV[L.face]?faceGeo(L.face):{};
  skin(FB,FB+'_Face',bodyMat(FB,L.skin,null,zombie),FG.face);if(FG.mk){const m=skin(FB,FB+'_Face',FG.mk.userData.mat,FG.mk);m.castShadow=false}
  const hc=zombie?'#6a6a60':L.hairC;skin(FB,FB+'_Brows',hairMat(FB,hc),FG.brows);
- const hideHair=L.uhat||L.hat=='Knight'||L.hat=='Barbarian'||L.hat=='Hood';
+ const hideHair=L.uhat||L.hat=='Knight'||L.hat=='Barbarian'||L.hat=='Hood'||HATHIDE.has(L.hat);
  if(L.hair!='none'&&!hideHair)skin(L.hair,L.hair+'_Hair',hairMat(L.hair,hc));
  if(L.beard!='none')skin(L.beard,L.beard+'_Beard',hairMat(L.beard,hc));
  if(L.hat=='Hood'){skin('Rogue_Hooded','Rogue_Hooded_Hood',L.outC?bodyMat('Rogue_Hooded',L.skin,L.outC,zombie):null);skin('Rogue_Hooded','Rogue_Hooded_HoodFringe',hairMat('Rogue_Hooded',hc))}
+ else if(PHAT.has(L.hat)){if(bones.head)attachAcc(base,bones.head,accMesh(L.hat,L))}
  else if(L.hat!='none')rigid(L.hat,L.hat+(L.hat=='Knight'?'_Helmet':'_Hat'));
  if(L.cape!='none')rigid(L.cape,L.cape+'_Cape');
  const anim=[];if(U)for(const[bn,a]of uniAcc(L))if(bones[bn])attachAcc(base,bones[bn],a);
  if(!zombie){if(L.top!='none'){const a=accMesh(L.top,L);attachAcc(base,bones.head,a);if(a.userData.bob)anim.push({o:a,t:'bob',y:a.position.y})}
   if(L.eyes!='none')attachAcc(base,bones.head,accMesh(L.eyes,L));
+  if(L.neck&&L.neck!='none'&&bones.chest)attachAcc(base,bones.chest,accMesh(L.neck,L));
   if(L.back!='none'){const a=accMesh(L.back,L);attachAcc(base,bones.chest,a);a.traverse(w=>{if(w.userData.wing)anim.push({o:w,t:'wing',s:w.userData.wing,ry:w.rotation.y})})}}
  base.scale.setScalar(CS_);const g=new T.Group();g.add(base);g.userData.chr=1;scene.add(g);
  const c={g,m:base,mixer:new T.AnimationMixer(base),acts:{},cur:null,curA:null,one:null,hand:bones.handslotr,it:{},anim,look:L};
@@ -133,13 +187,13 @@ const UNIK=['sol','pol','med','min'],UNI={
   Body:{'0,1':['#eef0ec','p'],'3,0':['#e6eae6','p'],'4,0':['#eef0ec','p'],'5,0':['#e2e6e2','p'],'7,1':['#8cb8c8'],'2,2':['#4a7aa8'],'0,2':['#c4c8c4']},
   Arm:{'0,1':['#eef0ec','p'],'4,0':['#e6eae6','p'],'7,2':[0,'s']},
   Leg:{'7,1':['#7fb2bc'],'3,2':['#b8c4c8']}},
- swm:{o:'Rogue',bare:1,pat:{Body:2,Leg:3}},
- swf:{o:'Rogue',bare:1,pat:{Body:4,Leg:5}},
+ swm:{o:'Rogue',bare:1,pat:{Body:2,Arm:3,Leg:4}},
+ swf:{o:'Rogue',bare:1,pat:{Body:2,Arm:3,Leg:4}},
  min:{o:'Rogue',pat:1,
   Body:{'0,1':['#e8742a'],'1,1':['#e8742a'],'7,1':['#e8742a'],'6,0':['#2a2622'],'5,0':['#2a2622'],'3,0':['#d8dcd0']},
   Arm:{'0,1':['#2c3a50'],'1,1':[0,'s'],'5,0':['#2c3a50'],'5,2':['#3a3632']},
   Leg:{'7,1':['#2c3a50'],'0,0':['#2c3a50'],'3,2':['#3a2a1c']}}};
-function uniMat(k,o,part,skin,zom){const P=part.replace(/Left|Right/,''),key=['u',k,o,P,zom?'z':skin].join('|');if(TEXC[key])return TEXC[key];
+function uniMat(k,o,part,skin,zom,cl){const P=part.replace(/Left|Right/,''),key=['u',k,o,P,zom?'z':skin,cl?cl.k:''].join('|');if(TEXC[key])return TEXC[key];
  const spec=UNI[k][P]||{},src=srcMat(o),cv=texCanvas(o),g=cv.getContext('2d'),im=g.getImageData(0,0,256,256),p=im.data,col=new T.Color(),hsl={},sk=skinC(skin,zom),skh={},tc={},mean={};sk.getHSL(skh);
  // each new colour keeps the cell's shading: lightness moves around the new colour as it did around the cell's mean
  for(const c in spec){const[cx,cy]=c.split(',').map(Number);let s=0;for(let y=cy*64;y<cy*64+64;y++)for(let x=cx*32;x<cx*32+32;x++){const i=(y*256+x)*4;col.setRGB(p[i]/255,p[i+1]/255,p[i+2]/255);s+=col.getHSL(hsl).l}
@@ -150,9 +204,9 @@ function uniMat(k,o,part,skin,zom){const P=part.replace(/Left|Right/,''),key=['u
   else if(s){const t=tc[c];col.setHSL(t.h,t.s*(zom?.85:1),clamp((t.l+(hsl.l-mean[c])*.8)*(zom?.92:1),.03,.96));if(s[1]=='p')p[i+3]=254}
   else if(zom)col.setHSL(hsl.h,hsl.s*.45,hsl.l*.72);
   p[i]=col.r*255;p[i+1]=col.g*255;p[i+2]=col.b*255}
- g.putImageData(im,0,0);const m=src.clone();m.map=mkTex(cv,src.map);const pt=UNI[k].pat,pm=typeof pt=='object'?pt[P]:pt;if(pm!=null)uniPat(m,pm,0);return TEXC[key]=m}
+ g.putImageData(im,0,0);const m=src.clone();m.map=mkTex(cv,src.map);const pt=UNI[k].pat,pm=typeof pt=='object'?pt[P]:pt;if(pm!=null)uniPat(m,pm,0,cl);return TEXC[key]=m}
 // patterns drawn in the shader from the bind-pose position, so they stay on the cloth: camo blotches or dried blood
-const UNI_GLSL=`uniform float uPM,uAll;varying vec3 vUP;
+const UNI_GLSL=`uniform float uPM,uAll;uniform vec4 uTop,uBot,uShoe;varying vec3 vUP;
 #define SWB -.3
 #define SWL .25
 #define SFB -.42
@@ -165,7 +219,7 @@ float uh3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.
 float un3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(uh3(i),uh3(i+vec3(1,0,0)),f.x),mix(uh3(i+vec3(0,1,0)),uh3(i+vec3(1,1,0)),f.x),f.y),mix(mix(uh3(i+vec3(0,0,1)),uh3(i+vec3(1,0,1)),f.x),mix(uh3(i+vec3(0,1,1)),uh3(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float uf3(vec3 p){return un3(p)*.65+un3(p*2.13+7.1)*.35;}
 `;
-function uniPat(m,mode,acc){m.onBeforeCompile=sh=>{sh.uniforms.uPM={value:mode};sh.uniforms.uAll={value:acc?1:0};
+function uniPat(m,mode,acc,cl){const v4=a=>new T.Vector4(...(a||[0,0,0,0]));m.onBeforeCompile=sh=>{sh.uniforms.uPM={value:mode};sh.uniforms.uAll={value:acc?1:0};sh.uniforms.uTop={value:v4(cl&&cl.t)};sh.uniforms.uBot={value:v4(cl&&cl.b)};sh.uniforms.uShoe={value:v4(cl&&cl.s)};
  sh.vertexShader=(acc?'varying vec3 vUP;\n':'attribute vec3 aUP;varying vec3 vUP;\n')+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvUP='+(acc?'position':'aUP')+';');
  sh.fragmentShader=UNI_GLSL+sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  float pm=uAll;
@@ -173,22 +227,45 @@ function uniPat(m,mode,acc){m.onBeforeCompile=sh=>{sh.uniforms.uPM={value:mode};
  pm=max(pm,1.-step(.998,sampledDiffuseColor.a));
  #endif
  if(pm>.5){float L=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-  if(uPM>1.5){vec3 c=diffuseColor.rgb,p=vUP;float k=clamp(L/.45,.7,1.25);
-   vec3 sh=vec3(.11,.32,.62),st=vec3(.95,.82,.3),un=vec3(.62,.12,.28),fl=uPM>4.5?vec3(.85,.22,.45):vec3(.08,.3,.85),fs=vec3(.92,.92,.9);
-   if(uPM<2.5){if(p.y<SWB)c=(abs(p.x)>.82&&abs(p.x)<.9?st:sh)*k;}
-   else if(uPM<3.5){if(p.y>SWL)c=(abs(p.x-.0)>.36&&abs(p.x)<.42?st:sh)*k;}
-   else if(uPM<4.5){if(p.y<SFB||(p.y>SFR0&&p.y<SFR1&&p.z>-.9))c=un*k;}
-   else{if(p.y>SFL)c=un*k;}
-   if(uPM>2.5&&uPM<3.5||uPM>4.5){if(p.y<FFS)c=fl*k;else if(p.y<FFT&&p.z>.05&&abs(p.x+p.z*.0)<.07)c=fs*k;else if(p.y<FFT&&p.y>FFT-.09&&p.z>-.1)c=fs*k;}
+  if(uPM>1.5){vec3 c=diffuseColor.rgb,p=vUP;float k=clamp(L/.45,.7,1.25),tt=uTop.w,bt=uBot.w,ft=uShoe.w;
+   vec3 tc=uTop.rgb*k,bc=uBot.rgb*k,fc=uShoe.rgb*k,wh=vec3(.88)*k,tr=bt<1.5?vec3(.95,.82,.3)*k:mix(uBot.rgb,vec3(.9),.6)*k;
+   bool ao=tt>5.5&&tt<6.5,dr=tt>9.5;
+   if(uPM<2.5){ // body: y from the hips (-1) to the neck (1), z forward
+    if(bt>.5&&p.y<(bt>1.5&&bt<2.5?SFB:SWB)){c=bc;if(bt<1.5&&abs(p.x)>.82&&abs(p.x)<.9)c=tr;if(bt>3.5&&bt<5.5&&p.y>SWB-.09)c=bc*.62;}
+    if(tt>.5&&tt<1.5){if(p.y>SFR0&&p.y<SFR1&&p.z>-.9)c=tc;}
+    else if(tt>1.5){bool on=p.y>(ao||dr?-2.:-.4);
+     if((tt<2.5||dr)&&(abs(p.x)>.52&&p.y>.3||p.y>.7&&abs(p.x)<.42&&p.z>0.))on=false;
+     if(on){c=tc;
+      if(tt>3.5&&tt<4.5){if(p.z>.45&&abs(p.x)<.035)c=tc*.7;if(p.y>.84)c=mix(tc,wh,.45);}
+      else if(tt>4.5&&tt<5.5){if(p.z>.35&&abs(p.x)<.46&&p.y>-.36&&p.y<-.04)c=tc*.8;if(p.z>.35&&abs(abs(p.x)-.14)<.025&&p.y>.4&&p.y<.82)c=wh;}
+      else if(ao){if(p.y>.8)c=tc*.82;if(un3(vUP*vec3(9.,7.,9.))>.78)c=mix(tc,vec3(.95,.75,.3)*k,.7);}
+      else if(tt>6.5&&tt<7.5){if(fract(p.y*3.2)<.5)c=mix(tc,wh,.8);}
+      else if(tt>7.5&&tt<8.5){if(abs(fract(p.x*2.)-.5)<.17)c=wh;if(p.y>.82)c=wh;}
+      else if(tt>8.5&&tt<9.5){if(p.z>.3&&abs(p.x)<.13)c=vec3(.9)*k;else if(p.z>.3&&abs(abs(p.x)-.14)<.025)c=tc*.55;}
+      else if(dr){if(p.y>-.2&&p.y<-.1)c=tc*.7;}}}}
+   else if(uPM<3.5){ // arms: x from the shoulder (-1) to the hand (1)
+    float sl=(tt>3.5&&tt<7.5||tt>8.5&&tt<9.5)?.42:(tt>2.5&&tt<3.5||tt>7.5&&tt<8.5)?-.42:-9.;
+    if(p.x<sl){c=tc;if(tt>6.5&&tt<7.5&&fract(p.x*3.)<.5)c=mix(tc,wh,.8);if((tt>4.5&&tt<5.5||tt>6.5&&tt<7.5)&&p.x>sl-.12)c=tc*.75;if(tt>7.5&&tt<8.5&&p.x>sl-.1)c=wh;}}
+   else{ // legs: y from the sole (-1) to the hip (1)
+    if(bt>.5){float lo=bt<1.5?SWL:bt<2.5?SFL:bt<3.5?.1:bt<5.5||bt>7.5?-.55:bt<6.5?.05:-.5;
+     if(p.y>lo){c=bc;if(bt<1.5&&abs(p.x)>.36&&abs(p.x)<.42)c=tr;if(bt>3.5&&bt<4.5&&p.x>.36)c=bc*.75;if(bt>2.5&&bt<3.5&&p.y<lo+.07)c=mix(bc,wh,.45);
+      if(bt>4.5&&bt<5.5&&p.z>.5&&abs(p.x)<.03)c=bc*.75;if(bt>7.5&&(abs(p.x-.31)<.025||abs(p.x-.39)<.025))c=wh;}}
+    if(ao&&p.y>-.3&&abs(p.z)>.22)c=tc;if(dr&&p.y>-.05)c=tc;
+    if(ft>.5&&ft<1.5){if(p.y<FFS)c=fc;else if(p.y<FFT&&p.z>.05&&abs(p.x)<.07)c=wh;else if(p.y<FFT&&p.y>FFT-.09&&p.z>-.1)c=wh;}
+    else if(ft>1.5&&ft<2.5){if(p.y<FFT){c=fc;if(p.y<-.92)c=wh;else if(p.z>.42&&p.y<-.8)c=wh*.95;else if(p.z>.2&&abs(p.x)<.1&&p.y>-.8&&fract(p.y*22.)<.5)c=wh;}}
+    else if(ft>2.5&&ft<3.5){if(p.y<-.3){c=fc;if(p.y<-.92)c=fc*.35;else if(p.y>-.38)c=fc*.72;}}
+    else if(ft>3.5&&ft<4.5){if(p.y<-.92||p.y<FFT&&(abs(p.y+.7)<.04||abs(p.y+.84)<.035&&p.z>-.25))c=fc;}
+    else if(ft>4.5&&ft<5.5){if(p.y<FFT){c=fc;if(p.y<-.92)c=fc*.35;}}
+    else if(ft>5.5){if(p.y<-.15){c=fc;if(p.y<-.92)c=fc*.45;}}}
    diffuseColor.rgb=c;}
   else if(uPM<.5){vec3 q=vUP*vec3(7.,5.,7.),c=diffuseColor.rgb;float sh=L/.13;
    if(uf3(q)>.55)c=vec3(.044,.069,.023)*sh;if(uf3(q*1.3+vec3(3.1,1.7,5.3))>.6)c=vec3(.11,.069,.032)*sh;if(uf3(q*2.1+vec3(8.2,4.4,1.9))>.68)c=vec3(.013,.013,.01)*sh;diffuseColor.rgb=c;}
   else{float n=uf3(vUP*vec3(3.2,2.4,3.2)),d=un3(vec3(vUP.x*16.,vUP.y*1.3,vUP.z*16.)),b=max(smoothstep(.69,.73,n),smoothstep(.8,.84,n*.62+d*.5));
    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.2,.012,.01),vec3(.08,.022,.012),un3(vUP*9.))*(.6+.4*L/.75),b*.94);}}`)};
- m.customProgramCacheKey=()=>'unipat2'+(acc?1:0)}
+ m.customProgramCacheKey=()=>'unipat3'+(acc?1:0)}
 // the pattern needs each vertex's real bind-pose position (the meshes are stored quantized)
 function uniUP(o,part){const src=partOf(o,o+'_'+part);if(!src||src.geometry.attributes.aUP)return;src.updateWorldMatrix(true,false);
- const pos=src.geometry.attributes.position,a=new Float32Array(pos.count*3),v=new T.Vector3();for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(src.matrixWorld);a[i*3]=v.x;a[i*3+1]=v.y;a[i*3+2]=v.z}
+ const pos=src.geometry.attributes.position,a=new Float32Array(pos.count*3),v=new T.Vector3(),fx=/Right/.test(part)?-1:1;for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(src.matrixWorld);a[i*3]=v.x*fx;a[i*3+1]=v.y;a[i*3+2]=v.z}
  src.geometry.setAttribute('aUP',new T.BufferAttribute(a,3))}
 // helmet, vest, police cap, surgical mask...: shared geometry and materials, many zombies wear them
 const UGEO={},UMAT={};
