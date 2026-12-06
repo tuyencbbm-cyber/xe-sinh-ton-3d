@@ -40,6 +40,11 @@ function buildHomes(){const LW=(u,v)=>[u,v];
   LB(-1.8,-1,1.6,1.66,-7.75,-7.45,'#8a2a1a');LB(-1.6,-1.2,1.66,1.9,-7.7,-7.6,'#c83a2a');LB(-1.45,-1.35,1.66,1.78,-7.55,-7.48,'#d8b040');
   LB(-2.2,-.6,0,.5,-1.65,-1.3,WOOD);LB(-2,-.8,.55,1.2,-1.5,-1.44,'#15171a');
   LB(4.25,4.75,0,.9,-3.55,-1.3,'#d8d0c0');LB(4.2,4.75,.9,.95,-3.58,-1.25,'#5a5e64');LB(4.3,4.7,.95,.97,-3.3,-2.85,'#222');LB(4.3,4.7,.95,.97,-2.6,-2.15,'#222');
+  // the gas stove: burner rings, knobs on the counter's face, a pot on one ring and a pan on the other; blue flames while you cook
+  for(const v of[-3.075,-2.375]){K.add(new T.TorusGeometry(.1,.015,6,16).rotateX(Math.PI/2).translate(4.5,.985,v),'#444');LB(4.21,4.25,.8,.86,v-.04,v+.04,'#2a2a2a')}
+  K.add(new T.CylinderGeometry(.17,.15,.22,14).translate(4.5,1.13,-3.075),'#b8bcc0');K.add(new T.CylinderGeometry(.18,.18,.02,14).translate(4.5,1.25,-3.075),'#9aa0a6');K.add(new T.SphereGeometry(.03,6,4).translate(4.5,1.28,-3.075),'#333');
+  K.add(new T.CylinderGeometry(.16,.13,.05,14).translate(4.5,1.04,-2.375),'#2e3034');LB(4.05,4.35,1.045,1.065,-2.395,-2.355,'#3a2a1a');
+  {const fm=new T.MeshBasicMaterial({color:'#5ab4ff',transparent:true,opacity:.85,depthWrite:false}),fl=new T.Group();for(const v of[-3.075,-2.375]){const m=new T.Mesh(new T.CylinderGeometry(.13,.08,.08,14,1,true),fm);m.position.set(4.5,1.02,v);fl.add(m)}fl.visible=false;g.add(fl);H.flm=fl;H.cookT=0}
   LB(4.1,4.75,.08,1.85,-4.28,-3.62,'#eef2f4');LB(4.08,4.1,1.24,1.27,-4.26,-3.64,'#b8bec4');LB(4.04,4.08,.85,1.15,-3.76,-3.72,'#8a9096');LB(4.04,4.08,1.35,1.6,-3.76,-3.72,'#8a9096');
   LB(2.2,3.4,.72,.77,-3.3,-2.3,'#a8784a');for(const[a,b]of[[2.3,-3.2],[3.3,-3.2],[2.3,-2.4],[3.3,-2.4]])LB(a-.03,a+.03,0,.72,b-.03,b+.03,'#6a4a2a');
   for(const[a,b]of[[1.85,-2.8],[3.75,-2.8]])LB(a-.18,a+.18,0,.45,b-.18,b+.18,'#7a5232');
@@ -88,7 +93,7 @@ function homePush(e,m=.45){const H=homeAt(e.x,e.z,m);if(!H)return;const dx=e.x-H
  if(px<pz)e.x=H.x+Math.sign(dx||1)*(H.lhx+m);else e.z=H.z+Math.sign(dz||1)*(H.lhz+m)}
 const homeName=H=>HOMEN[H.id]||'Nhà riêng';
 function homeLabel(o){const H=o.home,own=homeOwn(H);
- if(o.t=='hgate')return own?'Nhà của bạn':'Mua nhà $500.000';if(o.t=='hbed')return own?'Ngủ':'Giường';if(o.t=='hfridge')return own?'Mở tủ lạnh':'Tủ lạnh';return own?'Dùng súng máy':'Súng máy'}
+ if(o.t=='hgate')return own?'Nhà của bạn':'Mua nhà $500.000';if(o.t=='hbed')return own?'Ngủ':'Giường';if(o.t=='hfridge')return own?'Mở tủ lạnh':'Tủ lạnh';if(o.t=='hstove')return own?'Nấu ăn':'Bếp ga';return own?'Dùng súng máy':'Súng máy'}
 function homeAct(o){const H=o.home,own=homeOwn(H);
  if(o.t=='hgate'){
   if(own){msg(homeName(H)+' là nhà của bạn: cổng tự mở khi bạn tới gần (đi bộ hoặc lái xe). Cầu thang trong nhà dẫn lên mái có súng máy');return}
@@ -99,6 +104,7 @@ function homeAct(o){const H=o.home,own=homeOwn(H);
  if(!own){msg('Nhà này chưa phải của bạn: mua ở cổng, giá $500.000');return}
  if(o.t=='hbed'){homeSleep(H);return}
  if(o.t=='hfridge'){fridgeOpen(H);return}
+ if(o.t=='hstove'){stoveOpen(H);return}
  homeMan(H)}
 // the fridge: each house keeps its own store (S.hstore[id]); open it to put things in from your bag or take them out
 let fridgeH=null;
@@ -115,6 +121,29 @@ $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b
  if(d=='getall'){for(const k in F){if(F[k]>0)add(k,F[k]);delete F[k]}}
  else{const[w,k,q]=d.split(':'),from=w=='put'?S.inv:F,to=w=='put'?F:S.inv,n=Math.min(from[k]||0,q=='a'?1e9:1);if(n>0){from[k]-=n;to[k]=(to[k]||0)+n;if(!(from[k]>0)){if(from===F)delete F[k];else from[k]=0}}}
  snd(.06,.08,500);save();fridgeDraw()});
+// the kitchen stove: anything that needs heat (soup, grilled meat and fish) and the two dishes only a kitchen makes;
+// the ingredients come from your bag first, then from the house's fridge, the dish goes into your bag
+let stoveH=null;
+const homeStove=()=>!P.inCar&&!P.boat&&!(P.fy>.5)&&HOMES.some(H=>H.stove&&homeOwn(H)&&dist(P.x,P.z,H.stove.x,H.stove.z)<3);
+const stoveHas=(H,k)=>(S.inv[k]||0)+((S.hstore&&S.hstore[H.id]&&S.hstore[H.id][k])||0);
+function stoveOpen(H){stoveH=H;paused=true;inp.shoot=inp.act=0;stoveDraw()}
+function stoveDraw(){const H=stoveH;if(!H)return;
+ const rs=RECIPES.filter(r=>r.req=='heat'||r.req=='stove'),max=r=>Math.min(...Object.keys(r.need).map(k=>Math.floor(stoveHas(H,k)/r.need[k])));
+ const row=r=>{const m=max(r),nd=Object.keys(r.need).map(k=>`<span class="${stoveHas(H,k)>=r.need[k]?'ok':'no'}">${ITEMS[k].n} ${stoveHas(H,k)}/${r.need[k]}</span>`).join(' · '),gk=Object.keys(r.give)[0];
+  return `<div class="fr ck"><span>${ICO[gk]||'🍽️'} <b>${r.n}</b><small>${nd}</small></span><button class="btn" data-c="${r.id}:1" ${m>0?'':'disabled'}>Nấu 1</button><button class="btn" data-c="${r.id}:a" ${m>1?'':'disabled'}>Nấu hết${m>1?' ('+m+')':''}</button></div>`};
+ $('dlg').innerHTML=`<h4>🍳 Bếp ga · ${homeName(H)}</h4><p style="font-size:13px;color:#9fb0c0">Nguyên liệu lấy từ túi đồ trước, thiếu thì lấy trong tủ lạnh. Món nấu xong bỏ vào túi.</p><div class="frw one">${rs.map(row).join('')}</div>`
+  +`<div class="opts" style="margin-top:8px"><button class="btn" data-c="bye" style="background:#3a4452">Tắt bếp</button></div>`;
+ $('dlg').classList.remove('hide')}
+function stoveCook(H,id,n){const r=RECIPES.find(x=>x.id==id);if(!r)return 0;const F=fridgeOf(H);let made=0;
+ for(;made<n&&Object.keys(r.need).every(k=>stoveHas(H,k)>=r.need[k]);made++){
+  for(const k in r.need){let q=r.need[k];const a=Math.min(q,S.inv[k]||0);S.inv[k]=(S.inv[k]||0)-a;q-=a;if(q>0){F[k]-=q;if(!(F[k]>0))delete F[k]}}
+  for(const k in r.give)add(k,r.give[k])}
+ return made}
+$('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||b.disabled||!stoveH)return;const d=b.dataset.c,H=stoveH;
+ if(d=='bye'){closeDlg();return}
+ const[id,q]=d.split(':'),n=stoveCook(H,id,q=='a'?999:1);
+ if(n>0){const r=RECIPES.find(x=>x.id==id);H.cookT=Math.max(H.cookT,4);H.flm.visible=true;snd(.6,.18,900);snd(.25,.12,2400);msg('Đã nấu '+n+' '+r.n.toLowerCase()+'. Món nấu xong nằm trong túi đồ');save()}
+ stoveDraw()});
 function homeSleep(H){
  if(allZ().some(q=>q.st!='dead'&&homeAt(q.x,q.z,1)===H)){msg('Không ngủ được, có zombie trong sân!');return}
  if(NET.on)msg('Chơi trực tuyến: thời gian là chung nên giấc ngủ chỉ hồi sức, không tua nhanh');else if(S.time>=17){S.day++;S.time=6.5}else if(S.time<6)S.time=6.5;else S.time+=3;
@@ -140,5 +169,6 @@ function updHomes(dt){if(!HOMES.length||!S)return;const cx=camera.position.x,cz=
   if(!v)continue;
   const[gx,gz]=H.W(0,10),near_=own&&dist(P.inCar?C.x:P.x,P.inCar?C.z:P.z,gx,gz)<(P.inCar?11:6);H.gate0+=((near_?1:0)-H.gate0)*Math.min(1,dt*3);
   H.glL.rotation.y=H.gate0*1.45;H.glR.rotation.y=-H.gate0*1.45;
+  if(H.cookT>0){H.cookT-=dt;H.flm.visible=H.cookT>0;const k=1+Math.sin(performance.now()/60)*.15;H.flm.children.forEach(m=>m.scale.set(1,k,1))}
   if(P.tur!==H.id)H.mgY.rotation.y+=(Math.sin(performance.now()/2600+H.id)*.5-H.mgY.rotation.y)*Math.min(1,dt*.8)}
  if(P.tur!=null){const H=HOMES[P.tur];if(!H||P.inCar||P.boat||P.mv||deadT||!homeOwn(H)){P.tur=null;return}P.x=H.seat[0];P.z=H.seat[1];P.fy=H.fh;P.a=H.mgY.rotation.y+H.a}}

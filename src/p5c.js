@@ -55,7 +55,7 @@ function target(){
  const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
-const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ',hgate:'Nhà riêng',hfridge:'Tủ lạnh',hbed:'Giường',hmg:'Súng máy'};
+const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ',hgate:'Nhà riêng',hfridge:'Tủ lạnh',hstove:'Bếp ga',hbed:'Giường',hmg:'Súng máy'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
  if(P.boat){boatAct();return}
@@ -124,7 +124,7 @@ function useItem(k){
  else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
  S.inv[k]--;msg(it.raw?'Đau bụng quá! Lần sau nên nướng chín trên lửa trại':it.v+': '+it.n);if(it.raw){hurtT=.3}
 }
-function canReq(q){if(q=='heat')return nearFire(fx(),fz(),10)||(nearCar()&&S.furn.stove);if(q=='bench')return nearCar()&&S.furn.bench;return true}
+function canReq(q){if(q=='stove')return homeStove();if(q=='heat')return nearFire(fx(),fz(),10)||(nearCar()&&S.furn.stove)||homeStove();if(q=='bench')return nearCar()&&S.furn.bench;return true}
 const hasNeed=n=>Object.keys(n).every(k=>(S.inv[k]||0)>=n[k]);
 function craft(id){
  const r=RECIPES.find(x=>x.id==id);if(!r||!hasNeed(r.need)||(r.tool&&S.tools[id])||(r.req&&!canReq(r.req)))return;
@@ -153,7 +153,7 @@ function dlg(t){const n=dN,q=n.q;let o='';
  if(n.kind=='wand'){o+=`<button class="btn" data-d="tip">Có kinh nghiệm gì không?</button>`;if(!comp)o+=`<button class="btn" data-d="hire" ${S.money>=100?'':'disabled'}>Rủ đi cùng làm đồng đội ($100)</button>`}
  o+=`<button class="btn" data-d="bye" style="background:#3a4452">Tạm biệt</button>`;
  $('dlg').innerHTML=`<h4>${n.name}</h4><p>${t}</p><div class="opts">${o}</div>`;$('dlg').classList.remove('hide')}
-function closeDlg(){$('dlg').classList.add('hide');paused=false;dN=null;fridgeH=null}
+function closeDlg(){$('dlg').classList.add('hide');paused=false;dN=null;fridgeH=null;stoveH=null}
 $('dlg').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b||b.disabled||!dN)return;const d=b.dataset.d,n=dN,q=n.q;
  if(d=='bye')closeDlg();
  else if(d=='shop'){closeDlg();openMenu('shop')}else if(d=='arms'||d=='cars'){closeDlg();openMenu(d)}else if(d=='fash'){closeDlg();openFash()}
