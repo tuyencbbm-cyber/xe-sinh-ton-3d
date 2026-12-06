@@ -85,31 +85,26 @@ function buildSzShops(){
   sign('CẤM BẮN TRONG VÙNG XANH','#c8402e','#fff',3.2,.6,fx+2.9,y+3.25,sz-.06,Math.PI,768);
   for(const[a,b]of[[2.5,-3.5],[2.5,3.5],[7,0]])glow(fx+a,y+3.9,z+b,2.2,'#fff0d0',a==7)}
 
- /* ===== the showroom: a glass front, the four motorhomes on turntables, Anh Phát's desk at the back ===== */
+ /* ===== the showroom: a glass front, the five vehicles on turntables (the military one at the east end), Anh Phát's desk at the back ===== */
  {const sh=SZSHOW,y=0,{x,z,hx,hz}=sh,fz=z-hz,bz=z+hz-.3;walls(sh,y,'#eceae4',.45,4.4,0,'z-');flatRoof(sh,y,'#d4d4cf','#bdbdb6');
-  B(hx*2-.3,.08,hz*2-.3,x,.04,z,'#cfcfc8');B(40,.06,6,x,.03,fz-3,'#a9a498');
+  const dx=SZDOOR;B(hx*2-.3,.08,hz*2-.3,x,.04,z,'#cfcfc8');B(hx*2+2,.06,6,x,.03,fz-3,'#a9a498');
   {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#e9e9e4';g.fillRect(0,0,256,256);g.strokeStyle='#b8b8b2';g.lineWidth=3;g.strokeRect(0,0,256,256);
    const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(hx*2/2.4,hz*2/2.4);tx.colorSpace=T.SRGBColorSpace;
    const fl=new T.Mesh(new T.PlaneGeometry(hx*2-.6,hz*2-.6).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tx,roughness:.22,metalness:.08}));fl.position.set(x,.085,z);fl.receiveShadow=true;scene.add(fl)}
   // the facade: a green fascia with the name, a canopy over the doors, plants either side
   B(hx*2+.4,1.2,.25,x,y+4.95,fz-.15,'#1f9a4a');sign('SHOWROOM XE NHÀ DI ĐỘNG · ANH PHÁT','#1f9a4a','#ffffff',24,1.05,x,y+4.95,fz-.29,Math.PI,2048);
-  B(6.4,.16,2.4,x,y+3.4,fz-1.2,'#2a2e34');B(6.4,.04,.06,x,y+3.3,fz-2.37,'#4af08a');
-  for(const s of[-1,1])for(const[px,pz]of[[x+s*2.6,fz-.8],[x+s*(hx-1),fz+.9]]){CY(.38,.3,.6,px,y+.3,pz,'#8a5a3a',12);add(new T.IcosahedronGeometry(.62,1).translate(px,y+1.05,pz),'#3a8a4a');objs.push({t:'post',x:px,z:pz,r:.4})}
+  B(6.4,.16,2.4,dx,y+3.4,fz-1.2,'#2a2e34');B(6.4,.04,.06,dx,y+3.3,fz-2.37,'#4af08a');
+  for(const s of[-1,1])for(const[px,pz]of[[dx+s*2.6,fz-.8],[x+s*(hx-1),fz+.9]]){CY(.38,.3,.6,px,y+.3,pz,'#8a5a3a',12);add(new T.IcosahedronGeometry(.62,1).translate(px,y+1.05,pz),'#3a8a4a');objs.push({t:'post',x:px,z:pz,r:.4})}
   // the motorhomes on their turntables, a price board hanging over each
-  const BITS={van:0,camper:64,cruiser:8|16,bus:32|128};
+  const BITS={van:0,camper:64,cruiser:8|16,bus:32|128,mil:16|4};
   for(const[k,vx]of SZVANS){const V=VT[k],vz=365.5;CY(3.7,3.78,.16,vx,.16,vz,'#30343a',40);CY(3.8,3.8,.03,vx,.1,vz,'#4af08a',40);
    const v=mkVanModel(k,{own:false});scene.add(v.root);placeVan(v.root,vx,vz,Math.PI,V.len);v.root.position.y+=.24;vanMods(v,BITS[k]);
    const bzz=vz-2.8*V.len-.4;sign(V.n+' · '+(V.p?'$'+V.p:'xe khởi đầu'),'#f4efe4','#1f3a2a',3.8,.75,vx,4,bzz,Math.PI,768);for(const s of[-1,1])B(.03,1,.03,vx+s*1.6,4.87,bzz,'#3a3e44')}
-  // outside, east of the showroom: the military vehicle on a concrete plinth, sandbags and its price board
-  {const mx=SZMIL.x,mz=SZMIL.z,V=VT.mil,gy=hAt(mx,mz);CY(4.0,4.1,.24,mx,gy+.08,mz,'#8a8a80',40);add(new T.TorusGeometry(3.85,.07,6,56).rotateX(Math.PI/2).translate(mx,gy+.2,mz),'#c8b040');
-   const v=mkVanModel('mil',{own:false});scene.add(v.root);placeVan(v.root,mx,mz,Math.PI,V.len);v.root.position.y+=.2;vanMods(v,16|4);
-   const bz=mz-4.7;sign(V.n+' · $'+V.p,'#3d4530','#f4e8a0',4.2,.8,mx,gy+2.3,bz,Math.PI,768);for(const s of[-1,1])B(.08,2.7,.08,mx+s*1.9,gy+1.35,bz+.03,'#3a3e44');
-   for(let i=0;i<9;i++){const an=-.9+i*.225,rr=4.6;add(new RoundedBoxGeometry(.9,.32,.5,2,.12).rotateY(-an).translate(mx+Math.sin(an)*rr+(i>4?0:0),gy+.16,mz+3+Math.cos(an)*rr*.6),i%2?'#9a8a62':'#a8976a')}}
   // the desk, the logo on the back wall, lights in the ceiling
-  B(2.7,1,.9,x,.58,368.6,'#f4efe4');B(2.85,.06,1,x,1.11,368.6,'#2a2e34');B(2.2,.45,.02,x,.7,368.14,'#1f9a4a');B(.5,.32,.04,x-.6,1.3,368.8,'#1e2830');
-  sign('ĐẠI LÝ XE NHÀ DI ĐỘNG','#1f9a4a','#ffffff',9,1.3,x,3.3,bz-.02,Math.PI,1024);
+  B(2.7,1,.9,dx,.58,368.6,'#f4efe4');B(2.85,.06,1,dx,1.11,368.6,'#2a2e34');B(2.2,.45,.02,dx,.7,368.14,'#1f9a4a');B(.5,.32,.04,dx-.6,1.3,368.8,'#1e2830');
+  sign('ĐẠI LÝ XE NHÀ DI ĐỘNG','#1f9a4a','#ffffff',9,1.3,dx,3.3,bz-.02,Math.PI,1024);
   for(const[px,pz]of[[x-hx+.9,bz-.9],[x+hx-.9,bz-.9]])for(let j=0;j<3;j++)add(new T.TorusGeometry(.42,.2,8,16).rotateX(Math.PI/2).translate(px,.3+j*.38,pz),'#1e1f22');
-  for(let i=0;i<5;i++)glow(x-16+i*8,5.1,z,3,'#ffffff',i==2)}
+  for(let i=0;i<6;i++)glow(x-20+i*8,5.1,z,3,'#ffffff',i==2)}
 
  for(const m of pmeshes(P))scene.add(m);
  if(GL.length){const g=new T.Mesh(mergeGeometries(GL),new T.MeshStandardMaterial({color:'#a8d4e6',transparent:true,opacity:.3,roughness:.05,metalness:.3,depthWrite:false}));scene.add(g)}

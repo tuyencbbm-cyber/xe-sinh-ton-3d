@@ -417,12 +417,10 @@ function hollow(o){const t=o.t||.3,segs=[],gaps=[];o.segs=segs;o.gaps=gaps;o.she
    station's house was), its door to the west.
    Inside: the arms counter (the dealer stands behind it), the showroom's four motorhomes on their turntables and its desk */
 const SZARM=hollow({x:358,z:347,hx:5.5,hz:7,h:4.2,doors:[{s:'x-',o:-2,w:2.2,dh:2.6}],szs:'arms'}),
- SZSHOW=hollow({x:331,z:365,hx:19,hz:7,h:5.5,doors:[{s:'z-',o:0,w:3.4,dh:3.2}],szs:'show'}),
- SZVANS=[['van',317.5,1,1],['camper',325.5,.95,.9],['cruiser',336.5,1.06,1.05],['bus',344.5,1.08,1.38]];   // kind, x, width and length (as VT, p4c.js)
+ SZSHOW=hollow({x:335.5,z:365,hx:23.5,hz:7,h:5.5,doors:[{s:'z-',o:-4.5,w:3.4,dh:3.2}],szs:'show'}),SZDOOR=331,
+ SZVANS=[['van',316.5,1,1],['camper',324.5,.95,.9],['cruiser',337.5,1.06,1.05],['bus',345.5,1.08,1.38],['mil',353.5,1.1,1.12]];   // kind, x, width and length (as VT, p4c.js)
 objs.push({t:'box',fur:1,h:1.1,x:SZARM.x+1,z:SZARM.z-1.1,hx:.32,hz:5.6},{t:'box',fur:1,h:1.2,x:SZARM.x-2.3,z:SZARM.z+5.1,hx:1.1,hz:.7},{t:'box',fur:1,h:1.1,x:331,z:368.6,hx:1.35,hz:.45});
 for(const[k,x,w,l]of SZVANS)objs.push({t:'box',h:3,x,z:365.5,hx:1.5*w,hz:2.8*l});
-// the military vehicle on show outside, on the showroom's east side
-const SZMIL={x:358,z:365.5};objs.push({t:'box',h:3,x:SZMIL.x,z:SZMIL.z,hx:1.75,hz:3.6});
 const shCont=(ck,x,z,r=.6)=>objs.push({t:'cont',ck,x,z,r,max:1,hp:1,gone:0,y:0});
 function buildPortObjs(){const r=rng(SEED+777),box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h,low:h<1.4?1:0});
  // warehouses: a wide loading door on the sea side, pallet racks inside (one on the back wall, a double one down the middle)
