@@ -34,7 +34,7 @@ function mfVis(b,fy,camDy){if(!b.fg)return;const M=b.mf;
 function mfSpot(b,lv,r){for(let t=0;t<12;t++){let x,z;
   if(b.sch){const[r0,r1]=b.rooms[r()*4|0];[x,z]=b.W(r0+1.6+r()*(r1-r0-2.6),37+r()*6)}else[x,z]=b.W(-6.6+r()*6,-5+r()*7);
   if(b.mf.st.some(S=>S&&inStrip(S,x,z))||dist(x,z,P.x,P.z)<4.5)continue;return{x,z,fy:lv*b.mf.fh}}return null}
-function mfFloorZ(b,lv){const now=performance.now()/1000;b.zT=b.zT||{};if((b.zT[lv]||0)>now||lv>=b.mf.nf+(b.mf.roof?1:0))return;b.zT[lv]=now+240;
+function mfFloorZ(b,lv){if(b.home)return;const now=performance.now()/1000;b.zT=b.zT||{};if((b.zT[lv]||0)>now||lv>=b.mf.nf+(b.mf.roof?1:0))return;b.zT[lv]=now+240;
  if(R()>(night()?.75:.5))return;const n=1+(R()<(b.sch?.5:.3)?1:0);for(let i=0;i<n;i++){const s=mfSpot(b,lv,R);if(s)spawnZ(s,0)}
  msg('Có tiếng động trên tầng này... cẩn thận!')}
 // walking into a school

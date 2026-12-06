@@ -55,17 +55,19 @@ function target(){
  const d=dist(P.x,P.z,o.x,o.z)-(o.r||0);const lim=o.t=='pond'?1.8:o.t=='tree'?1.5:1.9;if(d<lim&&d<bd){bd=d;best=o}});
  return best;
 }
-const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ'};
+const LABEL={tree:'Chặt cây',rock:'Đập đá',ore:'Đào quặng',bush:'Hái quả',wreck:'Lục xe hỏng',pond:'Uống nước',wc:'Nhà vệ sinh',drop:'Mở thùng tiếp tế',mdrop:'Mở hòm thính',cont:'Lục đồ',hgate:'Nhà riêng',hbed:'Giường',hmg:'Súng máy'};
 function doAct(o){
  if(P.inCar){openMenu('van');return}
  if(P.boat){boatAct();return}
  if(P.mv){mvAct();return}
  if(P.act=='fish'){stopFish('Thu cần câu');return}
+ if(P.tur!=null){homeLeave();return}
  if(!o||P.act||deadT)return;
  if(P.sit){standUp();return}
  if(o.sunk&&!sunkReach(o)){msg('Bấm Space / nút Lặn để lặn xuống đáy rồi mới lục được');return}
  P.a=Math.atan2(o.x-P.x,o.z-P.z);
  if(o.kind){talk(o);return}
+ if(o.home){homeAct(o);return}
  if(o.t=='wc'){wc();return}
  S.energy-=.6;const end=()=>{P.act=null;showItem(pl,null)},H=t=>()=>hit(o,t);
  if(o.t=='tree'){P.act='chop';if(S.tools.axe){showItem(pl,'axe');oneA(pl,'1H_Melee_Attack_Chop',{dur:.75,hitAt:.48,onHit:H('chop'),onEnd:end})}else{showItem(pl,null);oneA(pl,'Unarmed_Melee_Attack_Punch_A',{dur:.7,hitAt:.42,onHit:H('chop'),onEnd:end})}}

@@ -33,7 +33,7 @@ function reset(cd){
 }
 const carMax=()=>vt().hp+(S.furn.armor?100:0);
 function save(){if(!S||S.hp<=0||TESTM)return;const d=JSON.stringify({S,P:P.boat?(P.boat.shore?{x:P.boat.shore[0],z:P.boat.shore[1],a:P.a,inCar:false}:{x:PORT.x1-4,z:clamp(P.boat.z,PORT.z0+4,PORT.z1-4),a:P.a,inCar:false}):{x:P.x,z:P.z,a:P.a,inCar:P.inCar},C,fires:fires.map(f=>({x:f.x,z:f.z,life:f.life})),comp:comp?{name:comp.name,look:comp.look,hp:comp.hp}:null});if(ACCG)accSave(d);else store.set('xesinhton4',d)}
-function load(src){try{const d=JSON.parse(src||store.get('xesinhton4'));if(!d||!d.S)return false;S=d.S;P=d.P;C=d.C;fires=d.fires||[];if(!S.char.face)S.char=Object.assign({},LOOKDEF[S.char.g=='f'?'f':'m'],{name:S.char.name});if(!S.wpn){S.tools.gun=1;S.wpn='gun'}P.jy=0;P.vy=0;P.act=null;reset(d.comp);return true}catch(e){return false}}
+function load(src){try{const d=JSON.parse(src||store.get('xesinhton4'));if(!d||!d.S)return false;S=d.S;P=d.P;P.tur=null;C=d.C;fires=d.fires||[];if(!S.char.face)S.char=Object.assign({},LOOKDEF[S.char.g=='f'?'f':'m'],{name:S.char.name});if(!S.wpn){S.tools.gun=1;S.wpn='gun'}P.jy=0;P.vy=0;P.act=null;reset(d.comp);return true}catch(e){return false}}
 
 /* ---------- audio ---------- */
 let AC=null;

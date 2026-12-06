@@ -128,7 +128,9 @@ const SZ={x:330,z:326,r:65,name:'Vùng Xanh'};
 const inSafe=(x,z,m=0)=>dist(x,z,SZ.x,SZ.z)<SZ.r+m;
 /* famous Vietnamese landmarks on the open land (filled in just before the height grid; colliders in buildLmObjs, meshes in p3g.js).
    Each has a local frame: u across, v toward the road it faces; world x=X+u*c+v*s, z=Z-u*s+v*c (c,s: cos,sin of its turn) */
-const LMK=[],LMD=[];
+const LMK=[],LMD=[],HOMES=[];
+// a private house's lot (fence included), m metres of margin
+const homeAt=(x,z,m=0)=>{for(const H of HOMES)if(Math.abs(x-H.x)<H.lhx+m&&Math.abs(z-H.z)<H.lhz+m)return H;return null};
 const lmL=(L,x,z)=>{const dx=x-L.x,dz=z-L.z;return[dx*L.c-dz*L.s,dx*L.s+dz*L.c]};
 const inLmk=(x,z,m=0)=>LMK.find(L=>dist(x,z,L.x,L.z)<L.r+m)||null;
 // the mountains of the Golden Bridge (Bà Nà): a shoulder under each end of the deck with a flat landing, steep towards the valley under the
@@ -346,6 +348,7 @@ function rawH(x,z,walk=true){
  for(const y of yards){const d=dist(x,z,y.x,y.z);if(d<34)h=lerp(h,.2,1-smooth(18,34,d))}
  for(const t of towns){const k=rectD(x,z,t);if(k<16)h*=smooth(0,16,k)}
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
+ for(const H of HOMES){const k=Math.max(Math.abs(x-H.x)-H.lhx,Math.abs(z-H.z)-H.lhz,0);if(k<16)h=lerp(H.h,h,smooth(0,16,k))}   // a house's lot is levelled
  for(const L of LMK){const d=dist(x,z,L.x,L.z);if(d>(L.cv?140:L.r+46))continue;
   if(L.k!='hoguom'&&d<L.r+20)h=lerp(h,L.h,1-smooth(L.r,L.r+18,d));
   for(const I of L.isl){const e=dist(x,z,I.x,I.z);if(e<I.r+3)h=Math.max(h,lerp(-1.7,I.top,1-smooth(I.r-1.5,I.r+3,e)))}
@@ -377,13 +380,41 @@ function rawH(x,z,walk=true){
   if(L.k=='thapcham')L.pads.push([-11,11,-9,6,1])}
  for(const D of LMD){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const u of[-30,30])for(const v of[-3,40]){const[x,z]=D.L.W(u,v);x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}Object.assign(D,{x0,x1,z0,z1})}
  LMK.push(...out)}
+/* ---------- the five private houses for sale ($500,000 each): a one-storey house with a flat roof inside a barbed-wire fence.
+   Stairs inside go up through a hatch onto the roof, where a machine gun sits in a ring of sandbags. Local frame: u across the
+   lot, v from the back (-10) to the gate (+10), which faces the nearest road. The house: u -5..5, v -8..-1, the door in its front
+   wall; the stairs along its left wall climb from v -1.6 to the hatch at v -7.2. Meshes in p6k.js */
+{const SP=[[636,1180],[640,1148],[855,207],[859,175],[1501,1012]],FH=3.2,hs=[];
+ SP.forEach(([x,z],id)=>{let best=0,bd=1e9;for(let i=0;i<4;i++){const a=i*Math.PI/2,d=roadD(x+Math.sin(a)*30,z+Math.cos(a)*30);if(d<bd){bd=d;best=i}}
+  const a=best*Math.PI/2,c=Math.round(Math.cos(a)),sn=Math.round(Math.sin(a)),W=(u,v)=>[x+u*c+v*sn,z-u*sn+v*c];
+  hs.push({id,x,z,a,c,s:sn,W,ax:c?0:1,lhx:c?12:10,lhz:c?10:12,h:Math.max(rawH(x,z,false),.3),fh:FH})});
+ HOMES.push(...hs);
+ for(const H of HOMES){const W=H.W,box=(u0,u1,v0,v1)=>{const[a,b]=W(u0,v0),[c,d]=W(u1,v1);return{x:(a+c)/2,z:(b+d)/2,hx:Math.abs(c-a)/2,hz:Math.abs(d-b)/2}};H.box=box;
+  // the fence: posts and wire, 2.4 m; the gate (4.4 m) only lets its owner through
+  const fence=(u0,u1,v0,v1)=>objs.push(Object.assign({t:'box',h:2.4,fen:1},box(u0,u1,v0,v1)));
+  fence(-12,-2.2,9.85,10);fence(2.2,12,9.85,10);fence(-12,12,-10,-9.85);fence(-12,-11.85,-10,10);fence(11.85,12,-10,10);
+  H.gate=Object.assign({t:'box',h:2.4,gate:H},box(-2.2,2.2,9.8,10.05));objs.push(H.gate);
+  {const[gx,gz]=W(0,11.3);H.sign={t:'hgate',x:gx,z:gz,r:1.2,home:H};objs.push(H.sign)}
+  // the house: walls with the door (hollow: they stop you on the ground floor; up on the roof the parapet keeps you in)
+  const hb=box(-5,5,-8,-1),side=H.c==1?'z+':H.c==-1?'z-':H.s==1?'x+':'x-',[dx,dz]=W(1.1,-1);
+  const ho=hollow(Object.assign(hb,{h:FH,t:.25,doors:[{s:side,o:side[0]=='x'?dz-hb.z:dx-hb.x,w:1.1,dh:2.2}]}));
+  Object.assign(ho,{home:H,k:'home',H:FH,fg:[null]});H.b=ho;
+  ho.mf={nf:1,fh:FH,roof:1,st:[mfStrip(W,H.ax,'n',-1.6,-7.2,-4.75,-3.65),null]};ho.din=W(1.1,-2.2);ho.dout=W(1.1,.4);MFB.push(ho);
+  // the bedroom's partition (a doorway at u 1.4..2.4), furniture that stops you, the bed you can sleep in
+  const fb=(u0,u1,v0,v1,h=1)=>objs.push(Object.assign({t:'box',fur:1,h},box(u0,u1,v0,v1)));
+  fb(1.1,1.3,-8,-4.4,FH);fb(1.1,1.4,-4.5,-4.3,FH);fb(2.4,5,-4.5,-4.3,FH);
+  fb(2.95,4.85,-7.85,-5.6,.6);fb(1.3,1.9,-7.85,-6.3,2);fb(-2.6,-.2,-7.85,-7,.8);fb(-2.1,-.7,-5.9,-5.1,.45);fb(4.25,4.85,-4.25,-1.15,.9);fb(2.2,3.4,-3.3,-2.3,.75);
+  {const[bx,bz]=W(3.9,-6.7);H.bed={t:'hbed',x:bx,z:bz,r:1,home:H};objs.push(H.bed)}
+  // on the roof: the machine gun (manned from behind), the water tank
+  {const[mx,mz]=W(1,-2.4);H.mg={t:'hmg',x:mx,z:mz,r:.9,fy:FH,home:H};objs.push(H.mg);objs.push({t:'post',x:mx,z:mz,r:.35,fy:FH});const[sx,sz]=W(1,-3.35);H.seat=[sx,sz];
+   const[tx,tz]=W(3.4,-6.6);objs.push({t:'post',x:tx,z:tz,r:1,fy:FH})}}}
 const HN=WS/2+1,HGR=new Float32Array(HN*HN);
 for(let j=0;j<HN;j++)for(let i=0;i<HN;i++)HGR[j*HN+i]=rawH(i*2,j*2);
 function hAt(x,z){if(x<0||z<0||x>WS||z>WS)return rawH(x,z);for(const D of LMD)if(x>D.x0&&x<D.x1&&z>D.z0&&z<D.z1&&lmDeck(x,z)>-1e8)return rawH(x,z);const X=x/2,Z=z/2,i=Math.min(HN-2,X|0),j=Math.min(HN-2,Z|0),fx=X-i,fz=Z-j,a=HGR[j*HN+i],b=HGR[j*HN+i+1],c=HGR[(j+1)*HN+i],d=HGR[(j+1)*HN+i+1];return a+(b-a)*fx+(c-a)*fz+(a-b-c+d)*fx*fz}
 /* objects */
 function plantObj(x,z,rr,stIn){
  const q=rr(),sc=.8+rr()*.55,ry=rr()*6.28,forest=vnoise(x+50,z-90,170);
- if(roadD(x,z)<11||stIn(x,z,6)||inYard(x,z,4)||inTown(x,z,3)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+3)||dist(x,z,RD+6,RD+60)<16||inLmk(x,z,6)||inRing(x,z,4))return;
+ if(roadD(x,z)<11||stIn(x,z,6)||homeAt(x,z,5)||inYard(x,z,4)||inTown(x,z,3)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+3)||dist(x,z,RD+6,RD+60)<16||inLmk(x,z,6)||inRing(x,z,4))return;
  const dens=forest>.55?1:forest>.42?.45:.16;if(rr()>dens)return;
  let o;
  if(q<.64){const m=forest>.62&&rr()<.35?'pine_'+(rr()<.5?'orange':'yellow'):TREEM[rr()*4|0];o={t:'tree',m,r:(m[0]=='p'?2:1.15)*sc,max:5,sc:sc*(m[0]=='p'?.85:1)}}
@@ -397,7 +428,7 @@ for(let k=0;k<5200;k++){const x=6+r0()*(OLD-12),z=6+r0()*(OLD-12);plantObj(x,z,r
 {const g=RINGS[0];for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.26,x=g.x+Math.sin(a)*15.5,z=g.z+Math.cos(a)*15.5,m=k%2?'tree_A':'tree_B',sc=1.1,o={t:'tree',m,r:1.15*sc,max:5,sc,x,z,ry:a*3,hp:5,gone:0,y:0};o.i=take(m);objs.push(o)}}
 for(const p of ponds)objs.push(p);
 // clusters of forest decoration (no interaction)
-for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||inTown(x,z,12)||inStationAll(x,z,20)||inYard(x,z,15)||inRing(x,z,10)||inSafe(x,z,10)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
+for(let k=0;k<400&&deco.length<70;k++){const x=r0()*OLD,z=r0()*OLD;if(vnoise(x+50,z-90,170)<.6||roadD(x,z)<30||homeAt(x,z,14)||inTown(x,z,12)||inStationAll(x,z,20)||inYard(x,z,15)||inRing(x,z,10)||inSafe(x,z,10)||ponds.some(p=>dist(x,z,p.x,p.z)<p.r+12))continue;deco.push({x,z,ry:r0()*6.28,s:5+r0()*2,y:hAt(x,z)})}
 for(const d of deco)objs.push({t:'clump',x:d.x,z:d.z,r:3.2*d.s/5.5});
 /* ---------- port and military base layout: colliders and loot here, the meshes in p3e.js ---------- */
 const PL={sheds:[{x:1552,z:1622,hx:11,hz:20,h:10},{x:1552,z:1738,hx:11,hz:20,h:10}],office:{x:1688,z:1605,hx:7,hz:5,h:7},pump:{x:1714,z:1597},
@@ -537,7 +568,7 @@ function buildMineObjs(){const M=MINE,y=M.y,box=(x,z,hx,hz,h)=>objs.push({t:'box
 /* ---------- new lands: forests, beach, boats, fishing spots, bridges ---------- */
 const palms=[],boats=[],BPIERS=[],LH={x:coastX(1080)-14,z:1080};
 {const r1=rng(SEED+4242),nearPier=(x,z,m)=>Math.abs(z-PIER.z)<PIER.hw+m&&x>PIER.x0-m;
- const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12&&!inPort(x,z,16)&&!inBase(x,z,16)&&!inLmk(x,z,6);
+ const land=(x,z,m)=>isNew(x,z)&&roadD(x,z)>=m&&!homeAt(x,z,5)&&!inStation(x,z,6)&&!inYard(x,z,4)&&!inTown(x,z,3)&&riverE(x,z)>7&&x<coastX(z)-46&&!nearPier(x,z,8)&&dist(x,z,LH.x,LH.z)>12&&!inPort(x,z,16)&&!inBase(x,z,16)&&!inLmk(x,z,6);
  for(let k=0;k<11000;k++){
   const x=6+r1()*(WS-12),z=6+r1()*(WS-12),q=r1(),sc=.8+r1()*.55,ry=r1()*6.28,forest=vnoise(x+50,z-90,170);
   if(!land(x,z,11))continue;const dens=forest>.55?1:forest>.42?.45:.16;if(r1()>dens)continue;
@@ -623,7 +654,9 @@ function pushOut(e,rad,o){
  if(o.t=='box'){const dx=e.x-o.x,dz=e.z-o.z,px=o.hx+rad-Math.abs(dx),pz=o.hz+rad-Math.abs(dz);if(px>0&&pz>0){if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;return true}return false}
  const m=o.r+rad,d=dist(e.x,e.z,o.x,o.z);if(d<m&&d>0){e.x=o.x+(e.x-o.x)/d*m;e.z=o.z+(e.z-o.z)/d*m;return true}return false}
 const mfSame=(o,e)=>o.all||Math.abs((o.fy||0)-(e.fy||0))<1;
-function collide(e,rad,ub){near(e.x,e.z,o=>{if(solid(o)&&!(ub&&o.br)&&mfSame(o,e))pushOut(e,rad,o)})}
+// a house's gate opens for its owner (on foot or driving), never for zombies
+const homeOwn=H=>!!(H&&typeof S!='undefined'&&S&&S.homes&&S.homes[H.id]),gateOpen=(o,e)=>o.gate&&(e===P||e.car)&&homeOwn(o.gate);
+function collide(e,rad,ub){near(e.x,e.z,o=>{if(solid(o)&&!(ub&&o.br)&&mfSame(o,e)&&!gateOpen(o,e))pushOut(e,rad,o)})}
 // ground under someone who is in the water: below a bridge that is the river bed, not the deck
 const lowH=(x,z)=>bridgeZone(x,z)?rawH(x,z,false):hAt(x,z);
 
