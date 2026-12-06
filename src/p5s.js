@@ -14,7 +14,7 @@ function setVol(v){sndVol=v;store.set('xs4_vol',String(v));if(MAST)MAST.gain.set
 // where a sound at (x,z) sits for the listener: gain, stereo pan, lowpass cutoff; null when out of earshot
 function spot(x,z,own){if(own)return{g:1,pan:0,lp:20000,d:0};const d=dist(x,z,fx(),fz());if(!(d<HEAR))return null;   // also drops a position that is not a number
  const e=camera.matrixWorld.elements,dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1,k=1-d/HEAR;
- return{g:(1-(d/HEAR)**2)/(1+d/20),pan:clamp((dx*e[0]+dz*e[2])/l,-1,1)*.75*Math.min(1,d/3),lp:500+19000*k*k*k,d}}
+ return{g:(1-(d/HEAR)**2)/(1+d/20),pan:clamp((dx*e[0]+dz*e[2])/l,-1,1)*.75*Math.min(1,d/3)||0,lp:500+19000*k*k*k,d}}
 // one sound's way out: lowpass (distance) → gain → pan → the mix
 function chain(sp,gain=1){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=sp.lp;const g=AC.createGain();g.gain.value=sp.g*gain;lp.connect(g);
  if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=sp.pan;g.connect(p);p.connect(mix())}else g.connect(mix());return lp}
