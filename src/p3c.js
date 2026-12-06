@@ -42,47 +42,51 @@ function buildSzShops(){
  const show=(k,px,py,pz,rx,ry,rz=0,sc=1.4,wy=0)=>{if(!ITEMG[k])return;const m=ITEMG[k](),g=new T.Group();m.scale.setScalar(sc);m.rotation.set(rx,ry,rz);g.add(m);g.position.set(px,py,pz);g.rotation.y=wy;scene.add(g)},
   onWall=(k,px,py,pz,wy,sc=1.4)=>show(k,px,py,pz,Math.PI/2,-Math.PI/2,0,sc,wy);
  // walls; the front (the z- side) has windows: solid below b0 and above b1, glass between, with mullions or bars
- const walls=(sh,y,c,b0,b1,bar)=>{const fz=sh.z-sh.hz+.15;
-  for(const w of sh.segs){if(Math.abs(w.z-fz)<.05&&w.hx>w.hz){B(w.hx*2,b0,.3,w.x,y+b0/2,w.z,c);B(w.hx*2,sh.H-b1,.3,w.x,y+(sh.H+b1)/2,w.z,c);
-    GL.push(new T.BoxGeometry(w.hx*2,b1-b0,.05).translate(w.x,y+(b0+b1)/2,w.z));const n=Math.max(1,Math.round(w.hx*2/(bar?.24:1.9)));
-    for(let i=0;i<=n;i++)B(bar?.04:.1,b1-b0,bar?.05:.18,w.x-w.hx+i*w.hx*2/n,y+(b0+b1)/2,w.z-(bar?.14:0),bar?'#26282a':'#2a2e34');
-    if(bar)for(const hy of[b0+.35,b1-.35])B(w.hx*2,.05,.05,w.x,y+hy,w.z-.14,'#26282a')}
+ const walls=(sh,y,c,b0,b1,bar,side='z-',gmax=1e9)=>{const ax=side[0]=='x',f=ax?sh.x-sh.hx+.15:sh.z-sh.hz+.15;
+  // a box along the wall: u along it, n across it (outwards is -n), in world terms
+  const W=(L,h,d,u,yy,n,col)=>ax?B(d,h,L,n,yy,u,col):B(L,h,d,u,yy,n,col);
+  for(const w of sh.segs){const L=ax?w.hz:w.hx,u=ax?w.z:w.x,n=ax?w.x:w.z;
+   if(Math.abs(n-f)<.05&&L>(ax?w.hx:w.hz)&&u<gmax){W(L*2,b0,.3,u,y+b0/2,n,c);W(L*2,sh.H-b1,.3,u,y+(sh.H+b1)/2,n,c);
+    GL.push(ax?new T.BoxGeometry(.05,b1-b0,L*2).translate(n,y+(b0+b1)/2,u):new T.BoxGeometry(L*2,b1-b0,.05).translate(u,y+(b0+b1)/2,n));const k=Math.max(1,Math.round(L*2/(bar?.24:1.9)));
+    for(let i=0;i<=k;i++)W(bar?.04:.1,b1-b0,bar?.05:.18,u-L+i*L*2/k,y+(b0+b1)/2,n-(bar?.14:0),bar?'#26282a':'#2a2e34');
+    if(bar)for(const hy of[b0+.35,b1-.35])W(L*2,.05,.05,u,y+hy,n-.14,'#26282a')}
    else B(w.hx*2,sh.H,w.hz*2,w.x,y+sh.H/2,w.z,c)}
   for(const g of sh.gaps)B(g.hx*2,sh.H-g.dh,g.hz*2,g.x,y+(sh.H+g.dh)/2,g.z,c)};
  const flatRoof=(sh,y,c,pc)=>{const{x,z,hx,hz,H}=sh;RB(sh,hx*2+.3,.25,hz*2+.3,x,y+H+.12,z,c);
   for(const s of[-1,1]){RB(sh,hx*2+.3,.5,.2,x,y+H+.45,z+s*(hz+.05),pc);RB(sh,.2,.5,hz*2+.3,x+s*(hx+.05),y+H+.45,z,pc)}};
 
- /* ===== the arms shop: Lão Hắc behind a glass counter, guns on the walls, ammunition on the shelves ===== */
- {const sh=SZARM,y=.1,{x,z,hx,hz}=sh,fz=z-hz,bz=z+hz-.3;walls(sh,y,'#6f6a5c',.95,2.45,1);flatRoof(sh,y,'#3a3e44','#55574e');
-  B(hx*2-.6,.04,hz*2-.6,x,y+.02,z,'#4a3a2a');
-  for(let i=0;i<9;i++)B(.02,.002,hz*2-.6,x-hx+.5+i*1.6,y+.045,z,'#3a2c20');   // plank seams
+ /* ===== the arms shop: Lão Hắc behind a glass counter, guns on the walls, ammunition on the shelves.
+    It runs north-south against the showroom's east end (the two make an L), its door facing west to the pumps ===== */
+ {const sh=SZARM,y=.1,{x,z,hx,hz}=sh,fx=x-hx,bx=x+hx-.3,nz=z-hz+.3,sz=z+hz-.3;walls(sh,0,'#6f6a5c',.95,2.45,1,'x-');flatRoof(sh,0,'#3a3e44','#55574e');
+  B(hx*2-.6,.04,hz*2-.6,x,y+.03,z,'#4a3a2a');
+  for(let i=0;i<7;i++)B(hx*2-.6,.002,.02,x,y+.055,z-hz+.5+i*2.15,'#3a2c20');   // plank seams
   // outside: the sign, an army-green awning over the door, sandbags under the windows, crates
-  sign('LÃO HẮC · VŨ KHÍ ĐẠN DƯỢC','#2a2d32','#ffd23a',8.6,.95,x+2.4,y+3.35,fz-.04);
-  B(3.6,.1,1.7,x-2,y+2.95,fz-.85,'#4a5a3a');for(let i=0;i<4;i++)B(.9,.11,1.72,x-3.35+i*.9,y+2.96,fz-.85,i%2?'#5a6a44':'#3e4a32');
-  for(const s of[-1,1]){B(.1,2.9,.1,x-2+s*1.7,y+1.45,fz-1.62,'#3a3e44');objs.push({t:'post',x:x-2+s*1.7,z:fz-1.62,r:.15})}
-  for(let i=0;i<7;i++)for(let j=0;j<2;j++)add(new RoundedBoxGeometry(.95,.3,.5,2,.12).translate(x+.4+i*.88+(j?.44:0),y+.15+j*.3,fz-.35),j?'#9a8a62':'#a8976a');
-  objs.push({t:'box',x:x+3.3,z:fz-.35,hx:3.3,hz:.3,h:.6,low:1});
-  for(const[cx,cz,cy]of[[x-hx-.6,fz+1,0],[x-hx-.6,fz+2,0],[x-hx-.6,fz+1.5,.6]])B(.9,.6,.9,cx,y+cy+.3,cz,'#4a5a3a');objs.push({t:'box',x:x-hx-.6,z:fz+1.5,hx:.5,hz:1,h:1.2});
-  // the counter: wooden base, a glass case on top with pistols and grenades inside
-  const cx=342.08,cz=340.5;B(11.86,.95,.6,cx,y+.475,cz,'#5a3a22');B(11.9,.05,.64,cx,y+.97,cz,'#2a2a2a');B(11.9,.05,.64,cx,y+1.33,cz,'#2a2a2a');
-  GL.push(new T.BoxGeometry(11.8,.32,.56).translate(cx,y+1.15,cz));for(let i=0;i<=6;i++)B(.04,.32,.6,cx-5.93+i*1.977,y+1.15,cz,'#2a2a2a');
-  for(let i=0;i<5;i++)show(i%2?'smg':'gun',338+i*2,y+1.04,cz,Math.PI/2,0,0,i%2?1.1:1.4);
-  for(let i=0;i<3;i++)show('grenade',346.6+i*.35,y+1.06,cz,0,i,0,1.2);
-  // the back wall: a board of long guns. The side walls: shelves of ammunition (east), a rack of rifles and the heavy pieces (west)
-  B(11,2.2,.05,x,y+1.9,bz-.03,'#7a6a50');B(11.2,.08,.08,x,y+3.02,bz-.06,'#4a3a2a');B(11.2,.08,.08,x,y+.78,bz-.06,'#4a3a2a');
-  ['rifle','sniper','shotgun','smg','rifle','sniper','shotgun','smg'].forEach((k,i)=>onWall(k,x-4.55+i*1.3,y+1.95,bz-.12,-Math.PI/2,k=='smg'?1.3:1.5));
-  const ex=x+hx-.3;for(const h of[.35,1.05,1.75,2.45])B(.55,.04,6.4,ex-.3,y+h,z+1.5,'#5a6068');for(const dz of[-3.2,3.2])B(.05,2.6,.05,ex-.55,y+1.3,z+1.5+dz,'#3a3e44');
+  const dz=z-2;sign('LÃO HẮC · VŨ KHÍ ĐẠN DƯỢC','#2a2d32','#ffd23a',8.6,.95,fx-.04,3.45,z+2.2,-Math.PI/2);
+  B(1.7,.1,3.6,fx-.85,3.05,dz,'#4a5a3a');for(let i=0;i<4;i++)B(1.72,.11,.9,fx-.85,3.06,dz-1.35+i*.9,i%2?'#5a6a44':'#3e4a32');
+  for(const s of[-1,1]){B(.1,3,.1,fx-1.62,1.5,dz+s*1.7,'#3a3e44');objs.push({t:'post',x:fx-1.62,z:dz+s*1.7,r:.15})}
+  for(let i=0;i<7;i++)for(let j=0;j<2;j++)add(new RoundedBoxGeometry(.5,.3,.95,2,.12).translate(fx-.35,.15+j*.3,dz+2.3+i*.88+(j?.44:0)),j?'#9a8a62':'#a8976a');
+  for(const[cx,cz,cy]of[[fx-.7,z-hz+.8,0],[fx-1.7,z-hz+.8,0],[fx-1.2,z-hz+.8,.6]])B(.9,.6,.9,cx,cy+.3,cz,'#4a5a3a');
+  objs.push({t:'box',x:fx-.35,z:dz+5.6,hx:.3,hz:3.4,h:.6,low:1},{t:'box',x:fx-1.2,z:z-hz+.8,hx:1,hz:.5,h:1.2});
+  // the counter: along the room, wooden base, a glass case on top with pistols and grenades inside
+  const cx=345.5,cz=349.6;B(.6,.95,11.2,cx,y+.475,cz,'#5a3a22');B(.64,.05,11.24,cx,y+.97,cz,'#2a2a2a');B(.64,.05,11.24,cx,y+1.33,cz,'#2a2a2a');
+  GL.push(new T.BoxGeometry(.56,.32,11.1).translate(cx,y+1.15,cz));for(let i=0;i<=6;i++)B(.6,.32,.04,cx,y+1.15,cz-5.6+i*1.867,'#2a2a2a');
+  for(let i=0;i<5;i++)show(i%2?'smg':'gun',cx,y+1.04,cz-4.4+i*2,Math.PI/2,0,0,i%2?1.1:1.4,Math.PI/2);
+  for(let i=0;i<3;i++)show('grenade',cx,y+1.06,cz+4.3+i*.35,0,i,0,1.2);
+  // behind the counter: a board of long guns on the back wall, crates in the corners
+  B(.05,2.2,11,bx-.03,y+1.9,z,'#7a6a50');B(.08,.08,11.2,bx-.06,y+3.02,z,'#4a3a2a');B(.08,.08,11.2,bx-.06,y+.78,z,'#4a3a2a');
+  ['rifle','sniper','shotgun','smg','rifle','sniper','shotgun','smg'].forEach((k,i)=>onWall(k,bx-.12,y+1.95,z-4.55+i*1.3,0,k=='smg'?1.3:1.5));
+  for(const[a,b]of[[0,0],[0,.9],[.62,.45]])B(.6,.6,.85,bx-.45,y+.3+(a?.6:0),sz-.6-b,'#4a5a3a');B(.85,.6,.6,bx-.6,y+.3,nz+.45,'#5a6a44');
+  // the customers' side: shelves of ammunition (north wall), a second gun board and the heavy pieces (south wall)
+  for(const h of[.35,1.05,1.75,2.45])B(5.2,.04,.55,fx+2.95,y+h,nz+.3,'#5a6068');for(const ddx of[-2.55,2.55])B(.05,2.6,.05,fx+2.95+ddx,y+1.3,nz+.55,'#3a3e44');
   const CRC=['#4a5a3a','#5a6a44','#6a5a3a','#3e4a32'],ar=rng(SEED+4242);
-  for(const h of[.35,1.05,1.75,2.45])for(let dz=-2.9;dz<3;dz+=.62){if(ar()<.15)continue;const hh=.22+ar()*.18;B(.42,hh,.5,ex-.3,y+h+.02+hh/2,z+1.5+dz,CRC[ar()*4|0])}
-  const wx=x-hx+.3;B(.05,2.2,4.6,wx+.03,y+1.9,z+2.4,'#7a6a50');
-  ['shotgun','rifle','smg','sniper','rifle','shotgun'].forEach((k,i)=>onWall(k,wx+.12,y+1.95,z+.55+i*.75,Math.PI,k=='smg'?1.3:1.4));
-  show('gatling',x-4.6,y+.55,fz+2.2,0,Math.PI/2,0,1.5);show('mortar',x-4.8,y+.1,fz+4,0,.6,0,1.6);B(2.2,.5,1.4,x-4.6,y+.25,fz+2.2,'#30343a');objs.push({t:'box',fur:1,h:1.2,x:x-4.6,z:fz+2.2,hx:1.1,hz:.7});
-  for(const[a,b]of[[-.9,0],[.9,0],[0,.62]])B(.85,.6,.6,x-5.6+(b?.45:a>0?.9:0),y+.3+b,bz-.45,'#4a5a3a');
-  sign('CẤM BẮN TRONG VÙNG XANH','#c8402e','#fff',3.2,.6,wx+.03,y+2.7,z-1.5,Math.PI/2,768);
-  for(const[a,b]of[[-3.5,-2.5],[3.5,-2.5],[0,2.5]])glow(x+a,y+3.9,z+b,2.2,'#fff0d0',a==0)}
+  for(const h of[.35,1.05,1.75,2.45])for(let ddx=-2.3;ddx<2.4;ddx+=.62){if(ar()<.15)continue;const hh=.22+ar()*.18;B(.5,hh,.42,fx+2.95+ddx,y+h+.02+hh/2,nz+.3,CRC[ar()*4|0])}
+  B(4.8,2.2,.05,fx+2.85,y+1.9,sz-.03,'#7a6a50');['shotgun','rifle','smg','sniper','rifle'].forEach((k,i)=>onWall(k,fx+.95+i*.95,y+1.95,sz-.12,-Math.PI/2,k=='smg'?1.3:1.4));
+  show('gatling',fx+3.2,y+.55,sz-1.6,0,Math.PI/2,0,1.5);B(2.2,.5,1.4,fx+3.2,y+.25,sz-1.6,'#30343a');show('mortar',fx+1.1,y+.1,sz-1.4,0,.6,0,1.6);
+  sign('CẤM BẮN TRONG VÙNG XANH','#c8402e','#fff',3.2,.6,fx+2.9,y+3.25,sz-.06,Math.PI,768);
+  for(const[a,b]of[[2.5,-3.5],[2.5,3.5],[7,0]])glow(fx+a,y+3.9,z+b,2.2,'#fff0d0',a==7)}
 
  /* ===== the showroom: a glass front, the four motorhomes on turntables, Anh Phát's desk at the back ===== */
- {const sh=SZSHOW,y=0,{x,z,hx,hz}=sh,fz=z-hz,bz=z+hz-.3;walls(sh,y,'#eceae4',.45,4.4,0);flatRoof(sh,y,'#d4d4cf','#bdbdb6');
+ {const sh=SZSHOW,y=0,{x,z,hx,hz}=sh,fz=z-hz,bz=z+hz-.3;walls(sh,y,'#eceae4',.45,4.4,0,'z-',338.5);flatRoof(sh,y,'#d4d4cf','#bdbdb6');
   B(hx*2-.3,.08,hz*2-.3,x,.04,z,'#cfcfc8');B(40,.06,6,x,.03,fz-3,'#a9a498');
   {const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#e9e9e4';g.fillRect(0,0,256,256);g.strokeStyle='#b8b8b2';g.lineWidth=3;g.strokeRect(0,0,256,256);
    const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(hx*2/2.4,hz*2/2.4);tx.colorSpace=T.SRGBColorSpace;
