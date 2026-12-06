@@ -40,7 +40,7 @@ function buildMine(){
   pines.forEach((p,i)=>IP.set(i,p[0],p[2],p[1],r()*6.28,.8+r()*.5));broad.forEach((p,i)=>IB.set(i,p[0],p[2],p[1],r()*6.28,.7+r()*.4))}
 
  /* ===== the tunnel: walls, roof, floor, timber sets, lamps ===== */
- const rk=['#6d675b','#625d52','#58534a','#736c5f'];
+ const rk=['#6d675b','#625d52','#58534a','#736c5f'],RF=[];
  for(const[key,k]of TUN){const i=key%1000,j=(key-i)/1000,x=i*2,z=j*2;
   quad([[x,my+.09,z],[x+2,my+.09,z],[x,my+.09,z+2],[x+2,my+.09,z+2]],0,1,0,k>1?'#4b463e':'#6a6458');
   if(k>1)quad([[x,my+k,z],[x+2,my+k,z],[x,my+k,z+2],[x+2,my+k,z+2]],0,-1,0,'#3c3832');
@@ -49,9 +49,15 @@ function buildMine(){
    const[ax,az,bx,bz]=di>0?[x+2,z,x+2,z+2]:di<0?[x,z,x,z+2]:dj>0?[x,z+2,x+2,z+2]:[x,z,x+2,z];
    if(!nk){if(k==1&&di==1)continue;   // the mouth
     if(k>1)wall(ax,az,bx,bz,my,my+k,my,my+k,-di,-dj,c);
-    else{const ya=HY(ax,az),yb=HY(bx,bz);if(ya>my+.05||yb>my+.05)wall(ax,az,bx,bz,my,Math.max(my,ya),my,Math.max(my,yb),-di,-dj,c)}}
-   else if(k>1&&nk==1)wall(ax,az,bx,bz,my+k,HY(ax,az),my+k,HY(bx,bz),di,dj,'#8f8b80');   // rock face above the portal
+    else{const ya=HY(ax,az),yb=HY(bx,bz);if(ya>my+.05||yb>my+.05){wall(ax,az,bx,bz,my,Math.max(my,ya),my,Math.max(my,yb),-di,-dj,c);RF.push([ax,az,bx,bz,my,ya,yb,-di,-dj])}}}
+   else if(k>1&&nk==1){wall(ax,az,bx,bz,my+k,HY(ax,az),my+k,HY(bx,bz),di,dj,'#7d786c');RF.push([ax,az,bx,bz,my+k,HY(ax,az),HY(bx,bz),di,dj])}   // rock face above the portal
    else if(k>1&&nk>1&&nk<k)wall(ax,az,bx,bz,my+nk,my+k,my+nk,my+k,-di,-dj,c)}}           // a step in the roof
+ // break up the cutting's sheer faces: blocky rock lumps set into them, moss and ferns along the top edge
+ for(const[ax,az,bx,bz,y0,ya,yb,nx,nz]of RF){const portal=y0>my+.5;
+  for(const t of[.25,.75]){const x=ax+(bx-ax)*t,z=az+(bz-az)*t,top=ya+(yb-ya)*t;
+   for(let y=y0+.5;y<top-.2;y+=(portal?1.7:1.15)+r()*.6){const sz=.55+r()*.65;if(portal&&(y-sz*.6<y0||r()<.3))continue;const g=new T.DodecahedronGeometry(sz,0);g.rotateY(r()*6.28).scale(nx?.5:1.2,.6+r()*.4,nx?1.2:.5)
+    const out=sz*(.15+r()*.25),c=top-y<1.3&&r()<.6?'#6f8050':r()<.3?rk[r()*4|0]:['#8e9188','#979a91','#83867d','#7c7f77'][r()*4|0];add(g.translate(x+nx*out+(r()-.5)*.5*nz,y,z+nz*out+(r()-.5)*.5*nx),c)}
+   add(new T.DodecahedronGeometry(.6+r()*.4,0).scale(1.3,.5,1.3).translate(x+nx*.2,top-.1,z+nz*.2),r()<.5?'#4f6a36':'#5f7a40')}}
  // timber sets: posts at the walls with a cap across, every 4 m; lamps hang from every second cap
  const wood='#6f5034',wood2='#5a3f28',lamps=[];
  for(let x=116;x<156;x+=4){const ty=my+4.4;for(const z of[1676.22,1683.78])B(.34,4.4,.34,x,my+2.2,z,wood);B(.4,.38,8,x,ty-.2,1680,wood2);if(x%8==0)lamps.push([x,ty-.55,1680])}
@@ -88,13 +94,30 @@ function buildMine(){
   L.forEach((o,i)=>{o.i=i;refresh(o)})}
 
  /* ===== the yard ===== */
- // gravel ground, a little rougher in colour than the terrain: coal dust by the coal heap, rust by the ore, a beaten track along the rails
- {const N=57,g=new T.PlaneGeometry(M.x1-M.x0,M.z1-M.z0,N,N).rotateX(-Math.PI/2).translate((M.x0+M.x1)/2,my+.06,(M.z0+M.z1)/2),p=g.attributes.position,cl=new Float32Array(p.count*3),c=new T.Color(),g1=new T.Color('#757060'),g2=new T.Color('#5f5a50'),rd=new T.Color('#8c8370'),coal=new T.Color('#3a3a3a'),rust=new T.Color('#8a5a3e');
-  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);c.copy(g1).lerp(g2,vnoise(x,z,14)*.8+vnoise(x,z,4)*.2);
-   if(Math.abs(z-M.gz)<7&&x>158)c.lerp(rd,.55);const[cx,cz]=ML.piles[0],[ix,iz]=ML.piles[1];c.lerp(coal,smooth(20,7,dist(x,z,cx,cz))*.7);c.lerp(rust,smooth(17,6,dist(x,z,ix,iz))*.6);
-   cl.set([c.r,c.g,c.b],i*3)}
-  g.setAttribute('color',new T.BufferAttribute(cl,3));
-  const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.97}));m.receiveShadow=true;scene.add(m)}
+ // gravel ground: a painted texture (about 22 cm a pixel) with haul roads and their wheel ruts, puddles, coal dust, rust, oil stains
+ {const W=M.x1-M.x0,H=M.z1-M.z0,S=1024,cv=document.createElement('canvas');cv.width=cv.height=S;const g=cv.getContext('2d'),X=x=>(x-M.x0)/W*S,Z=z=>(z-M.z0)/H*S,k=S/W;
+  g.fillStyle='#6c675a';g.fillRect(0,0,S,S);
+  for(let i=0;i<900;i++){const x=r()*S,z=r()*S,R=(2+r()*9)*k,gr=g.createRadialGradient(x,z,0,x,z,R),c=['104,99,86','96,91,80','114,108,94','90,85,75'][r()*4|0];gr.addColorStop(0,'rgba('+c+',.45)');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.fillRect(x-R,z-R,2*R,2*R)}
+  g.globalAlpha=.5;for(let i=0;i<90000;i++){const v=r();g.fillStyle=v<.45?'#5e594d':v<.85?'#797366':'#4e4a42';g.fillRect(r()*S,r()*S,1,1)}g.globalAlpha=1;
+  const spot=(x,z,R,c,a)=>{const gr=g.createRadialGradient(X(x),Z(z),0,X(x),Z(z),R*k);gr.addColorStop(0,'rgba('+c+','+a+')');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.beginPath();g.arc(X(x),Z(z),R*k,0,6.283);g.fill()};
+  spot(ML.piles[0][0],ML.piles[0][1],20,'40,40,42',.85);spot(ML.piles[1][0],ML.piles[1][1],16,'132,82,52',.7);spot(ML.piles[2][0],ML.piles[2][1],14,'160,154,140',.6);spot(ML.exc.x,ML.exc.z,9,'48,47,46',.5);
+  // haul roads: compacted lighter track, two pairs of ruts, wet ruts darker
+  const roads=[[[266,1690],[222,1690],[150,1690]],[[222,1690],[222,1652],[204,1626]],[[222,1652],[240,1646]],[[222,1652],[222,1600],[236,1598]],[[204,1626],[160,1584],[134,1566],[80,1560]],[[222,1690],[222,1728],[200,1730]],[[222,1728],[238,1734]]];
+  const path=(pts,w,col)=>{g.strokeStyle=col;g.lineWidth=w*k;g.lineCap=g.lineJoin='round';g.beginPath();pts.forEach(([x,z],i)=>i?g.lineTo(X(x),Z(z)):g.moveTo(X(x),Z(z)));g.stroke()};
+  const off=(pts,d)=>pts.map(([x,z],i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1;return[x-dz/L*d,z+dx/L*d]});
+  for(const R of roads){path(R,7.5,'rgba(128,118,98,.55)');path(R,5.2,'rgba(140,130,108,.5)')}
+  for(const R of roads)for(const d of[-2.1,-.5,.5,2.1]){path(off(R,d),.45,'rgba(62,57,48,.6)');path(off(R,d+.12),.18,'rgba(40,37,32,.45)')}
+  // the rail bed: ballast darker along the track
+  g.fillStyle='rgba(70,64,56,.6)';g.fillRect(X(ML.rail[0]),Z(M.gz-2.2),X(ML.rail[1])-X(ML.rail[0]),4.4*k);
+  // oil stains by the trucks and the generator, puddles in the ruts (the water itself is a mesh)
+  for(const[x,z,R]of[[ML.dump.x,ML.dump.z-2,2.2],[ML.dump.x+.5,ML.dump.z+2,1.4],[228,1604,1.8],[222,1722,2],[ML.exc.x+1,ML.exc.z,1.6],[150,1574,1.5]])spot(x,z,R,'22,20,18',.75);
+  const PUD=[[222,1672,2.2,1.1],[223.5,1661,1.6,.8],[205,1690,2.4,1],[176,1691,1.8,.9],[222,1712,1.5,.9],[214,1641,1.7,.8],[160,1586,2,1],[252,1690,1.4,.7]];
+  for(const[x,z,a,b2]of PUD){g.fillStyle='rgba(66,61,52,.55)';g.beginPath();g.ellipse(X(x),Z(z),(a+.9)*k,(b2+.7)*k,0,0,6.283);g.fill();g.fillStyle='rgba(54,50,43,.7)';g.beginPath();g.ellipse(X(x),Z(z),(a+.35)*k,(b2+.3)*k,0,0,6.283);g.fill()}
+  const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=8;
+  const gg=new T.PlaneGeometry(W,H).rotateX(-Math.PI/2).translate((M.x0+M.x1)/2,my+.06,(M.z0+M.z1)/2);
+  const m=new T.Mesh(gg,new T.MeshStandardMaterial({map:tx,roughness:.97}));m.receiveShadow=true;scene.add(m);
+  const wm=new T.MeshStandardMaterial({color:'#4a4a42',roughness:.12,metalness:.1,transparent:true,opacity:.78});
+  for(const[x,z,a,b2]of PUD){const sh=new T.Shape();for(let i=0;i<=24;i++){const t=i/24*6.283,R=.8+r()*.3+.12*Math.sin(t*3+x);i?sh.lineTo(Math.cos(t)*R,Math.sin(t)*R):sh.moveTo(Math.cos(t)*R,Math.sin(t)*R)}const q=new T.Mesh(new T.ShapeGeometry(sh).rotateX(-Math.PI/2),wm);q.scale.set(a,1,b2);q.position.set(x,my+.075,z);q.receiveShadow=true;scene.add(q)}}
  // fence: posts, rails, chain-link panels, a strand of barbed wire; left out where the rock is the wall
  {const pan=[],cv=document.createElement('canvas');cv.width=cv.height=64;const cg=cv.getContext('2d');cg.strokeStyle='rgba(190,196,200,.95)';cg.lineWidth=2.2;
   for(let k=-64;k<128;k+=16){cg.beginPath();cg.moveTo(k,0);cg.lineTo(k+64,64);cg.moveTo(k+64,0);cg.lineTo(k,64);cg.stroke()}
@@ -158,15 +181,78 @@ function buildMine(){
  {const{x,z}=ML.dump,y=my,yl='#e0a82a';B(3,1.1,9.4,x,y+1.55,z,'#3a3a3c');B(3.2,2.4,2.4,x,y+3,z-3.4,yl);B(3.22,1,2.42,x,y+3.5,z-3.4,'#2a3a4a');
   add(new T.BoxGeometry(3.4,1.8,6.2).rotateX(-.12).translate(x,y+3.25,z+1.4),'#c8901e');add(new T.BoxGeometry(3,1.2,5.6).rotateX(-.12).translate(x,y+3.8,z+1.3),'#3a3632');
   for(const dz of[-3.4,.4,2.8])for(const s of[-1,1])add(new T.CylinderGeometry(1.05,1.05,.8,14).rotateZ(Math.PI/2).translate(x+s*1.55,y+1.05,z+dz),'#1e1e20')}
- // heaps: coal, iron ore, gravel
- for(const[x,z,rr,h,k]of ML.piles){const g=new T.CylinderGeometry(rr*.12,rr,h,18,4).translate(0,h/2,0),p=g.attributes.position;
-  for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i),f=1+(hash(Math.round(px*9)+500,Math.round(pz*9)+Math.round(py*9)*77)-.5)*.22*(py<h-.1&&py>.05?1:0);p.setXYZ(i,px*f,py,pz*f)}
+ // heaps: coal, iron ore, gravel; stockpiles with concave flanks, a ragged foot, and a face dug out where the excavator works
+ for(const[x,z,rr,h,k]of ML.piles){const g=new T.CylinderGeometry(rr*.1,rr,h,36,7).translate(0,h/2,0),p=g.attributes.position,ea=Math.atan2(ML.exc.z-z,ML.exc.x-x);
+  for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i),t=py/h,a=Math.atan2(pz,px);let f=1-.14*Math.sin(Math.PI*t);
+   if(py>.02&&py<h-.02)f*=1+(vnoise(x+px*1.1,z+pz*1.1,3)-.5)*.42+(vnoise(x+px*.4,z+pz*.4,9)-.5)*.25;
+   if(k=='coal'){const d=Math.abs(Math.atan2(Math.sin(a-ea),Math.cos(a-ea)));if(d<.7)f*=1-.32*(1-d/.7)*Math.sin(Math.PI*Math.min(1,t*1.3))}
+   p.setXYZ(i,px*f*(k=='coal'?1.3:1.1),py*(1+(py<h-.02?(vnoise(x+px,z+pz,2)-.5)*.12:0)),pz*f)}
   g.translate(x,my,z);add(g,k=='coal'?'#26282c':k=='iron'?'#8a5236':'#a09a8c');
-  for(let i=0;i<7;i++){const a=r()*6.28,d=rr*(.9+r()*.35);add(new T.DodecahedronGeometry(.35+r()*.35,0).translate(x+Math.cos(a)*d,my+.15,z+Math.sin(a)*d),k=='coal'?'#202226':k=='iron'?'#7a4a30':'#8e887a')}}
+  for(let i=0;i<14;i++){const a=r()*6.28,d=rr*(.85+r()*.45);add(new T.DodecahedronGeometry(.25+r()*.4,0).translate(x+Math.cos(a)*d*(k=='coal'?1.3:1.1),my+.12,z+Math.sin(a)*d),k=='coal'?'#202226':k=='iron'?'#7a4a30':'#8e887a')}}
  // timber props stacked by the mouth (the crates beside them are the loot)
  for(const[x,z]of[[170,1670],[170,1691]]){for(let k=0;k<6;k++)add(new T.CylinderGeometry(.18,.18,3.2,8).rotateX(Math.PI/2).translate(x+1.4+(k%3)*.4,my+.2+(k/3|0)*.36,z),wood);B(1,.8,.8,x,my+.4,z,'#8a6a46')}
  // floodlights
  for(const[x,z]of ML.lamps){CYL(.12,.16,11,x,my+5.5,z,'#4a4e54',6);B(2.4,.16,.16,x,my+11,z,'#3a3e44');for(const dx of[-.9,0,.9]){B(.5,.4,.3,x+dx,my+10.75,z,'#2a2c30');glow(x+dx,my+10.5,z,3.2)}}
+ // ---- yard plant (layout and colliders: MEQ in p2.js) ----
+ const beam=(ax,ay,az,bx,by,bz,w,h,c)=>{const dx=bx-ax,dy=by-ay,dz=bz-az,L=Math.hypot(dx,dy,dz);add(new T.BoxGeometry(w,h,L).rotateX(-Math.atan2(dy,Math.hypot(dx,dz))).rotateY(Math.atan2(dx,dz)).translate((ax+bx)/2,(ay+by)/2,(az+bz)/2),c)};
+ const steel='#5d646b',rustc='#7a4a2e',ylw='#d9a326';
+ // crusher: steel frame on a concrete pad, feed hopper on top, jaw crusher body and motor, walkway with rails, conveyor up over the iron heap
+ {const{x,z}=MEQ.crush,y=my;B(6.4,.3,5.6,x,y+.15,z,'#8d8a82');
+  for(const dx of[-2.6,2.6])for(const dz of[-2.2,2.2]){B(.3,4.2,.3,x+dx,y+2.4,z+dz,steel);}for(const dz of[-2.2,2.2])beam(x-2.6,y+.4,z+dz,x+2.6,y+4,z+dz,.18,.18,steel);
+  B(5.6,.25,4.8,x,y+4.4,z,'#4c5258');B(2.8,2.2,2.4,x,y+1.4,z+.3,'#c48a22');B(2.9,.4,2.5,x,y+2.6,z+.3,'#a8741c');B(1.2,1,1.2,x+2,y+1,z+1.2,'#2f5a8a');CYL(.5,.5,.3,x+1.2,y+1.6,z+1.2,'#2a2a2c',16);
+  add(new T.CylinderGeometry(2.2,.8,2.4,4,1,true).rotateY(Math.PI/4).translate(x,y+5.8,z+.3),'#6a5038');add(new T.CylinderGeometry(2.25,.85,2.4,4).rotateY(Math.PI/4).scale(.98,.98,.98).translate(x,y+5.8,z+.3),'#7a5a3a');
+  B(3,.12,1.6,x+.5,y+4.62,z-1.9,'#3a3e44');for(const sd of[-1,1])B(.06,1,.06,x+.5+sd*1.45,y+5.1,z-2.65,'#e0c040');B(2.95,.06,.06,x+.5,y+5.6,z-2.65,'#e0c040');
+  for(let k=0;k<4;k++)B(.9,.12,.3,x+2.9,y+.3+k*1.05,z-1.4+k*.25,'#3a3e44');
+  const[ax,az,ay,bx,bz,by]=MEQ.conv;for(const sd of[-.55,.55])beam(ax+sd,y+ay,az,bx+sd,y+by,bz,.12,.35,steel);beam(ax,y+ay+.12,az,bx,y+by+.12,bz,.9,.06,'#25262a');
+  beam(ax,y+ay+.32,az,bx,y+by+.32,bz,1.3,.04,'#8a8f94');
+  for(const t of[.42,.86]){const px=ax+(bx-ax)*t,pz=az+(bz-az)*t,py=y+ay+(by-ay)*t;for(const sd of[-.5,.5])B(.2,py-y,.2,px+sd,y+(py-y)/2,pz,steel);beam(px-.5,y+.6,pz,px+.5,py-.3,pz,.1,.1,steel)}
+  CYL(.4,.4,1.2,bx,y+by+.1,bz-.3,'#2a2a2c',12);add(new T.CylinderGeometry(.35,.35,1.2,12).rotateZ(Math.PI/2).translate(bx,y+by,bz-.2),'#3a3a3c');
+  sign('TRẠM NGHIỀN','#2a2622','#f0c040',3.6,.7,x,y+4.9,z+2.45,0,512)}
+ // water tower: four braced legs, riveted tank with a cone lid, ladder, down pipe
+ {const{x,z}=MEQ.tower,y=my,H=8;for(const dx of[-1.8,1.8])for(const dz of[-1.8,1.8])beam(x+dx,y,z+dz,x+dx*.75,y+H,z+dz*.75,.22,.22,steel);
+  for(const h of[2.6,5.3])for(const[a,b,c2,d]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]]){const s0=1.8-h/H*.45,s1=1.8-(h+2.6)/H*.45;beam(x+a*s0,y+h-2.6+.3,z+b*s0,x+c2*s1,y+h,z+d*s1,.08,.08,steel)}
+  B(3.4,.2,3.4,x,y+H+.1,z,'#4c5258');CYL(2.1,2.1,3.4,x,y+H+1.9,z,'#6f7f86',20);for(const h of[.9,1.9,2.9])CYL(2.13,2.13,.08,x,y+H+.2+h,z,'#5a686e',20);
+  add(new T.ConeGeometry(2.25,1,20).translate(x,y+H+4.1,z),'#58666c');CYL(.12,.12,H+.3,x+.6,y+(H+.3)/2,z+1.5,'#4a5054',8);
+  for(const s of[-.25,.25])B(.06,H+3.4,.06,x+s,y+(H+3.4)/2,z-2.2,steel);for(let h=.5;h<H+3.4;h+=.4)B(.5,.04,.04,x,y+h,z-2.2,steel);sign('NƯỚC','#2f5a8a','#fff',1.8,.5,x,y+H+2,z-2.14,Math.PI,256)}
+ // generator set: skid, enclosure with louvres, exhaust stack with a cap, cable to the hoist house
+ {const{x,z}=MEQ.gen,y=my;B(6.2,.25,2.8,x,y+.13,z,'#3a3e44');B(5.6,2.2,2.3,x,y+1.35,z,'#3f6b4a');B(5.66,.12,2.36,x,y+2.5,z,'#2f5038');
+  for(let k=0;k<7;k++)for(const sd of[-1,1])B(.5,.06,.02,x-2.2+k*.7,y+1.6,z+sd*1.16,'#2a4a33');for(let k=0;k<6;k++)B(.03,1.5,1.8,x+2.81,y+1.3,z-.9+k*.36,'#2a4a33');
+  CYL(.16,.16,1.8,x-1.8,y+3.4,z+.5,'#3a3a3c',10);CYL(.24,.24,.12,x-1.8,y+4.32,z+.5,'#2a2a2c',10);B(.8,.5,.06,x+1,y+1.3,z-1.18,'#d8d4c8');
+  sign('MÁY PHÁT ĐIỆN','#e8c030','#222',2.6,.45,x,y+2,z-1.18,Math.PI,512);for(let t=0;t<6;t++)B(.14,.08,1.1,x+3.6+t*1.1,y+.06,z-1.6-t*.9,'#1a1a1c')}
+ // diesel tank: horizontal tank on saddles in a bund, ladder, a pump island with hose
+ {const{x,z}=MEQ.fuel,y=my;B(7.4,.5,3.4,x,y+.25,z,'#8d8a82');B(7,.06,3,x,y+.48,z,'#3a3a3a');
+  for(const dx of[-2,2])B(.4,1,2.2,x+dx,y+.98,z,'#4a4e54');add(new T.CylinderGeometry(1.3,1.3,6,20).rotateZ(Math.PI/2).translate(x,y+2.6,z),'#c9c4b6');
+  for(const dx of[-3,3])add(new T.SphereGeometry(1.3,16,10,0,Math.PI*2,0,Math.PI/2).scale(1,.3,1).rotateZ(-Math.sign(dx)*Math.PI/2).translate(x+dx,y+2.6,z),'#c9c4b6');
+  for(const dx of[-2.6,2.6])add(new T.CylinderGeometry(1.33,1.33,.12,20).rotateZ(Math.PI/2).translate(x+dx,y+2.6,z),'#a8a396');CYL(.3,.3,.5,x+1,y+4.05,z,'#8a8578',12);
+  sign('DẦU DIESEL - CẤM LỬA','#c8302a','#fff',4,.55,x,y+2.6,z-1.31,Math.PI,768);
+  {const px=x-5,pz=z;B(1.4,.25,1.4,px,y+.13,pz,'#8d8a82');B(.7,1.6,.5,px,y+1.05,pz,'#d8d4c8');B(.72,.5,.52,px,y+1.55,pz,'#c8302a');B(.4,.3,.02,px,y+1.2,pz-.26,'#1a2a2a');
+   add(new T.TorusGeometry(.35,.04,6,14,Math.PI*1.4).rotateY(Math.PI/2).translate(px+.38,y+1,pz),'#1a1a1a')}}
+ // shipping containers: corrugated sides, door end with lock bars, corner castings; one stacked across the two
+ {const cols=['#2f5f8a','#b0402e','#6a7a3a'];MEQ.cont.forEach(([x,z,up,ry],i)=>{const y=my+(up?2.59:0),c=cols[i%3],g=[];
+   g.push(new T.BoxGeometry(6.06,2.59,2.44).translate(0,1.3,0));for(let k=-2.85;k<=2.86;k+=.3)for(const sd of[-1,1])g.push(new T.BoxGeometry(.14,2.3,.06).translate(k,1.3,sd*1.23));
+   for(let k=-1;k<=1;k+=.3)g.push(new T.BoxGeometry(.04,2.3,.1).translate(3.04,1.3,k));for(const sd of[-.6,-.2,.2,.6])g.push(new T.BoxGeometry(.05,2.4,.05).translate(3.08,1.3,sd));
+   for(const a of[-1,1])for(const b of[-1,1])for(const h of[.08,2.51])g.push(new T.BoxGeometry(.2,.16,.2).translate(a*2.95,h,b*1.14));
+   for(const q of g)add(q.rotateY(up?Math.PI/2+.08:ry).translate(x,y,z),c)});
+  for(const[x,z]of[[160,1598],[160,1605]])B(2.2,.4,2.2,x+2.6,my+.2,z-1.6,'#7a5a3a')}
+ // wheel loader: articulated, rear engine body, cab with glass, big lugged tyres, lift arms and a lowered bucket
+ {const{x,z,ry}=MEQ.loader,y=my,G=[],q=(g,c)=>G.push([g,c]),bx=(w,h,d,px,py,pz,c)=>q(new T.BoxGeometry(w,h,d).translate(px,py,pz),c),yl='#e0a82a';
+  bx(3.4,1.5,2.2,-1.6,1.9,0,yl);bx(1.2,1.3,2.3,-3.3,1.8,0,'#c89220');for(let k=0;k<5;k++)bx(.05,.9,2,-3.92,1.8,-.8+k*.4,'#2a2a2c');bx(.9,.9,.08,-1,2.2,1.11,'#2a2a2c');
+  bx(1.7,1.6,1.8,-.7,3.45,0,yl);bx(1.6,1.3,1.82,-.65,3.5,0,'#2a3a4a');bx(1.9,.12,2,-.7,4.3,0,'#c89220');q(new T.CylinderGeometry(.1,.1,1,8).translate(-2.8,3.1,.6),'#2a2a2c');
+  bx(2.4,1.1,1.7,1.2,1.6,0,yl);for(const sd of[-1,1]){q(new T.BoxGeometry(3.2,.35,.3).rotateZ(-.35).translate(2.7,2.2,sd*.75),yl)}q(new T.BoxGeometry(.3,1.2,.3).rotateZ(.4).translate(2.4,2.6,0),'#c89220');
+  bx(1.1,.1,2.9,4.35,.3,0,'#b8861c');for(const sd of[-1,1])bx(1.1,1,.1,4.35,.8,sd*1.4,'#b8861c');bx(.12,1.1,2.9,3.85,.85,0,'#b8861c');bx(.5,.12,2.9,4.85,.25,0,'#8a8f94');for(let k=-1.2;k<=1.21;k+=.4)bx(.2,.12,.1,5.15,.22,k,'#8a8f94');bx(.15,1,2.9,3.85,1.2,0,'#b8861c');
+  for(const wx of[-2.2,1.5])for(const sd of[-1,1]){q(new T.CylinderGeometry(.85,.85,.7,18).rotateX(Math.PI/2).translate(wx,.85,sd*1.2),'#1c1c1e');q(new T.CylinderGeometry(.45,.45,.72,12).rotateX(Math.PI/2).translate(wx,.85,sd*1.2),'#c89220');
+   for(let a=0;a<12;a++){const t=a/12*6.283;q(new T.BoxGeometry(.18,.12,.72).translate(0,.86,0).rotateZ(t).translate(wx,.85,sd*1.2),'#1a1a1a')}}
+  for(const[g,c]of G)add(g.rotateY(ry).translate(x,y,z),c)}
+ // oil drums (one on its side), a stack of worn haul-truck tyres, a pallet
+ {const{x,z}=MEQ.drums,y=my;[[0,0,'#2f5a8a'],[.62,.1,'#b8402a'],[.3,.6,'#2f5a8a'],[-.4,.55,'#4a6a3a'],[-.55,-.3,'#7a4a2e']].forEach(([dx,dz,c])=>{CYL(.29,.29,.88,x+dx,y+.44,z+dz,c,14);for(const h of[.3,.6])CYL(.3,.3,.04,x+dx,y+h,z+dz,c,14);CYL(.27,.27,.02,x+dx,y+.89,z+dz,'#3a3a3a',14)});
+  add(new T.CylinderGeometry(.29,.29,.88,14).rotateZ(Math.PI/2).rotateY(.6).translate(x+1.4,y+.3,z-.6),'#7a4a2e');B(1.2,.14,1,x-1.4,y+.07,z+.4,'#8a6a46')}
+ {const{x,z}=MEQ.tyres,y=my;for(let k=0;k<3;k++)add(new T.TorusGeometry(.95,.42,10,20).rotateX(Math.PI/2).translate(x+k*.08,y+.42+k*.84,z+(k%2)*.1),'#1e1e20');
+  add(new T.TorusGeometry(.95,.42,10,20).rotateY(.5).translate(x+2.4,y+1.37,z-1.2),'#222224')}
+ // gate signs: a 5 km/h limit and a yellow trucks-turning warning, on posts
+ {const{x,z}=MEQ.signs,y=my,cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('2d');g.fillStyle='#fff';g.beginPath();g.arc(128,128,124,0,6.283);g.fill();g.fillStyle='#d42a22';g.beginPath();g.arc(128,128,124,0,6.283);g.moveTo(220,128);g.arc(128,128,92,0,6.283);g.fill('evenodd');
+  g.fillStyle='#111';g.font='900 120px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('5',128,120);g.font='700 30px sans-serif';g.fillText('km/h',128,190);const tx=new T.CanvasTexture(cv);tx.colorSpace=T.SRGBColorSpace;
+  const m=new T.Mesh(new T.CircleGeometry(.45,28),new T.MeshBasicMaterial({map:tx,side:T.DoubleSide}));m.position.set(x,y+2.2,z);m.rotation.y=Math.PI/2;scene.add(m);B(.08,2.2,.08,x+.06,y+1.1,z,'#8a8f94');
+  sign('XE TẢI RA VÀO','#f0c020','#111',2.4,.5,x,y+2.1,z+3,Math.PI/2,512);for(const s of[-.9,.9])B(.08,2.4,.08,x+.06,y+1.2,z+3+s,'#8a8f94')}
  for(const m of pmeshes(P))scene.add(m);shGroups(sh=>sh.mine)}
 
 /* ore veins: hits give stone, iron gives scrap, gold now and then a gold nugget; a worked-out vein shows again later */

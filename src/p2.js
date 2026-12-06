@@ -279,6 +279,9 @@ const ML={head:{x:212,z:1590},hoist:{x:242,z:1590,hx:6,hz:5,h:6},office:{x:238,z
  mag:{x:66,z:1552,hx:4,hz:3,h:3},bin:{x:206,z:1680},exc:{x:206,z:1632},dump:{x:226,z:1702},
  carts:[[176,1680],[226,1680],[128,1680],[100,1680]],piles:[[188,1636,8,5,'coal'],[240,1634,7,4.2,'iron'],[132,1556,6,3.2,'grav']],
  lamps:[[186,1560],[256,1560],[186,1714],[256,1712],[110,1558]],rail:[86,240],ore:[]};
+// yard plant: crusher with its conveyor out over the iron heap, water tower, generator, fuel tank, containers, a wheel loader, drums, tyres, gate signs
+const MEQ={crush:{x:236,z:1665},conv:[236,1661,3.4,240,1640,7.6],tower:{x:254,z:1618},gen:{x:230,z:1607},fuel:{x:232,z:1719},
+ cont:[[160,1598,0,0],[160,1605,0,0],[160,1601.5,1,0]],loader:{x:152,z:1566,ry:.5},drums:{x:212,z:1722},tyres:{x:186,z:1749},signs:{x:258,z:1696}};
 function buildMineObjs(){const M=MINE,y=M.y,box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h}),cont=(ck,x,z,r=.7)=>objs.push({t:'cont',ck,x,z,r,max:1,hp:1,gone:0,y:0});
  // fence round the yard, open at the gate and wherever the rock stands in for it
  const fence=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.ceil(L/10);for(let i=0;i<n;i++){const t=(i+.5)/n,x=lerp(x0,x1,t),z=lerp(z0,z1,t);if(hillH(x,z)>.5)continue;objs.push({t:'box',x,z,hx:x0==x1?.3:L/n/2,hz:x0==x1?L/n/2:.3,h:2.8,see:1})}};
@@ -307,7 +310,13 @@ function buildMineObjs(){const M=MINE,y=M.y,box=(x,z,hx,hz,h)=>objs.push({t:'box
  {const o=ML.mag;hollow({x:o.x,z:o.z,hx:o.hx,hz:o.hz,H:o.h,doors:[{s:'z+',o:-1.6,w:1.4,dh:2.1}],mine:1});box(o.x+2.3,o.z-1.6,1.2,.9,1.4)}
  for(const dx of[-3.6,3.6])for(const dz of[-3.2,3.2])objs.push({t:'post',x:ML.bin.x+dx,z:ML.bin.z+dz,r:.35});
  box(ML.exc.x,ML.exc.z,2.2,3,3.2);box(ML.dump.x,ML.dump.z,1.7,4.6,3.4);
- for(const[x,z,r]of ML.piles)objs.push({t:'post',x,z,r:r*.72});
+ for(const[x,z,r,h,k]of ML.piles){objs.push({t:'post',x,z,r:r*.72});if(k=='coal')for(const s of[-1,1])objs.push({t:'post',x:x+s*r*.5,z,r:r*.55})}
+ {const c=MEQ.crush;box(c.x,c.z,3,2.6,5);const[ax,az,ay,bx,bz,by]=MEQ.conv;for(const t of[.42,.86])objs.push({t:'post',x:ax+(bx-ax)*t,z:az+(bz-az)*t,r:.4})}
+ {const o=MEQ.tower;for(const dx of[-1.8,1.8])for(const dz of[-1.8,1.8])objs.push({t:'post',x:o.x+dx,z:o.z+dz,r:.3})}
+ box(MEQ.gen.x,MEQ.gen.z,3,1.3,2.6);box(MEQ.fuel.x,MEQ.fuel.z,3.4,1.4,2.8);objs.push({t:'post',x:MEQ.fuel.x-5,z:MEQ.fuel.z,r:.5});
+ for(const[x,z,up]of MEQ.cont)if(!up)box(x,z,3.03,1.22,2.6);
+ {const o=MEQ.loader;objs.push({t:'post',x:o.x,z:o.z,r:2},{t:'post',x:o.x+Math.cos(o.ry)*3.2,z:o.z-Math.sin(o.ry)*3.2,r:1.5})}
+ objs.push({t:'post',x:MEQ.drums.x,z:MEQ.drums.z,r:1.3},{t:'post',x:MEQ.tyres.x,z:MEQ.tyres.z,r:1.4});
  for(const[x,z]of ML.lamps)objs.push({t:'post',x,z,r:.35});
  objs.push({t:'box',x:ML.rail[1]+.6,z:M.gz,hx:.4,hz:1.2,h:1});
  // loot
