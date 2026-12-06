@@ -288,7 +288,7 @@ function skullGeo(hair,fb){const k=(hair||'-')+'|'+fb;if(SKULL[k])return SKULL[k
   const uv=new Float32Array(a.count*2);for(let i=0;i<a.count;i++){uv[i*2]=U;uv[i*2+1]=V}g.setAttribute('uv',new T.BufferAttribute(uv,2))}
  return SKULL[k]=g}
 // it is drawn a little deeper than it lies, so wherever it grazes the face worn the face wins and no patches of it show
-const SKMAT=new Map();function skullMat(m){if(!SKMAT.has(m)){const c=m.clone();c.polygonOffset=true;c.polygonOffsetFactor=4;c.polygonOffsetUnits=24;SKMAT.set(m,c)}return SKMAT.get(m)}
+const SKMAT=new Map();function skullMat(m){if(!SKMAT.has(m)){const c=m.clone();c.color=c.color.clone().multiplyScalar(.9);c.polygonOffset=true;c.polygonOffsetFactor=4;c.polygonOffsetUnits=24;SKMAT.set(m,c)}return SKMAT.get(m)}
 function animAcc(c,t){for(const a of c.anim){if(a.t=='bob')a.o.position.y=a.y+Math.sin(t*2.2)*.03;else{a.o.rotation.y=a.ry-a.s*(.25+Math.sin(t*(c.flap||3))*.35)}}}
 /* ---------- zombie uniforms: soldiers in camo, police in uniform and cap, doctors in white coats ---------- */
 // per outfit part, atlas cell "col,row" -> [new colour, flag]; flag s = bare skin, p = cloth that takes the pattern (camo or blood)
