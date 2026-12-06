@@ -3,7 +3,7 @@
 const LK={
  face:[{id:'Knight',n:'Hiền lành'},{id:'Mage',n:'Lạnh lùng'},{id:'Rogue',n:'Dịu dàng'},{id:'Barbarian',n:'Từng trải'},{id:'Wide',n:'Ngây thơ'},{id:'Blush',n:'Đáng yêu'},{id:'Freckle',n:'Tàn nhang'},{id:'Mole',n:'Nốt ruồi duyên'},
   {id:'Sleepy',n:'Mơ màng'},{id:'Worry',n:'Hay lo'},{id:'Grumpy',n:'Cau có'},{id:'Bold',n:'Cương nghị'},{id:'Scar',n:'Vết sẹo'}],
- hair:[{id:'Knight',n:'Ngắn vuốt'},{id:'Mage',n:'Búi sau'},{id:'Rogue',n:'Dài tết'},{id:'Barbarian',n:'Hói hai bên'},{id:'none',n:'Trọc'}],
+ hair:[{id:'Knight',n:'Ngắn vuốt'},{id:'Mage',n:'Búi sau'},{id:'Rogue',n:'Dài tết'},{id:'Barbarian',n:'Tóc mai'},{id:'none',n:'Trọc'}],
  beard:[{id:'none',n:'Không'},{id:'Barbarian',n:'Râu quai nón'}],
  outfit:[{id:'Knight',n:'Hiệp sĩ'},{id:'Barbarian',n:'Chiến binh'},{id:'Mage',n:'Pháp sư'},{id:'Rogue',n:'Thợ săn'}],
  hat:[{id:'none',n:'Không'},{id:'Hood',n:'Mũ trùm'},{id:'Mage',n:'Mũ phù thủy'},{id:'Knight',n:'Mũ sắt'},{id:'Barbarian',n:'Mũ gấu'},{id:'nonla',n:'Nón lá'},{id:'cap',n:'Mũ lưỡi trai'},{id:'helmet',n:'Mũ bảo hiểm'},
@@ -66,10 +66,30 @@ function hairMat(c,hc){const k='h|'+c+'|'+hc;if(TEXC[k])return TEXC[k];const src
 /* more faces: a head of the pack with its eyes and brows reshaped, and a mark painted on.
    eye: [width, height] of the eyes; brow: [tilt (+ frown, - worried), thickness, lift]; mk: a mark on the skin */
 const FACEV={Wide:{b:'Rogue',eye:[1.32,1.36],brow:[-.08,1,.05]},Blush:{b:'Rogue',eye:[1.16,1.2],mk:'blush'},Freckle:{b:'Knight',mk:'freckle'},Mole:{b:'Mage',mk:'mole',eye:[1.06,1.1]},
- Sleepy:{b:'Mage',eye:[1.05,.42],brow:[-.06,1,-.02]},Worry:{b:'Mage',brow:[-.4,1.15,-.13],eye:[1,.9]},Grumpy:{b:'Knight',eye:[1,.72],brow:[.34,1.15,-.03]},
- Bold:{b:'Knight',brow:[.1,1.75,0]},Scar:{b:'Knight',mk:'scar',brow:[.16,1.1,0],eye:[1,.85]}};
+ Sleepy:{b:'Mage',eye:[1.05,.42],brow:[-.06,1,-.02]},Worry:{b:'Mage',brow:[-.36,.95,-.12],eye:[1,.9]},Grumpy:{b:'Knight',eye:[1,.72],brow:[.34,1.15,-.03]},
+ Bold:{b:'Knight',brow:[.1,1.45,0]},Scar:{b:'Knight',mk:'scar',brow:[.16,1.1,0],eye:[1,.85]}};
 const faceB=f=>FACEV[f]?FACEV[f].b:f,FGEO={};
 // in the head's own units: the eyes are the bits textured from the black cell; the brows are their own mesh, a left and a right
+// geometry copied with plain float positions (the stored ones are packed), and a reshape applied about each side's middle
+const fltG=g=>{g=g.clone();const a=g.attributes.position,n=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){n[i*3]=a.getX(i);n[i*3+1]=a.getY(i);n[i*3+2]=a.getZ(i)}g.setAttribute('position',new T.BufferAttribute(n,3));return g};
+const sideG=(g,pick,fn)=>{const a=g.attributes.position;for(const s of[-1,1]){const ix=[];let cx=0,cy=0,cz=0;for(let i=0;i<a.count;i++)if(Math.sign(a.getX(i))==s&&pick(i)){ix.push(i);cx+=a.getX(i);cy+=a.getY(i);cz+=a.getZ(i)}
+  if(!ix.length)continue;cx/=ix.length;cy/=ix.length;cz/=ix.length;for(const i of ix){const[x,y,z]=fn(a.getX(i)-cx,a.getY(i)-cy,a.getZ(i)-cz,s);a.setXYZ(i,cx+x,cy+y,cz+z)}}a.needsUpdate=true};
+/* faces and hair of different heroes: every face is as wide and starts as low (y 1.216, .543 model units per packed unit), but their tops differ,
+   and each hair fits the top of its own hero's face. A face taller than the hair worn has its crown pressed down under the hair (unseen there),
+   so no scalp shows through. Women get finer brows. */
+const FTOP={Knight:1.999,Mage:1.894,Rogue:1.867,Barbarian:2.186},HTOP={Knight:1.999,Mage:1.894,Rogue:1.867},FFIT={};
+function fitFace(geo,fb,hair,key){const t=HTOP[hair];if(!t||FTOP[fb]<=t+.004)return geo;const k=key+'|'+hair;if(FFIT[k])return FFIT[k];
+ const g=fltG(geo),a=g.attributes.position;let lo=1e9;for(let i=0;i<a.count;i++)lo=Math.min(lo,a.getY(i));const S=.543,y0=1.8,kk=(t-.012-y0)/(FTOP[fb]-y0);
+ for(let i=0;i<a.count;i++){const y=1.216+(a.getY(i)-lo)*S;if(y>y0)a.setY(i,lo+(y0+(y-y0)*kk-1.216)/S)}g.computeVertexNormals();return FFIT[k]=g}
+// the mage's and rogue's brows carry two stray strands that only blend into their own fringe: kept are the pieces of some size
+const BCLEAN=new Map();
+function cleanBrows(geo){if(BCLEAN.has(geo))return BCLEAN.get(geo);const a=geo.attributes.position,ix=geo.index,n=ix?ix.count:a.count,I=j=>ix?ix.getX(j):j,par=[...Array(a.count).keys()],f=i=>par[i]==i?i:(par[i]=f(par[i]));
+ const km={};for(let i=0;i<a.count;i++){const k=a.getX(i).toFixed(3)+','+a.getY(i).toFixed(3)+','+a.getZ(i).toFixed(3);if(km[k]!=null)par[f(i)]=f(km[k]);else km[k]=i}
+ for(let t=0;t<n;t+=3){par[f(I(t+1))]=f(I(t));par[f(I(t+2))]=f(I(t))}const cnt={};for(let t=0;t<n;t+=3)cnt[f(I(t))]=(cnt[f(I(t))]||0)+1;
+ let g=geo;if(Object.values(cnt).some(c=>c<20)){const keep=[];for(let t=0;t<n;t+=3)if(cnt[f(I(t))]>=20)keep.push(I(t),I(t+1),I(t+2));g=geo.clone();g.setIndex(keep)}
+ BCLEAN.set(geo,g);return g}
+const BTHIN={};
+function thinBrows(f,geo){if(BTHIN[f])return BTHIN[f];const g=fltG(geo);sideG(g,()=>true,(x,y,z)=>[x*.96,y*.6,z]);return BTHIN[f]=g}
 function faceGeo(f){if(FGEO[f])return FGEO[f];const V=FACEV[f],B=V.b,fs=partOf(B,B+'_Face'),bs=partOf(B,B+'_Brows'),out={};
  const flt=g=>{g=g.clone();const a=g.attributes.position,n=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){n[i*3]=a.getX(i);n[i*3+1]=a.getY(i);n[i*3+2]=a.getZ(i)}g.setAttribute('position',new T.BufferAttribute(n,3));return g};
  const side=(g,pick,fn)=>{const a=g.attributes.position;for(const s of[-1,1]){const ix=[];let cx=0,cy=0,cz=0;for(let i=0;i<a.count;i++)if(Math.sign(a.getX(i))==s&&pick(i)){ix.push(i);cx+=a.getX(i);cy+=a.getY(i);cz+=a.getZ(i)}
@@ -170,11 +190,12 @@ function buildLook(L,{zombie=false,items=false}={}){
  const o=L.outfit,U=L.uni&&UNI[L.uni],bm=U?null:bodyMat(o,L.skin,L.outC,zombie);
  for(const p of['Body','ArmLeft','ArmRight','LegLeft','LegRight']){if(U)uniUP(o,p);skin(o,o+'_'+p,U?uniMat(L.uni,o,p,L.skin,zombie,U.bare?clothes(L):U.cam||null):bm)}
  const FB=faceB(L.face),FG=FACEV[L.face]?faceGeo(L.face):{};
- skin(FB,FB+'_Face',bodyMat(FB,L.skin,null,zombie),FG.face);if(FG.mk){const m=skin(FB,FB+'_Face',FG.mk.userData.mat,FG.mk);m.castShadow=false}
- const hc=zombie?'#6a6a60':L.hairC;skin(FB,FB+'_Brows',hairMat(FB,hc),FG.brows);
+ skin(FB,FB+'_Face',bodyMat(FB,L.skin,null,zombie),fitFace(FG.face||partOf(FB,FB+'_Face').geometry,FB,L.hair,L.face));if(FG.mk){const m=skin(FB,FB+'_Face',FG.mk.userData.mat,FG.mk);m.castShadow=false}
+ const hc=zombie?'#6a6a60':L.hairC;{const bg=cleanBrows(FG.brows||partOf(FB,FB+'_Brows').geometry);skin(FB,FB+'_Brows',hairMat(FB,hc),L.g=='f'?thinBrows(L.face,bg):bg)}
  const uhh=L.ua?L.uhat:U&&U.hh,hideHair=uhh||L.hat=='Knight'||L.hat=='Barbarian'||L.hat=='Hood'||HATHIDE.has(L.hat);
  if(L.hair!='none'&&!hideHair)skin(L.hair,L.hair+'_Hair',hairMat(L.hair,hc));
- else if(FB!='Barbarian')skin('Barbarian','Barbarian_Face',bodyMat('Barbarian',L.skin,null,zombie),skullGeo());   // only that head is closed at the back: a little smaller, inside, it fills the bald head
+ // the other heads are open at the back, closed by their own hair: with no hair, or another hero's, a closed head goes inside
+ if(FB!='Barbarian'&&(L.hair=='none'||L.hair=='Barbarian'||hideHair||L.hair!=FB))skin('Barbarian','Barbarian_Face',bodyMat('Barbarian',L.skin,null,zombie),skullGeo(hideHair?null:L.hair));   // only that head is closed at the back: a little smaller, inside, it fills the bald head
  if(L.beard!='none'&&!(U&&U.nobeard))skin(L.beard,L.beard+'_Beard',hairMat(L.beard,hc));
  if(uhh&&!L.ua);else if(L.hat=='Hood'){skin('Rogue_Hooded','Rogue_Hooded_Hood',L.outC?bodyMat('Rogue_Hooded',L.skin,L.outC,zombie):null);skin('Rogue_Hooded','Rogue_Hooded_HoodFringe',hairMat('Rogue_Hooded',hc))}
  else if(PHAT.has(L.hat)){if(bones.head)attachAcc(base,bones.head,accMesh(L.hat,L))}
@@ -210,9 +231,9 @@ function skirtMesh(type,c){const g=new T.Group(),m=new T.MeshStandardMaterial({c
 let HEELG=null;
 function heelMesh(c){HEELG=HEELG||new T.CylinderGeometry(.05,.025,.16,10).translate(0,.08,-.17);const m=new T.Mesh(HEELG,new T.MeshStandardMaterial({color:c,roughness:.35}));m.castShadow=true;return m}
 // the closed head, shrunk about its middle so it stays behind the face worn
-let SKULL=null;
-function skullGeo(){if(SKULL)return SKULL;const g=partOf('Barbarian','Barbarian_Face').geometry.clone();g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());
- g.translate(-c.x,-c.y,-c.z).scale(.95,.95,.95).translate(c.x,c.y,c.z);return SKULL=g}
+const SKULL={};
+function skullGeo(hair){const k=hair||'-';if(SKULL[k])return SKULL[k];const g=fltG(fitFace(partOf('Barbarian','Barbarian_Face').geometry,'Barbarian',hair,'skull'));g.computeBoundingBox();const c=g.boundingBox.getCenter(new T.Vector3());
+ g.translate(-c.x,-c.y,-c.z).scale(.95,.95,.95).translate(c.x,c.y,c.z);return SKULL[k]=g}
 function animAcc(c,t){for(const a of c.anim){if(a.t=='bob')a.o.position.y=a.y+Math.sin(t*2.2)*.03;else{a.o.rotation.y=a.ry-a.s*(.25+Math.sin(t*(c.flap||3))*.35)}}}
 /* ---------- zombie uniforms: soldiers in camo, police in uniform and cap, doctors in white coats ---------- */
 // per outfit part, atlas cell "col,row" -> [new colour, flag]; flag s = bare skin, p = cloth that takes the pattern (camo or blood)

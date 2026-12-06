@@ -16,7 +16,7 @@ const FWEAR=g=>[{id:'bare',n:'Tự phối: áo, quần, giày'}].concat(LK.outfi
 const wearOf=L=>L.uni=='swm'||L.uni=='swf'?'bare':L.uni||L.outfit;
 function setWear(L,id){if(id=='bare'){L.uni=L.g=='f'?'swf':'swm';L.outfit=UNI[L.uni].o}else if(UNI[id]){L.uni=id;L.outfit=UNI[id].o}else{delete L.uni;L.outfit=id}}
 const fashVal=(L,k)=>k=='outfit'?wearOf(L):L[k];
-const pkOpts=k=>k=='outfit'&&fashOn?FWEAR(look.g):LK[k];
+const pkOpts=k=>k=='outfit'&&fashOn?FWEAR(look.g):k=='hair'&&look.g=='f'?LK.hair.filter(h=>h.id!='Barbarian'):LK[k];   // the side tufts go with a beard
 // what a choice costs: nothing for the plain ones or what you bought before
 function fashCost(k,v){if(v==null||v=='none'||v=='bare')return 0;const w=S.ward&&S.ward[k];if(w&&w[v])return 0;const t=FASH[k];return typeof t=='number'?t:t&&t[v]||0}
 const fashTotal=()=>FKEYS.reduce((a,k)=>a+(fashShown(k)?fashCost(k,fashVal(look,k)):0),0);
