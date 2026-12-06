@@ -51,7 +51,7 @@ function boomFx(x,z,r){const gy=hAt(x,z),wet=gy<WL-.3,y=Math.max(gy,WL),pd=dist(
  for(let i=0;i<16;i++){const a=R()*6.28,v=R()*2.5;sp1(x+(R()-.5)*r*.4,y+.8,z+(R()-.5)*r*.4,Math.cos(a)*v,2+R()*3,Math.sin(a)*v,R()<.5?'#3a3a3a':'#5a5650',1.4+R(),.3+R()*.2,'dust')}
  if(wet)for(let i=0;i<26;i++)sp1(x+(R()-.5)*1.5,WL+.2,z+(R()-.5)*1.5,(R()-.5)*3,6+R()*7,(R()-.5)*3,'#e8f4f8',1,.16);
  else{for(let i=0;i<12;i++)sp1(x,y+.3,z,(R()-.5)*9,3+R()*6,(R()-.5)*9,'#6a5a44',1.1,.09);scorchAt(x,z,r)}
- const v=clamp(1-pd/140,0,1);if(v>0){snd(.9,.95*v,52);snd(.35,.6*v,170)}shake=Math.max(shake,clamp(1.15-pd/32,0,1))}
+ expSnd(x,z,r,wet);shake=Math.max(shake,clamp(1.15-pd/32,0,1))}
 // the blast: hurts every zombie, animal and sea creature in range, and the player, the van and boats too
 function boom(x,z,r,dmg){boomFx(x,z,r);netEv({k:'bm',x:r2(x),z:r2(z),r});
  for(const q of allT()){if(q.st=='dead')continue;const d=dist(x,z,q.x,q.z);if(d>r)continue;const a=Math.atan2(q.x-x,q.z-z);hurtZ(q,dmg*(1-d/r*.65),Math.sin(a)*4,Math.cos(a)*4)}
@@ -62,7 +62,7 @@ function boom(x,z,r,dmg){boomFx(x,z,r);netEv({k:'bm',x:r2(x),z:r2(z),r});
 function flashFx(x,z){const y=Math.max(hAt(x,z),WL)+.4,pd=dist(x,z,fx(),fz());boomL.position.set(x,y+1,z);boomL.intensity=90;boomL.color.set('#ffffff');boomK=.25;
  for(let i=0;i<18;i++){const a=R()*6.28,v=2+R()*6;sp1(x,y,z,Math.cos(a)*v,1+R()*4,Math.sin(a)*v,'#fffbe0',.4,.07)}
  for(let i=0;i<6;i++)sp1(x,y,z,(R()-.5),1+R(),(R()-.5),'#d8d8d8',1.6,.3,'dust');
- const v=clamp(1-pd/90,0,1);if(v>0){snd(.25,.9*v,2600);snd(.5,.5*v,90)}
+ flashSnd(x,z);
  if(pd<16){const fa=Math.atan2(x-fx(),z-fz()),look=Math.abs(angd(fa,P.inCar?C.a:camYaw))<1.6?1:.5;flashA=Math.max(flashA,clamp((1-pd/16)*1.4*look,0,1))}}
 function flashbang(x,z){flashFx(x,z);netEv({k:'fl',x:r2(x),z:r2(z)});let n=0;
  for(const q of zs){if(q.st=='dead'||q.st=='rise'||dist(x,z,q.x,q.z)>XPL.stun.r)continue;q.stun=6;if(q.st=='atk')q.st='walk';q.c.one=null;n++}

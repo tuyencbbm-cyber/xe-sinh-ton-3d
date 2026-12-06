@@ -12,9 +12,10 @@ function mix(){if(!MIXN){const w=AC.createWaveShaper(),n=2048,cv=new Float32Arra
   const pre=AC.createGain();pre.gain.value=1/3;const post=AC.createGain();post.gain.value=1;pre.connect(w);w.connect(post);post.connect(sndOut());MIXN=pre;MIXN.gain.value=1/3}return MIXN}
 function setVol(v){sndVol=v;store.set('xs4_vol',String(v));if(MAST)MAST.gain.setTargetAtTime(v,AC.currentTime,.05)}
 // where a sound at (x,z) sits for the listener: gain, stereo pan, lowpass cutoff; null when out of earshot
-function spot(x,z,own){if(own)return{g:1,pan:0,lp:20000,d:0};const d=dist(x,z,fx(),fz());if(!(d<HEAR))return null;   // also drops a position that is not a number
- const e=camera.matrixWorld.elements,dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1,k=1-d/HEAR;
- return{g:(1-(d/HEAR)**2)/(1+d/20),pan:clamp((dx*e[0]+dz*e[2])/l,-1,1)*.75*Math.min(1,d/3)||0,lp:500+19000*k*k*k,d}}
+// (explosions carry further than HEAR and pass their own range RG; a position that is not a number is dropped)
+function spot(x,z,own,RG=HEAR){if(own)return{g:1,pan:0,lp:20000,d:0};const d=dist(x,z,fx(),fz());if(!(d<RG))return null;
+ const e=camera.matrixWorld.elements,dx=x-camera.position.x,dz=z-camera.position.z,l=Math.hypot(dx,dz)||1,k=1-d/RG;
+ return{g:(1-(d/RG)**2)/(1+d/20),pan:clamp((dx*e[0]+dz*e[2])/l,-1,1)*.75*Math.min(1,d/3)||0,lp:500+19000*k*k*k,d}}
 // one sound's way out: lowpass (distance) → gain → pan → the mix
 function chain(sp,gain=1){const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=sp.lp;const g=AC.createGain();g.gain.value=sp.g*gain;lp.connect(g);
  if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=sp.pan;g.connect(p);p.connect(mix())}else g.connect(mix());return lp}
@@ -62,7 +63,7 @@ const GSND={gun:{s:0,b:.95,bf:2600,bd:.07,t:170,tg:.5,td:.05,w:.35,m:'slide'},
 let gunLast=0;
 function gunSnd(k,x,z){if(!AC)return;const own=x==null,sp=spot(x,z,own);if(!sp)return;const G=GSND[k]||GSND.gun,far=Math.min(1,sp.d/HEAR);
  const t=AC.currentTime+.005+sp.d/343,busy=t-gunLast<.07;gunLast=t;   // a burst stacks fewer layers, so a Gatling does not pile up nodes
- const out=chain(sp,1.15*(1+far*1.4)*(1-far*.45)),wet=AC.createGain();wet.gain.value=sp.g*1.15*(1+far*1.4)*G.w*(.6+far*1.6);out.connect(wet);wet.connect(rvb());
+ const out=chain(sp,1.15*(1+far*1.4)*(1-far*.45)),wet=AC.createGain();wet.gain.value=sp.g*1.15*(1+far*.6)*G.w*(.6+far*.8);out.connect(wet);wet.connect(rvb());
  if(G.s>0&&far<.7){const cr=AC.createBiquadFilter();cr.type='lowpass';cr.frequency.value=9000-far*6000;cr.connect(out);
   const c0=t-Math.min(.02,sp.d/2500);nwave(c0,G.nw*(1+far*2),G.s*(1-far*1.3),cr);nz(c0,'highpass',3200,.7,G.s*.35*(1-far),.0005,.012,out)}
  if(!G.s)nz(t,'bandpass',G.bf*1.5,1.1,G.b*.45,.0008,G.bd*.5,out);   // the pop of a slower round
@@ -76,6 +77,27 @@ function gunSnd(k,x,z){if(!AC)return;const own=x==null,sp=spot(x,z,own);if(!sp)r
   else if(m=='pump')for(const d of[.34,.5]){nz(t+d,'bandpass',1700,1.5,.25,.004,.05,out);clank(t+d+.01,1500,.13,out,.05)}
   else if(m=='bolt')for(const d of[.55,.78]){nz(t+d,'bandpass',2200,1.8,.15,.003,.04,out);clank(t+d+.006,1900,.1,out,.05)}}
  if(k=='rocket'){nz(t,'bandpass',900,.9,.45,.05,1,out);nz(t,'lowpass',260,.7,.5,.1,1.2,out)}}
+
+/* explosions (grenade, mine, C4, shells and rockets landing, a war machine blowing up), heard out to 140 m:
+   the shock front's crack, the blast (a roar of noise), a crunch in the middle that even a phone speaker plays, the
+   deep thump and the long rumble rolling away, then dirt and stones pattering down, or a column of water falling back.
+   r is the blast's radius: bigger is deeper and longer. Further away there is less crack and more rumble and echo */
+const XRANGE=140;
+function expSnd(x,z,r,wet){if(!AC)return;const sp=spot(x,z,false,XRANGE);if(!sp)return;const far=sp.d/XRANGE,sz=clamp(r/6,.4,1.6),t=AC.currentTime+.005+sp.d/343,sq=Math.sqrt(sz);
+ const out=chain(sp,1.7*(1+far*.8)),w=AC.createGain();w.gain.value=sp.g*1.7*(1+far*.8)*(.5+far*1.2);out.connect(w);w.connect(rvb());
+ if(far<.6){const cr=AC.createBiquadFilter();cr.type='lowpass';cr.frequency.value=7000-far*7000;cr.connect(out);nwave(t-Math.min(.03,sp.d/3000),1.1*sz,1-far*1.5,cr)}
+ nz(t,'lowpass',1500*(1-far*.6)/sz**.3,.7,1.3,.001,.32*sq,out);
+ nz(t,'bandpass',300,.8,1,.002,.5*sq,out);
+ tone(t,'sine',70/sz**.2,22,.95*sq,1.4,out,.003);
+ tone(t,'triangle',140/sz**.2,45,.4*sq,.5,out,.003);
+ nz(t+.04,'lowpass',190,.6,.55,.06,1.7*sq,out);
+ if(wet){nz(t+.08,'bandpass',900,.6,.55,.06,.8,out);nz(t+.55,'highpass',2200,.5,.22,.15,1.1,out)}
+ else if(far<.5)for(let i=0;i<9;i++)nz(t+.3+Math.random()*1.1*sq,'bandpass',1400+Math.random()*2200,1.6,(.06+Math.random()*.1)*(1-far*1.6),.001,.035,out)}
+// the flashbang: a hard, bright bang, short, with a ringing echo; out to 90 m
+function flashSnd(x,z){if(!AC)return;const sp=spot(x,z,false,90);if(!sp)return;const far=sp.d/90,t=AC.currentTime+.005+sp.d/343;
+ const out=chain(sp,1.5*(1+far*.8)),w=AC.createGain();w.gain.value=sp.g*1.5*(1+far*.8)*(.7+far*1.2);out.connect(w);w.connect(rvb());
+ if(far<.7)nwave(t,.45,1-far*1.3,out);
+ nz(t,'bandpass',2300,.9,1.1,.0008,.09,out);nz(t,'lowpass',900,.7,.8,.001,.16,out);tone(t,'sine',190,60,.22,.75,out,.001)}
 
 /* zombies: a groan is a buzzing (sawtooth) voice through two vowel formants, rasped by a fast tremolo, with breath noise.
    Each zombie has its own pitch (from its seed); the big ones are deep, the skeletons thin and hollow.
