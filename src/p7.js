@@ -53,8 +53,9 @@ function render(dt){
   vanMods(VH,vanBits());if(!(P.inCar&&inp.shoot&&hasMod('mg'))){mgYaw*=Math.max(0,1-dt*1.5);VH.M.yaw.rotation.y=mgYaw}VH.LED.emissiveIntensity=S.furn.lights?2+nightK*3:0;
   VH.GL.emissiveIntensity=nightK*(P.inCar||Object.keys(S.furn).length?1.4:.2);VH.head.emissiveIntensity=P.inCar?.4+nightK*3:.1;VH.tail.emissiveIntensity=P.inCar?.15+nightK*1.6:.05;
   VH.spot.intensity=P.inCar?nightK*(S.furn.lights?90:55):0;VH.spot.distance=S.furn.lights?70:45;VH.marker.visible=!P.inCar;VH.marker.position.y=4.8+Math.sin(now/300)*.25}
- // flashlight
- if(!P.inCar&&nightK>.3){const py=hAt(P.x,P.z);flash.position.set(P.x+Math.sin(P.a)*.3,py+1.6,P.z+Math.cos(P.a)*.3);flash.target.position.set(P.x+Math.sin(P.a)*8,py,P.z+Math.cos(P.a)*8);flash.intensity=nightK*30+(flashT>0?40:0)}else flash.intensity=0;
+ // flashlight: on by the clock, from 17:00 until 6:00 (and down in the mine's tunnels), whatever the weather
+ const flOn=S.time>=17||S.time<6||tunDark>.5;
+ if(!P.inCar&&flOn){const py=hAt(P.x,P.z);flash.position.set(P.x+Math.sin(P.a)*.3,py+1.6,P.z+Math.cos(P.a)*.3);flash.target.position.set(P.x+Math.sin(P.a)*8,py,P.z+Math.cos(P.a)*8);flash.intensity=Math.max(12,nightK*30)+(flashT>0?40:0)}else flash.intensity=0;
  // rain
  const rc=raining()&&tunDark<.5&&!SWM.uw?(WX.type=='storm'?RN:650):0;rain.visible=rc>0;
  if(rc){const pp=rainPos,wind=WX.type=='storm'?-4:-1.5,cx=camera.position.x,cz=camera.position.z,cy=camera.position.y;for(let i=0;i<rc;i++){const d=drops3[i];d.y-=dt*30;d.x+=wind*dt;if(d.y<-8){d.y=20+R()*4;d.x=(R()-.5)*60;d.z=(R()-.5)*60}const x=cx+d.x,z=cz+d.z,y=cy-6+d.y;pp[i*6]=x;pp[i*6+1]=y;pp[i*6+2]=z;pp[i*6+3]=x+wind*.05;pp[i*6+4]=y+.9;pp[i*6+5]=z}rainGeo.attributes.position.needsUpdate=true;rainGeo.setDrawRange(0,rc*2)}

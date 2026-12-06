@@ -85,6 +85,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Bản đồ lớn và bản đồ nhỏ vẽ sông, biển, cầu, cầu tàu, hải đăng. Dẫn đường chạy được tới các khu mới
 - Ngày và đêm, trời nắng, mưa, giông có sấm sét
 - Zombie và bộ xương xuất hiện ban đêm, cháy dưới nắng
+- Đèn pin của nhân vật tự bật lúc 17h và tự tắt lúc 6h sáng (theo giờ trong game, không phụ thuộc mưa bão); trong hầm mỏ tối thì đèn bật cả ban ngày, ngồi trong xe thì dùng đèn pha của xe
 - Vũ khí: dao găm (có sẵn từ đầu), gậy đinh (tự chế), súng lục, tiểu liên (bắn liên thanh), súng săn (bắn tỏa), súng trường (tự động, bắn xa) và súng bắn tỉa (một phát hạ gục, tầm 75 m). Súng lục và súng săn có ở trạm xăng, đủ loại súng và đạn ở cửa hàng vũ khí trong Vùng Xanh; thỉnh thoảng nhặt được trong đồn công an hoặc thùng tiếp tế. Đạn súng trường và đạn súng máy chế được bằng bàn thợ
 - **Băng đạn và thay đạn**: mỗi súng có băng đạn riêng, hết băng phải nạp mới bắn tiếp. Bắn hết băng là tự nạp; muốn nạp sớm thì bấm nút **Nạp đạn** (cạnh nút đổi vũ khí) hoặc phím **R**. Nạp khi băng đã cạn lâu hơn 25% vì phải lên đạn lại. Đạn trong băng lấy từ túi; số trên màn hình là "trong băng/dự trữ". Đổi vũ khí hoặc xuống nước thì bỏ dở việc nạp.
 
