@@ -20,7 +20,7 @@ function buildStations(){
   place('bench',s.x+3.5,s.z+1.6,{s:6,ry:Math.PI,y:.1});place('trash_A',s.x+6.5,s.z+1.6,{s:6,y:.1});place('hydrant',s.x-3,s.z+1.5,{s:6,y:.1});
   place('dumpster',s.x+21,s.z+13,{s:6,ry:-Math.PI/2,y:.1});objs.push({t:'box',x:s.x+21,z:s.z+13,hx:1.2,hz:1.9});
   place('crate_big',s.x+17,s.z+2.5,{s:7,ry:.4,y:.1});place('barrel',s.x+18.6,s.z+4.2,{s:7,y:.1});place('sack',s.x+16.6,s.z+4.4,{s:7,ry:1,y:.1});objs.push({t:'post',x:s.x+17.6,z:s.z+3.4,r:1.3});
-  place('car_taxi',s.x-3,s.z+12,{s:5,ry:.35,y:.1});objs.push({t:'box',x:s.x-3,z:s.z+12,hx:1.6,hz:2.3});
+  {const w=mkWreck('car_taxi','#2f8a4c');w.position.set(s.x-3,.1,s.z+12);w.rotation.y=.35;scene.add(w)}objs.push({t:'box',x:s.x-3,z:s.z+12,hx:1.6,hz:2.3});
  }
 }
 function buildYards(){

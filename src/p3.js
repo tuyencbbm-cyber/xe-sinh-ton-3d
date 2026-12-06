@@ -20,9 +20,9 @@ const upR=(a,s,n)=>{a.addUpdateRange(s,n);a.needsUpdate=true};
 class Inst{
  constructor(src,n,{scale=1,cast=true,recv=true,lift=0,mat=null,colors=false,cull=0}={}){this.n=Math.max(1,n);this.base=scale;this.lift=lift;this.cull=cull;
   const parts=typeof src=='string'?partsOf(src):src;
-  this.parts=parts.map(p=>{const mt=mat?mat(p.mat):p.mat,im=new T.InstancedMesh(p.geo,mt,this.n);im.castShadow=cast&&!cull;im.receiveShadow=recv;im.frustumCulled=false;for(let i=0;i<this.n;i++)im.setMatrixAt(i,ZERO);if(colors){_c.set('#fff');for(let i=0;i<this.n;i++)im.setColorAt(i,_c)}scene.add(im);
+  this.parts=parts.map(p=>{const mt=mat?mat(p.mat):p.mat,im=new T.InstancedMesh(p.geo,mt,this.n);im.castShadow=cast&&!cull;im.receiveShadow=recv;im.frustumCulled=false;for(let i=0;i<this.n;i++)im.setMatrixAt(i,ZERO);if(colors&&!p.nc){_c.set('#fff');for(let i=0;i<this.n;i++)im.setColorAt(i,_c)}scene.add(im);
    const o={im,m:p.m||new T.Matrix4()};
-   if(cull){im.count=0;o.M=new Float32Array(this.n*16);if(colors)o.C=new Float32Array(this.n*3).fill(1);
+   if(cull){im.count=0;o.M=new Float32Array(this.n*16);if(colors&&!p.nc)o.C=new Float32Array(this.n*3).fill(1);
     // shadow-only copy: it draws nothing in the main pass (count 0) and its casters in the shadow pass
     if(cast){const sh=new T.InstancedMesh(p.geo,mt,this.n);sh.castShadow=true;sh.receiveShadow=false;sh.frustumCulled=false;sh.count=sh.k=0;sh.onBeforeShadow=()=>{sh.count=sh.k};sh.onAfterShadow=()=>{sh.count=0};scene.add(sh);o.sh=sh}}
    return o});
@@ -38,7 +38,7 @@ class Inst{
  hide(i){if(this.cull){if(!this.on[i])return;this.on[i]=0;const a=this.sl[i],b=this.ss[i];for(const p of this.parts){if(a>=0){ZERO.toArray(p.im.instanceMatrix.array,a*16);upR(p.im.instanceMatrix,a*16,16)}if(b>=0&&p.sh){ZERO.toArray(p.sh.instanceMatrix.array,b*16);upR(p.sh.instanceMatrix,b*16,16)}}return}
   for(const p of this.parts){p.im.setMatrixAt(i,ZERO);p.im.instanceMatrix.needsUpdate=true}}
  color(i,c){_c.set(c);if(this.cull){const a=this.sl[i];for(const p of this.parts){if(p.C)_c.toArray(p.C,i*3);if(a>=0&&p.im.instanceColor){_c.toArray(p.im.instanceColor.array,a*3);upR(p.im.instanceColor,a*3,3)}}return}
-  for(const p of this.parts){p.im.setColorAt(i,_c);p.im.instanceColor.needsUpdate=true}}
+  for(const p of this.parts)if(p.im.instanceColor){p.im.setColorAt(i,_c);p.im.instanceColor.needsUpdate=true}}
  // the main copy: every shown instance within r of (cx,cz)
  build(cx,cz,r){this.cx=cx;this.cz=cz;this.cr=r;this.dirty=false;const P=this.P,on=this.on,sl=this.sl;let k=0;
   for(let i=0;i<this.n;i++){sl[i]=-1;if(!on[i])continue;const j=i*4,dx=P[j]-cx,dz=P[j+2]-cz,rr=r+P[j+3];if(dx*dx+dz*dz>rr*rr)continue;sl[i]=k;
@@ -126,7 +126,7 @@ function buildWorld(){
  for(const m in TS){TREES[m]=new Inst(m,CNT[m]||0,{scale:TS[m],cull:1e9,mat:s=>TW[s.uuid]||(TW[s.uuid]=windMat(s,m[0]=='p'?.006:.035))})}
  STUMP=new Inst('stump_A',objs.filter(o=>o.t=='tree').length,{scale:5,cull:180});
  for(const m of ROCKM)ROCKS[m]=new Inst(m,CNT[m]||0,{scale:m=='rock_E'?5:6,cull:240});
- for(const m of CARM)WRECK[m]=new Inst(m,CNT[m]||0,{scale:5,lift:-META[m].box.min.y,colors:true,cull:320});
+ for(const m of CARM)WRECK[m]=new Inst(wkParts(m),CNT[m]||0,{colors:true,cull:320});
  iClump=new Inst('trees_cluster',deco.length,{scale:1,cull:1e9,mat:s=>windMat(s,.02)});deco.forEach((d,i)=>iClump.set(i,d.x,d.y-.3,d.z,d.ry,d.s));
  // berry bush (procedural)
  {const bp=[];const add=(r,x,y,z,c)=>bp.push({g:new T.IcosahedronGeometry(r,1),c,p:[x,y,z]});add(.8,0,.55,0,'#3f7a38');add(.6,.5,.45,.25,'#4c8a40');add(.58,-.45,.42,-.22,'#36702f');add(.5,.1,.95,-.1,'#4f9243');add(.45,-.2,.4,.5,'#3d7634');
@@ -152,13 +152,13 @@ function buildWorld(){
  for(const o of objs)gAdd(o);
 }
 const roadMat=[],cloudMats=[];
-const CANT=['#ffffff','#e8f4d8','#f8f0c8','#dcecd0'],WRC=['#d07a50','#9ab0b8','#c0584a','#e0d0a0','#7a98a8'];
+const CANT=['#ffffff','#e8f4d8','#f8f0c8','#dcecd0'];
 function refresh(o){
  if(o.t=='tree'){const I=TREES[o.m],sh=o.shk?Math.sin(o.shk*45)*o.shk*.25:0;if(!o.si&&o.si!==0)o.si=stumpN++;
   if(o.gone){I.hide(o.i);STUMP.set(o.si,o.x,o.y,o.z,o.ry,o.sc*(o.m[0]=='p'?1.2:1),0,0,.6)}else{I.set(o.i,o.x,o.y-.2,o.z,o.ry,o.sc,sh,sh*.6);STUMP.hide(o.si)}}
  else if(o.t=='rock'){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?ROCKS[o.m].hide(o.i):ROCKS[o.m].set(o.i,o.x,o.y-.1,o.z,o.ry,o.sc*f)}
  else if(o.t=='bush'){iBush.set(o.i,o.x,o.y,o.z,o.ry,o.sc);for(let k=0;k<6;k++){const a=o.ry+k*1.05,r=.7+(k%2)*.15;o.gone?iBerry.hide(o.i*6+k):iBerry.set(o.i*6+k,o.x+Math.cos(a)*r*o.sc,o.y+(.45+k%3*.28)*o.sc,o.z+Math.sin(a)*r*o.sc,0,1)}}
  else if(o.t=='ore'){const I=OREI[o.k];if(I){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?I.hide(o.i):I.set(o.i,o.x,o.y+.22,o.z,o.ry,o.sc*f)}}
- else if(o.t=='wreck'){const I=WRECK[o.m];I.color(o.i,o.gone?'#6a625a':WRC[(o.x*7|0)%5]);I.set(o.i,o.x,o.y,o.z,o.ry,1,(hash(o.i,3)-.5)*.08,(hash(o.i,5)-.5)*.1)}
+ else if(o.t=='wreck'){const I=WRECK[o.m];I.color(o.i,o.gone?'#6a625a':wkColor(o.m,o.i));I.set(o.i,o.x,o.y,o.z,o.ry,1,(hash(o.i,3)-.5)*.08,(hash(o.i,5)-.5)*.1)}
 }
 let stumpN=0;
