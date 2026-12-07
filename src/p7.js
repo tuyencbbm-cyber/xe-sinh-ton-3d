@@ -95,7 +95,7 @@ const pv=new T.Scene();const pvCam=new T.PerspectiveCamera(34,1,.1,60);let pvC=n
 let look=startLook('m'),pTab='face';
 function pvSetup(){pv.background=new T.Color('#1d1a2c');pv.add(new T.HemisphereLight('#ffe8d0','#302840',1.5));const a=new T.DirectionalLight('#fff0dd',2.6);a.position.set(2,4,3);const b=new T.DirectionalLight('#7ab0ff',1.5);b.position.set(-3,2,-3);pv.add(a,b);
  const d=new T.Mesh(new T.CylinderGeometry(1.15,1.25,.14,48),STD('#ff7a1a',{roughness:.6}));d.position.y=-.07;pv.add(d);const r=new T.Mesh(new T.TorusGeometry(1.55,.02,6,64).rotateX(Math.PI/2),new T.MeshBasicMaterial({color:'#ffb35a'}));pv.add(r)}
-const ROWS={face:[['face','Gương mặt','sel'],['skin','Màu da','sw'],['hair','Kiểu tóc','sel'],['hairC','Màu tóc','sw'],['beard','Râu','sel']],
+const ROWS={face:[['face','Gương mặt','sel'],['head','Cỡ đầu','sel'],['skin','Màu da','sw'],['hair','Kiểu tóc','sel'],['hairC','Màu tóc','sw'],['beard','Râu','sel']],
  wear:[['outfit','Bộ đồ','sel'],['outC','Màu đồ','sw'],['shirt','Áo','sel'],['shirtC','Màu áo','sw'],['pants','Quần, váy','sel'],['pantsC','Màu quần','sw'],['cape','Áo choàng','sel']],
  shoe:[['shoes','Giày dép','sel'],['shoesC','Màu giày','sw'],['hat','Mũ','sel']],
  acc:[['top','Trên đầu','sel'],['neck','Ở cổ','sel'],['eyes','Trên mặt','sel'],['back','Sau lưng','sel']]};
@@ -130,7 +130,7 @@ $('pkRows').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if
  if(b.dataset.d){const L=pkOpts(k),i=L.findIndex(x=>x.id==fashVal(look,k)),id=L[(i+ +b.dataset.d+L.length)%L.length].id;if(k=='outfit'&&fashOn)setWear(look,id);else look[k]=id}else look[k]=b.dataset.c||null;
  if(k=='back'||k=='cape'){pvAim=Math.PI*.82;pvAimT=2.8}else if(pTab!='face'){pvAim=.2;pvAimT=2.4}
  pkRows();pvBuild(k=='top'||k=='back')});
-$('bRand').onclick=()=>{if(fashOn){closeFash();return}const r=randLook(look.g,R,false);look=Object.assign(startLook(look.g),{face:r.face,skin:r.skin,hair:r.hair,hairC:r.hairC,beard:r.beard});pkRows();pvBuild(true)};
+$('bRand').onclick=()=>{if(fashOn){closeFash();return}const r=randLook(look.g,R,false);look=Object.assign(startLook(look.g),{head:look.head,face:r.face,skin:r.skin,hair:r.hair,hairC:r.hairC,beard:r.beard});pkRows();pvBuild(true)};
 $('bNew').onclick=()=>{const a=NET.acct;if(a&&a.save&&!confirm('Chơi mới sẽ xóa tiến trình online của tài khoản '+a.user+'. Tiếp tục?'))return;au();tryLandscape();showPick()};
 const accG=()=>{const a=NET.acct;ACCG=a?{k:a.k,user:a.user,srv:NET.want?NET.want.srv:''}:null};
 $('bGo').onclick=()=>{if(fashOn){fashBuy();return}au();TESTM=false;accG();newGame(Object.assign({},look,{name:ACCG?ACCG.user:($('pname').value.trim()||'Bạn').slice(0,14)}));begin()};
