@@ -32,7 +32,6 @@ function netMsg(m){
  else if(m.t=='auth')netAuth(m);
  else if(m.t=='authErr')netAuthErr(m);
  else if(m.t=='pwOk'){msg('Đã đổi mật khẩu. Các máy khác đang đăng nhập tài khoản này đã bị đăng xuất');if(paused&&tab=='set')renderMenu()}
- else if(m.t=='info')msg(m.msg);
  else if(m.t=='err'){NET.fatal=true;NET.want=null;NET.pend=null;onlineUI();
   if(m.kick){NET.acct=null;store.del('xs4_accbakp');if(running&&ACCG){ACCG.dead=1;msg(m.msg+'. Đang quay về màn hình chính…');setTimeout(()=>location.reload(),3500);return}}
   if(running)msg(m.msg);else{lobbySt(m.msg);lobbyUI()}}

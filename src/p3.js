@@ -110,6 +110,16 @@ function TREEC(o){if(o.tc)return o.tc;const h=hash(o.x*7|0,o.z*7|0),h2=hash(o.z*
  else if(o.m[0]=='p')c.setRGB(1,1,1).multiplyScalar(.88+h*.2);
  else{c.setRGB(1,1,.92).multiplyScalar(.84+h*.24);c.r*=.9+h2*.22}
  return o.tc='#'+c.getHexString()}
+/* The ground mesh samples the height map every 6-9 m and draws flat triangles in between, while hAt reads a 2 m grid:
+   on steep ground (the Cầu Vàng mountain, river banks) the two parted by up to a few metres, so people, zombies and
+   cars sank into the slope or hung above it. Once the mesh is built, the 2 m grid takes the mesh's own surface, except
+   where something is walked on that the mesh does not draw (bridges, the pier, the port, landmark decks). Everything
+   placed on the ground from here on (roads, props, characters, vehicles) then stands on what is drawn. */
+function terrFit(p,N,SZ){const st=SZ/N,W=N+1,o=WS/2-SZ/2,walk=(x,z)=>lmDeck(x,z)>-1e8||bridgeAt(x,z)||onPier(x,z)||inPort(x,z,1.5);const lift=[...palms,...deco].map(q=>hAt(q.x,q.z));
+ const bad=new Uint8Array(W*W);for(let iz=0;iz<W;iz++)for(let ix=0;ix<W;ix++){const x=o+ix*st,z=o+iz*st;if(x>-st&&z>-st&&x<WS+st&&z<WS+st&&walk(x,z))bad[iz*W+ix]=1}
+ for(let j=0;j<HN;j++)for(let i=0;i<HN;i++){const x=i*2,z=j*2,gx=(x-o)/st,gz=(z-o)/st,ix=Math.min(N-1,gx|0),iz=Math.min(N-1,gz|0),fx=gx-ix,fz=gz-iz,A=iz*W+ix,B=A+W,C=B+1,D=A+1;
+  if(bad[A]|bad[B]|bad[C]|bad[D]||walk(x,z))continue;const a=p.getY(A),b=p.getY(B),c=p.getY(C),d=p.getY(D);HGR[j*HN+i]=fx+fz<=1?a+(d-a)*fx+(b-a)*fz:c+(b-c)*(1-fx)+(d-c)*(1-fz)}
+ for(const o of objs)if(o.t=='tree'||o.t=='rock'||o.t=='bush')o.y=hAt(o.x,o.z);[...palms,...deco].forEach((q,i)=>{if(q.y!=null)q.y+=hAt(q.x,q.z)-lift[i]})}
 function buildWorld(){
  // lights & sky
  hemi=new T.HemisphereLight('#d6e8ff','#5a6a3a',.35);sun=new T.DirectionalLight('#fff4e0',2.6);scene.add(hemi,sun,sun.target);
@@ -135,7 +145,7 @@ function buildWorld(){
    {const m=lmMtnH(x,z);if(m>4)c.lerp(vnoise(x,z,9)>.4?cMt:cMt2,smooth(4,18,m)*.85)}
    if(x<0||z<0||z>WS)c.lerp(co,.5);
    col.set([c.r,c.g,c.b],i*3)}
-  gg.setAttribute('color',new T.BufferAttribute(col,3));gg.computeVertexNormals();
+  gg.setAttribute('color',new T.BufferAttribute(col,3));gg.computeVertexNormals();terrFit(p,N,SZ);
   const tc=document.createElement('canvas');tc.width=tc.height=256;const g=tc.getContext('2d');g.fillStyle='#cfcfcf';g.fillRect(0,0,256,256);
   for(let i=0;i<5000;i++){const v=200+R()*55|0;g.fillStyle=`rgb(${v},${v},${v})`;const x=R()*256,y=R()*256;g.fillRect(x,y,1+R()*2,3+R()*5)}
   for(let i=0;i<220;i++){const v=150+R()*40|0;g.fillStyle=`rgba(${v},${v+10},${v-20},.6)`;g.beginPath();g.arc(R()*256,R()*256,1+R()*3,0,7);g.fill()}

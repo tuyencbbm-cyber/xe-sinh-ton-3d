@@ -85,7 +85,7 @@ function buildMine(){
   for(const dx of[-.55,.55])for(const s of[-1,1])add(new T.CylinderGeometry(.26,.26,.12,10).rotateX(Math.PI/2).translate(x+dx,y+.3,z+s*.58),'#2a2a2c');
   if((x+z)%3<2)add(new T.DodecahedronGeometry(.62,0).scale(1.25,.42,.75).translate(x,y+1.42,z),x<150?'#3a3632':'#7a4a32')}
  // ore veins: rock lumps flecked with iron or gold, one instanced mesh per kind
- for(const k of['iron','gold']){const g=new T.IcosahedronGeometry(1,1).toNonIndexed(),p=g.attributes.position,n=p.count,cl=new Float32Array(n*3),c=new T.Color(),base=new T.Color('#5a554c'),fl=new T.Color(k=='gold'?'#f0c83a':'#b4582c'),fl2=new T.Color(k=='gold'?'#fff0a0':'#d47a40');
+ for(const k of['iron','gold']){const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position,n=p.count,cl=new Float32Array(n*3),c=new T.Color(),base=new T.Color('#5a554c'),fl=new T.Color(k=='gold'?'#f0c83a':'#b4582c'),fl2=new T.Color(k=='gold'?'#fff0a0':'#d47a40');
   for(let i=0;i<n;i+=3){c.copy(base).multiplyScalar(.85+r()*.3);if(r()<(k=='gold'?.3:.36))c.copy(r()<.5?fl:fl2);for(let q=0;q<3;q++)cl.set([c.r,c.g,c.b],(i+q)*3)}
   // a lumpy shape: push each corner in or out by a fixed amount per direction (the same for faces that share it)
   for(let i=0;i<n;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=.78+hash(Math.round(x*50)+200,Math.round(y*50)*31+Math.round(z*50))*.42;p.setXYZ(i,x*f*1.15,y*f*.85,z*f)}

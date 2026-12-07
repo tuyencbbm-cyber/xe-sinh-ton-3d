@@ -121,7 +121,7 @@ function useItem(k){
  if(fb&&it.car=='hp'){if(fb.h>=fb.T.hp-1){msg('Giáp tàu còn nguyên');return}const n=Math.round(Math.min(fb.T.hp-fb.h,Math.max(45,fb.T.hp*.4)));boatHull(fb,n);snd(.3,.3,500);S.inv[k]--;msg('Đã vá thân tàu: +'+n+' giáp');return}
  else if(fb){if(fb.T.row){msg('Thuyền chèo tay, không cần xăng');return}if(fb.f>=fb.T.fuel-1){msg('Bình xăng tàu đã đầy');return}fb.f=Math.min(fb.T.fuel,fb.f+20)}
  else if(it.car){if(!nearCar()){msg('Phải ở gần xe hoặc thuyền');return}if(it.car=='fuel')C.fuel=Math.min(fuelMax(),C.fuel+20);else C.hp=Math.min(carMax(),Math.max(0,C.hp)+45)}
- else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
+ else{if(k=='bottle'&&S.water>=99){msg('Bạn không khát');return}const us=Object.keys(it.u||{});if(us.length&&us.every(s=>S[s]>=99)){msg('Chưa cần dùng '+it.n.toLowerCase()+' lúc này');return}for(const s in it.u)S[s]=Math.min(100,S[s]+it.u[s])}
  S.inv[k]--;msg(it.raw?'Đau bụng quá! Lần sau nên nướng chín trên lửa trại':it.v+': '+it.n);if(it.raw){hurtT=.3}
 }
 function canReq(q){if(q=='stove')return homeStove();if(q=='heat')return nearFire(fx(),fz(),10)||(nearCar()&&S.furn.stove)||homeStove();if(q=='bench')return nearCar()&&S.furn.bench;return true}
