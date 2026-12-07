@@ -177,7 +177,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 | V | Đi vệ sinh |
 | I hoặc Tab | Túi đồ |
 | Kéo chuột | Khi tắt góc nhìn sau vai hoặc trình duyệt không cho khóa chuột: kéo để xoay / nghiêng camera (kéo chuột phải thì không bắn) |
-| Enter hoặc T | Chat (khi chơi trực tuyến) |
+| Enter (hoặc T) | Mở ô chat (khi chơi trực tuyến): gõ rồi Enter để gửi, Esc để đóng. Lúc đang gõ, các phím không điều khiển nhân vật và bấm chuột không bắn. Chơi một mình thì Enter chỉ báo chat dùng khi chơi trực tuyến |
 | R | Nạp đạn |
 | Caps Lock | Bật / tắt chạy |
 | G | Ném lựu đạn |

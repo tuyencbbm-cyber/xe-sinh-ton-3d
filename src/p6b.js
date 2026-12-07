@@ -155,8 +155,8 @@ async function copyInvite(){if(!NET.party){netSend({t:'pNew'});msg('Đang lập 
 const chatLog=[];
 function chatLine(name,text,mine,pt){const el=$('chat'),d=document.createElement('div');if(pt)d.className='pt';if(name){const b=document.createElement('b');b.textContent=(pt?'[Tổ đội] ':'')+name+': ';if(mine)b.className='me';d.appendChild(b)}else d.className='sys';d.appendChild(document.createTextNode(text));el.appendChild(d);chatLog.push(d);
  while(chatLog.length>6)chatLog.shift().remove();setTimeout(()=>d.classList.add('old'),9000)}
-function chatCh(){const p=NET.ch=='p'&&NET.party;$('chatCh').textContent=p?'Tổ đội':'Tất cả';$('chatCh').classList.toggle('pt',!!p);$('chatIn').placeholder=p?'Nhắn cho tổ đội…':'Nhắn cho mọi người…'}
-function openChat(){if(!NET.on||!running)return;NET.chatOpen=true;for(const k in K)K[k]=0;if(!NET.party)NET.ch='all';chatCh();$('chatF').classList.remove('hide');const i=$('chatIn');i.value='';i.focus()}
+function chatCh(){const p=NET.ch=='p'&&NET.party;$('chatCh').textContent=p?'Tổ đội':'Tất cả';$('chatCh').classList.toggle('pt',!!p);$('chatIn').placeholder=(p?'Nhắn cho tổ đội…':'Nhắn cho mọi người…')+(mobile?'':' (Enter gửi, Esc thoát)')}
+function openChat(){if(!NET.on||!running)return;NET.chatOpen=true;for(const k in K)K[k]=0;inp.shoot=inp.tap=0;aimHold=0;if(!NET.party)NET.ch='all';chatCh();$('chatF').classList.remove('hide');const i=$('chatIn');i.value='';i.focus()}
 $('chatCh').addEventListener('pointerdown',e=>e.preventDefault());
 $('chatCh').onclick=e=>{e.preventDefault();if(!NET.party){msg('Lập hoặc vào tổ đội để nhắn riêng');return}NET.ch=NET.ch=='p'?'all':'p';chatCh();$('chatIn').focus()};
 function closeChat(){NET.chatOpen=false;$('chatF').classList.add('hide');$('chatIn').blur()}
