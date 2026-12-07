@@ -12,14 +12,16 @@ function buildStations(){
   const g=new T.Group();g.position.set(s.x,0,s.z);scene.add(g);
   for(const px of[-12,-8]){rbox(.9,1.7,.7,'#2a9d8f',px,.95,-8,g);rbox(.95,.32,.75,'#ff7a1a',px,1.8,-8,g);rbox(.55,.38,.06,'#1e2830',px,1.35,-8.37,g,{roughness:.2});rbox(.12,.6,.12,'#2a2a2a',px+.42,1.1,-8.3,g);objs.push({t:'post',x:s.x+px,z:s.z-8,r:.6})}
   rbox(9,.25,2,'#d9d4c8',-10,.22,-8,g);
-  rbox(2.4,2.7,2.4,'#5b86b8',21,1.45,-5,g);rbox(2.7,.22,2.7,'#3a5f8a',21,2.9,-5,g);rbox(.95,1.9,.06,'#e8e4da',21,1.05,-6.22,g);
-  const w=new T.Mesh(new T.PlaneGeometry(1.1,.55),new T.MeshBasicMaterial({map:wcT}));w.position.set(21,2.35,-6.24);w.rotation.y=Math.PI;g.add(w);objs.push({t:'wc',x:s.x+21,z:s.z-5,r:1.4});
+  // the toilet and the crates: in the green zone out on the west of the concrete, clear of the shop fronts on its east edge
+  const wx=sz?-21:21,wz=sz?12:-5,kx=sz?-15:17,kz=sz?14:2.5;
+  rbox(2.4,2.7,2.4,'#5b86b8',wx,1.45,wz,g);rbox(2.7,.22,2.7,'#3a5f8a',wx,2.9,wz,g);rbox(.95,1.9,.06,'#e8e4da',wx,1.05,wz-1.22,g);
+  const w=new T.Mesh(new T.PlaneGeometry(1.1,.55),new T.MeshBasicMaterial({map:wcT}));w.position.set(wx,2.35,wz-1.24);w.rotation.y=Math.PI;g.add(w);objs.push({t:'wc',x:s.x+wx,z:s.z+wz,r:1.4});
   rbox(.35,6.7,.2,'#555a60',-25,3.35,-13,g);const sg=new T.Mesh(new T.BoxGeometry(5.2,1.4,.25),[STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),STD('#c94f2c'),new T.MeshBasicMaterial({map:sT}),new T.MeshBasicMaterial({map:sT})]);sg.position.set(-25,7.2,-13);g.add(sg);objs.push({t:'post',x:s.x-25,z:s.z-13,r:.4});
   for(const[x,z,ry]of[[-27,-21,0],[24,-21,Math.PI]]){const l=place('streetlight',s.x+x,s.z+z,{s:6,ry,y:0});const b=META.streetlight.box;_v.set(b.max.x*6*.86,b.max.y*6*.93,0).applyAxisAngle(new T.Vector3(0,1,0),ry);glow(s.x+x+_v.x,_v.y,s.z+z+_v.z,4.5);objs.push({t:'post',x:s.x+x,z:s.z+z,r:.3})}
   glow(s.x-10,6.6,s.z-8,7,'#fff3d0');if(!sz)glow(s.x+9,3.6,s.z+2.6,4,'#ffe6b0',false);
   place('bench',s.x+3.5,s.z+1.6,{s:6,ry:Math.PI,y:.1});place('trash_A',s.x+6.5,s.z+1.6,{s:6,y:.1});place('hydrant',s.x-3,s.z+1.5,{s:6,y:.1});
-  {const dx=sz?33:21;place('dumpster',s.x+dx,s.z+13,{s:6,ry:-Math.PI/2,y:.1});objs.push({t:'box',x:s.x+dx,z:s.z+13,hx:1.2,hz:1.9})}   // in the green zone, out behind the arms shop
-  place('crate_big',s.x+17,s.z+2.5,{s:7,ry:.4,y:.1});place('barrel',s.x+18.6,s.z+4.2,{s:7,y:.1});place('sack',s.x+16.6,s.z+4.4,{s:7,ry:1,y:.1});objs.push({t:'post',x:s.x+17.6,z:s.z+3.4,r:1.3});
+  {const dx=sz?46:21,dz=sz?20:13;place('dumpster',s.x+dx,s.z+dz,{s:6,ry:-Math.PI/2,y:.1});objs.push({t:'box',x:s.x+dx,z:s.z+dz,hx:1.2,hz:1.9})}   // in the green zone, out on the grass well behind the arms shop
+  place('crate_big',s.x+kx,s.z+kz,{s:7,ry:.4,y:.1});place('barrel',s.x+kx+1.6,s.z+kz+1.7,{s:7,y:.1});place('sack',s.x+kx-.4,s.z+kz+1.9,{s:7,ry:1,y:.1});objs.push({t:'post',x:s.x+kx+.6,z:s.z+kz+.9,r:1.3});
   {const w=mkWreck('car_taxi','#2f8a4c');w.position.set(s.x-3,.1,s.z+12);w.rotation.y=.35;scene.add(w)}objs.push({t:'box',x:s.x-3,z:s.z+12,hx:1.6,hz:2.3});
  }
 }

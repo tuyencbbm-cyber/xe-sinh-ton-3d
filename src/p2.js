@@ -342,7 +342,7 @@ function rawH(x,z,walk=true){
  for(const g of RINGS){const d=dist(x,z,g.x,g.z);if(d<g.r+30)h*=smooth(g.r,g.r+30,d)}
  for(const s of stations){const k=Math.max(Math.abs(x-s.x)-27,Math.abs(z-s.z)-22,0);if(k<16)h*=smooth(0,16,k)}
  {const k=Math.max(Math.abs(x-331)-22,Math.abs(z-365)-10,0);if(k<10)h*=smooth(0,10,k)}   // the green zone's car showroom
- {const k=Math.max(Math.abs(x-375)-10,Math.abs(z-344.5)-12,0);if(k<10)h*=smooth(0,10,k)}   // and its boutique
+ {const k=Math.max(Math.abs(x-371)-10,Math.abs(z-335)-20,0);if(k<10)h*=smooth(0,10,k)}   // and its arms shop and boutique, east of the concrete
  for(const y of yards){const d=dist(x,z,y.x,y.z);if(d<34)h=lerp(h,.2,1-smooth(18,34,d))}
  for(const t of towns){const k=rectD(x,z,t);if(k<16)h*=smooth(0,16,k)}
  for(const p of ponds){const d=dist(x,z,p.x,p.z);if(d<p.r+12)h=lerp(h,-1.7,1-smooth(p.r-2,p.r+10,d))}
@@ -445,20 +445,24 @@ function hollow(o){const t=o.t||.3,segs=[],gaps=[];o.segs=segs;o.gaps=gaps;o.she
   const run=(u0,u1)=>{if(u1-u0<.05)return;const n=Math.ceil((u1-u0)/10);for(let k=0;k<n;k++){const v0=u0+(u1-u0)*k/n,v1=u0+(u1-u0)*(k+1)/n,b=ax?{t:'box',x:c,z:(v0+v1)/2,hx:t/2,hz:(v1-v0)/2,h:o.H}:{t:'box',x:(v0+v1)/2,z:c,hx:(v1-v0)/2,hz:t/2,h:o.H};objs.push(b);segs.push(b)}};
   for(const[u0,u1,dh]of ds){run(a,u0);gaps.push(ax?{x:c,z:(u0+u1)/2,hx:t/2,hz:(u1-u0)/2,dh}:{x:(u0+u1)/2,z:c,hx:(u1-u0)/2,hz:t/2,dh});a=u1}run(a,m+L)}
  SHELLS.push(o);return o}
-/* the green zone's shops, an L: the motorhome showroom south of the pad, the arms shop along its east end (where the fuel
-   station's house was), its door to the west.
+/* the green zone's shops: the motorhome showroom south of the pad, the arms shop and the boutique in a row east of it
+   (off the concrete, where the fuel station's house was), the arms shop's door to the west.
    Inside: the arms counter (the dealer stands behind it), the showroom's four motorhomes on their turntables and its desk */
-const SZARM=hollow({x:358,z:347,hx:5.5,hz:7,h:4.2,doors:[{s:'x-',o:-2,w:2.2,dh:2.6}],szs:'arms'}),
+const SZARM=hollow({x:368,z:347,hx:5.5,hz:7,h:4.2,doors:[{s:'x-',o:-2,w:2.2,dh:2.6}],szs:'arms'}),
  SZSHOW=hollow({x:335.5,z:365,hx:23.5,hz:7,h:5.5,doors:[{s:'z-',o:-4.5,w:3.4,dh:3.2}],szs:'show'}),SZDOOR=331,
- // Chị Mai's boutique, east of the arms shop on the grass (levelled in rawH), its glass front and door facing north to a paved forecourt
- SZFASH=hollow({x:376,z:347,hx:6.5,hz:7.5,h:4.4,doors:[{s:'z-',o:0,w:2.6,dh:2.9}],szs:'fash'}),
+ // Chị Mai's boutique, in a row with the arms shop just north of it, both off the station's concrete on the grass (levelled in rawH),
+ // its glass front and door facing west to the concrete as the arms shop's do. Its fittings are laid out as if its front faced
+ // north (fz below, p3c.js, p5f.js) and turned a quarter: FASHR maps such a spot (x across the front, z back from it) to the world
+ SZFASH=hollow({x:370,z:331.5,hx:7.5,hz:6.5,h:4.4,doors:[{s:'x-',o:0,w:2.6,dh:2.9}],szs:'fash'}),
  SZVANS=[['van',316.5,1,1],['camper',324.5,.95,.9],['cruiser',337.5,1.06,1.05],['bus',345.5,1.08,1.38],['mil',353.5,1.1,1.12]];   // kind, x, width and length (as VT, p4c.js)
 objs.push({t:'box',fur:1,h:1.1,x:SZARM.x+1,z:SZARM.z-1.1,hx:.32,hz:5.6},{t:'box',fur:1,h:1.2,x:SZARM.x-2.3,z:SZARM.z+5.1,hx:1.1,hz:.7},{t:'box',fur:1,h:1.1,x:331,z:368.6,hx:1.35,hz:.45});
 for(const[k,x,w,l]of SZVANS)objs.push({t:'box',h:3,x,z:365.5,hx:1.5*w,hz:2.8*l});
-// inside the boutique: the two window stages, the clothes racks, the cubbies on the west wall, the fitting rooms, the counter
-{const F=SZFASH,fz=F.z-F.hz;objs.push({t:'box',fur:1,h:1,x:F.x-3.9,z:fz+1.55,hx:2.2,hz:1.1},{t:'box',fur:1,h:1,x:F.x+3.9,z:fz+1.55,hx:2.2,hz:1.1},
+const FASHR=(a,b)=>[SZFASH.x+(b-SZFASH.z),SZFASH.z-(a-SZFASH.x)];
+// inside the boutique: the two window stages, the clothes racks, the cubbies on the side wall, the fitting rooms, the counter
+{const F={x:SZFASH.x,z:SZFASH.z,hx:SZFASH.hz,hz:SZFASH.hx},fz=F.z-F.hz,L=[];L.push({t:'box',fur:1,h:1,x:F.x-3.9,z:fz+1.55,hx:2.2,hz:1.1},{t:'box',fur:1,h:1,x:F.x+3.9,z:fz+1.55,hx:2.2,hz:1.1},
  {t:'box',fur:1,h:1.7,x:F.x-3.4,z:F.z-.6,hx:1.7,hz:.45},{t:'box',fur:1,h:1.7,x:F.x+3,z:F.z-.6,hx:1.7,hz:.45},{t:'box',fur:1,h:2.2,x:F.x-F.hx+.65,z:F.z+3.4,hx:.4,hz:3.3},
- {t:'box',fur:1,h:2.5,x:F.x+F.hx-1.3,z:F.z+3.7,hx:1.05,hz:3.2},{t:'box',fur:1,h:1.1,x:F.x,z:F.z+4.6,hx:1.8,hz:.45},{t:'post',x:F.x-3.6,z:F.z+3.2,r:.4})}
+ {t:'box',fur:1,h:2.5,x:F.x+F.hx-1.3,z:F.z+3.7,hx:1.05,hz:3.2},{t:'box',fur:1,h:1.1,x:F.x,z:F.z+4.6,hx:1.8,hz:.45},{t:'post',x:F.x-3.6,z:F.z+3.2,r:.4});
+ for(const o of L){[o.x,o.z]=FASHR(o.x,o.z);if(o.t=='box')[o.hx,o.hz]=[o.hz,o.hx];objs.push(o)}}
 const shCont=(ck,x,z,r=.6)=>objs.push({t:'cont',ck,x,z,r,max:1,hp:1,gone:0,y:0});
 function buildPortObjs(){const r=rng(SEED+777),box=(x,z,hx,hz,h)=>objs.push({t:'box',x,z,hx,hz,h,low:h<1.4?1:0});
  // warehouses: a wide loading door on the sea side, pallet racks inside (one on the back wall, a double one down the middle)

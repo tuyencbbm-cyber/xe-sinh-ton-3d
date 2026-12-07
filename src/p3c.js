@@ -37,7 +37,7 @@ function buildSafe(){
 function buildSzShops(){
  const P=[],GL=[],add=(g,c)=>P.push([g,c]),B=(w,h,d,x,y,z,c)=>add(new T.BoxGeometry(w,h,d).translate(x,y,z),c),
   CY=(r0,r1,h,x,y,z,c,s=28)=>add(new T.CylinderGeometry(r0,r1,h,s).translate(x,y,z),c),RB=(sh,w,h,d,x,y,z,c)=>shRA(sh)(new T.BoxGeometry(w,h,d).translate(x,y,z),c);
- const sign=(t,bg,fg,w,h,x,y,z,ry=Math.PI,px=1024)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:txtTex(t,bg,fg,px,Math.round(px*h/w),Math.round(px*h/w*.6))}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
+ const glow0=glow,sign0=(...a)=>sign(...a),sign=(t,bg,fg,w,h,x,y,z,ry=Math.PI,px=1024)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:txtTex(t,bg,fg,px,Math.round(px*h/w),Math.round(px*h/w*.6))}));m.position.set(x,y,z);m.rotation.y=ry;scene.add(m);return m};
  // a gun on show; on a wall it hangs as it did on the old stall's rack, turned (wy) to face the room
  const show=(k,px,py,pz,rx,ry,rz=0,sc=1.4,wy=0)=>{if(!ITEMG[k])return;const m=ITEMG[k](),g=new T.Group();m.scale.setScalar(sc);m.rotation.set(rx,ry,rz);g.add(m);g.position.set(px,py,pz);g.rotation.y=wy;scene.add(g)},
   onWall=(k,px,py,pz,wy,sc=1.4)=>show(k,px,py,pz,Math.PI/2,-Math.PI/2,0,sc,wy);
@@ -59,6 +59,7 @@ function buildSzShops(){
     It stands east of the pad, off the showroom's front, its door facing west to the pumps ===== */
  {const sh=SZARM,y=.1,{x,z,hx,hz}=sh,fx=x-hx,bx=x+hx-.3,nz=z-hz+.3,sz=z+hz-.3;walls(sh,0,'#6f6a5c',.95,2.45,1,'x-');flatRoof(sh,0,'#3a3e44','#55574e');
   B(hx*2-.6,.04,hz*2-.6,x,y+.03,z,'#4a3a2a');
+  B(1,.2,3.4,fx-.3,0,z-2,'#a9a498');   // the step from the station's concrete to its door (the shop stands just off it)
   for(let i=0;i<7;i++)B(hx*2-.6,.002,.02,x,y+.055,z-hz+.5+i*2.15,'#3a2c20');   // plank seams
   // outside: the sign, an army-green awning over the door, sandbags under the windows, crates
   const dz=z-2;sign('LÃO HẮC · VŨ KHÍ ĐẠN DƯỢC','#2a2d32','#ffd23a',8.6,.95,fx-.04,3.45,z+2.2,-Math.PI/2);
@@ -108,19 +109,23 @@ function buildSzShops(){
 
  /* ===== Chị Mai's boutique: shop windows with four dressed mannequins (p5f.js), racks of clothes, cubbies of folded
     shirts, two fitting rooms with curtains, a mirror, a hat stand and the counter at the back ===== */
- {const sh=SZFASH,y=.1,{x,z,hx,hz}=sh,fz=z-hz,bz=z+hz-.3,wx=x-hx+.3,ex=x+hx-.3,r=rng(SEED+3131);
-  walls(sh,0,'#f6eef0',.55,3.25,0,'z-');flatRoof(sh,0,'#e4d4da','#c8457a');
+ {const sh=SZFASH,y=.1,{x,z}=sh,hx=sh.hz,hz=sh.hx,fz=z-hz,bz=z+hz-.3,wx=x-hx+.3,ex=x+hx-.3,r=rng(SEED+3131);
+  walls(sh,0,'#f6eef0',.55,3.25,0,'x-');flatRoof(sh,0,'#e4d4da','#c8457a');
+  // laid out below as if its front faced north (fz), then turned a quarter so that it faces west as the arms shop does (FASHR, p2.js)
+  const rot=g=>g.translate(-x,0,-z).rotateY(Math.PI/2).translate(x,0,z),add=(g,c)=>P.push([rot(g),c]),B=(w,h,d,X,Y,Z,c)=>add(new T.BoxGeometry(w,h,d).translate(X,Y,Z),c),
+   CY=(r0,r1,h,X,Y,Z,c,s=28)=>add(new T.CylinderGeometry(r0,r1,h,s).translate(X,Y,Z),c),sign=(t,bg,fg,w,h,X,Y,Z,ry=Math.PI,px=1024)=>{const[a,b]=FASHR(X,Z);return sign0(t,bg,fg,w,h,a,Y,b,ry+Math.PI/2,px)},
+   glow=(X,Y,Z,...q)=>{const[a,b]=FASHR(X,Z);return glow0(a,Y,b,...q)};
   // the floor: pale tiles, a long pink rug from the door to the counter
   {const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#f3ece4';g.fillRect(0,0,128,128);g.fillStyle='#ead8d8';g.fillRect(0,0,64,64);g.fillRect(64,64,64,64);
    const tx=new T.CanvasTexture(c);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.repeat.set(hx*2/1.6,hz*2/1.6);tx.colorSpace=T.SRGBColorSpace;
-   const fl=new T.Mesh(new T.PlaneGeometry(hx*2-.6,hz*2-.6).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tx,roughness:.35}));fl.position.set(x,y-.02,z);fl.receiveShadow=true;scene.add(fl)}
+   const fl=new T.Mesh(new T.PlaneGeometry(hx*2-.6,hz*2-.6).rotateX(-Math.PI/2),new T.MeshStandardMaterial({map:tx,roughness:.35}));fl.position.set(x,y-.02,z);fl.rotation.y=Math.PI/2;fl.receiveShadow=true;scene.add(fl)}
   B(2.2,.02,9.6,x,y,z-.4,'#c8457a');B(1.9,.022,9.3,x,y+.002,z-.4,'#e07a9c');
-  // outside: the forecourt to the pad, the name over the windows, a striped awning, flower tubs
-  B(23,.06,7,372.5,.03,fz-3.5,'#d9d2c4');for(let i=0;i<12;i++)B(.04,.065,7,362+i*1.9,.03,fz-3.5,'#c4bcae');
+  // outside: the step up from the station's concrete, the name over the windows, a striped awning, flower tubs
+  B(3.4,.2,1,x,0,fz-.3,'#a9a498');
   B(hx*2+.4,.95,.22,x,3.82,fz-.12,'#c8457a');sign('THỜI TRANG · CHỊ MAI','#c8457a','#ffffff',10,.85,x,3.82,fz-.24,Math.PI,1024);
   for(let i=0;i<7;i++)B(.58,.1,1.6,x-1.74+i*.58,3.05,fz-.8,i%2?'#ffffff':'#e0507e');B(4.1,.22,.05,x,2.95,fz-1.6,'#e0507e');
   for(const s of[-1,1]){const px=x+s*2.2,pz=fz-.7;B(.9,.5,.5,px,.25,pz,'#f6eef0');for(let i=0;i<5;i++)add(new T.IcosahedronGeometry(.16,0).translate(px-.32+i*.16,.62+(i%2)*.08,pz),['#ff6a9a','#ffd23a','#ff9ac0','#ffffff','#e0507e'][i]);
-   add(new T.IcosahedronGeometry(.3,1).scale(1.4,.6,.8).translate(px,.55,pz),'#3a8a4a');objs.push({t:'post',x:px,z:pz,r:.45})}
+   add(new T.IcosahedronGeometry(.3,1).scale(1.4,.6,.8).translate(px,.55,pz),'#3a8a4a');{const[a,b]=FASHR(px,pz);objs.push({t:'post',x:a,z:b,r:.45})}}
   // the shop windows: a white stage either side of the door, a spotlight over each mannequin
   for(const s of[-1,1]){B(4.4,.25,2.2,x+s*3.9,y+.12,fz+1.55,'#ffffff');B(4.42,.04,2.22,x+s*3.9,y+.26,fz+1.55,'#f0c8d8');B(.06,1.1,2.2,x+s*1.68,y+.55,fz+1.55,'#ffffff')}
   for(const dx of[-5,-2.8,2.8,5])CY(.08,.12,.15,x+dx,4.25,fz+1.6,'#2a2e34',10);

@@ -53,4 +53,4 @@ function fashDolls(){if(DOLLS)return;DOLLS=[];const sh=SZFASH,y=.35,
  const L=[[sh.x-5,{g:'f',uni:'swf',outfit:'Rogue',shirt:'princess',shoes:'flats',top:'tiara',hair:'Rogue'},.35],[sh.x-2.8,{g:'m',uni:'noel',outfit:'Rogue'},-.2],
   [sh.x+2.8,{g:'f',uni:'swf',outfit:'Rogue',shirt:'aodai',shirtC:'#f4f0f8',pants:'trouser',pantsC:'#f4f4f0',shoes:'sandal',hat:'nonla',hair:'Rogue'},.2],
   [sh.x+5,{g:'m',uni:'swm',outfit:'Rogue',shirt:'hoodie',shirtC:'#c8302a',pants:'jeans',shoes:'sneak',hat:'cap',neck:'phones',eyes:'shades'},-.35]];
- for(const[x,o,ry]of L){const c=buildLook(Object.assign({},base,o));c.g.position.set(x,y,sh.z-sh.hz+1.6);c.g.rotation.y=Math.PI+ry;loopA(c,'Idle');updChar(c,.7);DOLLS.push(c)}}
+ for(const[x,o,ry]of L){const c=buildLook(Object.assign({},base,o));{const[a,b]=FASHR(x,sh.z-sh.hx+1.6);c.g.position.set(a,y,b)}c.g.rotation.y=Math.PI*1.5+ry;loopA(c,'Idle');updChar(c,.7);DOLLS.push(c)}}
