@@ -167,13 +167,13 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 | W A S D | Đi / lái xe |
 | Shift | Chạy (dưới nước: bơi nhanh) |
 | Space | Nhảy (dưới nước: lặn / nổi lên) |
-| Chuột trái (giữ) | Chém / bắn theo tâm ngắm; J cũng được |
+| Chuột trái | Bấm một cái: bắn 1 viên (hoặc chém 1 nhát). Giữ: sấy liên tục tới khi nhả ra. Bắn theo tâm ngắm; J cũng được |
 | Chuột phải (giữ) | Ngắm (camera sát vai, phóng to) |
 | Rê chuột | Xoay góc nhìn (sau khi bấm vào màn hình để khóa chuột; Esc để nhả) |
 | Q | Đổi dao / súng |
 | E | Hành động (chặt cây, đập đá, nói chuyện...) |
 | F | Lên / xuống xe |
-| Ctrl | Ngồi / đứng dậy (C cũng được) |
+| Ctrl | Giữ để ngồi, nhả ra thì đứng dậy (C: bấm để ngồi / đứng) |
 | V | Đi vệ sinh |
 | I hoặc Tab | Túi đồ |
 | Kéo chuột | Khi tắt góc nhìn sau vai hoặc trình duyệt không cho khóa chuột: kéo để xoay / nghiêng camera (kéo chuột phải thì không bắn) |

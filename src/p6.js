@@ -153,22 +153,25 @@ function update(dt){
  updSwim(dt);
  // shoot
  updHomes(dt);updSafe(dt);shotCd-=dt;aimT-=dt;gunT-=dt;updReload(dt);
- if(inp.shoot&&P.safe&&shotCd<=0&&!deadT){msg('Vùng Xanh: cấm dùng vũ khí ở đây');shotCd=1.5}
- if(inp.shoot&&P.swim&&shotCd<=0&&!deadT){msg('Đang bơi, không dùng vũ khí được');shotCd=1.5}
- if(inp.shoot&&P.sit&&!P.act&&busy<=0)standUp();
+ {const now=performance.now();if(mShoot&&!inp.shoot&&now-mT>220)inp.shoot=1;if(inp.tap&&!mShoot&&now-mT>600)inp.tap=0}   // the mouse: held = full auto; an old click is dropped
+ const fire=inp.shoot||inp.tap,cd0=shotCd;
+ if(fire&&P.safe&&shotCd<=0&&!deadT){msg('Vùng Xanh: cấm dùng vũ khí ở đây');shotCd=1.5}
+ if(fire&&P.swim&&shotCd<=0&&!deadT){msg('Đang bơi, không dùng vũ khí được');shotCd=1.5}
+ if(fire&&P.sit&&!P.act&&busy<=0)standUp();
  const gunW=curW()!='knife',mgOn=(P.inCar&&hasMod('mg'))||boatMG()||!!P.mv||P.tur!=null;
- if(mgOn&&inp.shoot&&shotCd<=0&&!deadT&&!P.safe)(P.tur!=null?fireHomeMG:P.mv?mvFire:P.inCar?fireMG:fireBoatMG)();
- if(inp.shoot&&shotCd<=0&&busy<=0&&!P.act&&!P.sit&&!deadT&&!gunW&&!P.safe&&!mgOn&&!P.swim){
+ if(mgOn&&fire&&shotCd<=0&&!deadT&&!P.safe)(P.tur!=null?fireHomeMG:P.mv?mvFire:P.inCar?fireMG:fireBoatMG)();
+ if(fire&&shotCd<=0&&busy<=0&&!P.act&&!P.sit&&!deadT&&!gunW&&!P.safe&&!mgOn&&!P.swim){
   if(P.boat){msg('Trên tàu chỉ bắn súng được');shotCd=1.2}
   else if(P.inCar){msg(GUNK.some(k=>S.tools[k])?'Đổi sang súng để bắn từ trong xe':'Cần súng hoặc súng máy trên nóc để bắn từ trong xe');shotCd=1.2}
   else if(P.jy>0)shotCd=.05;else{melee();shotCd=.56}}
- if(inp.shoot&&shotCd<=0&&busy<=0&&!P.act&&!P.sit&&!deadT&&gunW&&!P.safe&&!mgOn&&!P.swim){
+ if(fire&&shotCd<=0&&busy<=0&&!P.act&&!P.sit&&!deadT&&gunW&&!P.safe&&!mgOn&&!P.swim){
   const w=curW(),G=GUNS[w],ak=G.am,mg=magOf(w);
   if(RLD.w===w&&!(MAGS[w][2]&&mg>0)){}   // still reloading (a pump shotgun with a shell in may fire and stop loading)
   else if(!(mg>0)){if(!(S.inv[ak]>0)){msg('Hết '+ITEMS[ak].n.toLowerCase()+'! Mua ở trạm xăng, Vùng Xanh, chế bằng bàn thợ, hoặc đổi vũ khí');shotCd=.8}else startReload(w)}
   else{if(RLD.w)stopReload();const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25+(P.fy||0));const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a):G.mo?fireMortar(fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a,G.rng,G.dmg,G.acc);
    if(!P.inCar){P.a=a;aimT=.45;showItem(pl,w);gunT=1.6;shootAnim(pl)}S.mag[w]--;if(!S.mag[w]&&S.inv[ak]>0)startReload(w,true);shotCd=G.cd;flashT=G.fl;gunSnd(w);shake=Math.max(shake,G.sh)}
  }
+ if(inp.tap&&shotCd>cd0)inp.tap=0;   // the click's one shot (or swing) is done
  if(!P.act&&!P.inCar){if(SWM.w>.3)showItem(pl,null);else if(!P.swim){const w=handItem();if(pl.it[w]&&!pl.it[w].visible)showItem(pl,w)}}
  // action
  actCd-=dt;const tg=target();curTg=tg;

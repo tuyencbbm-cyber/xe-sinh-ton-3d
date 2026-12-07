@@ -1,8 +1,8 @@
 
 /* ---------- input ---------- */
-const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,y:0,t:0};
-addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.ctrlKey&&!paused)e.preventDefault();if((e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat)toggleSit();if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC'&&!e.ctrlKey)toggleSit();if(e.code=='KeyR'&&!paused)startReload();if(e.code=='CapsLock')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
-addEventListener('keyup',e=>{K[e.code]=0;if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
+const K={},inp={shoot:0,act:0,tap:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,y:0,t:0};
+addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.ctrlKey&&!paused)e.preventDefault();if((e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat&&!P.sit)toggleSit();/* hold Ctrl to sit, let go to stand */if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC'&&!e.ctrlKey)toggleSit();if(e.code=='KeyR'&&!paused)startReload();if(e.code=='CapsLock')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
+addEventListener('keyup',e=>{K[e.code]=0;if((e.code=='ControlLeft'||e.code=='ControlRight')&&running&&!paused&&P.sit&&!K.ControlLeft&&!K.ControlRight)standUp();if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
 const jz=$('jz'),jb=$('joy'),kn=$('knob');
 function joyHome(){jb.style.left='96px';jb.style.top=(jz.clientHeight-96)+'px';kn.style.transform=''}
 jz.addEventListener('pointerdown',e=>{au();const[x,y]=toApp(e);joy.on=true;joy.id=e.pointerId;joy.ox=x;joy.oy=y;joy.x=joy.y=0;jb.style.left=(x-jz.offsetLeft)+'px';jb.style.top=(y-jz.offsetTop)+'px';try{jz.setPointerCapture(e.pointerId)}catch(_){}});
@@ -13,7 +13,9 @@ jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
 // drag with the right button to look around without firing; no fire message in the green zone, just the camera
 // Ctrl sits, and Ctrl+W (which a page cannot block) would close the tab: ask first while a game is on
 addEventListener('beforeunload',e=>{if(running&&!deadT){e.preventDefault();e.returnValue=''}});
-let mShoot=0;const mUp=()=>{if(mShoot){mShoot=0;inp.shoot=0}};
+// the left button: a click fires one shot (even one shorter than a frame, or during the gun's cool-down); held past
+// .22 s it fires on and on until let go
+let mShoot=0,mT=0;const mUp=()=>{if(mShoot){mShoot=0;inp.shoot=0}};
 cv.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('mouseup',e=>{if(e.button===0)mUp();else if(e.button===2)aimHold=0});addEventListener('blur',mUp);
 // on a computer with the over-the-shoulder view, a click locks the mouse to the game: moving it then turns the view (no drag
 // needed), the left button fires, the right one aims; Esc frees it. If the page may not lock the mouse, dragging still turns.
@@ -30,7 +32,7 @@ document.addEventListener('mousemove',e=>{if(!locked()||paused)return;if(mFresh|
 setInterval(()=>{if((paused||!running)&&locked())document.exitPointerLock()},200);
 // the buttons go by mouse events: a second button pressed while one is held gives no new pointerdown
 let mSkip=false;
-cv.addEventListener('mousedown',e=>{if(mSkip){mSkip=false;return}if(!running||paused)return;if(e.button===2&&pcm)aimHold=1;if(e.button===0&&!P.safe){mShoot=1;inp.shoot=1}});
+cv.addEventListener('mousedown',e=>{if(mSkip){mSkip=false;return}if(!running||paused)return;if(e.button===2&&pcm)aimHold=1;if(e.button===0&&!P.safe){mShoot=1;mT=performance.now();inp.tap=1}});
 cv.addEventListener('pointerdown',e=>{au();mSkip=false;
  if(e.pointerType=='mouse'&&pcCam&&!lockFail&&running&&!paused&&!locked()&&e.button===0){pcLock();mSkip=true;return}   // this click only takes the mouse
  drag.id=e.pointerId;[drag.x,drag.y]=toApp(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
