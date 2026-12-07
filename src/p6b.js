@@ -97,7 +97,7 @@ function updPeers(dt){const k=Math.min(1,dt*10),ox=fx(),oz=fz();
   p.van.root.visible=true;placeVan(p.van.root,p.cx,p.cz,p.ca,VT[s.vt]?VT[s.vt].len:1);const vtp=VT[s.vt]?s.vt:'van';if(p.van.type!==vtp){scene.remove(p.van.root);p.van=mkVan(vtp)}vanMods(p.van,s.f|0);
   const pb=peerBoat(p),rb=!!pb;
   const pm=peerMV(p,k),vis=!s.in&&!pm;c.g.visible=vis;
-  if(vis){if(rb){const[sx,sy,sz]=seatPos(pb,s.bt[4]|0);c.g.position.set(sx,sy,sz)}else c.g.position.set(p.x,Math.max(hAt(p.x,p.z),WL-1.2)+(+s.y||0),p.z);c.g.rotation.y=p.a;
+  if(vis){if(rb){const[sx,sy,sz]=seatPos(pb,s.bt[4]|0);c.g.position.set(sx,sy,sz)}else c.g.position.set(p.x,Math.max(hAt(p.x,p.z),WL-1.2)+(+s.y||0)+(+s.y>.05?0:kerbAt(p.x,p.z)),p.z);c.g.rotation.y=p.a;
    if(s.an!=p.an){if(p.an=='d'||s.an=='d')c.one=null;if(s.an=='d')oneA(c,'Death_A',{hold:true,dur:1.1});p.an=s.an}
    if(!c.one){const sp=+s.sp||0;if(s.an=='s'||rb)loopA(c,'Sit_Floor_Idle');else if(s.sw&&s.an!='j')loopA(c,'Idle');else if(s.an=='j')loopA(c,'Jump_Idle',1,.12);else if(s.an=='r')loopA(c,'Running_A',clamp(sp/4.6,.8,1.6));else if(s.an=='w')loopA(c,'Walking_A',clamp(sp/2.3,.6,1.7));else loopA(c,'Idle')}
    const w=['gun','axe','pick','bat','shotgun','rod','smg','rifle','sniper','gatling','mortar'].includes(s.w)?s.w:'knife';if(s.sw&&!rb)showItem(c,null);else if(c.it[w]&&!c.it[w].visible)showItem(c,w);
@@ -207,7 +207,6 @@ function showOnline(){$('start').classList.add('hide');$('onl').classList.remove
 function lobbyDone(){$('onl').classList.add('hide');$('start').classList.remove('hide');lobbySt('');$('oPass').value=$('oPass2').value='';onlineUI();refreshLoad()}
 const needSrv=()=>!/^https?:$/.test(location.protocol)||/github\.io$|claude|usercontent/.test(location.hostname);
 const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
-function randRoom(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[R()*A.length|0];return s}
 function lobbySrv(){const srv=$('oSrv').value.trim();
  if(needSrv()&&!srv){$('oSrvRow').classList.remove('hide');lobbySt('Trang này không có máy chủ riêng. Nhập địa chỉ máy chủ game (ví dụ ten-game.onrender.com)');return null}
  try{wsURL(srv)}catch(e){lobbySt('Địa chỉ máy chủ không hợp lệ');return null}return srv}

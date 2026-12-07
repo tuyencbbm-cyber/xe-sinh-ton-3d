@@ -53,7 +53,7 @@ async function tryLandscape(){if(!land||!mobile)return;try{const el=document.doc
 /* ---------- assets ---------- */
 const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const CHARS=['Barbarian','Knight','Mage','Rogue','Rogue_Hooded','Skeleton_Minion','Skeleton_Rogue'];
-const LIB={},META={},CLIP={},CHR={},ZMAT={};
+const LIB={},META={},CLIP={},CHR={};
 const ASZ={"anims": 1594732, "c_Barbarian": 183292, "c_Knight": 184400, "c_Mage": 174440, "c_Rogue": 167068, "c_Rogue_Hooded": 55660, "c_Skeleton_Minion": 196088, "c_Skeleton_Rogue": 204236, "env": 1011672};
 function fetchGlb(f,onp){return fetch('assets/'+f+'.txt').then(async r=>{if(!r.ok)throw new Error(f);const tot=ASZ[f]||1;let txt='';
  if(r.body&&r.body.getReader){const rd=r.body.getReader(),dec=new TextDecoder();let got=0;for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});onp(Math.min(.98,got/tot))}txt+=dec.decode()}else txt=await r.text();

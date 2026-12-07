@@ -65,9 +65,6 @@ function buildRoads(){
 function roadD(x,z){const i=Math.floor((x+RCO)/RCS),j=Math.floor((z+RCO)/RCS);if(i<0||j<0||i>=RCN||j>=RCN)return 99;let e=99;
  for(const s of RCELL[j*RCN+i]){const dx=s.bx-s.ax,dz=s.bz-s.az,t=clamp(((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz||1e-9),0,1),d=Math.hypot(x-s.ax-dx*t,z-s.az-dz*t)-s.hw+7.5;if(d<e)e=d}return e}
 const onRoad=(x,z)=>roadD(x,z)<7.5;
-// the road under / nearest to a spot: {rd, s (arc length), x, z, d (from the centre line)}
-function roadAt(x,z,far=false){const i=Math.floor((x+RCO)/RCS),j=Math.floor((z+RCO)/RCS),L=(!far&&i>=0&&j>=0&&i<RCN&&j<RCN)?RCELL[j*RCN+i]:RSG;let b=null,bd=1e9;
- for(const s of(L.length?L:RSG)){const dx=s.bx-s.ax,dz=s.bz-s.az,t=clamp(((x-s.ax)*dx+(z-s.az)*dz)/(dx*dx+dz*dz||1e-9),0,1),px=s.ax+dx*t,pz=s.az+dz*t,d=Math.hypot(x-px,z-pz);if(d<bd){bd=d;b={rd:s.rd,s:s.rd.s[s.i]+(s.rd.s[s.i+1]-s.rd.s[s.i])*t,x:px,z:pz,d}}}return b}
 /* junctions: where a road ends on another road, or two roads cross; the roads are cut there into edges for route finding */
 function roadGraph(){
  const nodes=RNODES,edges=REDGES,splits=ROADS.map(()=>[]),nodeAt=(x,z)=>{for(let i=0;i<nodes.length;i++)if(dist(nodes[i].x,nodes[i].z,x,z)<2.5)return i;nodes.push({x,z,e:[],hw:0,rds:new Set()});return nodes.length-1};

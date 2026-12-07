@@ -194,7 +194,6 @@ function buildWorld(){
  for(const o of objs)gAdd(o);
 }
 const roadMat=[],cloudMats=[];
-const CANT=['#ffffff','#e8f4d8','#f8f0c8','#dcecd0'];
 function refresh(o){
  if(o.t=='tree'){const I=TREES[o.m],sh=o.shk?Math.sin(o.shk*45)*o.shk*.25:0;if(!o.si&&o.si!==0)o.si=stumpN++;
   if(o.gone){I.hide(o.i);STUMP.set(o.si,o.x,o.y,o.z,o.ry,o.sc*(o.m[0]=='p'?1.2:1),0,0,.6)}else{I.color(o.i,TREEC(o));I.set(o.i,o.x,o.y-.2,o.z,o.ry,o.sc,sh,sh*.6);STUMP.hide(o.si)}}

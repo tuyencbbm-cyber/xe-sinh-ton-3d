@@ -15,6 +15,12 @@ function roadTex(k){const c=document.createElement('canvas'),W=c.width=128,H=c.h
    for(const[x0,x1]of[[0,14],[W,W-14]]){const gr=g.createLinearGradient(x0,0,x1,0);gr.addColorStop(0,'rgba(96,88,70,.9)');gr.addColorStop(1,'rgba(96,88,70,0)');g.fillStyle=gr;g.fillRect(Math.min(x0,x1),0,14,H)}}}
  const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;t.colorSpace=T.SRGBColorSpace;return t}
 // height a road surface lies at: the bridge deck, otherwise the (flattened) ground
+// the raised sidewalks (top 0.11 m above the road) as quads in an 8 m grid, so people walking on them stand on top
+const KG=new Map(),KC=8;
+function kerbAdd(q){let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<8;k+=2){x0=Math.min(x0,q[k]);x1=Math.max(x1,q[k]);z0=Math.min(z0,q[k+1]);z1=Math.max(z1,q[k+1])}
+ for(let i=Math.floor(x0/KC);i<=Math.floor(x1/KC);i++)for(let j=Math.floor(z0/KC);j<=Math.floor(z1/KC);j++){const k=i*4096+j;let L=KG.get(k);if(!L)KG.set(k,L=[]);L.push(q)}}
+function kerbAt(x,z){const L=KG.get(Math.floor(x/KC)*4096+Math.floor(z/KC));if(!L)return 0;
+ for(const q of L){let pos=0,neg=0;for(let k=0;k<8;k+=2){const ax=q[k],az=q[k+1],bx=q[(k+2)%8],bz=q[(k+3)%8],c=(bx-ax)*(z-az)-(bz-az)*(x-ax);if(c>0)pos++;else if(c<0)neg++}if(!pos||!neg)return .11}return 0}
 const roadY=(x,z)=>{const b=bridgeAt(x,z);return b?bridgeY(b,b.ax?z:x):hAt(x,z)};
 // a road's centre line cut into short pieces (finely over bridges so the deck follows the arch)
 function roadPts(rd){const out=[rd.pts[0]];for(let i=0;i<rd.pts.length-1;i++){const[ax,az]=rd.pts[i],[bx,bz]=rd.pts[i+1],L=dist(ax,az,bx,bz);
@@ -35,7 +41,7 @@ function buildRoadMeshes(){
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();ribs[rd.k].push(g)}
   // kerbs and sidewalks on highways and provincial roads: cut where another road comes in, and on a roundabout's island side
   if(RCL[rd.k].kerb)for(const sd of[-1,1]){let run=[];
-   const flush=()=>{if(run.length>1){const pos=[],idx=[];for(let i=0;i<run.length;i++){const[xi,zi,xo,zo,yi,yo]=run[i],b=i*4;pos.push(xi,yi+off,zi,xi,yi+.11,zi,xo,yo+.11,zo,xo,yo-.15,zo);
+   const flush=()=>{if(run.length>1){for(let i=0;i<run.length-1;i++){const[a0,b0,c0,d0]=run[i],[a1,b1,c1,d1]=run[i+1];kerbAdd([a0,b0,c0,d0,c1,d1,a1,b1])}const pos=[],idx=[];for(let i=0;i<run.length;i++){const[xi,zi,xo,zo,yi,yo]=run[i],b=i*4;pos.push(xi,yi+off,zi,xi,yi+.11,zi,xo,yo+.11,zo,xo,yo-.15,zo);
       if(i<run.length-1)for(const[a,c]of[[0,1],[1,2],[2,3]]){const p=b+a,q=b+c,p2=p+4,q2=q+4;sd>0?idx.push(p,p2,q,q,p2,q2):idx.push(p,q,p2,q,q2,p2)}}
      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();kerb.push(g)}run=[]};
    for(let i=0;i<n;i++){const[x0,z0]=pts[i],[nx,nz]=N[i],xi=x0+nx*hw*sd,zi=z0+nz*hw*sd,xo=x0+nx*(hw+2.2)*sd,zo=z0+nz*(hw+2.2)*sd;

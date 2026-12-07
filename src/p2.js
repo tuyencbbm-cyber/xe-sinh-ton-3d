@@ -328,8 +328,6 @@ for(const rd of ROADS)for(let i=0;i<rd.pts.length-1;i++){const[ax,az]=rd.pts[i],
  for(let u=u0;u<=u1+2;u+=2){const wet=u<=u1&&riverE(v?c:u,v?u:c)<6;if(wet&&a==null)a=u;if(!wet&&a!=null){bridges.push({ax:v,c,a:a-6,b:u+4,rd});a=null}}}
 function bridgeAt(x,z){for(const b of bridges){const u=b.ax?z:x,n=(b.ax?x:z)-b.c;if(n<10.4&&n>-10.4&&u>=b.a&&u<=b.b)return b}return null}
 const bridgeY=(b,u)=>BH*Math.min(smooth(b.a,b.a+BRL,u),1-smooth(b.b-BRL,b.b,u));
-const bridgeH=(x,z)=>{const b=bridgeAt(x,z);return b?bridgeY(b,b.ax?z:x):0};
-const onBridge=(x,z)=>!!bridgeAt(x,z);
 // a little wider than the deck: the height grid blends the deck into the cells around it
 const bridgeZone=(x,z)=>bridges.some(b=>{const u=b.ax?z:x,n=(b.ax?x:z)-b.c;return n<13&&n>-13&&u>=b.a-3&&u<=b.b+3});
 const deep=(x,z,d=.75)=>hAt(x,z)<WL-d;

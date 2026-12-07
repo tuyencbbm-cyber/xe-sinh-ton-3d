@@ -171,7 +171,7 @@ function update(dt){
  actCd-=dt;const tg=target();curTg=tg;
  if(inp.act&&actCd<=0&&busy<=0&&!(P.jy>0)){actCd=.3;doAct(tg);if(P.inCar||P.mv||(tg&&tg.kind))inp.act=0}
  // player model
- const py=P.inCar?hAt(P.x,P.z):Math.max(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z),WL-1.2)+(P.fy||0);
+ const py=P.inCar?hAt(P.x,P.z):Math.max(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z),WL-1.2)+(P.fy||0)+(P.fy>.05||P.under||P.boat?0:kerbAt(P.x,P.z));
  if(!P.inCar){const hideP=busy>0&&wcKind=='wc';pl.g.visible=!hideP&&!P.mv;if(P.boat){const[sx,sy,sz]=seatPos(P.boat,P.seat);pl.g.position.set(sx,sy,sz)}else if(SWM.w>.01)swimPlace(pl.g,P.x,P.z,P.a,py+(P.jy||0),SWM,SWM.dd);else pl.g.position.set(P.x,py+(P.jy||0),P.z);pl.g.rotation.y=P.a;
   if(!pl.one&&!deadT){if(P.boat)loopA(pl,'Sit_Floor_Idle');else if(P.swim&&!(P.jy>0))loopA(pl,'Idle');else if(P.jy>0)loopA(pl,'Jump_Idle',1,.12);else if(P.sit)loopA(pl,'Sit_Floor_Idle');else if(P.spd>5.5)loopA(pl,'Running_A',clamp(P.spd/4.6,.8,1.6));else if(P.spd>.3)loopA(pl,'Walking_A',clamp(P.spd/2.3,.6,1.7));else loopA(pl,'Idle')}
   updChar(pl,dt);if(!P.boat)swimPose(pl,SWM)}else pl.g.visible=false;
@@ -180,7 +180,7 @@ function update(dt){
   if(P.inCar||P.boat||P.mv){comp.x=P.x;comp.z=P.z;comp.hp=Math.min(100,comp.hp+dt*2)}
   else{const tx=P.x-Math.sin(P.a)*2.4,tz2=P.z-Math.cos(P.a)*2.4,d=dist(comp.x,comp.z,tx,tz2);let cs=0;if(d>1.2){cs=Math.min(P.running?7.5:4.2,d*1.6);comp.x+=(tx-comp.x)/d*cs*dt;comp.z+=(tz2-comp.z)/d*cs*dt;comp.a+=angd(Math.atan2(tx-comp.x,tz2-comp.z),comp.a)*Math.min(1,dt*10)}if(d>40){comp.x=P.x-2;comp.z=P.z-2}collide(comp,.45);
    comp.cd-=dt;if(comp.cd<=0&&!inSafe(comp.x,comp.z)&&allZ().some(q=>q.st!='dead'&&dist(comp.x,comp.z,q.x,q.z)<20)){comp.cd=1.1;comp.a=shootFrom(c,comp.x,hAt(comp.x,comp.z)+1.25,comp.z,comp.a,20,25,.75);shootAnim(c);gunSnd('gun',comp.x,comp.z)}
-   c.g.position.set(comp.x,hAt(comp.x,comp.z),comp.z);c.g.rotation.y=comp.a;if(!c.one)cs>5.5?loopA(c,'Running_A',cs/4.6):cs>.3?loopA(c,'Walking_A',cs/2.3):loopA(c,'Idle');updChar(c,dt)}
+   c.g.position.set(comp.x,hAt(comp.x,comp.z)+kerbAt(comp.x,comp.z),comp.z);c.g.rotation.y=comp.a;if(!c.one)cs>5.5?loopA(c,'Running_A',cs/4.6):cs>.3?loopA(c,'Walking_A',cs/2.3):loopA(c,'Idle');updChar(c,dt)}
   if(comp.hp<=0){msg(comp.name+' đã hy sinh...');removeChar(comp.c);comp=null}}
  // npcs
  for(const n of npcs){const c=n.c;
@@ -191,7 +191,7 @@ function update(dt){
    if(dist(n.x,n.z,C.x,C.z)<2.8){const e={x:n.x,z:n.z};carPush(e,.4);n.x=e.x;n.z=e.z}
    if(!c.one)sp?loopA(c,'Walking_A',.65):loopA(c,'Idle')}
   else{if(dist(n.x,n.z,P.x,P.z)<7&&!P.inCar)n.a+=angd(Math.atan2(P.x-n.x,P.z-n.z),n.a)*Math.min(1,dt*5);n.emo-=dt;if(n.emo<=0&&!c.one){n.emo=5+R()*8;oneA(c,R()<.5?'Interact':'Idle_B',{dur:R()<.5?1.3:2})}if(!c.one)loopA(c,'Idle')}
-  if(dist(n.x,n.z,fx(),fz())<90){c.g.position.set(n.x,hAt(n.x,n.z),n.z);c.g.rotation.y=n.a;updChar(c,dt)}}
+  if(dist(n.x,n.z,fx(),fz())<90){c.g.position.set(n.x,hAt(n.x,n.z)+kerbAt(n.x,n.z),n.z);c.g.rotation.y=n.a;updChar(c,dt)}}
  // zombies
  updBase(dt);updMine(dt);updStaff(dt);updLmZ(dt);zsp-=dt;const storm=WX.type=='storm',cap=Math.min(mobile?16:26,isN?(4+S.day*2)*(bloodNight()?1.8:1):storm?3:0),alive=zs.filter(q=>q.st!='dead').length*(1+.6*nearPeers());
  if(alive<cap&&zsp<=0){zsp=isN?Math.max(bloodNight()?.5:1,2.6-S.day*.12)*(bloodNight()?.5:1):6;spawnZ()}
@@ -219,7 +219,7 @@ function update(dt){
   collide(q,.4);safePush(q,1);homePush(q);if(!P.inCar)carPush(q,.4);else mvPush(q,.4);if(MFB.length)mfStep(q,qox,qoz);
   if(cs>ramMin()&&carHit(q.x,q.z,2.7)){const rk=hasMod('ram')?2:1;q.x+=C.vx*.15*rk;q.z+=C.vz*.15*rk;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
   if(!isN&&!storm&&!q.sol&&!lmHome(q)&&!inBld(q.x,q.z)&&!inTun(q.x,q.z)){q.hp-=dt*14;if(R()<.25)puff(q.x,q.y+1.8,q.z,'#555',1,1);if(q.hp<=0)killZ(q)}
-  q.y=Math.max(hAt(q.x,q.z),WL-1.3)+(q.fy||0);c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
+  q.y=Math.max(hAt(q.x,q.z),WL-1.3)+(q.fy||0)+(q.fy>.05?0:kerbAt(q.x,q.z));c.g.position.set(q.x,q.y,q.z);c.g.rotation.y=q.a;updChar(c,dt)}
  if(cs>ramMin())for(const q of NET.rzl)if(q.st!='dead'&&q.hitCd<=0&&carHit(q.x,q.z,2.7)){q.hitCd=.5;C.hp-=ramWear();snd(.15,.4,500);hurtZ(q,cs*ramDmg(),C.vx/cs,C.vz/cs)}
  for(let i=0;i<zs.length;i++)for(let j=i+1;j<zs.length;j++){const a=zs[i],b=zs[j];if(a.st=='dead'||b.st=='dead')continue;const d=dist(a.x,a.z,b.x,b.z);if(d<.9&&d>0){const p=(.9-d)/2,nx=(a.x-b.x)/d,nz=(a.z-b.z)/d;a.x+=nx*p;a.z+=nz*p;b.x-=nx*p;b.z-=nz*p}}
  const ox=fx(),oz=fz();zs=zs.filter(q=>{if((q.st=='dead'&&q.dt>4.2)||dist(q.x,q.z,ox,oz)>130){removeChar(q.c);return false}return true});
