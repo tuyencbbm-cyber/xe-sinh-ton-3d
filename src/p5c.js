@@ -85,7 +85,7 @@ function hit(o,type){
  if(o.gone)return;
  const dl=Math.hypot(P.x-o.x,P.z-o.z)||1,dx=(P.x-o.x)/dl,dz=(P.z-o.z)/dl,y=o.y||0;
  if(type=='chop'){o.hp-=S.tools.axe?2:1;o.shk=.45;add('wood',1);snd(.1,.5,650);snd(.03,.25,3500);shake=Math.max(shake,.07);
-  chips(o.x+dx*.5,y+1+R()*.3,o.z+dz*.5,dx,dz,'#d6a46a',8);leaves(o.x,y+4*o.sc,o.z,5,o.m[0]=='p'?'#d07a3a':'#3f8a4a');ftext('+1 Gỗ',o.x,y+2.4,o.z,'#f0c080');
+  chips(o.x+dx*.5,y+1+R()*.3,o.z+dz*.5,dx,dz,'#d6a46a',8);leaves(o.x,y+4*o.sc,o.z,5,o.m[0]=='p'?'#d07a3a':o.m[0]=='l'?TREEC(o):'#3f8a4a');ftext('+1 Gỗ',o.x,y+2.4,o.z,'#f0c080');
   if(o.hp<=0){o.gone=100;fell(o,-dx,-dz)}refresh(o)}
  else if(type=='mine'){o.hp-=S.tools.pick?2:1;add('stone',1);snd(.06,.5,2200);snd(.12,.3,500);shake=Math.max(shake,.08);
   chips(o.x+dx*o.r*.8,y+.6*o.sc,o.z+dz*o.r*.8,dx,dz,'#a8aaa4',7);for(let i=0;i<5;i++)sp1(o.x+dx*o.r*.8,y+.6,o.z+dz*o.r*.8,(R()-.5)*5,2+R()*3,(R()-.5)*5,'#ffd27a',.35,.045,'spark');dust(o.x+dx*o.r,y+.3,o.z+dz*o.r,3,'#c8c8c0');ftext('+1 Đá',o.x,y+1.8,o.z,'#d8dce0');

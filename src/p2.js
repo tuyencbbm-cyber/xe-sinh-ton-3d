@@ -13,7 +13,7 @@ for(const[x,z]of STN)stAll.push({x,z});
 const stations=stAll;
 const inStation=(x,z,m=0)=>stations.some(s=>Math.abs(x-s.x)<27+m&&Math.abs(z-s.z)<22+m),inStationAll=(x,z,m=0)=>stAll.some(s=>Math.abs(x-s.x)<27+m&&Math.abs(z-s.z)<22+m);
 const inYard=(x,z,m=0)=>yards.some(y=>dist(x,z,y.x,y.z)<20+m);
-const TREEM=['tree_A','tree_B','tree_A','tree_B','pine_orange','pine_yellow'],ROCKM=['rock_A','rock_B','rock_C','rock_D','rock_E'],CARM=['car_sedan','car_taxi','car_hatchback','car_police','car_wagon'];
+const TREEM=['leaf_A','tree_A','leaf_B','tree_B','pine_orange','pine_yellow'],ROCKM=['rock_A','rock_B','rock_C','rock_D','rock_E'],CARM=['car_sedan','car_taxi','car_hatchback','car_police','car_wagon'];
 const CNT={};const take=m=>{CNT[m]=(CNT[m]||0)+1;return CNT[m]-1};
 /* towns: streets of enterable buildings, deterministic for every player */
 const towns=[],blds=[];

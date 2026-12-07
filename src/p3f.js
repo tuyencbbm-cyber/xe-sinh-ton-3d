@@ -36,7 +36,7 @@ function buildMine(){
   // trees on the gentler tops
   const spots=[];for(let k=0;k<900&&spots.length<46;k++){const x=X0+4+r()*(NX*2-8),z=Z0+4+r()*(NZ*2-8),h=hillH(x,z),s=Math.hypot(hillH(x+1.5,z)-hillH(x-1.5,z),hillH(x,z+1.5)-hillH(x,z-1.5))/3;
    if(h>7&&s<.55&&!spots.some(p=>dist(x,z,p[0],p[1])<6))spots.push([x,z,my-.5+h])}
-  const pines=spots.filter((p,i)=>i%3!=0),broad=spots.filter((p,i)=>i%3==0),IP=new Inst('pine_yellow',pines.length,{scale:1.2,cull:1e9}),IB=new Inst('tree_B',broad.length,{scale:5.5,cull:1e9});
+  const pines=spots.filter((p,i)=>i%3!=0),broad=spots.filter((p,i)=>i%3==0),IP=new Inst('pine_yellow',pines.length,{scale:1.2,cull:1e9}),IB=new Inst('tree_B',broad.length,{scale:5.5,cull:1e9,mat:s=>windMat(s,.035,1)});
   pines.forEach((p,i)=>IP.set(i,p[0],p[2],p[1],r()*6.28,.8+r()*.5));broad.forEach((p,i)=>IB.set(i,p[0],p[2],p[1],r()*6.28,.7+r()*.4))}
 
  /* ===== the tunnel: walls, roof, floor, timber sets, lamps ===== */

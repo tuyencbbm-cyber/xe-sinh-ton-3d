@@ -3,14 +3,16 @@
 const _m=new T.Matrix4(),_m2=new T.Matrix4(),_q=new T.Quaternion(),_p=new T.Vector3(),_s=new T.Vector3(),_e=new T.Euler(),_c=new T.Color(),_v=new T.Vector3();
 const ZERO=new T.Matrix4().makeScale(0,0,0),WIND={value:0};
 const MC={};const STD=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.75},o)))};
-function windMat(src,amp){const m=src.clone();m.onBeforeCompile=sh=>{sh.uniforms.uTime=WIND;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+function windMat(src,amp,g){const m=src.clone();m.onBeforeCompile=sh=>{sh.uniforms.uTime=WIND;sh.vertexShader='uniform float uTime;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING
 vec4 wp0=instanceMatrix*vec4(0.,0.,0.,1.);
 #else
 vec4 wp0=vec4(0.);
 #endif
 float sw=sin(uTime*1.7+wp0.x*.21+wp0.z*.17)*${amp.toFixed(3)}*max(position.y,0.);
-transformed.x+=sw;transformed.z+=sw*.6;`)};m.customProgramCacheKey=()=>'wind'+amp;return m}
+transformed.x+=sw;transformed.z+=sw*.6;`);if(g)sh.fragmentShader=sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\n'+GREEN)};m.customProgramCacheKey=()=>'wind'+amp+(g?'g':'');return m}
+// the cone trees' palette is a bright teal: pulled toward a softer leaf green (their brown trunks only warm up a little)
+const GREEN='diffuseColor.rgb=vec3(diffuseColor.r*.95+diffuseColor.g*.16,diffuseColor.g*.9+diffuseColor.r*.04,diffuseColor.b*.42+diffuseColor.g*.03);';
 function partsOf(name){const root=LIB[name];root.updateMatrixWorld(true);const out=[];root.traverse(o=>{if(o.isMesh)out.push({geo:o.geometry,mat:o.material,m:o.matrixWorld.clone()})});return out}
 /* instanced props. With a cull radius (cull) only the instances near the camera are handed to the GPU, and the
    shadow pass gets a second copy holding just those that can throw a shadow into the sun's shadow box: before this
@@ -78,6 +80,36 @@ function glow(x,y,z,s=3,c='#ffd59a',light=true){const sp=new T.Sprite(new T.Spri
 
 let sun,hemi,sky,envSky,pmrem,envRT=null,stars,moon,flash,lightPool=[],iCloud=[],clouds=[],water=[],waterNM,rain,rainGeo,rainPos,drops3,grassC={x:1e9,z:1e9},iGrass,iFlow,TREES={},STUMP={},ROCKS={},WRECK={},iBush,iBerry,iClump;
 const RN=1400;
+/* broadleaf trees (procedural, low poly): leaf_A has a round crown, leaf_B a tiered, spreading one (the shape of
+   bàng and phượng). The crown is lit in grey steps and takes its colour per tree from the instance colour (TREEC),
+   so the same model gives green trees and, now and then, a flowering phượng or bằng lăng; the trunk keeps its own. */
+const LEAFP={};
+function mkLeafTrees(){
+ const jit=(g,a,sd)=>{const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=Math.round(x*97)*7+Math.round(y*89)*13+Math.round(z*83)+sd;p.setXYZ(i,x+(hash(k,1)-.5)*a,y+(hash(k,2)-.5)*a,z+(hash(k,3)-.5)*a)}};
+ // one crown blob: a jittered icosahedron or dodecahedron, flat lit, darker underneath and at its bottom, each face a little different
+ const blob=(det,r,x,y,z,sx,sy,sz,sd,lo=.5)=>{let g=det?new T.IcosahedronGeometry(r,1):new T.DodecahedronGeometry(r,0);g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');jit(g,r*.28,sd);g.scale(sx,sy,sz);g.translate(x,y,z);
+  const p=g.attributes.position,n=p.count,c=new Float32Array(n*3);for(let f=0;f<n;f+=3){const fy=(p.getY(f)+p.getY(f+1)+p.getY(f+2))/3,t=Math.min(1,Math.max(0,(fy-(y-r*sy))/(2*r*sy))),v=(lo+(1-lo)*t)*(.9+hash(f,sd)*.2);for(let k=0;k<3;k++)c.set([v,v,v*.96],(f+k)*3)}
+  g.setAttribute('color',new T.BufferAttribute(c,3));return g};
+ const wood=(rb,rt,h,x0,y0,z0,rx,rz,seg,sd,bend=0)=>{let g=new T.CylinderGeometry(rt,rb,h,seg,bend?2:1,true);g=g.toNonIndexed();g.deleteAttribute('uv');const p=g.attributes.position;
+  for(let i=0;i<p.count;i++){const t=p.getY(i)/h+.5;p.setX(i,p.getX(i)+Math.sin(t*Math.PI)*bend)}g.translate(0,h/2,0);g.rotateZ(rz);g.rotateX(rx);g.translate(x0,y0,z0);
+  const n=p.count,c=new Float32Array(n*3),A=new T.Color('#5a3f2c'),B=new T.Color('#86644a');for(let f=0;f<n;f+=3){const v=.92+hash(f,sd)*.16,t=Math.min(1,Math.max(0,(p.getY(f)-y0)/4));for(let k=0;k<3;k++)c.set([(A.r+(B.r-A.r)*t)*v,(A.g+(B.g-A.g)*t)*v,(A.b+(B.b-A.b)*t)*v],(f+k)*3)}
+  g.setAttribute('color',new T.BufferAttribute(c,3));return g};
+ const bark=new T.MeshStandardMaterial({vertexColors:true,roughness:.95,flatShading:true}),leaf=new T.MeshStandardMaterial({vertexColors:true,roughness:.8,flatShading:true});leaf.userData.crown=1;
+ const D={
+  leaf_A:{w:[wood(.3,.17,3.2,0,0,0,0,0,6,1,.12),wood(.11,.06,1.5,.1,2.3,0,0,-.85,5,2),wood(.1,.05,1.3,-.05,2.6,.05,.75,.5,5,3)],
+   c:[blob(0,1.9,0,4.35,0,1.08,.84,1.02,11),blob(0,1.25,1.35,3.75,.35,1,.85,1,12),blob(0,1.2,-1.2,3.85,-.55,1,.85,1,13),blob(0,1.1,.15,3.6,-1.35,1,.8,1,14),blob(0,1.05,-.35,5.35,.4,1,.8,1,15,.62),blob(0,.95,-.45,3.5,1.25,1,.8,1,16)]},
+  leaf_B:{w:[wood(.32,.16,3.6,0,0,0,0,0,6,4,-.15),wood(.12,.06,2,.05,2.5,0,0,-.95,5,5,.1),wood(.11,.05,1.9,0,2.8,0,.95,.6,5,6),wood(.1,.05,1.6,0,3.1,0,-.9,.3,5,7)],
+   c:[blob(0,2.6,0,3.95,0,1.02,.34,1,21,.42),blob(0,1.35,1.75,3.75,.6,1,.42,1.05,22,.42),blob(0,1.3,-1.7,3.85,-.4,1,.42,1,23,.42),blob(0,1.8,.2,5,.1,1,.4,1,24,.45),blob(0,1.05,-.3,5.75,-.2,1,.55,1,25,.55)]}};
+ for(const m in D){const w=mergeGeometries(D[m].w),c=mergeGeometries(D[m].c);LEAFP[m]=[{geo:w,mat:bark,nc:1},{geo:c,mat:leaf}];
+  const g=new T.Group();g.name=m;g.add(new T.Mesh(w,bark),new T.Mesh(c,leaf.clone()));g.children[1].material.color.set('#5f9a40');LIB[m]=g;g.updateMatrixWorld(true);const b=new T.Box3().setFromObject(g);META[m]={box:b,size:b.getSize(new T.Vector3())}}}
+// per-tree colour: broadleaf crowns get a green from a small range (and 1 in 14 is in flower), the old cone trees are
+// pulled from teal toward green, pines only change a little in brightness
+const LEAFC=['#5f9a40','#6aa544','#4f8c3a','#77a94a','#5a9248','#82ad45'],FLOWER={leaf_B:['#d8452c','#e0632e'],leaf_A:['#9f7fc8','#e6c23c']};
+function TREEC(o){if(o.tc)return o.tc;const h=hash(o.x*7|0,o.z*7|0),h2=hash(o.z*5|0,o.x*3|0),c=new T.Color();
+ if(o.m[0]=='l'){const f=FLOWER[o.m];c.set(h<.07?f[h2<.6?0:1]:LEAFC[h2*LEAFC.length|0]).multiplyScalar(.92+h*.16)}
+ else if(o.m[0]=='p')c.setRGB(1,1,1).multiplyScalar(.88+h*.2);
+ else{c.setRGB(1,1,.92).multiplyScalar(.84+h*.24);c.r*=.9+h2*.22}
+ return o.tc='#'+c.getHexString()}
 function buildWorld(){
  // lights & sky
  hemi=new T.HemisphereLight('#d6e8ff','#5a6a3a',.35);sun=new T.DirectionalLight('#fff4e0',2.6);scene.add(hemi,sun,sun.target);
@@ -122,12 +154,12 @@ function buildWorld(){
  for(const p of ponds){const m=new T.Mesh(new T.CircleGeometry(p.r+2.2,40).rotateX(-Math.PI/2),WM);m.position.set(p.x,-.32,p.z);m.receiveShadow=true;scene.add(m)}
  const lily=new Inst('lily_A',ponds.length*4,{scale:6,cast:false,cull:150});let li=0;for(const p of ponds)for(let k=0;k<4;k++){const a=k*1.7+p.x,r=p.r*(.3+hash(k,p.x|0)*.55);lily.set(li++,p.x+Math.cos(a)*r,-.3,p.z+Math.sin(a)*r,a,1+hash(p.z|0,k)*.6)}
  // trees, stumps, rocks, wrecks
- const TS={tree_A:5.5,tree_B:5.5,pine_orange:1,pine_yellow:1.2},TW={};
- for(const m in TS){TREES[m]=new Inst(m,CNT[m]||0,{scale:TS[m],cull:1e9,mat:s=>TW[s.uuid]||(TW[s.uuid]=windMat(s,m[0]=='p'?.006:.035))})}
+ mkLeafTrees();const TS={tree_A:5.5,tree_B:5.5,leaf_A:1,leaf_B:1,pine_orange:1,pine_yellow:1.2},TW={};
+ for(const m in TS){TREES[m]=new Inst(LEAFP[m]||m,CNT[m]||0,{scale:TS[m],cull:1e9,colors:true,mat:s=>TW[s.uuid]||(TW[s.uuid]=windMat(s,m[0]=='p'?.006:m[0]=='l'?.03:.035,m[0]=='t'))})}
  STUMP=new Inst('stump_A',objs.filter(o=>o.t=='tree').length,{scale:5,cull:180});
  for(const m of ROCKM)ROCKS[m]=new Inst(m,CNT[m]||0,{scale:m=='rock_E'?5:6,cull:240});
  for(const m of CARM)WRECK[m]=new Inst(wkParts(m,true),CNT[m]||0,{colors:true,cull:320});
- iClump=new Inst('trees_cluster',deco.length,{scale:1,cull:1e9,mat:s=>windMat(s,.02)});deco.forEach((d,i)=>iClump.set(i,d.x,d.y-.3,d.z,d.ry,d.s));
+ iClump=new Inst('trees_cluster',deco.length,{scale:1,cull:1e9,mat:s=>windMat(s,.02,1)});deco.forEach((d,i)=>iClump.set(i,d.x,d.y-.3,d.z,d.ry,d.s));
  // berry bush (procedural)
  {const bp=[];const add=(r,x,y,z,c)=>bp.push({g:new T.IcosahedronGeometry(r,1),c,p:[x,y,z]});add(.8,0,.55,0,'#3f7a38');add(.6,.5,.45,.25,'#4c8a40');add(.58,-.45,.42,-.22,'#36702f');add(.5,.1,.95,-.1,'#4f9243');add(.45,-.2,.4,.5,'#3d7634');
   const geos=bp.map(b=>{const g=b.g.index?b.g.toNonIndexed():b.g;g.translate(...b.p);const n=g.attributes.position.count,c=new T.Color(b.c),a=new Float32Array(n*3);for(let i=0;i<n;i++)a.set([c.r,c.g,c.b],i*3);g.setAttribute('color',new T.BufferAttribute(a,3));g.deleteAttribute('uv');return g});
@@ -155,7 +187,7 @@ const roadMat=[],cloudMats=[];
 const CANT=['#ffffff','#e8f4d8','#f8f0c8','#dcecd0'];
 function refresh(o){
  if(o.t=='tree'){const I=TREES[o.m],sh=o.shk?Math.sin(o.shk*45)*o.shk*.25:0;if(!o.si&&o.si!==0)o.si=stumpN++;
-  if(o.gone){I.hide(o.i);STUMP.set(o.si,o.x,o.y,o.z,o.ry,o.sc*(o.m[0]=='p'?1.2:1),0,0,.6)}else{I.set(o.i,o.x,o.y-.2,o.z,o.ry,o.sc,sh,sh*.6);STUMP.hide(o.si)}}
+  if(o.gone){I.hide(o.i);STUMP.set(o.si,o.x,o.y,o.z,o.ry,o.sc*(o.m[0]=='p'?1.2:1),0,0,.6)}else{I.color(o.i,TREEC(o));I.set(o.i,o.x,o.y-.2,o.z,o.ry,o.sc,sh,sh*.6);STUMP.hide(o.si)}}
  else if(o.t=='rock'){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?ROCKS[o.m].hide(o.i):ROCKS[o.m].set(o.i,o.x,o.y-.1,o.z,o.ry,o.sc*f)}
  else if(o.t=='bush'){iBush.set(o.i,o.x,o.y,o.z,o.ry,o.sc);for(let k=0;k<6;k++){const a=o.ry+k*1.05,r=.7+(k%2)*.15;o.gone?iBerry.hide(o.i*6+k):iBerry.set(o.i*6+k,o.x+Math.cos(a)*r*o.sc,o.y+(.45+k%3*.28)*o.sc,o.z+Math.sin(a)*r*o.sc,0,1)}}
  else if(o.t=='ore'){const I=OREI[o.k];if(I){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?I.hide(o.i):I.set(o.i,o.x,o.y+.22,o.z,o.ry,o.sc*f)}}
