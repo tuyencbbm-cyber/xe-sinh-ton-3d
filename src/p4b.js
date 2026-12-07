@@ -237,7 +237,7 @@ function buildLook(L,{zombie=false,items=false}={}){
  const skin=(c,name,mat,geo)=>{const src=partOf(c,name);if(!src||!src.isSkinnedMesh)return null;const m=new T.SkinnedMesh(geo||src.geometry,mat||src.material);m.name=name;m.position.copy(src.position);m.quaternion.copy(src.quaternion);m.scale.copy(src.scale);(base.getObjectByName(src.parent.name)||base).add(m);m.bind(new T.Skeleton(src.skeleton.bones.map(b=>bones[b.name]),src.skeleton.boneInverses),src.bindMatrix);m.castShadow=true;skinCull(m);return m};
  const rigid=(c,name)=>{const src=partOf(c,name);if(!src)return null;const m=src.clone();m.castShadow=true;const par=bones[src.parent.name]||base;par.add(m);return m};
  const o=L.outfit,U=L.uni&&UNI[L.uni],bm=U?null:bodyMat(o,L.skin,L.outC,zombie);
- for(const p of['Body','ArmLeft','ArmRight','LegLeft','LegRight']){if(U)uniUP(o,p);skin(o,o+'_'+p,U?uniMat(L.uni,o,p,L.skin,zombie,U.bare?clothes(L):U.cam||null):bm)}
+ for(const p of['Body','ArmLeft','ArmRight','LegLeft','LegRight']){if(U)uniUP(o,p);skin(o,o+'_'+p,U?uniMat(L.uni,o,p,L.skin,zombie,U.bare?clothes(L):U.cam||null):bm,U&&U.bare&&!/Leg/.test(p)&&bareGeo(o,p)||undefined)}
  const FB=faceB(L.face),FG=FACEV[L.face]?faceGeo(L.face):{};
  const hideHair=(L.ua?L.uhat:U&&U.hh)||L.hat=='Knight'||L.hat=='Barbarian'||L.hat=='Hood'||HATHIDE.has(L.hat),SKG=FB!='Barbarian'&&(L.hair=='none'||L.hair=='Barbarian'||hideHair||L.hair!=FB)?skullGeo(hideHair?null:L.hair,FB):null;
  let FCG=fitFace(FG.face||partOf(FB,FB+'_Face').geometry,FB,L.hair,L.face);if(FB=='Barbarian'&&L.g=='f')FCG=femNose(FCG);skin(FB,FB+'_Face',bodyMat(FB,L.skin,null,zombie,FB=='Barbarian'),SKG?skullShade(FCG,SKG,FB):FCG);   // the chin closed even under a beard: open, it showed a hole through the jaw from the side // a beard covers the open chin as it was made to
@@ -291,7 +291,7 @@ const NHAIR={};function narrowHair(fb){if(NHAIR[fb])return NHAIR[fb];const g=flt
 // the sideburns lay mostly inside the cheeks, the closed jaw over them: only black slivers showed. Each point is lifted out onto the cheek worn, just above it
 const BURN=new WeakMap(),PARTM={};
 // a part's points as they sit on the rest pose (each part is stored in its own packed space; all hang off the head bone)
-function partM(c,name){const k=c+'|'+name;if(PARTM[k])return PARTM[k];const m=partOf(c,name),sk=m.skeleton,hi=Math.max(0,sk.bones.findIndex(b=>b.name=='head'));CHR[c].updateMatrixWorld(true);
+function partM(c,name,bone='head'){const k=c+'|'+name+'|'+bone;if(PARTM[k])return PARTM[k];const m=partOf(c,name),sk=m.skeleton,hi=Math.max(0,sk.bones.findIndex(b=>b.name==bone));CHR[c].updateMatrixWorld(true);
  return PARTM[k]=new T.Matrix4().copy(CHR[c].matrixWorld).invert().multiply(sk.bones[hi].matrixWorld).multiply(sk.boneInverses[hi])}
 // each triangle cut in four, n times over (non-indexed): a flat patch laid on a round cheek needs points inside it, not only on its rim
 function tessG(g,n){let G=g.index?g.toNonIndexed():g;for(let l=0;l<n;l++){const o=new T.BufferGeometry(),cnt=G.attributes.position.count;
@@ -482,9 +482,30 @@ function uniPat(m,mode,acc,cl){const v4=a=>new T.Vector4(...(a||[0,0,0,0]));m.on
    diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.2,.012,.01),vec3(.08,.022,.012),un3(vUP*9.))*(.6+.4*L/.75),b*.94);}}`)};
  m.customProgramCacheKey=()=>'unipat4'+(acc?1:0)}
 // the pattern needs each vertex's real bind-pose position (the meshes are stored quantized)
-function uniUP(o,part){const src=partOf(o,o+'_'+part);if(!src||src.geometry.attributes.aUP)return;src.updateWorldMatrix(true,false);
- const pos=src.geometry.attributes.position,a=new Float32Array(pos.count*3),v=new T.Vector3(),fx=/Right/.test(part)?-1:1;for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(src.matrixWorld);a[i*3]=v.x*fx;a[i*3+1]=v.y;a[i*3+2]=v.z}
- src.geometry.setAttribute('aUP',new T.BufferAttribute(a,3))}
+function uniUP(o,part,g){const src=partOf(o,o+'_'+part);if(!src)return;g=g||src.geometry;if(g.attributes.aUP)return;src.updateWorldMatrix(true,false);
+ const pos=g.attributes.position,a=new Float32Array(pos.count*3),v=new T.Vector3(),fx=/Right/.test(part)?-1:1;for(let i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i).applyMatrix4(src.matrixWorld);a[i*3]=v.x*fx;a[i*3+1]=v.y;a[i*3+2]=v.z}
+ g.setAttribute('aUP',new T.BufferAttribute(a,3))}
+/* bare skin on the rogue's clothed body: his collar, the yoke over the shoulders, the cuffs on his sleeves and a button showed
+   as ridges and steps painted skin. Smoothed away for the bare outfits (Taubin: each point to its neighbours' mean, then a
+   little back out, so the body keeps its size), in the rest pose's true proportions, the trunks and the hands left as made */
+const BAREG={};
+function bareGeo(o,part){const k=o+'|'+part;if(BAREG[k]!==undefined)return BAREG[k];const src=partOf(o,o+'_'+part);if(!src)return BAREG[k]=null;
+ const arm=/Arm/.test(part),M=partM(o,o+'_'+part,arm?(/Left/.test(part)?'upperarml':'upperarmr'):'spine'),Mi=M.clone().invert(),g=fltG(src.geometry),a=g.attributes.position,n=a.count;
+ const key=i=>a.getX(i).toFixed(4)+','+a.getY(i).toFixed(4)+','+a.getZ(i).toFixed(4),id=new Int32Array(n),rep=[],m={};for(let i=0;i<n;i++){const q=key(i);if(m[q]==null){m[q]=rep.length;rep.push(i)}id[i]=m[q]}
+ const N=rep.length,P=new Float32Array(N*3),v=new T.Vector3();for(let j=0;j<N;j++){v.fromBufferAttribute(a,rep[j]).applyMatrix4(M);P[j*3]=v.x;P[j*3+1]=v.y;P[j*3+2]=v.z}
+ const nb=Array.from({length:N},()=>new Set()),ix=g.index,c=ix?ix.count:n,I=t=>ix?ix.getX(t):t;
+ for(let t=0;t<c;t+=3){const p=[id[I(t)],id[I(t+1)],id[I(t+2)]];for(let e=0;e<3;e++){const u=p[e],w=p[(e+1)%3];if(u!=w){nb[u].add(w);nb[w].add(u)}}}
+ // how much each point may move: the body above the trunks, the arm short of the hand
+ const W=new Float32Array(N);let y0=1e9,y1=-1e9;for(let j=0;j<N;j++){y0=Math.min(y0,P[j*3+1]);y1=Math.max(y1,P[j*3+1])}
+ const si=g.attributes.skinIndex,sw=g.attributes.skinWeight,bn=src.skeleton.bones;
+ for(let j=0;j<N;j++){const i=rep[j];if(arm){let hw=0;for(let q=0;q<4;q++)if(/^hand/.test(bn[si.getComponent(i,q)].name))hw+=sw.getComponent(i,q);W[j]=clamp(1-hw*1.6,0,1)}
+  else W[j]=smooth(.4,.5,(P[j*3+1]-y0)/(y1-y0))}
+ const Q=new Float32Array(N*3),step=f=>{for(let j=0;j<N;j++){const L=nb[j];if(!L.size||!W[j]){Q[j*3]=P[j*3];Q[j*3+1]=P[j*3+1];Q[j*3+2]=P[j*3+2];continue}let sx=0,sy=0,sz=0;for(const u of L){sx+=P[u*3];sy+=P[u*3+1];sz+=P[u*3+2]}
+  const k=f*W[j];Q[j*3]=P[j*3]+k*(sx/L.size-P[j*3]);Q[j*3+1]=P[j*3+1]+k*(sy/L.size-P[j*3+1]);Q[j*3+2]=P[j*3+2]+k*(sz/L.size-P[j*3+2])}P.set(Q)};
+ for(let it=0;it<BAREIT;it++){step(.5);step(-.53)}
+ for(let i=0;i<n;i++){const j=id[i];v.set(P[j*3],P[j*3+1],P[j*3+2]).applyMatrix4(Mi);a.setXYZ(i,v.x,v.y,v.z)}
+ smoothN(g);g.deleteAttribute('aUP');uniUP(o,part,g);return BAREG[k]=g}
+let BAREIT=40;
 // helmet, vest, police cap, surgical mask...: shared geometry and materials, many zombies wear them
 const UGEO={},UMAT={};
 const ugeo=(k,f)=>UGEO[k]||(UGEO[k]=f()),umat=(c,o={},pat)=>{const k=c+JSON.stringify(o)+(pat!=null?'p'+pat:'');if(UMAT[k])return UMAT[k];const m=new T.MeshStandardMaterial(Object.assign({color:c,roughness:.85},o));if(pat!=null)uniPat(m,pat,1);return UMAT[k]=m};
