@@ -1,7 +1,7 @@
 
 /* ---------- input ---------- */
 const K={},inp={shoot:0,act:0},joy={on:false,id:null,ox:0,oy:0,x:0,y:0},drag={id:null,x:0,y:0,t:0};
-addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC')toggleSit();if(e.code=='KeyR'&&!paused)startReload();if(e.code=='CapsLock')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
+addEventListener('keydown',e=>{if(!running||document.activeElement.tagName=='INPUT')return;if(NET.on&&!paused&&(e.code=='Enter'||e.code=='KeyT')){e.preventDefault();openChat();return}K[e.code]=1;if(e.ctrlKey&&!paused)e.preventDefault();if((e.code=='ControlLeft'||e.code=='ControlRight')&&!e.repeat)toggleSit();if(e.code=='Space'){e.preventDefault();if(!e.repeat)jump()}if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=1;if(e.code=='KeyQ')swapW();if(e.code=='KeyE')inp.act=1;if(e.code=='KeyF')toggleCar();if(e.code=='KeyV')wc();if(e.code=='KeyC'&&!e.ctrlKey)toggleSit();if(e.code=='KeyR'&&!paused)startReload();if(e.code=='CapsLock')toggleRun();if(e.code=='KeyM'&&!paused)toggleBig(!bigOpen);if(e.code=='KeyI'||e.code=='Tab'){e.preventDefault();toggleMenu()}if(e.code=='Escape'){if(bigOpen)toggleBig(false);else if(!$('dlg').classList.contains('hide'))closeDlg();else if(paused)toggleMenu()}});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code=='KeyJ'||e.code=='KeyK')inp.shoot=0;if(e.code=='KeyE')inp.act=0});
 const jz=$('jz'),jb=$('joy'),kn=$('knob');
 function joyHome(){jb.style.left='96px';jb.style.top=(jz.clientHeight-96)+'px';kn.style.transform=''}
@@ -9,8 +9,32 @@ jz.addEventListener('pointerdown',e=>{au();const[x,y]=toApp(e);joy.on=true;joy.i
 jz.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;const[x,y]=toApp(e);let dx=x-joy.ox,dy=y-joy.oy;const m=Math.hypot(dx,dy),mx=52;if(m>mx){dx*=mx/m;dy*=mx/m}joy.x=dx/mx;joy.y=dy/mx;kn.style.transform=`translate(${dx}px,${dy}px)`});
 const jend=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;joyHome()};
 jz.addEventListener('pointerup',jend);jz.addEventListener('pointercancel',jend);
-cv.addEventListener('pointerdown',e=>{au();drag.id=e.pointerId;[drag.x,drag.y]=toApp(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id)return;const[x,y]=toApp(e);camYaw-=(x-drag.x)*.008;camPit=clamp(camPit+(y-drag.y)*.006,curB?-1.3:-.55,.9);drag.x=x;drag.y=y;drag.t=1.5});
+// mouse on a computer: hold the left button to fire (dragging with it still turns the camera, so you aim as you shoot),
+// drag with the right button to look around without firing; no fire message in the green zone, just the camera
+// Ctrl sits, and Ctrl+W (which a page cannot block) would close the tab: ask first while a game is on
+addEventListener('beforeunload',e=>{if(running&&!deadT){e.preventDefault();e.returnValue=''}});
+let mShoot=0;const mUp=()=>{if(mShoot){mShoot=0;inp.shoot=0}};
+cv.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('mouseup',e=>{if(e.button===0)mUp();else if(e.button===2)aimHold=0});addEventListener('blur',mUp);
+// on a computer with the over-the-shoulder view, a click locks the mouse to the game: moving it then turns the view (no drag
+// needed), the left button fires, the right one aims; Esc frees it. If the page may not lock the mouse, dragging still turns.
+// pcm: 0 = the usual camera (phone, the classic setting, a vehicle), 1 = over the shoulder, 2 = first person in a building
+let pcm=0,aimHold=0,aimZ=0,lockFail=false;
+const locked=()=>document.pointerLockElement===cv;
+const pcHint=()=>{if(pcCam&&!lockFail&&running&&!paused)msg('Bấm chuột vào màn hình để xoay góc nhìn bằng chuột · Esc để nhả chuột')};
+function pcLock(){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{lockFail=true})}catch(_){lockFail=true}}
+document.addEventListener('pointerlockerror',()=>{lockFail=true});
+document.addEventListener('pointerlockchange',()=>{mFresh=true;if(!locked()){mUp();aimHold=0;if(running&&!paused&&!deadT)pcHint()}});
+// browsers can report one huge jump right after the mouse is locked: skip the first move and any jump that size
+let mFresh=true;
+document.addEventListener('mousemove',e=>{if(!locked()||paused)return;if(mFresh||Math.abs(e.movementX)>300||Math.abs(e.movementY)>300){mFresh=false;return}camYaw-=e.movementX*.0022*pcSens;camPit=clamp(camPit+e.movementY*.0018*pcSens,pcm==2?-1.2:-.6,pcm==2?1.25:.85);drag.t=1.5});
+setInterval(()=>{if((paused||!running)&&locked())document.exitPointerLock()},200);
+// the buttons go by mouse events: a second button pressed while one is held gives no new pointerdown
+let mSkip=false;
+cv.addEventListener('mousedown',e=>{if(mSkip){mSkip=false;return}if(!running||paused)return;if(e.button===2&&pcm)aimHold=1;if(e.button===0&&!P.safe){mShoot=1;inp.shoot=1}});
+cv.addEventListener('pointerdown',e=>{au();mSkip=false;
+ if(e.pointerType=='mouse'&&pcCam&&!lockFail&&running&&!paused&&!locked()&&e.button===0){pcLock();mSkip=true;return}   // this click only takes the mouse
+ drag.id=e.pointerId;[drag.x,drag.y]=toApp(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==drag.id||locked())return;const[x,y]=toApp(e);camYaw-=(x-drag.x)*.008;camPit=clamp(camPit+(y-drag.y)*.006,pcm==2?-1.2:curB?-1.3:-.55,pcm==2?1.25:.9);drag.x=x;drag.y=y;drag.t=1.5});
 const dend=e=>{if(e.pointerId===drag.id)drag.id=null};cv.addEventListener('pointerup',dend);cv.addEventListener('pointercancel',dend);
 function hold(el,k){el.addEventListener('pointerdown',e=>{e.preventDefault();au();inp[k]=1});['pointerup','pointerleave','pointercancel'].forEach(t=>el.addEventListener(t,()=>inp[k]=0))}
 hold($('bShoot'),'shoot');hold($('bAct'),'act');

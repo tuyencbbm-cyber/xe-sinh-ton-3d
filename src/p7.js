@@ -64,9 +64,12 @@ function render(dt){
  if(P.inCar&&drag.t<=0&&Math.abs(C.v)>1.5)camYaw+=angd(C.a,camYaw)*Math.min(1,dt*2.2);
  if(P.boat&&drag.t<=0&&Math.abs(P.boat.v)>1.5)camYaw+=angd(P.boat.a,camYaw)*Math.min(1,dt*1.8);
  if(P.mv&&drag.t<=0&&(P.mv.air||Math.abs(P.mv.v)>1.5))camYaw+=angd(P.mv.a,camYaw)*Math.min(1,dt*(P.mv.air?2.6:2));
- if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
+ if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0&&!pcm)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
  const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1)+(P.fy||0);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;let hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
  const lk=P.mv?2.4:P.inCar?1.9:swD?.2:1.35;
+ {const pm=pcCam&&!P.inCar&&!P.boat&&!P.mv&&P.tur==null&&!swD&&!deadT?(curB?2:1):0;if(pm!=pcm){if(pm==2||pcm==2)camPit=0;pcm=pm;$('xh').classList.toggle('hide',!pm)}
+  aimZ+=((pcm==1&&aimHold?1:0)-aimZ)*Math.min(1,dt*10)}
+ if(pcm)pcCamera(gy,tunC);else{
  // vertical drag tilts the camera around the player: same distance, higher or lower angle; vehicles ease it back while moving
  if((P.inCar&&Math.abs(C.v)>1.5||P.boat&&Math.abs(P.boat.v)>1.5||P.mv&&(P.mv.air||Math.abs(P.mv.v)>1.5))&&drag.t<=0)camPit+=(0-camPit)*Math.min(1,dt*1.5);
  // inside a walk-in building the same drag tilts the view too: from straight down (the default) to eye level; the walls
@@ -79,11 +82,12 @@ function render(dt){
  const ty=Math.max(gy+hh,(low?lowH(tx,tz):hAt(tx,tz))+1.5);
  camera.position.x+=(tx-camera.position.x)*Math.min(1,dt*6);camera.position.z+=(tz-camera.position.z)*Math.min(1,dt*6);camera.position.y+=(ty-camera.position.y)*Math.min(1,dt*4);
  if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
- camera.lookAt(fx(),gy+lk,fz());
+ camera.lookAt(fx(),gy+lk,fz());}
+
  // the roof is hidden while the camera looks down into a building; tilted below it, the ceiling comes back
  if(curB&&curB.mf)mfVis(curB,P.fy||0,camera.position.y-gy);
  else if(curB&&curB.rg)curB.rg.visible=camera.position.y<gy+curB.H-.3;
- const fv=baseFov()+(P.running&&!P.inCar?6:0);if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
+ const fv=baseFov()+(P.running&&!P.inCar?6:0)+(pcm==2?12:0)-aimZ*16;if(Math.abs(camera.fov-fv)>.05){camera.fov+=(fv-camera.fov)*Math.min(1,dt*5);camera.updateProjectionMatrix()}
  sky.position.copy(camera.position);
  updText(dt);tbar();uwView(da);updInst();farCull(dt);
  if(bloom){bloom.strength=.07+nightK*.4;composer.render()}else renderer.render(scene,camera);
@@ -105,7 +109,22 @@ function pkRows(){$('pkRows').innerHTML=ROWS[pTab].filter(([k])=>!(k=='beard'&&l
  for(const b of $('ptab').children)b.classList.toggle('on',b.dataset.t==pTab);for(const b of $('pg').children)b.classList.toggle('on',b.dataset.g==look.g);if(fashOn)fashBtn()}
 function pvBuild(cheer){clearTimeout(pvT);pvT=setTimeout(()=>{const rot=pvC?pvC.g.rotation.y:.35;if(pvC){pv.remove(pvC.g);pvC.mixer.stopAllAction()}pvC=buildLook(look);pv.add(pvC.g);pvC.g.rotation.y=rot;pvC.flap=2.2;if(cheer)oneA(pvC,'Cheer',{dur:1.6})},20)}
 function showPick(){const a=NET.acct,n=$('pname');n.disabled=!!a;if(a)n.value=a.user;$('start').classList.add('hide');$('over').classList.add('hide');$('pick').classList.remove('hide');picking=true;pkRows();pvBuild(true)}
-function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));applyBtns();running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;camPit=0;joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
+// the computer views. Over the shoulder: the camera sits behind the player and a little to the right, looking where the
+// crosshair (the centre of the screen) points; it pulls in in front of trees and walls, and closer while aiming.
+// First person in a building: the eyes at head height, the body hidden, the mouse looks around the room.
+const _pcT=new T.Vector3();
+function pcCamera(gy,tunC){const sx=Math.sin(camYaw),sz=Math.cos(camYaw),x=fx(),z=fz();
+ if(pcm==2){const pit=clamp(camPit,-1.2,1.25),cp=Math.cos(pit),sp=Math.sin(pit),ey=gy+(P.sit?.95:1.5);
+  camera.position.set(x+sx*.12,ey,z+sz*.12);_pcT.set(camera.position.x+sx*cp*10,ey-sp*10,camera.position.z+sz*cp*10)}
+ else{const pit=clamp(camPit,tunC?-.35:-.6,tunC?.45:.85),cp=Math.cos(pit),sp=Math.sin(pit),rx=-Math.cos(camYaw),rz=Math.sin(camYaw),
+   sh=.6+aimZ*.45,px=x+rx*sh,pz=z+rz*sh,py=gy+(P.sit?1.05:1.55)+aimZ*.2;let D=(tunC?2.6:3.4)-aimZ*.9;
+  for(let t=.6;t<D;t+=.25){const qx=px-sx*t*cp,qz=pz-sz*t*cp,qy=py+sp*t;let hit=false;
+   near(qx,qz,o=>{if(hit)return;if(o.t=='tree'&&!o.gone&&dist(qx,qz,o.x,o.z)<o.r+.5)hit=true;else if(o.t=='clump'&&dist(qx,qz,o.x,o.z)<o.r+.4)hit=true;
+    else if(o.t=='box'&&Math.abs(qx-o.x)<o.hx+.25&&Math.abs(qz-o.z)<o.hz+.25&&!(o.h&&o.h<qy-gy-.2)&&!(Math.abs(x-o.x)<o.hx&&Math.abs(z-o.z)<o.hz))hit=true});if(hit){D=Math.max(.7,t-.35);break}}
+  const cx=px-sx*D*cp,cz=pz-sz*D*cp;camera.position.set(cx,Math.max(py+D*sp,hAt(cx,cz)+.35),cz);_pcT.set(px+sx*cp*20,py-sp*20,pz+sz*cp*20)}
+ if(shake>0){camera.position.x+=(R()-.5)*shake;camera.position.y+=(R()-.5)*shake}
+ camera.lookAt(_pcT)}
+function begin(){picking=false;document.body.classList.remove('off');['start','pick','over'].forEach(i=>$(i).classList.add('hide'));applyBtns();running=true;paused=false;update.n=undefined;camYaw=P.inCar?C.a:P.a;camPit=0;setTimeout(pcHint,1500);joyHome();camera.position.set(fx()-Math.sin(camYaw)*8,hAt(fx(),fz())+5,fz()-Math.cos(camYaw)*8);envKey='';hud(null);grassC.x=1e9;
  if(NET.want){if(NET.on)netSend({t:'look',look:S.char});else if(NET.authed)netHello();else netConnect()}
  msg(P.inCar?'Chào mừng trở lại, '+S.char.name+'!':'Trạm xăng ngay cạnh. Nói chuyện với chủ tiệm để mua bán.');tryLandscape()}
 function gameOver(){running=false;document.body.classList.add('off');if(!TESTM){if(ACCG){accSave(null);accPush(true)}else store.del('xesinhton4');refreshLoad()}$('overTxt').textContent=`${S.char.name} sống sót ${S.day} ngày và hạ gục ${S.kills} zombie.`;$('over').classList.remove('hide')}

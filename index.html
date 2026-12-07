@@ -212,6 +212,9 @@ body.land #pick{align-items:flex-end;justify-content:center;background:linear-gr
 #app .ov,#menu,#hud,#mm,#bigmap,#navI,#cmp,#msg,#prog,#jz,#pad,#lpad,#xpad,#fpsI,#fx,#tbar,#dlg,#hurt,#vig{position:absolute}
 body.off #chat,body.off #chatF,body.off .nt{display:none!important}
 #hurt,#vig{inset:0;pointer-events:none}
+#xh{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;pointer-events:none;z-index:3}
+#xh::before,#xh::after{content:'';position:absolute;background:#fff;box-shadow:0 0 2px #000}#xh::before{left:10px;top:2px;width:2px;height:18px}#xh::after{top:10px;left:2px;height:2px;width:18px}
+body.off #xh,body.menu #xh{display:none}
 #vig{background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.3))}
 #uw{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at 50% 15%,rgba(120,210,230,.14),rgba(4,40,56,.5) 78%)}#uw.on{opacity:1}
 #ld{width:min(320px,80%);margin:4px auto 14px}
@@ -288,6 +291,7 @@ body.short .tabs3 button{padding:6px 8px}
  <button id="bJump">Nhảy</button>
  <button id="bShoot">Chém</button>
 </div>
+<div id="xh" class="hide"></div>
 <div id="hurt" style="opacity:0;background:radial-gradient(circle,transparent 45%,rgba(200,0,0,.7));transition:opacity .1s"></div>
 <div id="menu" class="hide"><div id="panel">
  <nav id="tabs"><div class="who"><b id="mWho"></b><span id="mMoney"></span></div><button data-tab="inv"><i>🎒</i>Túi đồ</button><button data-tab="craft"><i>🔨</i>Chế tạo</button><button data-tab="van"><i>🚐</i>Nhà xe</button><button data-tab="shop"><i>🛒</i>Cửa hàng</button><button data-tab="arms" class="hide"><i>🔫</i>Vũ khí</button><button data-tab="cars" class="hide"><i>🚙</i>Đại lý xe</button><button data-tab="set"><i>⚙️</i>Cài đặt</button></nav>
@@ -309,7 +313,7 @@ body.short .tabs3 button{padding:6px 8px}
  <div id="ld"><div class="b"><i id="ldb"></i></div><p id="ldt">Đang tải mô hình 3D…</p></div>
  <div id="onChip" class="hide"><span id="onChipT"></span><button id="onChipX">Chơi một mình</button></div>
  <div class="bt"><button class="big" id="bNew" disabled>Chơi mới</button><button id="bLoad" class="big s hide" disabled>Chơi tiếp</button><button id="bOnline" class="big s" disabled>Chơi trực tuyến</button><button id="bTest" class="big s" disabled title="Nhân vật có sẵn toàn bộ đồ, không lưu tiến trình">Chạy thử</button></div>
- <small>Điện thoại: game tự xoay ngang, hãy cầm máy nằm ngang. Kéo nửa trái để đi/lái (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera. Máy tính: WASD, giữ Shift để chạy, C ngồi, kéo chuột xoay camera, Space nhảy, J chém/bắn, Q đổi dao/súng, E hành động, F lên/xuống xe, I túi đồ, V đi vệ sinh.</small>
+ <small>Điện thoại: game tự xoay ngang, hãy cầm máy nằm ngang. Kéo nửa trái để đi/lái (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera. Máy tính: bấm vào màn hình để khóa chuột rồi rê chuột để nhìn (Esc nhả chuột), WASD đi, giữ Shift chạy, Ctrl ngồi, chuột trái chém/bắn, giữ chuột phải ngắm, Space nhảy, Q đổi dao/súng, E hành động, F lên/xuống xe, I túi đồ, V đi vệ sinh.</small>
  <small style="margin-top:6px;opacity:.7">Mô hình 3D: KayKit (Kay Lousberg), giấy phép CC0.</small>
 </div>
 <div id="pick" class="ov hide">

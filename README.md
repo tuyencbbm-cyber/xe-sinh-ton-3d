@@ -160,21 +160,23 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
 
 **Điện thoại:** game tự xoay ngang. Kéo nửa trái màn hình để đi hoặc lái xe (giữ 2 giây sẽ tự chạy), vuốt nửa phải để xoay camera: vuốt ngang để xoay quanh nhân vật, vuốt dọc để nghiêng camera (vuốt xuống nhìn từ trên cao, vuốt lên hạ thấp nhìn ra xa). Trong nhà (cửa hàng, chợ, chùa...) cũng vuốt dọc được: từ góc nhìn thẳng từ trên xuống hạ dần tới ngang tầm mắt, camera luôn nằm trong phòng (gặp tường tự kéo lại gần) và trần nhà hiện lại khi camera thấp hơn mái. Khi lái xe, đi thuyền hay bay, camera tự nghiêng về như cũ. Các nút: Chém/Bắn, Nhảy, Hành động, Lên xe, Túi đồ, Chạy, Ngồi, đổi Dao/Súng.
 
-**Máy tính:**
+**Máy tính:** mặc định dùng **góc nhìn sau vai** như các game bắn súng trên máy tính: camera đặt sau lưng, lệch sang phải nhân vật, có tâm ngắm giữa màn hình. Bấm chuột vào màn hình một lần để khóa chuột, sau đó rê chuột là xoay góc nhìn (không cần kéo), đạn bay theo tâm ngắm (trúng con zombie gần nhất nằm trên đường ngắm), giữ **chuột phải** để ngắm (camera kéo sát vai, phóng to, nhân vật quay theo hướng nhìn và đi ngang được). **Esc** để nhả chuột. Vào nhà, cửa hàng, chung cư, trường học... thì tự chuyển sang **góc nhìn thứ nhất** (ẩn nhân vật, nhìn bằng mắt), ra ngoài lại về góc nhìn sau vai. Lên xe, thuyền, máy bay thì dùng camera như cũ (rê chuột vẫn xoay được). Cài đặt → **Góc nhìn sau vai (máy tính)** để tắt (quay về camera kéo chuột) và **Độ nhạy chuột** (Thấp / Vừa / Cao). Trong lúc chơi, đóng tab hay tải lại trang sẽ được hỏi lại trước (phòng khi lỡ bấm Ctrl+W lúc giữ Ctrl để ngồi).
 
 | Phím | Tác dụng |
 |---|---|
 | W A S D | Đi / lái xe |
 | Shift | Chạy (dưới nước: bơi nhanh) |
 | Space | Nhảy (dưới nước: lặn / nổi lên) |
-| J | Chém / bắn |
+| Chuột trái (giữ) | Chém / bắn theo tâm ngắm; J cũng được |
+| Chuột phải (giữ) | Ngắm (camera sát vai, phóng to) |
+| Rê chuột | Xoay góc nhìn (sau khi bấm vào màn hình để khóa chuột; Esc để nhả) |
 | Q | Đổi dao / súng |
 | E | Hành động (chặt cây, đập đá, nói chuyện...) |
 | F | Lên / xuống xe |
-| C | Ngồi |
+| Ctrl | Ngồi / đứng dậy (C cũng được) |
 | V | Đi vệ sinh |
 | I hoặc Tab | Túi đồ |
-| Kéo chuột | Xoay camera (kéo ngang), nghiêng camera (kéo dọc) |
+| Kéo chuột | Khi tắt góc nhìn sau vai hoặc trình duyệt không cho khóa chuột: kéo để xoay / nghiêng camera (kéo chuột phải thì không bắn) |
 | Enter hoặc T | Chat (khi chơi trực tuyến) |
 | R | Nạp đạn |
 | Caps Lock | Bật / tắt chạy |

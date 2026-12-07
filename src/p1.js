@@ -29,6 +29,8 @@ const QL={hi:{pr:mobile?1.6:2,sh:2048,ext:38,gr:40,bloom:1,vd:mobile?640:1e4,pl:
 let qual=QL[store.get('xs4_q')]?store.get('xs4_q'):(mobile?'mid':'hi'),land=store.get('xs4_land')!=='0';
 // frames a second at most: a phone that redraws 60 to 120 times a second for nothing runs hot and flat
 let fpsCap=+store.get('xs4_fps')||(mobile?30:60),fpsShow=store.get('xs4_fpsv')=='1';
+// a computer (mouse, no touch screen): over-the-shoulder view by default, first person inside buildings; mouse sensitivity
+let pcCam=!mobile&&store.get('xs4_pcc')!=='0',pcSens=+store.get('xs4_sens')||1;
 const app=$('app'),cv=$('c');
 const renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1;renderer.shadowMap.type=T.PCFSoftShadowMap;
