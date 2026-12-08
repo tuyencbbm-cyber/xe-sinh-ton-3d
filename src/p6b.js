@@ -134,7 +134,7 @@ function updRZ(dt){const now=performance.now(),k=Math.min(1,dt*9);let ch=false;
 
 /* per-frame */
 function netState(){const an=deadT||S.hp<=0?'d':P.sit?'s':P.jy>0?'j':P.spd>5.5?'r':P.spd>.3?'w':'i';
- return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2((P.jy||0)+(P.fy||0)),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:boatNetState(),mv:mvNet(),sw:P.swim?1:0,dd:P.swim?r2(SWM.dd):0}}
+ return{x:r2(P.x),z:r2(P.z),a:r2(P.a),y:r2((P.jy||0)+(P.fy||0)+(P.oy||0)),an,sp:r2(P.spd||0),w:P.act=='chop'?'axe':P.act=='mine'?'pick':P.act=='fish'?'rod':handItem(),in:P.inCar?1:0,car:[r2(C.x),r2(C.z),r2(C.a)],hp:Math.round(S.hp),f:vanBits(),vt:S.van,bt:boatNetState(),mv:mvNet(),sw:P.swim?1:0,dd:P.swim?r2(SWM.dd):0}}
 function netFrame(dt){if(!NET.on||!S)return;
  NET.stT-=dt;if(NET.stT<=0){NET.stT=.1;netSend({t:'st',s:netState()})}
  NET.zsT-=dt;if(NET.zsT<=0){NET.zsT=.12;const l=[];for(const q of zs){if(q.st=='dead'&&q.dt>3)continue;l.push([q.id,q.seed,q.skT||0,Math.round(q.x*10),Math.round(q.z*10),Math.round(q.a*100),Math.max(0,ZST.indexOf(q.st)),q.run?1:0,q.brute?1:q.uni?2+UNIK.indexOf(q.uni):0,Math.round((q.fy||0)*10)])}if(l.length||NET.zsWas)netSend({t:'zs',z:l});NET.zsWas=l.length}

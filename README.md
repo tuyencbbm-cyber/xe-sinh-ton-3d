@@ -142,6 +142,7 @@ Game sinh tồn 3D chơi ngay trên trình duyệt (điện thoại hoặc máy 
   - Hai tab Vũ khí và Đại lý xe trong menu chỉ hiện khi đang ở trong vùng. Trên màn hình hiện nhãn VÙNG XANH khi đang ở trong, bản đồ tô vùng màu xanh, có nút dẫn đường "Vùng xanh"
 - Sinh tồn: máu, no bụng, nước, năng lượng, nhu cầu vệ sinh
 - Chạy (giữ cần điều khiển 2 giây), nhảy, ngồi nghỉ
+  - **Nhảy lên đồ vật**: nhảy lên và đứng được trên giường, ghế, bàn, ghế sofa, hòm, tường thấp, tảng đá và nóc xe phế thải. Đứng sát vật cao tới khoảng 1,8 m rồi nhảy thì trèo lên được; đi ra khỏi mép thì rơi xuống. Xe phế thải va chạm theo đúng hình khối xe, không còn là vòng tròn bao quanh
 - NPC: chủ trạm xăng, người lang thang giao nhiệm vụ, có thể thuê đồng đội
 - Tự lưu tiến trình trên trình duyệt
 - **Âm thanh theo vị trí**, tạo ngay trong trình duyệt (không tải file âm thanh), nghe được trong **bán kính 50 m**: càng xa càng nhỏ và trầm hơn, lệch trái/phải theo hướng nhìn, quá 50 m thì không nghe thấy

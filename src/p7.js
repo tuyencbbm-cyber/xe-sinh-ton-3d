@@ -65,7 +65,7 @@ function render(dt){
  if(P.boat&&drag.t<=0&&Math.abs(P.boat.v)>1.5)camYaw+=angd(P.boat.a,camYaw)*Math.min(1,dt*1.8);
  if(P.mv&&drag.t<=0&&(P.mv.air||Math.abs(P.mv.v)>1.5))camYaw+=angd(P.mv.a,camYaw)*Math.min(1,dt*(P.mv.air?2.6:2));
  if(!P.inCar&&P.act&&P.act!='dead'&&drag.t<=0&&!pcm)camYaw+=angd(P.a+.35,camYaw)*Math.min(1,dt*3);
- const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1)+(P.fy||0);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;let hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
+ const tunC=!P.inCar&&!P.boat&&!P.mv&&inTun(P.x,P.z),swD=SWM.dd>.25&&!P.inCar&&!P.boat&&!P.mv,low=P.boat||P.under,gy=P.mv?P.mv.y:P.inCar?VH.root.position.y:P.boat?P.boat.y+P.boat.T.deck-.6:swD?pl.g.position.y+.35:low?Math.max(rawH(P.x,P.z,false),WL-1):Math.max(hAt(P.x,P.z),WL-1)+(P.fy||0)+(P.oy||0);let dd=P.mv?mvT(P.mv).cam[0]:P.inCar?12.5*Math.max(1,vt().len*.95):P.boat?P.boat.T.cam[0]:curB?3.2:tunC?5:swD?4.4:6;let hh=P.mv?mvT(P.mv).cam[1]:P.inCar?6:P.boat?(bridgeZone(P.x,P.z)?2.1:P.boat.T.cam[1]):curB?curB.H+6:tunC?2.5:swD?1.05:3.1;
  const lk=P.mv?2.4:P.inCar?1.9:swD?.2:1.35;
  {const pm=pcCam&&!P.inCar&&!P.boat&&!P.mv&&P.tur==null&&!swD&&!deadT?(curB?2:1):0;if(pm!=pcm){if(pm==2||pcm==2)camPit=0;pcm=pm;$('xh').classList.toggle('hide',!pm)}
   aimZ+=((pcm==1&&aimHold?1:0)-aimZ)*Math.min(1,dt*10)}

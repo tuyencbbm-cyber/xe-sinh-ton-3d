@@ -171,8 +171,8 @@ function mkBld(t,side,q,rt){
  const walls=[box(-hw,hw,hd-th,hd),box(-hw,-hw+th,-hd,hd),box(hw-th,hw,-hd,hd),box(-hw,-dg/2,-hd,-hd+th),box(dg/2,hw,-hd,-hd+th)];
  const yaw=dir=>{const v={f:[0,-1],b:[0,1],l:[-1,0],r:[1,0]}[dir],[x1,z1]=W(v[0],v[1]);return Math.atan2(x1-cx,z1-cz)};
  const L=a=>-hw+a,Rr=a=>hw-a,Bk=a=>hd-a,Fr=a=>-hd+a,f=[],c=[],fb=[];
- const F=(m,u,n,dir,sz,o={})=>{f.push(Object.assign({m,p:W(u,n),ry:yaw(dir),sz,fl:FL},o));if(o.bx){const[a,e]=o.bx,lr=dir=='l'||dir=='r';fb.push(Object.assign(lr?box(u-e,u+e,n-a,n+a):box(u-a,u+a,n-e,n+e),FL?{fy:FL*FH}:{}))}};
- const K=(kind,m,u,n,dir,sz,r=.7,o)=>{const[x,z]=W(u,n);c.push(Object.assign({t:'cont',ck:kind,x,z,r,max:1,hp:1,gone:0,y:0},FL?{fy:FL*FH}:{}));F(m,u,n,dir,sz,o)};
+ const F=(m,u,n,dir,sz,o={})=>{const fi=Object.assign({m,p:W(u,n),ry:yaw(dir),sz,fl:FL},o);f.push(fi);if(o.bx){const[a,e]=o.bx,lr=dir=='l'||dir=='r';fb.push(Object.assign(lr?box(u-e,u+e,n-a,n+a):box(u-a,u+a,n-e,n+e),{fi},FL?{fy:FL*FH}:{}))}};
+ const K=(kind,m,u,n,dir,sz,r=.7,o)=>{const[x,z]=W(u,n),ct=Object.assign({t:'cont',ck:kind,x,z,r,max:1,hp:1,gone:0,y:0},FL?{fy:FL*FH}:{});c.push(ct);F(m,u,n,dir,sz,o);ct.fi=f[f.length-1]};
  const G=(kind,m,u,n,dir,L,dp,r=.3,o={})=>K(kind,'#'+m,u,n,dir,L,r,Object.assign({bx:[L/2,dp/2]},o));
  if(k=='house'){const M=rt()<.5?1:-1,X=u=>u*M,D=d=>M<0?{l:'r',r:'l'}[d]||d:d,Hf=(m,u,n,dir,sz,o)=>F(m,X(u),n,D(dir),sz,o),Hk=(kd,m,u,n,dir,sz,r,o)=>K(kd,m,X(u),n,D(dir),sz,r,o),Hg=(kd,m,u,n,dir,L,dp,r,o)=>Hk(kd,'#'+m,u,n,dir,L,r,Object.assign({bx:[L/2,dp/2]},o));
   Hf('#dbed',L(1.1),Bk(1.35),'f',1.6,{bx:[.8,1.05]});Hk('nightstand','#nightstand',L(2.25),Bk(.55),'f',.45,.3,{bx:[.23,.23]});Hg('wardrobe','wardrobe',L(.6),.5,'r',1.4,.6,.3);
@@ -230,7 +230,7 @@ function mkBld(t,side,q,rt){
  b.W=W;b.box=box;
  if(tw){b.TH=tw.nf*FH+1.4;b.mf={nf:tw.nf,fh:FH,roof:1,st:[mfStrip(W,t.ax,'u',1,6.2,3.4,4.8),mfStrip(W,t.ax,'u',1,6.2,4.8,6.2)]};b.din=W(0,-hd+1.2);b.dout=W(0,-hd-1.4);MFB.push(b)}
  for(const wl of walls)objs.push(Object.assign({t:'box',h:b.TH||H},wl,tw?{all:1}:{}));for(const wl of fb)objs.push(Object.assign({t:'box',fur:1,h:2},wl));for(const o of c){o.bld=b;objs.push(o)}
- for(const fu of f)if(fu.col)objs.push(Object.assign({t:'post',x:fu.p[0],z:fu.p[1],r:typeof fu.col=='number'&&fu.col>1?fu.col:.8},fu.fl?{fy:fu.fl*FH}:{}));
+ for(const fu of f)if(fu.col)objs.push(Object.assign({t:'post',x:fu.p[0],z:fu.p[1],r:typeof fu.col=='number'&&fu.col>1?fu.col:.8,fi:fu},fu.fl?{fy:fu.fl*FH}:{}));
  return b}
 /* a school at the end of a town, on the right of the road as you leave it: a walled schoolyard with a flagpole and a two-storey
    block at the back, four rooms a floor behind an open veranda (a balcony upstairs), the stairs in the hall at its left end.
@@ -655,12 +655,31 @@ const gAdd=o=>grid[clamp(o.z/CS|0,0,GN-1)*GN+clamp(o.x/CS|0,0,GN-1)].push(o);
 function near(x,z,cb){const ci=x/CS|0,cj=z/CS|0;for(let j=cj-1;j<=cj+1;j++)for(let i=ci-1;i<=ci+1;i++){if(i<0||j<0||i>=GN||j>=GN)continue;const g=grid[j*GN+i];for(let k=0;k<g.length;k++)cb(g[k])}}
 const solid=o=>o.t=='wreck'||o.t=='box'||(o.t=='cont'&&!o.sunk)||o.t=='post'||o.t=='clump'||o.t=='wc'||(!o.gone&&(o.t=='tree'||o.t=='rock'||o.t=='ore'));
 function pushOut(e,rad,o){
+ if(o.t=='wreck'&&o.wd){const W=o.wd,c=Math.cos(o.ry||0),s=Math.sin(o.ry||0),dx=e.x-o.x,dz=e.z-o.z,lx=dx*c-dz*s,lz=dx*s+dz*c,px=W.hx+rad-Math.abs(lx),pz=W.hz+rad-Math.abs(lz);
+  if(px>0&&pz>0){let nx=lx,nz=lz;if(px<pz)nx+=Math.sign(lx||1)*px;else nz+=Math.sign(lz||1)*pz;e.x=o.x+nx*c+nz*s;e.z=o.z-nx*s+nz*c;return true}return false}
  if(o.t=='box'){const dx=e.x-o.x,dz=e.z-o.z,px=o.hx+rad-Math.abs(dx),pz=o.hz+rad-Math.abs(dz);if(px>0&&pz>0){if(px<pz)e.x+=Math.sign(dx||1)*px;else e.z+=Math.sign(dz||1)*pz;return true}return false}
  const m=o.r+rad,d=dist(e.x,e.z,o.x,o.z);if(d<m&&d>0){e.x=o.x+(e.x-o.x)/d*m;e.z=o.z+(e.z-o.z)/d*m;return true}return false}
 const mfSame=(o,e)=>o.all||Math.abs((o.fy||0)-(e.fy||0))<1;
 // a house's gate opens for its owner (on foot or driving), never for zombies
 const homeOwn=H=>!!(H&&typeof S!='undefined'&&S&&S.homes&&S.homes[H.id]),gateOpen=(o,e)=>o.gate&&(e===P||e.car)&&homeOwn(o.gate);
-function collide(e,rad,ub){near(e.x,e.z,o=>{if(solid(o)&&!(ub&&o.br)&&mfSame(o,e)&&!gateOpen(o,e))pushOut(e,rad,o)})}
+// e.stF (the player only): the highest top it can step or climb onto now; what is no higher lets it over
+function collide(e,rad,ub){near(e.x,e.z,o=>{if(solid(o)&&!(ub&&o.br)&&mfSame(o,e)&&!gateOpen(o,e)&&!(e.stF!=null&&(o===e.on||stTop(o,0,0,1)<=e.stF)))pushOut(e,rad,o)})}
+/* standing on things: furniture (its real height, measured when the room is built), rocks, wrecked cars, crates, counters,
+   low walls. stTop gives the world height of o's top at (x,z), or NO when (x,z) is not over it or it cannot be stood on;
+   with mx, its highest point. A rock is a dome, a car has its roof in the middle and lower bonnet and boot. */
+const NO=-1e9,INSTD={},_fr=new T.Raycaster(),_fo=new T.Vector3(),_fd=new T.Vector3(0,-1,0);
+function furAt(f,x,z,mx){if(f.top==null)return NO;if(mx||!f.obj)return f.top;_fo.set(x,f.top+.3,z);_fr.set(_fo,_fd);_fr.far=f.top+.3-(f.y0||0)+.05;const h=_fr.intersectObject(f.obj,true)[0];return h?h.point.y:NO}
+function instDim(I,k){if(INSTD[k])return INSTD[k];const B=new T.Box3();let y1=-1e9,hx=0,hz=0;
+ for(const p of I.parts){const g=p.im.geometry;if(!g.boundingBox)g.computeBoundingBox();B.copy(g.boundingBox).applyMatrix4(p.m);y1=Math.max(y1,B.max.y);hx=Math.max(hx,B.max.x,-B.min.x);hz=Math.max(hz,B.max.z,-B.min.z)}
+ const b=I.base;return INSTD[k]={H:(y1+I.lift)*b,hx:hx*b,hz:hz*b}}
+function stTop(o,x,z,mx){
+ if(o.t=='rock'){if(o.gone||o.rh==null||o.y==null)return NO;const H=o.rh*(.55+.45*Math.max(0,o.hp)/o.max),d=mx?0:dist(x,z,o.x,o.z);return d>o.r?NO:o.y-.1+H*(1-.5*(d/o.r)**2)}
+ if(o.t=='wreck'){const W=o.wd;if(!W||o.y==null)return NO;if(mx)return o.y+W.H;
+  const c=Math.cos(o.ry||0),s=Math.sin(o.ry||0),dx=x-o.x,dz=z-o.z,lx=dx*c-dz*s,lz=dx*s+dz*c;if(Math.abs(lx)>W.hx||Math.abs(lz)>W.hz)return NO;
+  const L=Math.max(W.hx,W.hz),u=W.hx>W.hz?lx:lz;return o.y+(Math.abs(u)<L*.32?W.H:W.H*.62)}
+ if(o.t=='box'){if(o.fen||o.gate||(!mx&&(Math.abs(x-o.x)>o.hx||Math.abs(z-o.z)>o.hz)))return NO;if(o.fi)return furAt(o.fi,x,z,mx);return o.h!=null&&o.h<=1.8?hAt(o.x,o.z)+(o.fy||0)+o.h:NO}
+ if((o.t=='post'||o.t=='cont')&&o.fi&&o.fi.top!=null)return!mx&&dist(x,z,o.x,o.z)>o.r+.15?NO:furAt(o.fi,x,z,mx);
+ return NO}
 // ground under someone who is in the water: below a bridge that is the river bed, not the deck
 const lowH=(x,z)=>bridgeZone(x,z)?rawH(x,z,false):hAt(x,z);
 

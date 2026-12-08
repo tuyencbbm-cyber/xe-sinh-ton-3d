@@ -3,6 +3,8 @@
 const GLASS=new T.MeshStandardMaterial({color:'#24323e',roughness:.15,metalness:.3}),GLASSL=new T.MeshStandardMaterial({color:'#3a3428',roughness:.2,emissive:'#ffc878',emissiveIntensity:0});
 const SIGN={shop:['TẠP HÓA','#2a9d8f'],clinic:['TRẠM Y TẾ','#d8402a'],police:['CÔNG AN','#2a4a8a'],garage:['GARA SỬA XE','#5a5a5a']};
 const BNAME={tower:'Tòa nhà cao tầng',house:'Nhà dân',shop:'Cửa hàng tạp hóa',clinic:'Trạm y tế',police:'Đồn công an',garage:'Gara sửa xe'};
+// a piece of furniture's top, in world height, so you can jump up and stand on a bed, a chair, a table, a car in a garage
+const _fb=new T.Box3();function furTop(f,o){o.updateWorldMatrix(true,true);_fb.setFromObject(o);if(isFinite(_fb.max.y)){f.top=_fb.max.y;f.y0=_fb.min.y;f.obj=o}}
 function buildTowns(){
  for(const b of blds){const bg=new T.Group(),rg=new T.Group(),geos={},mats={wall:STD(b.wall),floor:STD(b.k=='house'?'#8a6a4a':'#b8b6ae',{roughness:.8}),trim:STD(b.k=='house'?'#6a5444':'#5a5e66'),glass:b.lit?GLASSL:GLASS,inner:STD(shade(b.wall,.86))};
   const hw=b.w/2,hd=b.d/2,th=.3,H=b.H;
@@ -28,10 +30,10 @@ function buildTowns(){
   bg.add(rg);
   // furniture
   for(const f of b.furn){const fl=f.fl||0,FY=fl&&b.mf?fl*b.mf.fh-.05:0,gr=!fl||!b.mf?bg:fl>=b.mf.nf?rg:b.fg[fl];
-   if(f.m[0]=='#'){const o=procItem(f,blds.indexOf(b)*31+b.furn.indexOf(f));o.position.set(f.p[0],(f.y!=null?f.y:.15)+FY,f.p[1]);o.rotation.y=f.ry;gr.add(o);continue}
-   if(WKT[f.m]){const o=mkWreck(f.m,wkColor(f.m,blds.indexOf(b)));o.scale.setScalar(f.sz/4.6);o.position.set(f.p[0],f.y!=null?f.y:.15,f.p[1]);o.rotation.y=f.ry;bg.add(o);continue}
+   if(f.m[0]=='#'){const o=procItem(f,blds.indexOf(b)*31+b.furn.indexOf(f));o.position.set(f.p[0],(f.y!=null?f.y:.15)+FY,f.p[1]);o.rotation.y=f.ry;gr.add(o);furTop(f,o);continue}
+   if(WKT[f.m]){const o=mkWreck(f.m,wkColor(f.m,blds.indexOf(b)));o.scale.setScalar(f.sz/4.6);o.position.set(f.p[0],f.y!=null?f.y:.15,f.p[1]);o.rotation.y=f.ry;bg.add(o);furTop(f,o);continue}
    const L0=LIB[f.m],M=META[f.m];if(!L0||!M)continue;const o=L0.clone(),mx=Math.max(M.size.x,M.size.y,M.size.z)||1,sc=f.sz/mx;o.scale.setScalar(sc);
-   o.position.set(f.p[0],(f.y!=null?f.y:.15)-M.box.min.y*sc+FY,f.p[1]);o.rotation.y=f.ry;o.traverse(q=>{if(q.isMesh){q.castShadow=!f.flat;q.receiveShadow=true}});gr.add(o)}
+   o.position.set(f.p[0],(f.y!=null?f.y:.15)-M.box.min.y*sc+FY,f.p[1]);o.rotation.y=f.ry;o.traverse(q=>{if(q.isMesh){q.castShadow=!f.flat;q.receiveShadow=true}});gr.add(o);furTop(f,o)}
   scene.add(bg);b.g=bg;b.rg=rg}
  buildSchools();
  // street furniture and town signs

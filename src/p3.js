@@ -197,9 +197,9 @@ const roadMat=[],cloudMats=[];
 function refresh(o){
  if(o.t=='tree'){const I=TREES[o.m],sh=o.shk?Math.sin(o.shk*45)*o.shk*.25:0;if(!o.si&&o.si!==0)o.si=stumpN++;
   if(o.gone){I.hide(o.i);STUMP.set(o.si,o.x,o.y,o.z,o.ry,o.sc*(o.m[0]=='p'?1.2:1),0,0,.6)}else{I.color(o.i,TREEC(o));I.set(o.i,o.x,o.y-.2,o.z,o.ry,o.sc,sh,sh*.6);STUMP.hide(o.si)}}
- else if(o.t=='rock'){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?ROCKS[o.m].hide(o.i):ROCKS[o.m].set(o.i,o.x,o.y-.1,o.z,o.ry,o.sc*f)}
+ else if(o.t=='rock'){const f=.55+.45*Math.max(0,o.hp)/o.max;o.rh=instDim(ROCKS[o.m],o.m).H*o.sc;o.gone?ROCKS[o.m].hide(o.i):ROCKS[o.m].set(o.i,o.x,o.y-.1,o.z,o.ry,o.sc*f)}
  else if(o.t=='bush'){iBush.set(o.i,o.x,o.y,o.z,o.ry,o.sc);for(let k=0;k<6;k++){const a=o.ry+k*1.05,r=.7+(k%2)*.15;o.gone?iBerry.hide(o.i*6+k):iBerry.set(o.i*6+k,o.x+Math.cos(a)*r*o.sc,o.y+(.45+k%3*.28)*o.sc,o.z+Math.sin(a)*r*o.sc,0,1)}}
  else if(o.t=='ore'){const I=OREI[o.k];if(I){const f=.55+.45*Math.max(0,o.hp)/o.max;o.gone?I.hide(o.i):I.set(o.i,o.x,o.y+.22,o.z,o.ry,o.sc*f)}}
- else if(o.t=='wreck'){const I=WRECK[o.m];I.color(o.i,o.gone?'#6a625a':wkColor(o.m,o.i,1));I.set(o.i,o.x,o.y,o.z,o.ry,1,(hash(o.i,3)-.5)*.08,(hash(o.i,5)-.5)*.1)}
+ else if(o.t=='wreck'){const I=WRECK[o.m];o.wd=instDim(I,'w'+o.m);I.color(o.i,o.gone?'#6a625a':wkColor(o.m,o.i,1));I.set(o.i,o.x,o.y,o.z,o.ry,1,(hash(o.i,3)-.5)*.08,(hash(o.i,5)-.5)*.1)}
 }
 let stumpN=0;

@@ -79,6 +79,8 @@ function mfAim(q){const pf=P.fy||0,qf=q.fy||0;if(pf<.5&&qf<.5)return true;const 
 function shotEnd(x,z,a,r=30){const ex=x+Math.sin(a)*r,ez=z+Math.cos(a)*r,t=wallT(x,z,ex,ez);return[x+(ex-x)*t,z+(ez-z)*t]}
 // with the computer views the shot goes where the crosshair points: the nearest target within about a body's width of that line
 const pcCone=(x,z,a)=>q=>{const d=dist(x,z,q.x,q.z);return Math.abs(angd(Math.atan2(q.x-x,q.z-z),a))<Math.max(.05,(aimZ>.5?.8:1.1)/Math.max(1,d))&&mfAim(q)};
+// the ground under the player (a floor upstairs, the kerb); P.oy is how high above it the player stands on something
+const pBase=()=>P.inCar?hAt(P.x,P.z):Math.max(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z),WL-1.2)+(P.fy||0)+(P.fy>.05||P.under||P.boat?0:kerbAt(P.x,P.z));
 function shootFrom(c,x,y,z,a,rng,dmg,acc){const ns=nearSeen(c===pl?allT():allZ(),x,z,rng,c===pl?(pcm&&!P.inCar?pcCone(x,z,a):mfAim):undefined),tz=ns&&ns[1],bd=ns?ns[0]:rng;
  const aa=tz?Math.atan2(tz.x-x,tz.z-z):a,[ex,ez]=tz?[tz.x,tz.z]:shotEnd(x,z,aa),ey=tz?tz.y+1.1:y;
  if(tz&&(bd<14||R()<acc))hurtZ(tz,dmg,Math.sin(aa),Math.cos(aa));
@@ -143,12 +145,22 @@ function update(dt){
   if(P.running){S.energy-=dt*.7;S.water-=dt*.07;update.rd=(update.rd||0)-dt;if(update.rd<=0&&!P.wade){update.rd=.12;dust(P.x-Math.sin(P.a)*.3,hAt(P.x,P.z)+.05,P.z-Math.cos(P.a)*.3,1,'#b8a888',.3)}}
   if(P.sit){S.energy+=dt*(nearFire(P.x,P.z)?2.2:1.3);if(S.food>30&&S.water>30)S.hp+=dt*.4}
   P.spd=m>.15?sp*m:0;
+  P.stF=P.swim?null:pBase()+(P.oy||0)+P.jy+(P.jy>0||P.vy>0?.75:.3);   // what is no higher than this lets you over (a step; a climb while jumping)
   const ox=P.x,oz=P.z;
   if(m>.15){P.x+=wdx*sp*dt;P.z+=wdz*sp*dt;if(aimT<=0){const ta=Math.atan2(wdx,wdz);P.a+=angd(ta,P.a)*Math.min(1,dt*12)}}
   if((pcm==2||pcm==1&&aimZ>.5)&&!P.act&&!P.sit){P.a+=angd(camYaw,P.a)*Math.min(1,dt*15);aimT=Math.max(aimT,.05)}   // first person, or aiming: face where you look
-  P.x=clamp(P.x,2,WS-2);P.z=clamp(P.z,2,WS-2);P.under=bridgeZone(P.x,P.z)&&(P.under||P.swim);collide(P,.45,P.under);carPush(P,.45);netPush(P,.45);mfStep(P,ox,oz);
+  P.x=clamp(P.x,2,WS-2);P.z=clamp(P.z,2,WS-2);P.under=bridgeZone(P.x,P.z)&&(P.under||P.swim);collide(P,.45,P.under);P.stF=null;carPush(P,.45);netPush(P,.45);mfStep(P,ox,oz);
+  // standing on things: the highest top under you within reach becomes your floor: a step up when walking, a climb while
+  // jumping (a car roof, a big rock); walking off the edge drops you, down a rock's slope you just follow it
+  {let b=pBase(),foot=b+(P.oy||0)+P.jy;const air=P.jy>0||P.vy>0,lim=foot+(air?.75:.3);
+   if(P.on&&stTop(P.on,P.x,P.z)>lim){P.x=ox;P.z=oz;b=pBase();foot=b+(P.oy||0)+P.jy}   // the bed's headboard, a car's roof from its bonnet: a wall
+   let top=b;P.on=null;
+   if(!P.swim&&!P.wade)near(P.x,P.z,o=>{if(!mfSame(o,P))return;const t=stTop(o,P.x,P.z);if(t>top&&t<=lim){top=t;P.on=o}});
+   P.oy=top-b;P.jy=foot-top;
+   if(P.jy<0){if(air&&P.jy<-.25){snd(.06,.2,420);dust(P.x,top+.05,P.z,3,'#b8a888',.5)}P.jy=0;P.vy=0}
+   else if(!air&&P.jy<.35)P.jy=0}
   {const dep=WL-(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z)),sw=dep>1.05;P.wade=dep>.35;if(sw&&!P.swim)msg(SWM.t0?(S.tools.jacket?'Đang bơi... áo khoác da ướt sũng!':'Đang bơi'):(SWM.t0=1,'Đang bơi: giữ Chạy để bơi nhanh (tốn sức), bấm Space / nút Lặn để lặn xuống'));P.swim=sw;if(sw){S.energy-=dt*.3;if(P.sit)P.sit=false}}
-  if(P.jy>0||P.vy>0){P.vy-=19*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;if(P.wade){splashIn(P.x,P.z,P.swim?14:6);snd(.1,.22,300);if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}else{dust(P.x,hAt(P.x,P.z)+.05,P.z,4,'#b8a888',.6);snd(.06,.2,500);if(P.spd<.3&&!P.act){oneA(pl,'Jump_Land',{dur:.3,onEnd:()=>{pl.one=null}})}else if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}}}
+  if(P.jy>0||P.vy>0){P.vy-=19*dt;P.jy+=P.vy*dt;if(P.jy<=0){P.jy=0;P.vy=0;if(P.wade){splashIn(P.x,P.z,P.swim?14:6);snd(.1,.22,300);if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}else{dust(P.x,pBase()+(P.oy||0)+.05,P.z,4,'#b8a888',.6);snd(.06,.2,500);if(P.spd<.3&&!P.act){oneA(pl,'Jump_Land',{dur:.3,onEnd:()=>{pl.one=null}})}else if(pl.one&&pl.cur=='!Jump_Start')pl.one=null}}}
  }
  updSwim(dt);
  // shoot
@@ -168,7 +180,7 @@ function update(dt){
   const w=curW(),G=GUNS[w],ak=G.am,mg=magOf(w);
   if(RLD.w===w&&!(MAGS[w][2]&&mg>0)){}   // still reloading (a pump shotgun with a shell in may fire and stop loading)
   else if(!(mg>0)){if(!(S.inv[ak]>0)){msg('Hết '+ITEMS[ak].n.toLowerCase()+'! Mua ở trạm xăng, Vùng Xanh, chế bằng bàn thợ, hoặc đổi vũ khí');shotCd=.8}else startReload(w)}
-  else{if(RLD.w)stopReload();const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25+(P.fy||0));const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a):G.mo?fireMortar(fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a,G.rng,G.dmg,G.acc);
+  else{if(RLD.w)stopReload();const y=(P.inCar?hAt(C.x,C.z)+2.2:P.boat?P.boat.y+P.boat.T.deck+1:hAt(P.x,P.z)+1.25+(P.fy||0)+(P.oy||0));const a=G.sg?fireShotgun(fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a):G.mo?fireMortar(fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a):shootFrom(pl,fx(),y,fz(),P.inCar?C.a:pcm?camYaw:P.a,G.rng,G.dmg,G.acc);
    if(!P.inCar){P.a=a;aimT=.45;showItem(pl,w);gunT=1.6;shootAnim(pl)}S.mag[w]--;if(!S.mag[w]&&S.inv[ak]>0)startReload(w,true);shotCd=G.cd;flashT=G.fl;gunSnd(w);shake=Math.max(shake,G.sh)}
  }
  if(inp.tap&&shotCd>cd0)inp.tap=0;   // the click's one shot (or swing) is done
@@ -177,7 +189,8 @@ function update(dt){
  actCd-=dt;const tg=target();curTg=tg;
  if(inp.act&&actCd<=0&&busy<=0&&!(P.jy>0)){actCd=.3;doAct(tg);if(P.inCar||P.mv||(tg&&tg.kind))inp.act=0}
  // player model
- const py=P.inCar?hAt(P.x,P.z):Math.max(P.under?rawH(P.x,P.z,false):hAt(P.x,P.z),WL-1.2)+(P.fy||0)+(P.fy>.05||P.under||P.boat?0:kerbAt(P.x,P.z));
+ if(P.inCar||P.boat||P.mv||P.swim){P.oy=0;P.on=null}
+ const py=pBase()+(P.oy||0);
  if(!P.inCar){const hideP=busy>0&&wcKind=='wc';pl.g.visible=!hideP&&!P.mv&&pcm!=2;if(P.boat){const[sx,sy,sz]=seatPos(P.boat,P.seat);pl.g.position.set(sx,sy,sz)}else if(SWM.w>.01)swimPlace(pl.g,P.x,P.z,P.a,py+(P.jy||0),SWM,SWM.dd);else pl.g.position.set(P.x,py+(P.jy||0),P.z);pl.g.rotation.y=P.a;
   if(!pl.one&&!deadT){if(P.boat)loopA(pl,'Sit_Floor_Idle');else if(P.swim&&!(P.jy>0))loopA(pl,'Idle');else if(P.jy>0)loopA(pl,'Jump_Idle',1,.12);else if(P.sit)loopA(pl,'Sit_Floor_Idle');else if(P.spd>5.5)loopA(pl,'Running_A',clamp(P.spd/4.6,.8,1.6));else if(P.spd>.3)loopA(pl,'Walking_A',clamp(P.spd/2.3,.6,1.7));else loopA(pl,'Idle')}
   updChar(pl,dt);if(!P.boat)swimPose(pl,SWM)}else pl.g.visible=false;
